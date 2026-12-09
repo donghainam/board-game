@@ -7,12 +7,21 @@ import { DEFS, SCENES, DRUM } from './scenes.js?v=5';
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
 // còn bản cũ mà main.js đã bản mới (hoặc ngược lại) thì nhà / quân cờ bị đặt sai chỗ. Chung một file thì luôn khớp nhau.
 const CSS = `
-  :root { --p0:#e03131; --p1:#1c7ed6; --p2:#2f9e44; --p3:#f08c00; --p4:#ae3ec9; --p5:#15aabf; --sky:#cfe8f7; --tile:#fbf7f0; --tile-ink:#2a2118; --edge:#a8916c; --grass:#9ccc65; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sky:#1d3445; } }
-  :root[data-theme="dark"] { --sky:#1d3445; }
+  /* Bộ màu "Trời biển" (ANam chọn): nền trang màu cát, quanh bàn trời có mây + biển, giữa bàn cỏ non. Luôn sáng (data-theme="light")
+     để chữ / thẻ người chơi của ui.css dùng màu sáng, khớp với nền. Chỉ trang Cờ Tỷ Phú. */
+  :root { --p0:#e03131; --p1:#1c7ed6; --p2:#2f9e44; --p3:#f08c00; --p4:#ae3ec9; --p5:#15aabf; --tile:#fbf7f0; --tile-ink:#2a2118; --edge:#a8916c; --grass:#b8e07a;
+          --bg:#f6ead3; --surface:#fffaf0; --surface-2:#f1e3c8; --line:#e3cfaa; }
+  body { background:linear-gradient(#f9efdc, #f1e0bf) fixed; }
   .wrap { max-width: 980px; }
   /* Sân khấu: bàn cờ xoay 45° và nghiêng 55° (isometric); 4 góc trống đặt thẻ người chơi. Đơn vị cqw = % bề rộng sân khấu. */
-  .stage { --bt:53%; position:relative; width:100%; aspect-ratio:1.4; container-type:inline-size; background:var(--sky); border-radius:var(--radius); overflow:hidden; }
+  .stage { --bt:53%; position:relative; width:100%; aspect-ratio:1.4; container-type:inline-size; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);
+           background:
+             radial-gradient(ellipse 9% 3.2% at 14% 14%, #fff 0 60%, transparent 63%), radial-gradient(ellipse 6% 3% at 19% 12%, #fff 0 60%, transparent 63%),
+             radial-gradient(ellipse 8% 2.8% at 84% 20%, #fff 0 60%, transparent 63%), radial-gradient(ellipse 5% 2.6% at 88% 18%, #fff 0 60%, transparent 63%),
+             radial-gradient(ellipse 7% 2.4% at 58% 8%, rgb(255 255 255 / .8) 0 60%, transparent 63%),
+             radial-gradient(circle at 78% 10%, rgb(255 246 196 / .9) 0 3%, rgb(255 246 196 / 0) 9%),
+             repeating-linear-gradient(170deg, rgb(255 255 255 / 0) 0 1.4cqw, rgb(255 255 255 / .18) 1.4cqw 1.6cqw) 0 62% / 100% 38% no-repeat,
+             linear-gradient(180deg, #8fd3f4 0%, #d6f1ff 62%, #6fcbe0 62%, #2a9bb8 100%); }
   .board3d { position:absolute; left:50%; top:var(--bt); width:66cqw; aspect-ratio:1; display:grid; grid-template:repeat(9,1fr)/repeat(9,1fr); gap:.3cqw; padding:.4cqw;
              background:#d9cbb4; border-radius:1.2cqw; transform:translate(-50%,-50%) rotateX(55deg) rotateZ(45deg); transform-style:preserve-3d;
              box-shadow:.4cqw .4cqw 0 var(--edge), .8cqw .8cqw 0 var(--edge), 1.2cqw 1.2cqw 0 #8c7553, 1.6cqw 1.6cqw 1.5cqw rgb(0 0 0 / .25); }
@@ -65,11 +74,6 @@ const CSS = `
   .sq.beach { background:radial-gradient(ellipse 70% 30% at 30% 62%, rgb(255 255 255 / .7) 0 30%, transparent 32%),
               linear-gradient(170deg, #22b8cf 0 40%, #99e9f2 40% 47%, #fff3bf 47% 52%, #ffd43b 52%); }
   .sq.beach .nm { background:rgb(255 255 255 / .85); border-radius:.4cqw; padding:0 .3cqw; }
-  /* Biển hiệu Xuất phát đứng trên 2 cột */
-  .sign { position:relative; margin-bottom:2cqw; padding:.4cqw 1cqw; background:linear-gradient(#40c057,#2b8a3e); color:#fff; border:.25cqw solid #fff; border-radius:.8cqw;
-          font:900 clamp(7px,1.6cqw,15px)/1.1 system-ui, sans-serif; letter-spacing:.04em; box-shadow:0 .4cqw .6cqw rgb(0 0 0 / .3); }
-  .sign::after { content:''; position:absolute; left:18%; right:18%; top:100%; height:2cqw;
-                 background:linear-gradient(90deg, #5c3d1e 0 .35cqw, transparent .35cqw calc(100% - .35cqw), #5c3d1e 0); }
   .k-jail { background:radial-gradient(ellipse 42% 36% at 50% 58%, #f6d98b 0 92%, #e3bf6a 100%, transparent 101%), linear-gradient(135deg,#4dabf7,#1c7ed6); }
   .k-jail .nm, .k-festival .nm, .k-travel .nm { background:rgb(255 255 255 / .85); border-radius:.4cqw; padding:0 .4cqw; margin-top:auto; margin-bottom:.4cqw; }
   .k-festival { background:radial-gradient(circle at 50% 40%, #ffe066 0 18%, transparent 19%), repeating-conic-gradient(from 0deg at 50% 40%, #845ef7 0 15deg, #be4bdb 0 30deg); }
@@ -152,6 +156,7 @@ const CSS = `
   @media (max-width: 560px) { .stage { aspect-ratio:1.2; --bt:57%; } .center { top:53%; } }
   @media (prefers-reduced-motion: reduce) { .die.rolling, .pawn.now, .pawn.walking, .wheel.big, .sq.mono::after { animation:none; } .fw { display:none; } }
 `;
+document.documentElement.dataset.theme = 'light'; // bộ màu Trời biển luôn sáng
 document.head.append(el('style', {}, CSS));
 document.body.insertAdjacentHTML('beforeend', DEFS); // màu chuyển dùng chung cho tranh nền các ô // transform:none / background:none ở trên: đè lên CSS cũ nếu index.html bản cũ còn trong cache
 
@@ -237,6 +242,24 @@ function resort(n) {
   const body = RESORT[n].slice().sort((a, b) => a[0] + a[1] - b[0] - b[1]).map(([u, v, f]) => shift(u, v, f())).join('');
   const e = el('span', { class: 'bld resort' });
   e.innerHTML = `<svg viewBox="-52 -122 104 154">${body}</svg>`; // cùng khung với building(): tâm ô ở (0,0)
+  return e;
+}
+// Biển Xuất phát 3D kiểu chibi: thấp, bo tròn, viền đậm; dựng ở mép trước ô (gần người xem), mặt biển song song cạnh
+// Xuất phát → Hà Giang (trục u); mũi tên chỉ hướng quân đi = chiều -u. Vẽ trong hệ toạ độ của mặt biển bằng ma trận
+// (1 đơn vị x = 1/50 ô theo trục u, y = chiều cao hướng xuống), nên bo góc / chữ / cột đều nằm đúng mặt phẳng nghiêng.
+function startSign() {
+  const [X, Y] = iso(0.95, 0.82, 0).split(','); // lệch về phía mép phải ô để nhãn tên ô Hà Giang bên cạnh không che
+  const plane = (svg, dx = 0, dy = 0) => `<g transform="translate(${dx} ${dy})"><g transform="matrix(.5 .29 0 1 ${X} ${Y})">${svg}</g></g>`;
+  const INK = 'stroke="#2b2118" stroke-width="2.2" stroke-linejoin="round"';
+  const posts = [-28, 24].map((x) => `<rect x="${x}" y="-12" width="5" height="13" rx="2" fill="#a0622d" ${INK}/>`).join('');
+  const board = `<rect x="-44" y="-30" width="88" height="19" rx="7" fill="url(#tp-sign)" ${INK}/>`
+    + `<rect x="-41" y="-28" width="82" height="5" rx="2.5" fill="#fff" fill-opacity=".35"/>`
+    + `<text x="3" y="-16" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" stroke="#1f6e30" stroke-width="2.4" paint-order="stroke" font-family="system-ui, sans-serif">⬅ XUẤT PHÁT</text>`;
+  const body = `<defs><linearGradient id="tp-sign" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#69db7c"/><stop offset="1" stop-color="#2f9e44"/></linearGradient></defs>`
+    + plane(`<rect x="-44" y="-30" width="88" height="19" rx="7" fill="#1f6e30" ${INK}/>`, 2.2, -1.3) // độ dày (mặt sau)
+    + plane(posts + board);
+  const e = el('span', { class: 'bld' });
+  e.innerHTML = `<svg viewBox="-52 -122 104 154">${body}</svg>`;
   return e;
 }
 function building(level) {
@@ -403,18 +426,18 @@ function renderTable(v, api) {
       o && !o.mort ? el('span', { class: 'rent' }, fmt(rentOf(v, i))) : null)));
     const toks = v.players.filter((p) => !p.out && shownPos(v, p, t) === i);
     const beachN = b.t === 'beach' && o ? BEACHES.filter((k) => v.own[k]?.owner === o.owner).length : 0;
-    const bld = o?.level ? building(o.level) : beachN ? resort(beachN) : null;
+    const bld = o?.level ? building(o.level) : beachN ? resort(beachN) : b.t === 'start' ? startSign() : null;
     const art = beachN ? null : STAND_ART[b.t]; // bãi đã có chủ: khu nghỉ thay cho chiếc dù
     if (bld || toks.length || v.festival === i || hot || art || mono[i] || b.t === 'start') {
       const [sx, sy] = screenOf(r, c);
-      standing.push([r + c, el('div', { class: 'stand', style: `--x:${sx.toFixed(2)};--y:${sy.toFixed(2)}` + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, bld,
+      standing.push([r + c, el('div', { class: 'stand', style: `--x:${sx.toFixed(2)};--y:${sy.toFixed(2)}` + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, b.t === 'start' ? null : bld,
         v.festival === i ? el('span', { class: 'fw' }, el('i'), el('i'), el('i')) : null, el('div', { class: 'up' },
-        b.t === 'start' ? el('span', { class: 'sign' }, '🏁 XUẤT PHÁT 🏁') : null,
         art ? el('span', { class: 'art' + (b.t === 'beach' ? ' small' : '') }, art) : null,
         hot ? el('span', { class: 'banners' }, el('i'), el('i')) : null,
         v.festival === i ? el('span', { class: 'flag' }, `🎉×${v.festLv || 2}`) : null,
         mono[i] ? el('span', { class: 'crown' }, '👑') : null,
-        toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(v.players.indexOf(p), color(p.id), p.id === walking ? 'walking' : p.id === v.turn && !busy ? 'now' : ''))) : null))]);
+        toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(v.players.indexOf(p), color(p.id), p.id === walking ? 'walking' : p.id === v.turn && !busy ? 'now' : ''))) : null),
+        b.t === 'start' ? bld : null)]); // biển Xuất phát đứng trước quân cờ
     }
   });
   const field = el('div', { class: 'field' });

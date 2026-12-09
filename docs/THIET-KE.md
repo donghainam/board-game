@@ -535,9 +535,11 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 
 ### Giao diện
 - Bàn cờ lưới 9×9 (vòng 32 ô quanh viền), **xoay nghiêng 45°**: Xuất phát ở dưới cùng, Đảo hoang bên trái, Sân bay bên phải. Ô góc có hình riêng; nhà, cờ treo, cờ Lễ hội và quân cờ **dựng đứng** trên ô.
+- **Bộ màu "Trời biển"** (ANam chọn): nền trang màu cát, quanh bàn là trời xanh có mây và mặt trời, nửa dưới là biển có gợn sóng; giữa bàn cỏ non sáng. Trang Cờ Tỷ Phú luôn dùng giao diện sáng (không theo chế độ tối của máy), các game khác giữ nguyên.
 - **Giữa bàn** là mặt trống đồng Đông Sơn in nhạt trên cỏ (ngôi sao 14 cánh, vòng chim Lạc, vòng tròn chấm). **Ô Cơ hội** vẽ bao lì xì đỏ có dấu hỏi, **ô Thuế** vẽ chồng xu và con dấu đỏ "THUẾ".
 - Mỗi ô đất / bãi biển có **tranh nền SVG** vẽ nét đặc trưng của vùng (`typhu/scenes.js`): Hà Giang cột cờ Lũng Cú và ruộng bậc thang, Cao Bằng thác Bản Giốc, Lạng Sơn hoa đào, Điện Biên đồi A1, Sơn La đồi chè, Ninh Bình núi đá Tràng An, Thanh Hoá Thành nhà Hồ, Nghệ An đầm sen, Huế Ngọ Môn, Quảng Nam đèn lồng Hội An, Quảng Ngãi tỏi Lý Sơn, Bình Định tháp Chăm, Khánh Hoà cáp treo Nha Trang, Lâm Đồng rừng thông, An Giang thốt nốt, Cần Thơ chợ nổi, Quảng Ninh vịnh Hạ Long, Hải Phòng hoa phượng, Hà Nội Chùa Một Cột, TP.HCM chợ Bến Thành; biển Trà Cổ phi lao, Mỹ Khê cầu Rồng, Mũi Né đồi cát, Phú Quốc hàng dừa. Viền chủ, viền ô tăng giá và sọc thế chấp vẽ phủ lên trên tranh.
 - **Bãi biển đã có chủ** có khu nghỉ 3D tô màu chủ, nâng cấp theo số bãi người đó đang có (đúng mức tiền thuê bãi): 1 bãi dù + ghế nằm; 2 bãi thêm chòi bán nước; 3 bãi thêm bungalow; 4 bãi khu resort có hồ bơi, 2 bungalow, cây dừa. Bãi chưa có chủ giữ chiếc dù.
+- **Biển Xuất phát** là tấm biển 3D thấp kiểu chibi (bo tròn, viền đậm) trên 2 cột, dựng ở mép trước ô Xuất phát, mặt biển chạy dọc cạnh Xuất phát → Hà Giang, mũi tên "⬅" chỉ hướng quân đi; biển đứng trước quân cờ.
 - Tên ô và tiền thuê nằm sát mép dưới ô. Ô **đã xây nhà** thì tên + tiền thuê hiện thành **nhãn nổi trên lớp nhà** (viền màu chủ), để nhà của ô đó hay ô bên cạnh không che mất chữ.
 - Chạm vào một ô để xem chi tiết: giá, chủ, cấp nhà, tiền thuê, có phải ô tăng giá không.
 - Quân cờ là chấm tròn mang màu của từng người; ô có chủ viền màu người chủ.
