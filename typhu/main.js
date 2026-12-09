@@ -2,32 +2,25 @@ import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX } from './engine.js?v=9'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
-import { DEFS, SCENES, DRUM } from './scenes.js?v=5';
+import { DEFS, SCENES, DRUM, SEA } from './scenes.js?v=6';
 
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
 // còn bản cũ mà main.js đã bản mới (hoặc ngược lại) thì nhà / quân cờ bị đặt sai chỗ. Chung một file thì luôn khớp nhau.
 const CSS = `
-  /* Bộ màu "Trời biển" (ANam chọn): nền trang màu cát, quanh bàn trời có mây + biển, giữa bàn cỏ non. Luôn sáng (data-theme="light")
-     để chữ / thẻ người chơi của ui.css dùng màu sáng, khớp với nền. Chỉ trang Cờ Tỷ Phú. */
-  :root { --p0:#e03131; --p1:#1c7ed6; --p2:#2f9e44; --p3:#f08c00; --p4:#ae3ec9; --p5:#15aabf; --tile:#fbf7f0; --tile-ink:#2a2118; --edge:#a8916c; --grass:#b8e07a;
-          --bg:#f6ead3; --surface:#fffaf0; --surface-2:#f1e3c8; --line:#e3cfaa; }
-  body { background:linear-gradient(#f9efdc, #f1e0bf) fixed; }
+  /* Bộ màu "Trời biển" (ANam chọn): quanh bàn vẽ cảnh trời biển (SEA trong scenes.js), giữa bàn sơn mài đỏ son viền chỉ vàng. Nền cả trang theo giao diện sáng / tối của máy. */
+  :root { --p0:#e03131; --p1:#1c7ed6; --p2:#2f9e44; --p3:#f08c00; --p4:#ae3ec9; --p5:#15aabf; --tile:#fbf7f0; --tile-ink:#2a2118; --edge:#a8916c; }
   .wrap { max-width: 980px; }
   /* Sân khấu: bàn cờ xoay 45° và nghiêng 55° (isometric); 4 góc trống đặt thẻ người chơi. Đơn vị cqw = % bề rộng sân khấu. */
   .stage { --bt:53%; position:relative; width:100%; aspect-ratio:1.4; container-type:inline-size; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);
-           background:
-             radial-gradient(ellipse 9% 3.2% at 14% 14%, #fff 0 60%, transparent 63%), radial-gradient(ellipse 6% 3% at 19% 12%, #fff 0 60%, transparent 63%),
-             radial-gradient(ellipse 8% 2.8% at 84% 20%, #fff 0 60%, transparent 63%), radial-gradient(ellipse 5% 2.6% at 88% 18%, #fff 0 60%, transparent 63%),
-             radial-gradient(ellipse 7% 2.4% at 58% 8%, rgb(255 255 255 / .8) 0 60%, transparent 63%),
-             radial-gradient(circle at 78% 10%, rgb(255 246 196 / .9) 0 3%, rgb(255 246 196 / 0) 9%),
-             repeating-linear-gradient(170deg, rgb(255 255 255 / 0) 0 1.4cqw, rgb(255 255 255 / .18) 1.4cqw 1.6cqw) 0 62% / 100% 38% no-repeat,
-             linear-gradient(180deg, #8fd3f4 0%, #d6f1ff 62%, #6fcbe0 62%, #2a9bb8 100%); }
+           background:#8fd3f4; }
+  .sea { position:absolute; inset:0; }
+  .sea svg { display:block; width:100%; height:100%; }
   .board3d { position:absolute; left:50%; top:var(--bt); width:66cqw; aspect-ratio:1; display:grid; grid-template:repeat(9,1fr)/repeat(9,1fr); gap:.3cqw; padding:.4cqw;
              background:#d9cbb4; border-radius:1.2cqw; transform:translate(-50%,-50%) rotateX(55deg) rotateZ(45deg); transform-style:preserve-3d;
              box-shadow:.4cqw .4cqw 0 var(--edge), .8cqw .8cqw 0 var(--edge), 1.2cqw 1.2cqw 0 #8c7553, 1.6cqw 1.6cqw 1.5cqw rgb(0 0 0 / .25); }
   .field svg { display:block; width:92%; height:92%; margin:4%; }
-  .field { grid-row:2/9; grid-column:2/9; background:var(--grass); border-radius:.6cqw;
-           background-image:linear-gradient(rgb(255 255 255 / .15) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .15) 1px, transparent 1px); background-size:25% 25%; }
+  .field { grid-row:2/9; grid-column:2/9; border-radius:.6cqw; background:radial-gradient(circle at 50% 45%, #c8372a, #9a1f17 60%, #6e130e);
+           box-shadow:inset 0 0 0 .3cqw #e0ad4a, inset 0 0 0 .55cqw #7a1611, inset 0 0 0 .7cqw #f0cf7a, inset 0 0 2.5cqw rgb(0 0 0 / .4); }
   .sq { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1cqw; min-width:0; min-height:0; overflow:hidden;
         padding:.2cqw; border:0; border-radius:.4cqw; background:var(--tile); color:var(--tile-ink); font:600 clamp(5px,1.15cqw,11px)/1.05 system-ui, sans-serif; text-align:center; cursor:pointer; }
   /* Tranh nền (scenes.js) che nền ô, nên viền chủ / tăng giá / sọc thế chấp vẽ trên lớp ::after phủ lên trên tranh. */
@@ -138,8 +131,8 @@ const CSS = `
   .die.rolling { animation:tumble .8s ease-out; }
   .dice .die.rolling:nth-child(2) { animation-duration:.7s; }
   @keyframes tumble { 0% { transform:translateY(-120%) rotate(0); } 45% { transform:translateY(0) rotate(300deg); } 70% { transform:translateY(-25%) rotate(420deg); } 100% { transform:none; } }
-  .who-rolled { font-size:clamp(10px,1.7cqw,14px); font-weight:700; color:#1d3a12; }
-  .whose { font-size:clamp(11px,2.2cqw,18px); color:#1d3a12; text-shadow:0 1px 0 rgb(255 255 255 / .6); }
+  .who-rolled { font-size:clamp(10px,1.7cqw,14px); font-weight:700; color:#fff4d6; text-shadow:0 1px 2px rgb(60 8 4 / .9); }
+  .whose { font-size:clamp(11px,2.2cqw,18px); color:#fff4d6; text-shadow:0 1px 2px rgb(60 8 4 / .9), 0 0 6px rgb(60 8 4 / .6); }
   .bubble { background:#fff; color:#2a2118; border-radius:2cqw; padding:.6cqw 1.4cqw; font-size:clamp(10px,1.7cqw,14px); box-shadow:var(--shadow); }
   /* Nhật ký: nút ở giữa cạnh trên sân khấu, bấm xổ danh sách (cùng kiểu Loạn Đả) */
   .logbox { position:absolute; top:1.5cqw; left:50%; transform:translateX(-50%); z-index:3; width:min(36cqw, 300px); display:flex; flex-direction:column; align-items:center;
@@ -156,7 +149,6 @@ const CSS = `
   @media (max-width: 560px) { .stage { aspect-ratio:1.2; --bt:57%; } .center { top:53%; } }
   @media (prefers-reduced-motion: reduce) { .die.rolling, .pawn.now, .pawn.walking, .wheel.big, .sq.mono::after { animation:none; } .fw { display:none; } }
 `;
-document.documentElement.dataset.theme = 'light'; // bộ màu Trời biển luôn sáng
 document.head.append(el('style', {}, CSS));
 document.body.insertAdjacentHTML('beforeend', DEFS); // màu chuyển dùng chung cho tranh nền các ô // transform:none / background:none ở trên: đè lên CSS cũ nếu index.html bản cũ còn trong cache
 
@@ -441,6 +433,7 @@ function renderTable(v, api) {
     }
   });
   const field = el('div', { class: 'field' });
+  const sea = el('div', { class: 'sea' }); sea.innerHTML = SEA; // cảnh trời biển sau bàn cờ (chuỗi cố định)
   field.innerHTML = DRUM; // mặt trống đồng Đông Sơn (chuỗi cố định)
   const board = el('div', { class: 'board3d' }, tiles, field);
   // Vẽ từ xa tới gần (r + c tăng dần) để nhà phía trước che nhà phía sau.
@@ -474,7 +467,7 @@ function renderTable(v, api) {
   // Bàn được vẽ lại liên tục (mỗi bước quân đi), phần tử mới thì hiệu ứng lặp chạy lại từ đầu → pháo hoa / viền độc quyền /
   // quân nhún bị "reset". Delay âm theo đồng hồ chung: phần tử vẽ lại tiếp đúng nhịp cũ. --ph24: chu kỳ 2,4s, --ph10: 1s.
   const nowMs = Date.now();
-  const stage = el('div', { class: 'stage', style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, board, standLayer, labels, cards, logBox, center);
+  const stage = el('div', { class: 'stage', style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, sea, board, standLayer, labels, cards, logBox, center);
 
   // ----- Hành động -----
   const actions = el('div', { class: 'actions' });
