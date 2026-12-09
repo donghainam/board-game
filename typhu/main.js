@@ -49,31 +49,6 @@ function building(level) {
   e.innerHTML = `<svg viewBox="-52 -122 104 154">${body}</svg>`; // tâm ô ở (0,0); phần dưới 32 đơn vị để mép ô không bị cắt
   return e;
 }
-// Quân cờ chibi: đầu to thân nhỏ, áo màu người chơi (--c), mỗi ghế một kiểu tóc / mũ để không cần nhìn màu cũng nhận ra.
-// Chuỗi SVG cố định, không chứa dữ liệu người chơi.
-const INK = 'stroke="#3f2f1f" stroke-width="1.3"';
-const CHIBI_BODY = '<ellipse cx="0" cy="96" rx="22" ry="5" fill="#000" fill-opacity=".18"/>'
-  + '<rect x="-9" y="74" width="7" height="20" rx="3" fill="#3b3b4f"/><rect x="2" y="74" width="7" height="20" rx="3" fill="#3b3b4f"/>'
-  + `<path d="M-18 78Q-18 52 0 52Q18 52 18 78Z" fill="var(--c)" ${INK}/>`
-  + `<circle cx="-19" cy="68" r="5" fill="#ffd8b5" ${INK}/><circle cx="19" cy="68" r="5" fill="#ffd8b5" ${INK}/>`
-  + `<circle cx="0" cy="28" r="27" fill="#ffd8b5" ${INK}/>`
-  + '<ellipse cx="-9" cy="32" rx="3" ry="4" fill="#2b2118"/><ellipse cx="9" cy="32" rx="3" ry="4" fill="#2b2118"/>'
-  + '<circle cx="-8" cy="30.5" r="1.1" fill="#fff"/><circle cx="10" cy="30.5" r="1.1" fill="#fff"/>'
-  + '<ellipse cx="-15" cy="40" rx="4" ry="2.4" fill="#ff8fa3" fill-opacity=".7"/><ellipse cx="15" cy="40" rx="4" ry="2.4" fill="#ff8fa3" fill-opacity=".7"/>'
-  + '<path d="M-4 42Q0 46 4 42" fill="none" stroke="#3f2f1f" stroke-width="1.5" stroke-linecap="round"/>';
-const CHIBI_HAIR = [
-  `<path d="M-27 26Q-26-2 0-2Q26-2 27 26Q18 12 6 14Q-4 6-14 16Q-22 14-27 26Z" fill="#4a2c1a" ${INK}/>`, // tóc ngắn
-  `<path d="M-28 22Q-26-4 0-4Q26-4 28 22Z" fill="var(--c)" ${INK}/><path d="M-6 18H34Q34 24-6 24Z" fill="var(--c)" ${INK}/>`, // mũ lưỡi trai
-  `<path d="M-27 30Q-30-4 0-3Q30-4 27 30Q24 14 20 12Q0 18-20 12Q-24 14-27 30Z" fill="#e8b84a" ${INK}/><circle cx="-26" cy="8" r="7" fill="#e8b84a" ${INK}/><circle cx="26" cy="8" r="7" fill="#e8b84a" ${INK}/>`, // búi hai bên
-  `<path d="M-27 24Q-24-2 0-2Q24-2 27 24Q14 8 0 10Q-14 8-27 24Z" fill="#222" ${INK}/><path d="M-36 8Q0-2 36 8L0-14Z" fill="#f4e2b0" ${INK}/>`, // nón lá
-  `<path d="M-28 46Q-34-4 0-3Q34-4 28 46Q26 20 18 12Q0 4-18 12Q-26 20-28 46Z" fill="#b5462e" ${INK}/><circle cx="14" cy="-2" r="5" fill="#ffd43b" stroke="#3f2f1f"/>`, // tóc dài, kẹp
-  `<path d="M-27 26Q-26-2 0-2Q26-2 27 26Q16 6-2 8Q-20 6-27 26Z" fill="#6b6b6b" ${INK}/><rect x="-18" y="26" width="14" height="10" rx="4" fill="none" stroke="#3f2f1f" stroke-width="1.6"/><rect x="4" y="26" width="14" height="10" rx="4" fill="none" stroke="#3f2f1f" stroke-width="1.6"/><path d="M-4 30H4" stroke="#3f2f1f" stroke-width="1.6"/>`, // kính cận
-];
-function chibi(seat, color, now) {
-  const e = el('span', { class: 'pawn' + (now ? ' now' : ''), style: `--c:${color}` });
-  e.innerHTML = `<svg viewBox="-38 -16 76 118">${CHIBI_BODY}${CHIBI_HAIR[seat % CHIBI_HAIR.length]}</svg>`;
-  return e;
-}
 const fmt = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M$` : `${+(n / 1000).toFixed(1)}K$`);
 const money = (n) => `${n.toLocaleString('vi-VN')}$`;
 const shortName = (b) => b.name.replace('Biển ', '').replace('TP. Hồ Chí Minh', 'TP.HCM');
@@ -82,16 +57,6 @@ const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 
 const ROLL_MS = 800, SPIN_MS = 1200;
 
 // Vị trí ô trên lưới 9×9: 0 ở góc dưới phải; bàn xoay 45° nên ô 0 nằm dưới cùng, Đảo hoang bên trái, Sân bay bên phải.
-// Toạ độ tâm ô (r, c) trên sân khấu, đơn vị cqw, tính từ tâm bàn — khớp phép biến đổi của .board3d trong index.html
-// (rộng 66cqw, padding .4, gap .3, rotateZ(45°) rồi rotateX(55°)). Lớp nhà / quân cờ vẽ phẳng tại đây, không dựa vào
-// trình duyệt tự xếp chiều sâu 3D (mỗi máy xếp một kiểu, có máy giấu nhà ra sau mặt bàn).
-const CELL = (66 - 0.8 - 8 * 0.3) / 9;
-const off = (k) => 0.4 + k * (CELL + 0.3) + CELL / 2 - 33;
-function screenOf(r, c) {
-  const x = off(c), y = off(r);
-  return [(x - y) * Math.SQRT1_2, (x + y) * Math.SQRT1_2 * Math.cos((55 * Math.PI) / 180)];
-}
-
 function cellOf(i) {
   if (i <= 8) return [8, 8 - i];
   if (i <= 16) return [16 - i, 0];
@@ -161,18 +126,15 @@ function renderTable(v, api) {
     const bld = o?.level ? building(o.level) : null;
     const art = STAND_ART[b.t];
     if (bld || toks.length || v.festival === i || hot || art || b.t === 'start') {
-      const [sx, sy] = screenOf(r, c);
-      standing.push([r + c, el('div', { class: 'stand', style: `--x:${sx.toFixed(2)};--y:${sy.toFixed(2)}` + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, bld, el('div', { class: 'up' },
+      standing.push(el('div', { class: 'stand', style: at + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, bld, el('div', { class: 'up' },
         b.t === 'start' ? el('span', { class: 'sign' }, '🏁 XUẤT PHÁT 🏁') : null,
         art ? el('span', { class: 'art' + (b.t === 'beach' ? ' small' : '') }, art) : null,
         hot ? el('span', { class: 'banners' }, el('i'), el('i')) : null,
         v.festival === i ? el('span', { class: 'flag' }, '🎉') : null,
-        toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(v.players.indexOf(p), color(p.id), p.id === v.turn))) : null))]);
+        toks.length ? el('span', { class: 'toks' }, toks.map((p) => el('span', { class: 'pawn' + (p.id === v.turn ? ' now' : ''), style: `--c:${color(p.id)}` }))) : null)));
     }
   });
-  const board = el('div', { class: 'board3d' }, tiles, el('div', { class: 'field' }));
-  // Vẽ từ xa tới gần (r + c tăng dần) để nhà phía trước che nhà phía sau.
-  const standLayer = el('div', { class: 'standing' }, standing.sort((a, b) => a[0] - b[0]).map(([, e]) => e));
+  const board = el('div', { class: 'board3d' }, tiles, el('div', { class: 'field' }), standing);
 
   // ----- Thẻ người chơi ở 4 góc -----
   const cards = v.players.map((p, k) => el('div', { class: `pcard c${k}${p.id === v.turn ? ' turn' : ''}${p.out ? ' out' : ''}`, style: `--c:${color(p.id)}` },
@@ -192,7 +154,7 @@ function renderTable(v, api) {
     v.dice && !rolling && !spinning ? el('span', { class: 'who-rolled' }, `${who(v.diceBy)} gieo ${v.dice[0]}-${v.dice[1]}`) : null,
     el('b', { class: 'whose' }, myTurn ? 'Lượt của bạn' : `Lượt của ${nameOf(v.turn)}`),
     v.lastEvent && !rolling && !spinning ? el('div', { class: 'bubble' }, `🎡 ${who(v.lastEvent.by)}: ${v.lastEvent.text}`) : null);
-  const stage = el('div', { class: 'stage' }, board, standLayer, cards, logBox, center);
+  const stage = el('div', { class: 'stage' }, board, cards, logBox, center);
 
   // ----- Hành động -----
   const actions = el('div', { class: 'actions' });
