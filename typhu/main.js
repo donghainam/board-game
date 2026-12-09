@@ -6,15 +6,21 @@ import { botAction } from './bot.js';
 const ICON = { tax: '💸' };
 // Hình đứng trên ô (Xuất phát có biển hiệu riêng).
 const STAND_ART = { jail: '🌴', festival: '🎪', travel: '✈️', beach: '⛱️' };
-// Nhà vẽ bằng SVG để tô theo màu chủ (--own): cấp 1–4 = số căn nhà, cấp 5 = Khách sạn. Chuỗi cố định, không chứa dữ liệu người chơi.
-const LINE = 'stroke="#5c4a36" stroke-width=".6" stroke-linejoin="round"';
-const HOUSE = `<path d="M0 6 6 0l6 6z" fill="var(--own)" ${LINE}/><rect x="1.5" y="6" width="9" height="8" fill="#fbf7f0" ${LINE}/><rect x="4.8" y="9" width="2.6" height="5" fill="var(--own)"/>`;
-const HOTEL_SVG = `<rect x="1" y="4" width="14" height="20" fill="var(--own)" ${LINE}/><rect x="0" y="2" width="16" height="3" fill="#fbf7f0" ${LINE}/>`
-  + [7, 12].flatMap((y) => [3, 7, 11].map((x) => `<rect x="${x}" y="${y}" width="2.4" height="3" fill="#fbf7f0"/>`)).join('')
-  + '<rect x="6" y="18" width="4" height="6" fill="#fbf7f0"/>';
+// Nhà 3D vẽ bằng SVG (mặt trước, mặt bên tối hơn, mái nghiêng) để tô theo màu chủ (--own): cấp 1–4 = số căn nhà, cấp 5 = Khách sạn.
+// Phải to hơn hẳn quân cờ (cùng màu chủ), nếu không trên điện thoại nhìn như thêm một quân cờ. Chuỗi cố định, không chứa dữ liệu người chơi.
+const LINE = 'stroke="#5c4a36" stroke-width=".5" stroke-linejoin="round"';
+const SHADE = 'fill="#000" fill-opacity=".25"';
+const HOUSE = `<path d="M8.5 7 13.5 4.5V12.5L8.5 15z" fill="#d8c8ab" ${LINE}/><path d="M10 9.2 12.2 8.1V10.3L10 11.4z" fill="#8ec5e8"/>`
+  + `<rect x=".5" y="7" width="8" height="8" fill="#fbf7f0" ${LINE}/><rect x="3.3" y="10.5" width="2.4" height="4.5" fill="var(--own)"/>`
+  + `<path d="M4.5 2 9.5-.5 14.5 5 9.5 7.5z" fill="var(--own)" ${LINE}/><path d="M4.5 2 9.5-.5 14.5 5 9.5 7.5z" ${SHADE}/>`
+  + `<path d="M-.5 7.5 4.5 2 9.5 7.5z" fill="var(--own)" ${LINE}/>`;
+const HOTEL_SVG = `<path d="M12.5 5 18 2.5V22.5L12.5 25z" fill="var(--own)" ${LINE}/><path d="M12.5 5 18 2.5V22.5L12.5 25z" ${SHADE}/>`
+  + `<rect x=".5" y="5" width="12" height="20" fill="var(--own)" ${LINE}/><path d="M.5 5 6 2.5H18L12.5 5z" fill="#fbf7f0" ${LINE}/>`
+  + [8, 12, 16].flatMap((y) => [2.5, 7.5].map((x) => `<rect x="${x}" y="${y}" width="3" height="2.6" fill="#fbf7f0"/>`)).join('')
+  + `<rect x="4.8" y="20" width="3.4" height="5" fill="#fbf7f0"/><text x="6.5" y="4.6" font-size="2.6" font-weight="800" text-anchor="middle" fill="var(--own)">H</text>`;
 function building(level) {
-  const svg = level === 5 ? `<svg viewBox="0 0 16 24">${HOTEL_SVG}</svg>`
-    : `<svg viewBox="0 -3 ${12 + (level - 1) * 9} 17">${[...Array(level).keys()].map((k) => `<g transform="translate(${k * 9} ${k % 2 ? -3 : 0})">${HOUSE}</g>`).join('')}</svg>`;
+  const svg = level === 5 ? `<svg viewBox="-.5 1.5 19 24">${HOTEL_SVG}</svg>`
+    : `<svg viewBox="-1 -4 ${16 + (level - 1) * 7} 20">${[...Array(level).keys()].map((k) => `<g transform="translate(${k * 7} ${k % 2 ? -3 : 0})">${HOUSE}</g>`).join('')}</svg>`;
   const e = el('span', { class: `bld lv${level}` });
   e.innerHTML = svg;
   return e;
