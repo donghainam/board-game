@@ -13,8 +13,8 @@
   :root[data-theme="dark"] { --sky:#1d3445; }
   .wrap { max-width: 980px; }
   /* Sân khấu: bàn cờ xoay 45° và nghiêng 55° (isometric); 4 góc trống đặt thẻ người chơi. Đơn vị cqw = % bề rộng sân khấu. */
-  .stage { position:relative; width:100%; aspect-ratio:1.4; container-type:inline-size; background:var(--sky); border-radius:var(--radius); overflow:hidden; }
-  .board3d { position:absolute; left:50%; top:53%; width:66cqw; aspect-ratio:1; display:grid; grid-template:repeat(9,1fr)/repeat(9,1fr); gap:.3cqw; padding:.4cqw;
+  .stage { --bt:53%; position:relative; width:100%; aspect-ratio:1.4; container-type:inline-size; background:var(--sky); border-radius:var(--radius); overflow:hidden; }
+  .board3d { position:absolute; left:50%; top:var(--bt); width:66cqw; aspect-ratio:1; display:grid; grid-template:repeat(9,1fr)/repeat(9,1fr); gap:.3cqw; padding:.4cqw;
              background:#d9cbb4; border-radius:1.2cqw; transform:translate(-50%,-50%) rotateX(55deg) rotateZ(45deg); transform-style:preserve-3d;
              box-shadow:.4cqw .4cqw 0 var(--edge), .8cqw .8cqw 0 var(--edge), 1.2cqw 1.2cqw 0 #8c7553, 1.6cqw 1.6cqw 1.5cqw rgb(0 0 0 / .25); }
   .field { grid-row:2/9; grid-column:2/9; background:var(--grass); border-radius:.6cqw;
@@ -61,12 +61,12 @@
   .k-travel { background:repeating-linear-gradient(0deg, #fff 0 .6cqw, transparent .6cqw 1.3cqw) center / 6% 84% no-repeat, #868e96; } /* đường băng */
   .g1{background:#8d6e63}.g2{background:#4fc3f7}.g3{background:#f06292}.g4{background:#ffb74d}
   .g5{background:#e53935}.g6{background:#fdd835}.g7{background:#43a047}.g8{background:#1e3a8a}
-  /* Nhà và quân cờ "đứng" trên ô: xoay ngược lại phép nghiêng của bàn nên luôn quay mặt về người xem. */
-  /* translateZ: nhích lớp đứng về phía người xem, nếu không phần chân nhà (thấp hơn tâm ô) bị mặt bàn nghiêng cắt mất. */
-  .stand { place-self:center; width:0; height:0; transform:rotateZ(-45deg) rotateX(-55deg) translateZ(clamp(20px,5cqw,50px)); pointer-events:none; }
+  /* Nhà và quân cờ "đứng" trên ô: lớp phẳng phủ lên bàn, mỗi .stand đặt đúng tâm ô (--x, --y tính trong main.js, đơn vị cqw). */
+  .standing { position:absolute; inset:0; pointer-events:none; }
+  .stand { position:absolute; left:calc(50% + var(--x) * 1cqw); top:calc(var(--bt) + var(--y) * 1cqw); width:0; height:0; }
   .stand .up { position:absolute; left:0; bottom:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; white-space:nowrap; line-height:1; }
   /* Nhà isometric: tâm ô trong SVG nằm ở 122/154 chiều cao (xem building() trong main.js), đặt đúng vào tâm ô. */
-  .bld { position:absolute; left:0; top:0; width:clamp(60px,15cqw,150px); transform:translate(-50%,-79.2%); filter:drop-shadow(.2cqw .3cqw .2cqw rgb(0 0 0 / .3)); }
+  .bld { position:absolute; left:0; top:0; width:clamp(44px,11cqw,110px); transform:translate(-50%,-79.2%); filter:drop-shadow(.2cqw .3cqw .2cqw rgb(0 0 0 / .3)); }
   .bld svg { display:block; width:100%; height:auto; overflow:visible; }
   .flag { font-size:clamp(8px,2cqw,18px); }
   .art.small { font-size:clamp(11px,2.8cqw,26px); margin-bottom:.4cqw; }
@@ -76,9 +76,11 @@
   .banners::before { content:''; position:absolute; left:0; top:-.3cqw; height:5cqw; border-left:.3cqw solid #5c3d1e; }
   .banners i { display:block; width:1.3cqw; height:3.2cqw; background:linear-gradient(#ffa94d,#f76707); box-shadow:inset 0 .4cqw 0 #ffd8a8;
                clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%); }
-  .toks { display:flex; gap:.2cqw; }
-  .pawn { width:clamp(7px,1.6cqw,14px); height:clamp(12px,2.8cqw,24px); background:var(--c); border:1.5px solid #fff; border-radius:50% 50% 30% 30% / 40% 40% 25% 25%;
-          box-shadow:0 .3cqw .4cqw rgb(0 0 0 / .4); }
+  /* Quân chibi: to hơn hẳn chấm tròn cũ để thấy rõ trên điện thoại; nhiều người cùng ô thì đứng chồng sát nhau. */
+  .toks { display:flex; align-items:flex-end; }
+  .pawn { display:block; filter:drop-shadow(0 .2cqw .2cqw rgb(0 0 0 / .35)); }
+  .pawn + .pawn { margin-left:-2cqw; }
+  .pawn svg { display:block; height:clamp(30px,6.5cqw,62px); width:auto; overflow:visible; }
   .pawn.now { animation:hop 1s ease-in-out infinite; }
   @keyframes hop { 50% { transform:translateY(-30%); } }
   /* Thẻ người chơi ở 4 góc; người thứ 5, 6 xếp tầng thứ hai ở góc phải trên / trái dưới */
@@ -117,7 +119,7 @@
   .detail h3 { margin:0; }
   .clock { text-align:center; font: 700 16px ui-monospace, Menlo, Consolas, monospace; }
   /* Màn hẹp (điện thoại): sân khấu cao hơn, hạ bàn xuống để nút Nhật ký không đè ô Lễ hội. */
-  @media (max-width: 560px) { .stage { aspect-ratio:1.2; } .board3d { top:57%; } .center { top:53%; } }
+  @media (max-width: 560px) { .stage { aspect-ratio:1.2; --bt:57%; } .center { top:53%; } }
   @media (prefers-reduced-motion: reduce) { .die.rolling, .pawn.now, .wheel.big { animation:none; } }
 </style>
 </head>
