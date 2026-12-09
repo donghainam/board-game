@@ -1,6 +1,6 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { ANIM, segMs, BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue } from './engine.js?v=6'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX } from './engine.js?v=7'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 import { DEFS, SCENES } from './scenes.js?v=4';
 
@@ -358,7 +358,7 @@ function renderTable(v, api) {
         b.t === 'start' ? el('span', { class: 'sign' }, '🏁 XUẤT PHÁT 🏁') : null,
         art ? el('span', { class: 'art' + (b.t === 'beach' ? ' small' : '') }, art) : null,
         hot ? el('span', { class: 'banners' }, el('i'), el('i')) : null,
-        v.festival === i ? el('span', { class: 'flag' }, '🎉') : null,
+        v.festival === i ? el('span', { class: 'flag' }, `🎉×${v.festLv || 2}`) : null,
         mono[i] ? el('span', { class: 'crown' }, '👑') : null,
         toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(v.players.indexOf(p), color(p.id), p.id === walking ? 'walking' : p.id === v.turn && !busy ? 'now' : ''))) : null))]);
     }
@@ -408,9 +408,9 @@ function renderTable(v, api) {
       actions.append(btn('Gieo 🎲', { type: 'roll' }, true));
       if (meP.jail) actions.append(btn(`Thuê thuyền ${fmt(JAIL_FINE)}`, { type: 'pay-jail' }), meP.jailCard ? btn('Dùng thẻ cứu hộ', { type: 'use-card' }) : '');
     } else if (v.phase === 'festival') {
-      status = '🎉 Chọn 1 ô đất của bạn để tổ chức Lễ hội (tiền thuê ×2). Chạm ô rồi bấm chọn.';
+      status = `🎉 Chọn 1 ô đất của bạn để tổ chức Lễ hội (tiền thuê ×2; chọn lại đúng ô đang Lễ hội thì tăng thêm, tối đa ×${FEST_MAX}). Chạm ô rồi bấm chọn.`;
       const ok = selected !== null && v.own[selected]?.owner === me && !v.own[selected].mort;
-      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => send({ type: 'festival', pos: selected }) }, ok ? `Tổ chức ở ${BOARD[selected].name}` : 'Chạm 1 ô đất của bạn'),
+      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => send({ type: 'festival', pos: selected }) }, ok ? `Tổ chức ở ${BOARD[selected].name} (×${selected === v.festival ? Math.min(FEST_MAX, (v.festLv || 2) + 1) : 2})` : 'Chạm 1 ô đất của bạn'),
         btn('Bỏ qua', { type: 'festival', pos: null }));
     } else if (v.phase === 'fly') {
       status = '✈️ Chạm 1 ô bất kỳ trên bàn cờ rồi bấm Bay.';

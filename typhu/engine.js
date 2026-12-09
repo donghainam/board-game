@@ -46,6 +46,7 @@ export const ANIM = { roll: 800, step: 250, spin: 1200 };
 export const segMs = (g) => (g.t === 'roll' ? ANIM.roll : g.t === 'spin' ? ANIM.spin : g.t === 'walk' ? g.steps * ANIM.step : 0);
 const seg = (s, g) => s._segs?.push(g);
 
+export const FEST_MAX = 5;
 export const GO = 300 * K, JAIL_FINE = 50 * K, START_CASH = 2_000 * K;
 export const BEACH_RENT = [0, 50 * K, 100 * K, 200 * K, 400 * K]; // theo số bãi biển cùng chủ, gấp đôi mỗi bãi thêm
 const ownable = (pos) => ['land', 'beach'].includes(BOARD[pos]?.t);
@@ -62,7 +63,7 @@ export function start(ids, { config, lastWinner } = {}, rng = Math.random, now =
     players: ids.map((id) => ({ id, cash: START_CASH, pos: 0, jail: 0, jailCard: false, out: false, laps: 0, fly: false })),
     own: {}, turn: Math.max(0, ids.indexOf(lastWinner)), phase: 'roll', dice: null, diceBy: null, rolls: 0, doubles: 0,
     hot: shuffle([...OWNABLE], rng).slice(0, 3), // 3 ô được tăng sẵn tiền thuê ×1.5 trong ván này
-    offer: {}, debt: null, festival: null, deck: shuffle([...EVENTS.keys()], rng), lastEvent: null,
+    offer: {}, debt: null, festival: null, festLv: 2, deck: shuffle([...EVENTS.keys()], rng), lastEvent: null,
     log: [], endsAt: minutes ? now + minutes * 60000 : null, winner: null, winReason: null,
   };
 }
@@ -89,7 +90,7 @@ export function rentOf(s, pos) {
   const b = BOARD[pos];
   let r = b.t === 'beach' ? BEACH_RENT[BEACHES.filter((p) => s.own[p]?.owner === o.owner).length] : b.price * RENT[o.level];
   if (s.hot?.includes(pos)) r *= 1.5;
-  if (s.festival === pos) r *= 2;
+  if (s.festival === pos) r *= s.festLv || 2; // Lễ hội ×2, tổ chức lại đúng ô đó thì ×3, ×4, tối đa ×5
   return Math.round(r);
 }
 
@@ -259,7 +260,8 @@ function roll(s, p, rng) {
   seg(s, { t: 'roll' });
   const sum = d[0] + d[1];
   if (p.jail) {
-    if (dbl) { p.jail = 0; s.doubles = 0; log(s, `${p.id} gieo đôi ${d[0]}-${d[1]}, rời Đảo hoang`); return moveTo(s, p, (p.pos + sum) % N, rng); }
+    if (dbl) { p.jail = 0; s.doubles = 1; log(s, `${p.id} gieo đôi ${d[0]}-${d[1]}, rời Đảo hoang`); // đổ đôi: ra đảo và được gieo tiếp (ANam chốt)
+      return moveTo(s, p, (p.pos + sum) % N, rng); }
     if (p.jail < 3) { p.jail++; log(s, `${p.id} gieo ${d[0]}-${d[1]}, ở lại Đảo hoang`); return nextTurn(s); }
     p.jail = 0;
     charge(s, p, JAIL_FINE, null);
@@ -386,7 +388,12 @@ function step(state, id, action, rng, now) {
   if (s.phase === 'festival') {
     if (type !== 'festival') return fail('Hãy chọn đất để tổ chức Lễ hội.');
     if (action.pos !== null && (!mine(action.pos) || s.own[action.pos].mort || BOARD[action.pos].t !== 'land')) return fail('Chọn 1 ô đất (không phải bãi biển) của bạn.');
-    s.festival = action.pos ?? s.festival;
+    // Tổ chức lại đúng ô đang Lễ hội: tiền thuê cộng dần ×2 → ×3 → ×4 → ×5 (ANam chốt); ô khác thì về ×2.
+    if (action.pos !== null) {
+      s.festLv = action.pos === s.festival ? Math.min(FEST_MAX, (s.festLv || 2) + 1) : 2;
+      s.festival = action.pos;
+      log(s, `${id} tổ chức Lễ hội ở ${BOARD[action.pos].name} (tiền thuê ×${s.festLv})`);
+    }
     s.phase = 'act';
     return { ok: true, state: s };
   }

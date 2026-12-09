@@ -498,6 +498,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 ### Lễ hội (góc 16)
 - Dừng ở ô này thì chọn 1 ô đất của mình (không phải bãi biển, không đang thế chấp) để tổ chức lễ hội: tiền thuê ô đó **×2**. Có thể bỏ qua.
 - Cả bàn chỉ có **1 lễ hội** tại một thời điểm. Lễ hội mới thay thế lễ hội cũ. Thế chấp ô đang có lễ hội thì lễ hội mất.
+- **Tổ chức lại đúng ô đang Lễ hội** thì tiền thuê cộng dần: ×2 → ×3 → ×4 → tối đa **×5**. Tổ chức ở ô khác thì về ×2; bỏ qua thì giữ nguyên. Cờ trên ô hiện mức hiện tại (vd 🎉×3). *(ANam chốt)*
 
 ### Cơ hội
 - Một chồng **17 thẻ**. Dừng ở ô Cơ hội thì máy hiện **vòng quay** rồi mới ra thẻ. Các loại thẻ:
@@ -513,7 +514,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 ### Đảo hoang (nhà tù, góc 8)
 - Ra Đảo hoang khi: dừng ở ô Đảo hoang, gieo đôi 3 lần liên tiếp, hoặc rút trúng thẻ.
 - Rời Đảo hoang bằng một trong các cách:
-  - gieo ra đôi (tối đa 3 lượt);
+  - gieo ra đôi (tối đa 3 lượt): ra đảo và **được gieo tiếp** như đổ đôi bình thường *(ANam chốt)*;
   - thuê thuyền **50.000$** trước khi gieo;
   - dùng thẻ cứu hộ.
 - Lần gieo thứ 3 vẫn không ra đôi thì bắt buộc trả 50.000$ rồi đi. Lượt ở Đảo hoang vẫn thu tiền thuê bình thường.

@@ -175,6 +175,7 @@ test('nhà tù: trả 500k, đổ đôi để ra, lượt 3 bắt buộc trả',
   const out = A(s, 'A', { type: 'roll' }, dice(2, 2));
   assert.equal(out.players[0].jail, 0);
   assert.equal(out.players[0].pos, 12);
+  assert.deepEqual([out.players[out.turn].id, out.phase], ['A', 'roll'], 'đổ đôi ra đảo thì được gieo tiếp');
   Object.assign(s.players[0], { jail: 3 });
   const forced = A(s, 'A', { type: 'roll' }, dice(1, 2));
   assert.equal(forced.players[0].jail, 0);
@@ -464,4 +465,20 @@ test('bán ô: nhận 100% giá trị (đất + nhà), ô về ngân hàng, ngư
   const b = A(s, 'B', { type: 'roll' }, dice(1, 2));
   assert.equal(b.offer.buy, 11);
   assert.equal(cash(b, 'B'), S);
+});
+
+test('Lễ hội tổ chức lại đúng ô đang Lễ hội: tiền thuê cộng dần ×2 → ×3 → ×4 → ×5, ô khác về ×2', () => {
+  const at = (s0, pos) => { const s = own(own(s0, 21, 'A', 1), 23, 'A', 1); s.players[0].pos = 13; s.turn = 0; s.phase = 'roll'; s.offer = {}; return A(A(s, 'A', { type: 'roll' }, dice(1, 2)), 'A', { type: 'festival', pos }); };
+  const base = rentOf(own(mk(), 21, 'A', 1), 21);
+  let s = at(mk(), 21);
+  assert.deepEqual([s.festival, s.festLv, rentOf(s, 21)], [21, 2, base * 2]);
+  s = at(s, 21);
+  assert.deepEqual([s.festLv, rentOf(s, 21)], [3, base * 3]);
+  s = at(at(at(s, 21), 21), 21);
+  assert.equal(s.festLv, 5, 'tối đa ×5');
+  s = at(s, 23);
+  assert.deepEqual([s.festival, s.festLv], [23, 2], 'sang ô khác thì về ×2');
+  assert.equal(rentOf(s, 21), base);
+  const skip = A(A({ ...mk(), festival: 23, festLv: 3, own: { 21: { owner: 'A', level: 1, mort: false } }, players: mk().players.map((p, k) => (k ? p : { ...p, pos: 13 })) }, 'A', { type: 'roll' }, dice(1, 2)), 'A', { type: 'festival', pos: null });
+  assert.deepEqual([skip.festival, skip.festLv], [23, 3], 'bỏ qua thì giữ nguyên');
 });
