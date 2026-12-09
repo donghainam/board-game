@@ -1,8 +1,8 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX } from './engine.js?v=9'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS } from './engine.js?v=10'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
-import { DEFS, SCENES, DRUM, SEA, SLAB } from './scenes.js?v=7';
+import { DEFS, SCENES, DRUM, THEMES, slab as slabSvg } from './scenes.js?v=8';
 
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
 // còn bản cũ mà main.js đã bản mới (hoặc ngược lại) thì nhà / quân cờ bị đặt sai chỗ. Chung một file thì luôn khớp nhau.
@@ -23,6 +23,10 @@ const CSS = `
   .field svg { display:block; width:92%; height:92%; margin:4%; }
   .field { grid-row:2/9; grid-column:2/9; border-radius:.6cqw; background:radial-gradient(circle at 50% 45%, #c8372a, #9a1f17 60%, #6e130e);
            box-shadow:inset 0 0 0 .3cqw #e0ad4a, inset 0 0 0 .55cqw #7a1611, inset 0 0 0 .7cqw #f0cf7a, inset 0 0 2.5cqw rgb(0 0 0 / .4); }
+  /* Màu giữa bàn theo bộ nền (mặc định ở trên = Biển đảo: sơn mài đỏ son). */
+  .th-pho .field { background:radial-gradient(circle at 50% 45%, #3a2f28, #1c1612 60%, #0b0806); }
+  .th-ruong .field { background:radial-gradient(circle at 50% 45%, #7cb35a, #4d8a34 60%, #2f6224); }
+  .th-tet .field { background:radial-gradient(circle, rgb(255 214 102 / .5) 0 .12cqw, transparent .16cqw) 0 0 / 2.2cqw 2.2cqw, radial-gradient(circle, rgb(255 214 102 / .35) 0 .1cqw, transparent .14cqw) 1.1cqw 1.3cqw / 2.6cqw 2.6cqw, radial-gradient(circle at 50% 45%, #d01f2a, #a3121b 60%, #700a10); }
   .sq { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1cqw; min-width:0; min-height:0; overflow:hidden;
         padding:.2cqw; border:0; border-radius:.4cqw; background:var(--tile); color:var(--tile-ink); font:600 clamp(5px,1.15cqw,11px)/1.05 system-ui, sans-serif; text-align:center; cursor:pointer; }
   /* Tranh nền (scenes.js) che nền ô, nên viền chủ / tăng giá / sọc thế chấp vẽ trên lớp ::after phủ lên trên tranh. */
@@ -435,8 +439,9 @@ function renderTable(v, api) {
     }
   });
   const field = el('div', { class: 'field' });
-  const sea = el('div', { class: 'sea' }); sea.innerHTML = SEA;
-  const slab = el('div', { class: 'slab' }); slab.innerHTML = SLAB; // cảnh trời biển sau bàn cờ (chuỗi cố định)
+  const theme = THEMES[v.theme] ? v.theme : 'bien'; // ván lưu từ trước khi có bộ nền: dùng Biển đảo
+  const sea = el('div', { class: 'sea' }); sea.innerHTML = THEMES[theme].scene; // cảnh quanh bàn (chuỗi cố định)
+  const slab = el('div', { class: 'slab' }); slab.innerHTML = slabSvg(THEMES[theme].ground);
   field.innerHTML = DRUM; // mặt trống đồng Đông Sơn (chuỗi cố định)
   const board = el('div', { class: 'board3d' }, tiles, field);
   // Vẽ từ xa tới gần (r + c tăng dần) để nhà phía trước che nhà phía sau.
@@ -470,7 +475,7 @@ function renderTable(v, api) {
   // Bàn được vẽ lại liên tục (mỗi bước quân đi), phần tử mới thì hiệu ứng lặp chạy lại từ đầu → pháo hoa / viền độc quyền /
   // quân nhún bị "reset". Delay âm theo đồng hồ chung: phần tử vẽ lại tiếp đúng nhịp cũ. --ph24: chu kỳ 2,4s, --ph10: 1s.
   const nowMs = Date.now();
-  const stage = el('div', { class: 'stage', style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, sea, slab, board, standLayer, labels, cards, logBox, center);
+  const stage = el('div', { class: `stage th-${theme}`, style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, sea, slab, board, standLayer, labels, cards, logBox, center);
 
   // ----- Hành động -----
   const actions = el('div', { class: 'actions' });
@@ -573,17 +578,20 @@ function renderTable(v, api) {
 }
 
 function setupPanel(config, set) {
-  const m = config?.minutes ?? 45;
+  const m = config?.minutes ?? 45, th = config?.theme ?? 'random';
   return el('div', { class: 'card-tile stack' }, el('h3', {}, 'Giới hạn thời gian (chủ bàn)'),
-    el('select', { class: 'input', onchange: (e) => set({ minutes: Number(e.target.value) }) },
-      [[30, '30 phút'], [45, '45 phút'], [60, '60 phút'], [0, 'Không giới hạn']].map(([v, t]) => el('option', { value: v, selected: m === v }, t))));
+    el('select', { class: 'input', onchange: (e) => set({ ...config, minutes: Number(e.target.value) }) },
+      [[30, '30 phút'], [45, '45 phút'], [60, '60 phút'], [0, 'Không giới hạn']].map(([v, t]) => el('option', { value: v, selected: m === v }, t))),
+    el('h3', {}, 'Nền bàn cờ'),
+    el('select', { class: 'input', onchange: (e) => set({ ...config, theme: e.target.value }) },
+      [['random', '🎲 Ngẫu nhiên mỗi ván'], ...THEME_IDS.map((id) => [id, THEMES[id].name])].map(([v, t]) => el('option', { value: v, selected: th === v }, t))));
 }
 
 const REASON = { 'doc-quyen': 'độc quyền', 'pha-san': 'các người chơi khác đã phá sản', 'het-gio': 'hết giờ – tổng tài sản cao nhất' };
 
 runTable({
   gameCode: 'P', minPlayers: 2, maxPlayers: 6,
-  setup: { initial: { minutes: 45 }, render: setupPanel },
+  setup: { initial: { minutes: 45, theme: 'random' }, render: setupPanel },
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s), nextTimer, onTimer },
   renderTable,
   bot: botAction,

@@ -226,7 +226,7 @@ const puff = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><elli
 const gull = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-2 0 Q-1 -1.3 0 0 Q1 -1.3 2 0"/>`;
 const wave = (x, y, w) => `<path d="M${x} ${y} q${w / 4} -${w / 6} ${w / 2} 0 t${w / 2} 0"/>`;
 const H = 13; // chân trời
-export const SEA = `<svg viewBox="0 0 140 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>`
+const SEA = `<svg viewBox="0 0 140 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>`
   + `<linearGradient id="tp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ee"/><stop offset="1" stop-color="#e2f5ff"/></linearGradient>`
   + `<linearGradient id="tp-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcea"/><stop offset=".25" stop-color="#4cb9d2"/><stop offset="1" stop-color="#1b7c9e"/></linearGradient>`
   + `<radialGradient id="tp-sun"><stop offset="0" stop-color="#fff8d0"/><stop offset="1" stop-color="#fff8d0" stop-opacity="0"/></radialGradient></defs>`
@@ -259,17 +259,125 @@ export const SEA = `<svg viewBox="0 0 140 100" preserveAspectRatio="xMidYMid sli
   + `<line x1="1" y1="-2.6" x2="5.5" y2="2.5" stroke="#5e3b18" stroke-width=".4"/></g>`
   + `</svg>`;
 
-// ---------- Khối bàn cờ: thành gỗ 2 mặt, bãi cát, bọt sóng, bóng đổ xuống nước ----------
+// ---------- Phố cổ đêm đèn lồng: sông đêm, dãy nhà cổ ở mép trên, hoa đăng trôi, thuyền gỗ ----------
+const lantern = (x, y, s, c = '#e8402a') => `<g transform="translate(${x} ${y}) scale(${s})"><line y1="-2.2" y2="-1.4" stroke="#3a2a1a" stroke-width=".2"/>`
+  + `<circle r="2.6" fill="url(#tp-glow)"/><ellipse rx="1.1" ry="1.4" fill="${c}"/><ellipse rx=".45" ry="1.4" fill="#ffd27a" opacity=".35"/>`
+  + `<rect x="-.6" y="-1.55" width="1.2" height=".3" fill="#3a2a1a"/><rect x="-.6" y="1.25" width="1.2" height=".3" fill="#3a2a1a"/><line y1="1.55" y2="2.4" stroke="#ffd43b" stroke-width=".2"/></g>`;
+const hoaDang = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="3.4" fill="url(#tp-glow)"/><ellipse cy=".3" rx="1.7" ry=".7" fill="#c2185b"/>`
+  + `<path d="M-1.5 .1 Q-1.1 -1.4 -.4 -.2 Q0 -1.9 .4 -.2 Q1.1 -1.4 1.5 .1Z" fill="#f48fb1"/><circle cy="-.5" r=".3" fill="#fff3b0"/>`
+  + `<path d="M-1 1.4 h2" stroke="#ffd27a" stroke-width=".25" opacity=".5"/></g>`;
+const PH = 14;
+const pho = `<svg viewBox="0 0 140 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>`
+  + `<linearGradient id="tp-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1633"/><stop offset="1" stop-color="#2a3a66"/></linearGradient>`
+  + `<linearGradient id="tp-river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4e6e"/><stop offset="1" stop-color="#061a30"/></linearGradient>`
+  + `<radialGradient id="tp-glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>`
+  + `<rect width="140" height="${PH}" fill="url(#tp-night)"/><rect y="${PH}" width="140" height="${100 - PH}" fill="url(#tp-river)"/>`
+  // sao + trăng khuyết
+  + `<g fill="#fff">${[[22, 3], [33, 6], [48, 2], [58, 7], [70, 3], [84, 6], [91, 2], [114, 4], [126, 7], [8, 6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".3"/>`).join('')}</g>`
+  + `<circle cx="104" cy="5.5" r="2.8" fill="#fff4c9"/><circle cx="105.3" cy="4.7" r="2.5" fill="#0f1d3d"/>`
+  // dãy nhà cổ tường vàng mái ngói, cửa sổ sáng đèn, đèn lồng dưới hiên
+  + Array.from({ length: 20 }, (_, k) => { const x = k * 7, h = 4 + (k % 3); return `<rect x="${x}" y="${PH - h}" width="6.8" height="${h}" fill="${k % 2 ? '#b8903a' : '#a67f30'}"/>`
+    + `<path d="M${x - .4} ${PH - h} L${x + 3.4} ${PH - h - 2} L${x + 7.2} ${PH - h}Z" fill="#4a1f16"/><rect x="${x + 1.2}" y="${PH - h + 1}" width="1.6" height="1.4" fill="#ffd27a"/>`
+    + `<rect x="${x + 4}" y="${PH - 2.6}" width="1.6" height="2.6" fill="#3a1d10"/>`; }).join('')
+  + [10, 24, 38, 52, 66, 80, 94, 108, 122, 136].map((x, k) => lantern(x, PH + .6, .55, k % 3 === 1 ? '#f2b705' : '#e8402a')).join('')
+  // ánh đèn in xuống sông
+  + `<g stroke="#ffd27a" stroke-linecap="round" opacity=".35">${[6, 20, 34, 48, 90, 104, 118, 132].map((x, k) => `<line x1="${x}" y1="${PH + 3 + (k % 2)}" x2="${x + 3}" y2="${PH + 3 + (k % 2)}" stroke-width=".5"/><line x1="${x + 1}" y1="${PH + 5}" x2="${x + 2.4}" y2="${PH + 5}" stroke-width=".4"/>`).join('')}</g>`
+  + `<g fill="none" stroke="#7fb3d5" stroke-width=".35" stroke-linecap="round" opacity=".4">${[[4, 30, 5], [16, 44, 5], [6, 58, 6], [126, 30, 5], [130, 50, 5], [118, 62, 5], [30, 96, 6], [100, 96, 6]].map((w) => wave(...w)).join('')}</g>`
+  // hoa đăng trôi
+  + [[8, 26, 1], [20, 36, .8], [12, 50, .9], [24, 62, .7], [130, 24, .9], [120, 40, 1], [134, 56, .8], [122, 70, .7], [40, 92, .8], [96, 94, .9], [60, 97, .7], [78, 98, .6]].map((p) => hoaDang(...p)).join('')
+  // thuyền gỗ có mui, đèn lồng ở mũi (góc dưới trái)
+  + `<g transform="translate(15 84)"><ellipse cx="0" cy="2.6" rx="10" ry="1.4" fill="#000" opacity=".3"/><path d="M-9 0 Q0 4 9 0 Q0 1.4 -9 0Z" fill="#5b3a1f"/>`
+  + `<path d="M-9 0 Q0 1.4 9 0" fill="none" stroke="#2e1d0f" stroke-width=".4"/><path d="M-4 .5 Q0 -5 4 .5Z" fill="#3b2a1a"/><path d="M-3 .4 Q0 -3.6 3 .4" fill="none" stroke="#6b4a2a" stroke-width=".3"/>`
+  + `${lantern(7.5, -1.8, .6)}<line x1="7.5" y1="-3.2" x2="7.5" y2=".2" stroke="#2e1d0f" stroke-width=".3"/></g>`
+  // khóm sen (góc dưới phải)
+  + `<g transform="translate(124 88)">${[[-4, 0, 2.6], [2, -1.6, 2.2], [3.6, 2, 1.8], [-1, 3, 1.6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#2f6b3a"/><path d="M${x} ${y} L${x + r} ${y - .4} L${x + r} ${y + .4}Z" fill="#1d4e6e"/>`).join('')}`
+  + `<g transform="translate(-.5 -.2)"><path d="M-1.4 0 Q-1 -2 0 -.6 Q1 -2 1.4 0 Q0 1 -1.4 0Z" fill="#f48fb1"/><path d="M-.6 -.3 Q0 -2.2 .6 -.3Z" fill="#fce4ec"/></g></g>`
+  + `</svg>`;
+
+// ---------- Ruộng bậc thang Tây Bắc: núi mây ở mép trên, các bậc ruộng lúa xanh vàng, nhà sàn, trâu, cò ----------
+const RH = 12;
+const TER = ['#b9d35a', '#d9c24a', '#9fc650', '#e2b743', '#a8cf63', '#c8cf52'];
+const terraces = Array.from({ length: 23 }, (_, k) => { const y0 = RH + 1 + k * 4, a = 1.6 + (k % 3) * .6, ph = k * 37; let d = '';
+  for (let x = 0; x <= 140; x += 5) d += `${x ? ' L' : 'M'}${x} ${(y0 + a * Math.sin((x + ph) / 13)).toFixed(2)}`;
+  return `<path d="${d} L140 100 L0 100Z" fill="${TER[k % TER.length]}"/><path d="${d}" fill="none" stroke="#f6f1c8" stroke-width=".35" opacity=".7"/>`
+    + `<path d="${d}" transform="translate(0 .45)" fill="none" stroke="#6b7f2a" stroke-width=".3" opacity=".6"/>`; }).join('');
+const ruong = `<svg viewBox="0 0 140 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>`
+  + `<linearGradient id="tp-hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d8f0"/><stop offset="1" stop-color="#eef8ff"/></linearGradient></defs>`
+  + `<rect width="140" height="100" fill="url(#tp-hsky)"/>`
+  + `<path d="M0 ${RH} L0 7 Q8 2 16 6 Q24 1 33 5 Q42 0 52 6 Q62 3 72 6 Q84 1 96 5 Q106 2 116 6 Q128 1 140 5 V${RH}Z" fill="#9fb8c4"/>`
+  + `<path d="M0 ${RH + 1} L0 9 Q10 5 20 9 Q30 6 40 9 Q52 5 64 9 Q78 6 90 9 Q102 5 114 9 Q126 6 140 9 V${RH + 1}Z" fill="#6f9a7f"/>`
+  + `<g fill="#fff" opacity=".7"><ellipse cx="24" cy="8" rx="9" ry="1.2"/><ellipse cx="86" cy="7" rx="11" ry="1.1"/><ellipse cx="124" cy="9" rx="8" ry="1"/></g>`
+  + terraces
+  // cò trắng bay
+  + `<g fill="none" stroke="#fff" stroke-width=".5" stroke-linecap="round">${gull(12, 26, 1)}${gull(16, 29, .8)}${gull(126, 36, .9)}</g>`
+  // nón lá nhìn từ trên xuống (người đang cấy)
+  + [[20, 44], [24, 47], [118, 52]].map(([x, y]) => `<g transform="translate(${x} ${y})"><circle r="1.6" fill="#e8c77a" stroke="#a8843a" stroke-width=".2"/><circle r=".9" fill="none" stroke="#c9a55a" stroke-width=".15"/><circle r=".25" fill="#a8843a"/></g>`).join('')
+  // nhà sàn (góc dưới trái)
+  + `<g transform="translate(15 82)"><ellipse cx="0" cy="4.6" rx="9" ry="1.2" fill="#3e5a1a" opacity=".35"/>`
+  + `<g stroke="#5a3a1f" stroke-width=".6">${[-6, -2, 2, 6].map((x) => `<line x1="${x}" y1="0" x2="${x}" y2="4.4"/>`).join('')}</g>`
+  + `<rect x="-7" y="-4" width="14" height="4.4" fill="#a0703c"/><g stroke="#7a5228" stroke-width=".25">${[-5, -3, -1, 1, 3, 5].map((x) => `<line x1="${x}" y1="-4" x2="${x}" y2=".4"/>`).join('')}</g>`
+  + `<rect x="-1.2" y="-3" width="2.4" height="3.4" fill="#4a2e14"/><path d="M-10 -3.6 L-5 -10 H5 L10 -3.6Z" fill="#8a6a3a"/><path d="M-10 -3.6 L-5 -10 H5 L10 -3.6" fill="none" stroke="#5a4020" stroke-width=".4"/>`
+  + `<g stroke="#6e5530" stroke-width=".2" opacity=".7">${[-7, -4, -1, 2, 5, 8].map((x) => `<line x1="${x}" y1="-3.8" x2="${x * .6}" y2="-9.8"/>`).join('')}</g></g>`
+  // trâu (góc dưới phải)
+  + `<g transform="translate(124 88)"><ellipse cx="0" cy="3" rx="6" ry="1" fill="#3e5a1a" opacity=".35"/>`
+  + `<g stroke="#3a3a3a" stroke-width=".9" stroke-linecap="round"><line x1="-3" y1="0" x2="-3.2" y2="2.8"/><line x1="-1.6" y1="0" x2="-1.4" y2="2.8"/><line x1="2.2" y1="0" x2="2" y2="2.8"/><line x1="3.4" y1="0" x2="3.6" y2="2.8"/></g>`
+  + `<ellipse cx="0" cy="-.4" rx="4.8" ry="2.3" fill="#4d4d4d"/><ellipse cx="5.4" cy="-1.2" rx="1.6" ry="1.2" fill="#555"/>`
+  + `<path d="M4.6 -2.1 Q3 -4.4 5 -4.2 M6.2 -2.1 Q7.8 -4.4 5.8 -4.2" fill="none" stroke="#e8e0cc" stroke-width=".45" stroke-linecap="round"/>`
+  + `<path d="M-4.8 -.6 Q-6.4 .4 -6 1.8" fill="none" stroke="#4d4d4d" stroke-width=".35"/></g>`
+  + `</svg>`;
+
+// ---------- Tết hoa đào: sân gạch, hiên nhà treo đèn lồng, cành đào, chậu mai, dây pháo, bánh chưng ----------
+const TH = 9;
+const blossom = (x, y, r, c, m) => `<g transform="translate(${x} ${y})">${ring(5, (a) => { const t = (a - 90) * Math.PI / 180; return `<circle cx="${(r * .55 * Math.cos(t)).toFixed(2)}" cy="${(r * .55 * Math.sin(t)).toFixed(2)}" r="${(r * .5).toFixed(2)}" fill="${c}"/>`; })}<circle r="${(r * .28).toFixed(2)}" fill="${m}"/></g>`;
+const tet = `<svg viewBox="0 0 140 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>`
+  + `<pattern id="tp-brick" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#d9a27a"/><rect x=".35" y=".35" width="6.3" height="6.3" fill="#c0643f"/><rect x=".35" y=".35" width="6.3" height="1" fill="#cc7350"/></pattern></defs>`
+  + `<rect width="140" height="100" fill="url(#tp-brick)"/>`
+  // hiên nhà: mái ngói, xà gỗ, câu đối đỏ
+  + `<rect width="140" height="${TH}" fill="#5a2418"/><g fill="#7a3324">${Array.from({ length: 35 }, (_, k) => `<path d="M${k * 4} 0 h3.4 v${TH - 2.5} q-1.7 1.2 -3.4 0Z"/>`).join('')}</g>`
+  + `<rect y="${TH - 1.4}" width="140" height="1.6" fill="#3a170f"/>`
+  + [30, 50, 90, 110].map((x) => `<rect x="${x - 1.2}" y="${TH + .2}" width="2.4" height="7" fill="#c62828"/><g fill="#f2c94c">${[1.6, 3.4, 5.2].map((y) => `<circle cx="${x}" cy="${TH + y}" r=".45"/>`).join('')}</g>`).join('')
+  + [16, 40, 70, 100, 124].map((x, k) => `<line x1="${x}" y1="${TH}" x2="${x}" y2="${TH + 2}" stroke="#3a170f" stroke-width=".25"/><ellipse cx="${x}" cy="${TH + 3.4}" rx="${k % 2 ? 1.4 : 1.8}" ry="1.6" fill="#e53935"/><rect x="${x - .7}" y="${TH + 1.6}" width="1.4" height=".4" fill="#f2c94c"/><line x1="${x}" y1="${TH + 5}" x2="${x}" y2="${TH + 6.4}" stroke="#f2c94c" stroke-width=".3"/>`).join('')
+  // cành đào (sườn trái)
+  + `<g fill="none" stroke="#4e3020" stroke-linecap="round"><path d="M-2 22 Q10 26 16 36 T26 52" stroke-width="1.3"/><path d="M8 26 Q14 22 20 24" stroke-width=".7"/><path d="M14 33 Q6 38 4 46" stroke-width=".7"/><path d="M20 44 Q27 40 30 42" stroke-width=".6"/></g>`
+  + [[4, 23, 1.6], [10, 25.6, 1.4], [16, 23.6, 1.3], [20, 24.4, 1.2], [15, 31, 1.5], [9, 37, 1.3], [5, 44, 1.4], [19, 40, 1.4], [24, 46, 1.3], [28, 41.6, 1.1], [26, 52, 1.4], [22, 50, 1]].map(([x, y, r]) => blossom(x, y, r, '#f7a1c4', '#c2185b')).join('')
+  // chậu mai vàng (sườn phải)
+  + `<g transform="translate(126 44)"><ellipse cx="0" cy="5" rx="5" ry="1.4" fill="#000" opacity=".2"/><path d="M-4 1 h8 l-1 4.4 h-6Z" fill="#2f5fa8"/><path d="M-4 1 h8" stroke="#dfe8f5" stroke-width=".6"/><path d="M-2.4 3 q1.2 -1 2.4 0 t2.4 0" fill="none" stroke="#dfe8f5" stroke-width=".3"/>`
+  + `<g fill="none" stroke="#4e3020" stroke-width=".6" stroke-linecap="round"><path d="M0 1 Q-1 -4 -5 -8"/><path d="M0 1 Q1 -5 4 -10"/><path d="M0 0 Q3 -2 7 -4"/><path d="M-1 -3 Q-5 -3 -8 -1"/></g>`
+  + [[-5, -8], [-3, -6], [4, -10], [2, -7], [7, -4], [5, -3], [-8, -1], [-6, -2.4], [0, -4], [3, -12], [-7, -9]].map(([x, y]) => blossom(x, y, 1.1, '#ffd43b', '#e8590c')).join('') + `</g>`
+  // cánh hoa rơi trên sân
+  + `<g opacity=".85">${[[6, 60, '#f7a1c4'], [14, 66, '#f7a1c4'], [30, 58, '#f7a1c4'], [118, 62, '#ffd43b'], [132, 66, '#ffd43b'], [110, 70, '#ffd43b'], [40, 94, '#f7a1c4'], [98, 96, '#ffd43b'], [70, 98, '#f7a1c4']].map(([x, y, c]) => `<ellipse cx="${x}" cy="${y}" rx=".7" ry=".4" fill="${c}" transform="rotate(${x * 7} ${x} ${y})"/>`).join('')}</g>`
+  // phong lì xì
+  + `<g transform="translate(118 74) rotate(-14)"><rect x="-1.6" y="-2.2" width="3.2" height="4.4" rx=".3" fill="#d62828"/><circle r=".8" fill="#f2c94c"/></g>`
+  // dây pháo đỏ (góc dưới trái)
+  + `<g transform="translate(8 74) rotate(28)"><line x1="0" y1="-2" x2="0" y2="20" stroke="#6b4a16" stroke-width=".3"/>`
+  + Array.from({ length: 10 }, (_, k) => `<rect x="${k % 2 ? .2 : -2.4}" y="${k * 2}" width="2.2" height=".9" rx=".3" fill="#e53935" stroke="#9e1a1a" stroke-width=".15"/>`).join('')
+  + `<path d="M0 -2 Q-1 -4 1 -5" fill="none" stroke="#f2c94c" stroke-width=".4"/></g>`
+  // bánh chưng (góc dưới phải)
+  + `<g transform="translate(126 88) rotate(12)"><rect x="-4.4" y="-3.4" width="8.8" height="8.8" fill="#000" opacity=".2"/><rect x="-4.6" y="-4.6" width="9.2" height="9.2" rx=".4" fill="#3f7d3a"/>`
+  + `<rect x="-3.6" y="-3.6" width="7.2" height="7.2" fill="#5a9e4b"/><g stroke="#f5e6b8" stroke-width=".45"><line x1="-1.6" y1="-4.6" x2="-1.6" y2="4.6"/><line x1="1.6" y1="-4.6" x2="1.6" y2="4.6"/><line x1="-4.6" y1="-1.6" x2="4.6" y2="-1.6"/><line x1="-4.6" y1="1.6" x2="4.6" y2="1.6"/></g></g>`
+  + `</svg>`;
+
+// Bộ nền chủ phòng chọn ở sảnh chờ: cảnh quanh bàn + nền chân bàn (cát / bến gỗ / bờ ruộng / chiếu hoa). Màu giữa bàn đặt trong CSS main.js (.th-<id> .field).
+export const THEMES = {
+  bien: { name: 'Biển đảo', scene: SEA, ground: { fill: '#f2dca6', stroke: '#fff', ring: '#fff' } },
+  pho: { name: 'Phố cổ đêm đèn lồng', scene: pho, ground: { fill: '#6d4c2e', stroke: '#3a2614', ring: '#ffd27a', planks: '#4e3520' } },
+  ruong: { name: 'Ruộng bậc thang', scene: ruong, ground: { fill: '#a98252', stroke: '#6f9e3a', ring: '#e8f5c8' } },
+  tet: { name: 'Tết hoa đào', scene: tet, ground: { fill: '#ecd29a', stroke: '#c62828', ring: '#2f9e44' } },
+};
+
+// ---------- Khối bàn cờ: thành gỗ 2 mặt, nền chân bàn theo bộ nền, bóng đổ ----------
 // Đơn vị cqw, gốc = tâm bàn. Bàn 66cqw xoay 45° rồi nghiêng 55° thành hình thoi nửa rộng D = 33·√2, nửa cao Hh = D·cos55° (khớp screenOf ở main.js).
 const D = 33 * Math.SQRT2, Hh = D * Math.cos((55 * Math.PI) / 180), T = 2.4;
 const dia = (cy, dx, dy) => `M${-dx} ${cy} L0 ${cy + dy} L${dx} ${cy} L0 ${cy - dy}Z`;
-export const SLAB = `<svg viewBox="-50 -35 100 70" aria-hidden="true"><defs>`
+export const slab = ({ fill, stroke, ring: rc, planks }) => `<svg viewBox="-50 -35 100 70" aria-hidden="true"><defs>`
   + `<filter id="tp-blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.2"/></filter>`
   + `<linearGradient id="tp-wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99f5f"/><stop offset="1" stop-color="#9c733c"/></linearGradient>`
   + `<linearGradient id="tp-wr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6232"/><stop offset="1" stop-color="#634320"/></linearGradient></defs>`
-  + `<path d="${dia(T + 2.6, D + 5, Hh + 3.6)}" fill="none" stroke="#fff" stroke-width=".4" stroke-dasharray="2 1.4" opacity=".55"/>`
-  + `<path d="${dia(T + 1.6, D + 3.4, Hh + 2.4)}" fill="#f2dca6" stroke="#fff" stroke-width=".7"/>`
-  + `<path d="${dia(T + 2.2, D + 1.2, Hh + .9)}" fill="#5a4320" opacity=".45" filter="url(#tp-blur)"/>`
+  + `<path d="${dia(T + 2.6, D + 5, Hh + 3.6)}" fill="none" stroke="${rc}" stroke-width=".4" stroke-dasharray="2 1.4" opacity=".55"/>`
+  + `<path d="${dia(T + 1.6, D + 3.4, Hh + 2.4)}" fill="${fill}" stroke="${stroke}" stroke-width=".7"/>`
+  // bến gỗ: đường ván ngang
+  + (planks ? `<g stroke="${planks}" stroke-width=".25">${[-.6, -.3, .3, .6].map((f) => { const w = ((D + 3.4) * (1 - Math.abs(f))).toFixed(1), y = (T + 1.6 + f * (Hh + 2.4)).toFixed(1); return `<line x1="-${w}" y1="${y}" x2="${w}" y2="${y}"/>`; }).join('')}</g>` : '')
+  + `<path d="${dia(T + 2.2, D + 1.2, Hh + .9)}" fill="#3a2a12" opacity=".45" filter="url(#tp-blur)"/>`
   + `<path d="M${-D} 0 L0 ${Hh} L0 ${Hh + T} L${-D} ${T}Z" fill="url(#tp-wl)"/>`
   + `<path d="M0 ${Hh} L${D} 0 L${D} ${T} L0 ${Hh + T}Z" fill="url(#tp-wr)"/>`
   + `<path d="M${-D} ${T / 2} L0 ${Hh + T / 2} L${D} ${T / 2}" fill="none" stroke="#3e2a12" stroke-width=".15" opacity=".5"/>`

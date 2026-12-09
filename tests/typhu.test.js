@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ANIM, BOARD, EVENTS, GO, JAIL_FINE, PASS_MS, START_CASH as S, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, assets } from '../typhu/engine.js';
+import { ANIM, BOARD, EVENTS, GO, JAIL_FINE, PASS_MS, START_CASH as S, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, assets, THEME_IDS } from '../typhu/engine.js';
 
 const T = 1_000_000;
 // rng cho ra lần lượt các mặt xúc xắc trong mảng (mỗi phần tử là 1 mặt 1..6).
@@ -481,4 +481,13 @@ test('Lễ hội tổ chức lại đúng ô đang Lễ hội: tiền thuê cộ
   assert.equal(rentOf(s, 21), base);
   const skip = A(A({ ...mk(), festival: 23, festLv: 3, own: { 21: { owner: 'A', level: 1, mort: false } }, players: mk().players.map((p, k) => (k ? p : { ...p, pos: 13 })) }, 'A', { type: 'roll' }, dice(1, 2)), 'A', { type: 'festival', pos: null });
   assert.deepEqual([skip.festival, skip.festLv], [23, 3], 'bỏ qua thì giữ nguyên');
+});
+
+test('bộ nền: chủ phòng chọn thì giữ đúng; để ngẫu nhiên / giá trị lạ thì bốc một nền hợp lệ; người chơi đều thấy', async () => {
+  const { THEMES } = await import('../typhu/scenes.js');
+  assert.deepEqual(Object.keys(THEMES).sort(), [...THEME_IDS].sort(), 'mỗi id ở engine có tranh ở scenes.js');
+  assert.equal(start(['A', 'B'], { config: { theme: 'tet' } }, () => 0, T).theme, 'tet');
+  assert.equal(start(['A', 'B'], { config: { theme: 'random' } }, () => 0.99, T).theme, THEME_IDS.at(-1));
+  assert.ok(THEME_IDS.includes(start(['A', 'B'], { config: { theme: '<x>' } }, Math.random, T).theme));
+  assert.equal(viewFor(start(['A', 'B'], { config: { theme: 'pho' } }, () => 0, T), 'B').theme, 'pho');
 });

@@ -57,6 +57,9 @@ const SIDES = [0, 1, 2, 3].map((k) => BOARD.map((b, i) => i).filter((i) => i > 8
 // Cấp cao nhất được xây: vòng đầu (chưa qua Xuất phát) tối đa 3 nhà, sau đó 4 nhà. Khách sạn có luật riêng.
 const houseCap = (p) => (p.laps ? 4 : 3);
 
+// Bộ nền (tranh vẽ ở scenes.js THEMES). Chủ phòng chọn ở sảnh chờ; để 'random' thì mỗi ván bốc một nền.
+export const THEME_IDS = ['bien', 'pho', 'ruong', 'tet'];
+
 export function start(ids, { config, lastWinner } = {}, rng = Math.random, now = Date.now()) {
   const minutes = [30, 45, 60].includes(config?.minutes) ? config.minutes : 0;
   return {
@@ -65,6 +68,7 @@ export function start(ids, { config, lastWinner } = {}, rng = Math.random, now =
     hot: shuffle([...OWNABLE], rng).slice(0, 3), // 3 ô được tăng sẵn tiền thuê ×1.5 trong ván này
     offer: {}, debt: null, festival: null, festLv: 2, deck: shuffle([...EVENTS.keys()], rng), lastEvent: null,
     log: [], endsAt: minutes ? now + minutes * 60000 : null, winner: null, winReason: null,
+    theme: THEME_IDS.includes(config?.theme) ? config.theme : THEME_IDS[Math.floor(rng() * THEME_IDS.length)],
   };
 }
 
