@@ -62,7 +62,8 @@ export async function runTable({
     clearTimeout(botTimer);
     if (!bot || !state || state.winner) return;
     const bots = session.seats.filter((s) => s.bot).map((s) => s.id);
-    const due = bots.find((b) => { const v = engine.viewFor(state, b); return v && (v.turn === b || v.waitingOn?.includes(b)); });
+    // passAt: engine đang hẹn giờ tự qua lượt (Cờ Tỷ Phú chờ 2 giây) → bot đứng chờ như người, không tự bấm kết thúc.
+    const due = bots.find((b) => { const v = engine.viewFor(state, b); return v && !v.passAt && (v.turn === b || v.waitingOn?.includes(b)); });
     if (!due) return;
     botTimer = setTimeout(() => {
       if (!state || state.winner) return;

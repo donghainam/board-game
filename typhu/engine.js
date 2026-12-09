@@ -139,7 +139,7 @@ function goJail(s, p) {
 }
 
 function nextTurn(s) {
-  s.offer = {}; s.doubles = 0;
+  s.offer = {}; s.doubles = 0; s.passAt = null;
   if (s.winner) return;
   const n = s.players.length;
   for (let k = 1; k <= n; k++) {
@@ -247,7 +247,8 @@ function roll(s, p, rng) {
   moveTo(s, p, (p.pos + sum) % N, rng);
 }
 
-// Không còn gì để chọn (mua / mua lại / xây được) thì tự qua lượt và báo cho người vừa đi; đổ đôi thì gieo tiếp luôn.
+// Không còn gì để chọn (mua / mua lại / xây được) thì hẹn 2 giây sau tự qua lượt (onTimer), để mọi người kịp nhìn;
+// chỉ báo cho người vừa đi khi có chuyện đáng báo. Đổ đôi thì gieo tiếp luôn.
 function hasChoice(s, p) {
   const { buy, rebuy, build } = s.offer;
   const o = s.own[build];
@@ -255,18 +256,21 @@ function hasChoice(s, p) {
     || (build !== undefined && !o.mort && o.level < s.offer.max && p.cash >= buildCost(build, o.level + 1));
 }
 const DONE = { buy: 'Đã mua', rebuy: 'Đã mua lại', build: 'Đã xây nhà ở' };
+export const PASS_MS = 2000;
 
 export function apply(state, id, action, rng = Math.random, now = Date.now()) {
   const r = step(state, id, action, rng, now);
   const s = r.state;
-  if (!r.ok || s.phase !== 'act' || cur(s).id !== id || hasChoice(s, cur(s))) return r;
+  if (!r.ok || s.phase !== 'act' || s.passAt || cur(s).id !== id || hasChoice(s, cur(s))) return r;
   const p = cur(s), here = BOARD[p.pos];
-  let why = DONE[action.type] ? `${DONE[action.type]} ${here.name}. ` : '';
-  if (!why && ownable(p.pos) && !s.own[p.pos] && p.cash < here.price) why = `Không đủ tiền mua ${here.name}. `;
-  if (!why && s.offer.rebuy !== undefined) why = `Không đủ tiền mua lại ${here.name}. `;
+  let why = DONE[action.type] ? `${DONE[action.type]} ${here.name}.` : '';
+  if (!why && ownable(p.pos) && !s.own[p.pos] && p.cash < here.price) why = `Không đủ tiền mua ${here.name}.`;
+  if (!why && s.offer.rebuy !== undefined) why = `Không đủ tiền mua lại ${here.name}.`;
   const again = s.doubles && !p.jail;
-  s.notice = { to: id, text: why + (again ? 'Đổ đôi! Gieo tiếp 🎲' : 'Qua lượt.'), n: (s.notice?.n || 0) + 1 };
-  if (again) { s.phase = 'roll'; s.offer = {}; } else nextTurn(s);
+  const text = again ? `${why} Đổ đôi! Gieo tiếp 🎲`.trim() : why;
+  if (text) s.notice = { to: id, text, n: (s.notice?.n || 0) + 1 };
+  s.offer = {};
+  if (again) s.phase = 'roll'; else s.passAt = now + PASS_MS;
   return r;
 }
 
@@ -397,11 +401,17 @@ function step(state, id, action, rng, now) {
   return fail('Thao tác không hợp lệ.');
 }
 
-export const nextTimer = (s) => (s.winner ? null : s.endsAt);
+export function nextTimer(s) {
+  const at = [s.endsAt, s.passAt].filter(Boolean);
+  return s.winner || !at.length ? null : Math.min(...at);
+}
 
 export function onTimer(state, now) {
-  if (state.winner || !state.endsAt || now < state.endsAt) return state;
-  const s = structuredClone(state);
+  if (state.winner) return state;
+  let s = state;
+  if (s.passAt && now >= s.passAt) { s = structuredClone(s); nextTurn(s); }
+  if (!s.endsAt || now < s.endsAt) return s;
+  s = structuredClone(s);
   const alive = s.players.filter((p) => !p.out);
   const best = alive.reduce((a, b) => (assets(s, b.id) > assets(s, a.id) ? b : a));
   s.winner = best.id; s.winReason = 'het-gio'; s.phase = 'end';

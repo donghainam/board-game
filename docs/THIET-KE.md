@@ -485,7 +485,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
    - **Khách sạn** chỉ xây được khi ô đã đủ 4 nhà từ trước và mình dừng lại đúng ô đó.
    - Không cần đủ bộ màu mới được xây.
 5. Dừng ở góc **Sân bay**: hết quyền gieo tiếp; lượt sau không gieo mà chọn 1 ô bất kỳ để bay tới (bay qua Xuất phát vẫn được lương).
-6. **Tự qua lượt:** khi không còn gì để chọn (không mua / mua lại / xây được, kể cả vì không đủ tiền), lượt tự kết thúc và người vừa đi nhận thông báo, ví dụ "Đã mua Huế. Qua lượt." hoặc "Không đủ tiền mua Hà Nội. Qua lượt.". Nếu vừa đổ đôi thì không qua lượt mà về bước gieo, kèm "Đổ đôi! Gieo tiếp 🎲". Vẫn còn nút "Kết thúc lượt" khi người chơi không muốn mua / xây.
+6. **Tự qua lượt:** khi không còn gì để chọn (không mua / mua lại / xây được, kể cả vì không đủ tiền), chủ bàn chờ **2 giây** rồi tự chuyển sang người sau, để cả bàn kịp nhìn (bot cũng chờ như người). Người vừa đi chỉ nhận thông báo khi có chuyện đáng báo, ví dụ "Đã mua Huế." hoặc "Không đủ tiền mua Hà Nội."; đi vào ô không có gì thì không báo. Nếu vừa đổ đôi thì không chờ mà về bước gieo luôn, kèm "Đổ đôi! Gieo tiếp 🎲". Trong 2 giây chờ vẫn bấm "Kết thúc lượt" để qua nhanh được.
 
 ### Tiền thuê
 - Tính theo giá đất P: đất trống 10% P; 1 nhà 40% P; 2 nhà 100% P; 3 nhà 200% P; 4 nhà 350% P; Khách sạn 600% P.
