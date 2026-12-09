@@ -360,7 +360,7 @@ const tet = `<svg viewBox="0 0 140 100" preserveAspectRatio="xMidYMid slice" ari
 // Bộ nền chủ phòng chọn ở sảnh chờ: cảnh quanh bàn + nền chân bàn (cát / bến gỗ / bờ ruộng / chiếu hoa). Màu giữa bàn đặt trong CSS main.js (.th-<id> .field).
 export const THEMES = {
   bien: { name: 'Biển đảo', scene: SEA, ground: { fill: '#f2dca6', stroke: '#fff', ring: '#fff' } },
-  pho: { name: 'Phố cổ đêm đèn lồng', scene: pho, ground: { fill: '#6d4c2e', stroke: '#3a2614', ring: '#ffd27a', planks: '#4e3520' } },
+  pho: { name: 'Phố cổ đêm đèn lồng', scene: pho, ground: { fill: '#98a1a8', stroke: '#454c53', ring: '#ffd27a', dock: true } },
   ruong: { name: 'Ruộng bậc thang', scene: ruong, ground: { fill: '#a98252', stroke: '#6f9e3a', ring: '#e8f5c8' } },
   tet: { name: 'Tết hoa đào', scene: tet, ground: { fill: '#ecd29a', stroke: '#c62828', ring: '#2f9e44' } },
 };
@@ -369,17 +369,51 @@ export const THEMES = {
 // Đơn vị cqw, gốc = tâm bàn. Bàn 66cqw xoay 45° rồi nghiêng 55° thành hình thoi nửa rộng D = 33·√2, nửa cao Hh = D·cos55° (khớp screenOf ở main.js).
 const D = 33 * Math.SQRT2, Hh = D * Math.cos((55 * Math.PI) / 180), T = 2.4;
 const dia = (cy, dx, dy) => `M${-dx} ${cy} L0 ${cy + dy} L${dx} ${cy} L0 ${cy - dy}Z`;
-export const slab = ({ fill, stroke, ring: rc, planks }) => `<svg viewBox="-50 -35 100 70" aria-hidden="true"><defs>`
+// Bến gỗ phố cổ (nền Phố cổ): ván gỗ xám bạc phơi sương cho khác màu thành bàn nâu; mép bến dày, cọc buộc thuyền nối dây thừng,
+// đèn lồng đứng ở 3 góc nhìn thấy, quầng sáng in trên ván và mặt sông, gợn nước quanh cọc, một chiếc xuồng buộc ở mép phải.
+const BX = D + 3.4, BY = Hh + 2.4, BC = T + 1.6, BT = 1.5; // nửa rộng, nửa cao, tâm y, bề dày của bến
+const L = [-BX, BC], B = [0, BC + BY], R = [BX, BC];
+const along = (P, Q, f) => [P[0] + f * (Q[0] - P[0]), P[1] + f * (Q[1] - P[1])];
+const DOCK = dia(BC, BX, BY);
+const planks = (() => { const len = Math.hypot(BX, BY), ux = BX / len, uy = BY / len, out = [];
+  for (let k = -24; k <= 24; k++) { const cx = k * 1.25 * ux, cy = BC - k * 1.25 * uy; // dải ván song song cạnh trái-dưới, xếp lần theo cạnh dưới-phải
+    out.push(`<line x1="${(cx - 60 * ux).toFixed(2)}" y1="${(cy - 60 * uy).toFixed(2)}" x2="${(cx + 60 * ux).toFixed(2)}" y2="${(cy + 60 * uy).toFixed(2)}" stroke="${k % 3 ? '#6f777e' : '#5d646b'}" stroke-width="${k % 3 ? .18 : .28}"/>`);
+    if (k % 2 === 0) out.push(`<rect x="${(cx - 1.2).toFixed(2)}" y="${(cy + (k % 4 ? 8 : -12)).toFixed(2)}" width="2.4" height=".9" fill="#a9b2b9" opacity=".55" transform="rotate(30.2 ${cx.toFixed(2)} ${cy.toFixed(2)})"/>`); }
+  return out.join(''); })();
+const post = ([x, y]) => `<ellipse cx="${x.toFixed(2)}" cy="${(y + BT + .9).toFixed(2)}" rx="1.2" ry=".35" fill="none" stroke="#9cc6e0" stroke-width=".18" opacity=".5"/>`
+  + `<rect x="${(x - .38).toFixed(2)}" y="${(y - 1.1).toFixed(2)}" width=".76" height="${(BT + 2).toFixed(2)}" fill="#2f3439"/><rect x="${(x - .38).toFixed(2)}" y="${(y - 1.1).toFixed(2)}" width=".25" height="${(BT + 2).toFixed(2)}" fill="#5a6168"/>`
+  + `<ellipse cx="${x.toFixed(2)}" cy="${(y - 1.1).toFixed(2)}" rx=".38" ry=".18" fill="#7b848b"/>`;
+const rope = (P, Q) => `<path d="M${P[0].toFixed(2)} ${(P[1] - .7).toFixed(2)} Q${((P[0] + Q[0]) / 2).toFixed(2)} ${((P[1] + Q[1]) / 2 + .9).toFixed(2)} ${Q[0].toFixed(2)} ${(Q[1] - .7).toFixed(2)}" fill="none" stroke="#c8a66a" stroke-width=".2"/>`;
+const POSTS = [.15, .35, .55, .75].map((f) => along(L, B, f)).concat([.25, .45, .65, .85].map((f) => along(B, R, f)));
+const standLamp = ([x, y]) => `<ellipse cx="${x}" cy="${y + .3}" rx="4.5" ry="2.2" fill="url(#tp-glow)" opacity=".8"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y - 4}" stroke="#2b2118" stroke-width=".35"/>`
+  + `<line x1="${x - .8}" y1="${y}" x2="${x + .8}" y2="${y}" stroke="#2b2118" stroke-width=".35"/><line x1="${x}" y1="${y - 4}" x2="${x + 1.1}" y2="${y - 4}" stroke="#2b2118" stroke-width=".3"/>${lantern(x + 1.1, y - 2.2, .62)}`;
+const dockBase = `<defs><clipPath id="tp-dock"><path d="${DOCK}"/></clipPath><linearGradient id="tp-dk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a7b0b7"/><stop offset="1" stop-color="#858e95"/></linearGradient></defs>`
+  // mép bến dày (2 mặt) + quầng đèn in xuống sông
+  + `<path d="M${L[0]} ${L[1]} L${B[0]} ${B[1]} L${B[0]} ${B[1] + BT} L${L[0]} ${L[1] + BT}Z" fill="#5b636a"/><path d="M${B[0]} ${B[1]} L${R[0]} ${R[1]} L${R[0]} ${R[1] + BT} L${B[0]} ${B[1] + BT}Z" fill="#454c53"/>`
+  + [L, B, R].map(([x, y]) => `<ellipse cx="${x}" cy="${y + BT + 2.4}" rx="3" ry="1" fill="url(#tp-glow)" opacity=".7"/>`).join('')
+  + `<path d="${DOCK}" fill="url(#tp-dk)"/><g clip-path="url(#tp-dock)">${planks}</g>`
+  + `<path d="${DOCK}" fill="none" stroke="#454c53" stroke-width=".5"/><path d="M${L[0]} ${L[1]} L${B[0]} ${B[1]} L${R[0]} ${R[1]}" fill="none" stroke="#c3cbd1" stroke-width=".25"/>`
+  // quầng đèn ấm trên mặt ván
+  + [[-BX + 6, BC + 1.5], [0, BC + BY - 3], [BX - 6, BC + 1.5]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="3" fill="url(#tp-glow)" opacity=".55"/>`).join('');
+const dockFront = POSTS.map(post).join('') + POSTS.slice(0, 3).map((P, k) => rope(P, POSTS[k + 1])).join('') + POSTS.slice(4, 7).map((P, k) => rope(P, POSTS[k + 5])).join('')
+  // xuồng nhỏ buộc ở mép phải, dây thừng nối vào cọc
+  + `<g transform="translate(37 ${(BC + 13.5).toFixed(2)}) rotate(-30)"><path d="M-5 0 Q0 2.4 5 0 Q0 .8 -5 0Z" fill="#6b4a2a"/><path d="M-5 0 Q0 .8 5 0" fill="none" stroke="#3a2614" stroke-width=".3"/>`
+  + `<line x1="-2" y1=".5" x2="2" y2=".5" stroke="#3a2614" stroke-width=".25"/><ellipse cx="0" cy="1.6" rx="5.6" ry=".6" fill="none" stroke="#9cc6e0" stroke-width=".18" opacity=".5"/></g>`
+  + `<path d="M${POSTS[6][0].toFixed(2)} ${(POSTS[6][1] - .5).toFixed(2)} Q36 ${(BC + 10).toFixed(2)} 33 ${(BC + 15.2).toFixed(2)}" fill="none" stroke="#c8a66a" stroke-width=".18"/>`
+  + standLamp([-BX + 3.2, BC + .4]) + standLamp([0, BC + BY - 1.6]) + standLamp([BX - 3.2, BC + .4]);
+
+export const slab = ({ fill, stroke, ring: rc, dock }) => `<svg viewBox="-50 -35 100 70" aria-hidden="true"><defs>`
   + `<filter id="tp-blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.2"/></filter>`
   + `<linearGradient id="tp-wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99f5f"/><stop offset="1" stop-color="#9c733c"/></linearGradient>`
   + `<linearGradient id="tp-wr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6232"/><stop offset="1" stop-color="#634320"/></linearGradient></defs>`
   + `<path d="${dia(T + 2.6, D + 5, Hh + 3.6)}" fill="none" stroke="${rc}" stroke-width=".4" stroke-dasharray="2 1.4" opacity=".55"/>`
   + `<path d="${dia(T + 1.6, D + 3.4, Hh + 2.4)}" fill="${fill}" stroke="${stroke}" stroke-width=".7"/>`
   // bến gỗ: đường ván ngang
-  + (planks ? `<g stroke="${planks}" stroke-width=".25">${[-.6, -.3, .3, .6].map((f) => { const w = ((D + 3.4) * (1 - Math.abs(f))).toFixed(1), y = (T + 1.6 + f * (Hh + 2.4)).toFixed(1); return `<line x1="-${w}" y1="${y}" x2="${w}" y2="${y}"/>`; }).join('')}</g>` : '')
+  + (dock ? dockBase : '')
   + `<path d="${dia(T + 2.2, D + 1.2, Hh + .9)}" fill="#3a2a12" opacity=".45" filter="url(#tp-blur)"/>`
   + `<path d="M${-D} 0 L0 ${Hh} L0 ${Hh + T} L${-D} ${T}Z" fill="url(#tp-wl)"/>`
   + `<path d="M0 ${Hh} L${D} 0 L${D} ${T} L0 ${Hh + T}Z" fill="url(#tp-wr)"/>`
   + `<path d="M${-D} ${T / 2} L0 ${Hh + T / 2} L${D} ${T / 2}" fill="none" stroke="#3e2a12" stroke-width=".15" opacity=".5"/>`
   + `<path d="M${-D} 0 L0 ${Hh} L${D} 0" fill="none" stroke="#f3e2bf" stroke-width=".25"/>`
+  + (dock ? dockFront : '')
   + `</svg>`;
