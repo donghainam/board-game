@@ -484,6 +484,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
    - **Vòng đầu** (chưa qua Xuất phát lần nào) chỉ xây tối đa 3 nhà; từ vòng sau được tới 4 nhà.
    - **Khách sạn** chỉ xây được khi ô đã đủ 4 nhà từ trước và mình dừng lại đúng ô đó.
    - Không cần đủ bộ màu mới được xây.
+   - **Xây xong là hết lượt** (chờ 2 giây rồi qua người sau; đổ đôi thì gieo tiếp), kể cả khi còn đủ tiền xây thêm cấp: muốn lên nhiều cấp thì chọn luôn số cấp trong một lần xây.
 5. Dừng ở góc **Sân bay**: hết quyền gieo tiếp; lượt sau không gieo mà chọn 1 ô bất kỳ để bay tới (bay qua Xuất phát vẫn được lương).
 6. **Tự qua lượt:** khi không còn gì để chọn (không mua / mua lại / xây được, kể cả vì không đủ tiền), chủ bàn chờ **2 giây** (tính từ lúc quân đi tới nơi) rồi tự chuyển sang người sau, để cả bàn kịp nhìn (bot cũng chờ như người). Người vừa đi chỉ nhận thông báo khi có chuyện đáng báo, ví dụ "Đã mua Huế." hoặc "Không đủ tiền mua Hà Nội."; đi vào ô không có gì thì không báo. Nếu vừa đổ đôi thì không chờ mà về bước gieo luôn, kèm "Đổ đôi! Gieo tiếp 🎲". Trong 2 giây chờ vẫn bấm "Kết thúc lượt" để qua nhanh được.
 
@@ -532,9 +533,12 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 
 ### Giao diện
 - Bàn cờ lưới 9×9 (vòng 32 ô quanh viền), **xoay nghiêng 45°**: Xuất phát ở dưới cùng, Đảo hoang bên trái, Sân bay bên phải. Ô góc có hình riêng; nhà, cờ treo, cờ Lễ hội và quân cờ **dựng đứng** trên ô.
+- Mỗi ô đất / bãi biển có **tranh nền SVG** vẽ nét đặc trưng của vùng (`typhu/scenes.js`): Hà Giang cột cờ Lũng Cú và ruộng bậc thang, Cao Bằng thác Bản Giốc, Lạng Sơn hoa đào, Điện Biên đồi A1, Sơn La đồi chè, Ninh Bình núi đá Tràng An, Thanh Hoá Thành nhà Hồ, Nghệ An đầm sen, Huế Ngọ Môn, Quảng Nam đèn lồng Hội An, Quảng Ngãi tỏi Lý Sơn, Bình Định tháp Chăm, Khánh Hoà cáp treo Nha Trang, Lâm Đồng rừng thông, An Giang thốt nốt, Cần Thơ chợ nổi, Quảng Ninh vịnh Hạ Long, Hải Phòng hoa phượng, Hà Nội Chùa Một Cột, TP.HCM chợ Bến Thành; biển Trà Cổ phi lao, Mỹ Khê cầu Rồng, Mũi Né đồi cát, Phú Quốc hàng dừa. Viền chủ, viền ô tăng giá và sọc thế chấp vẽ phủ lên trên tranh.
 - Chạm vào một ô để xem chi tiết: giá, chủ, cấp nhà, tiền thuê, có phải ô tăng giá không.
 - Quân cờ là chấm tròn mang màu của từng người; ô có chủ viền màu người chủ.
 - Xúc xắc có hiệu ứng lăn; rút Cơ hội có vòng quay.
+- Ô đang tổ chức **Lễ hội** có pháo hoa bắn lên liên tục. Ai sở hữu **trọn một nhóm màu** thì các ô nhóm đó viền vàng nhấp nháy, có vương miện, và cả bàn nhận thông báo lúc nhóm vừa trọn.
+- **Bán nhà** phải bấm xác nhận (hiện số tiền nhận lại) mới bán.
 - Quân cờ **đi từng ô** (0,25 giây một ô): gieo xúc xắc và thẻ Cơ hội đưa tới ô khác thì đi tiến, thẻ "lùi 3 ô" thì đi lùi; bay từ Sân bay và bị đưa ra Đảo hoang thì nhảy thẳng. Engine ghi dòng thời gian hiệu ứng (`anim`) để mọi máy vẽ giống nhau; nút hành động, thông báo, 2 giây chờ qua lượt và bot đều đợi quân tới nơi.
 - Nút **📜 Nhật ký** giữa cạnh trên, bấm để xổ xuống (giống Loạn Đả).
 - Phía dưới bàn cờ: tiền của mọi người, đồng hồ đếm ngược nếu có giới hạn thời gian, các nút hành động của lượt hiện tại; lúc nợ hiện sẵn danh sách ô của mình để bán / thế chấp.

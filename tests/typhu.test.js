@@ -429,3 +429,19 @@ test('dòng thời gian hiệu ứng: lăn, đi từng ô, quay Cơ hội, lùi,
   // hành động không di chuyển (mua) giữ nguyên dòng thời gian cũ
   assert.equal(A(a, 'A', { type: 'buy' }).anim.n, a.anim.n);
 });
+
+test('xây nhà xong là hết lượt luôn, kể cả khi còn đủ tiền xây thêm', () => {
+  let s = A(mk(), 'A', { type: 'roll' }, dice(2, 4)); // Sơn La, vòng đầu tối đa 3 nhà
+  s = A(s, 'A', { type: 'buy' });
+  assert.equal(s.offer.build, 6, 'mua đất xong vẫn được xây');
+  s = A(s, 'A', { type: 'build', levels: 1 });
+  assert.equal(s.own[6].level, 1);
+  assert.deepEqual(s.offer, {}, 'không còn mời xây thêm');
+  assert.equal(s.notice.text, 'Đã xây nhà ở Sơn La.');
+  NO(s, 'A', { type: 'build', levels: 1 });
+  assert.equal(pass(s).players[pass(s).turn].id, 'B');
+  // đổ đôi: xây xong về bước gieo luôn
+  let d = A(mk(), 'A', { type: 'roll' }, dice(3, 3));
+  d = A(A(d, 'A', { type: 'buy' }), 'A', { type: 'build', levels: 1 });
+  assert.deepEqual([d.players[d.turn].id, d.phase], ['A', 'roll']);
+});

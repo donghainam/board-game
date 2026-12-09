@@ -1,0 +1,184 @@
+// Tranh nền cho từng ô đất / bãi biển Cờ Tỷ Phú: SVG tự vẽ (không ảnh, không thư viện), khung 100×100.
+// Màu chuyển (gradient) dùng chung khai báo 1 lần trong DEFS, mỗi tranh tham chiếu url(#tp-...).
+// Chuỗi SVG cố định, không chứa dữ liệu người chơi.
+
+export const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="tp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc3ea"/><stop offset="1" stop-color="#e3f4ff"/></linearGradient>
+<linearGradient id="tp-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a6b"/><stop offset=".55" stop-color="#ffd59a"/><stop offset="1" stop-color="#fff1d6"/></linearGradient>
+<linearGradient id="tp-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb6d3"/><stop offset="1" stop-color="#1b7fa6"/></linearGradient>
+<linearGradient id="tp-jade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd0c0"/><stop offset="1" stop-color="#21907f"/></linearGradient>
+<linearGradient id="tp-river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc9a8"/><stop offset="1" stop-color="#5a9e86"/></linearGradient>
+<linearGradient id="tp-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb8c9"/><stop offset="1" stop-color="#c7d7e0"/></linearGradient>
+<linearGradient id="tp-hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fbf5a"/><stop offset="1" stop-color="#3f7d3a"/></linearGradient>
+<linearGradient id="tp-karst" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f7f52"/><stop offset=".45" stop-color="#7fae6b"/><stop offset="1" stop-color="#3d6640"/></linearGradient>
+<linearGradient id="tp-sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7b5"/><stop offset="1" stop-color="#e8c27a"/></linearGradient>
+<linearGradient id="tp-dune" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2a65a"/><stop offset="1" stop-color="#c8662f"/></linearGradient>
+<linearGradient id="tp-brick" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b5532e"/><stop offset=".5" stop-color="#d9774a"/><stop offset="1" stop-color="#9a4224"/></linearGradient>
+<linearGradient id="tp-stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9c2b2"/><stop offset="1" stop-color="#9c9483"/></linearGradient>
+<linearGradient id="tp-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#d89b1d"/></linearGradient>
+<radialGradient id="tp-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c4"/><stop offset=".6" stop-color="#ffd84d"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0"/></radialGradient>
+<radialGradient id="tp-lantern" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e03131"/></radialGradient>
+</defs></svg>`;
+
+// ---------- Mảnh dùng chung ----------
+const sky = (g = 'tp-sky') => `<rect width="100" height="100" fill="url(#${g})"/>`;
+const sun = (x, y, r = 12) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#tp-sun)"/>`;
+const cloud = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".9"><ellipse cx="0" cy="0" rx="9" ry="4"/><ellipse cx="6" cy="-3" rx="6" ry="4.5"/><ellipse cx="-5" cy="-2" rx="5" ry="3.5"/></g>`;
+const farHills = (y = 55) => `<path d="M0 ${y} Q12 ${y - 14} 25 ${y - 6} T52 ${y - 10} T78 ${y - 4} T100 ${y - 12} V100 H0Z" fill="url(#tp-far)"/>`;
+const ground = (y, fill = 'url(#tp-hill)') => `<path d="M0 ${y} Q30 ${y - 5} 55 ${y} T100 ${y - 2} V100 H0Z" fill="${fill}"/>`;
+const sea = (y, g = 'tp-sea') => `<rect y="${y}" width="100" height="${100 - y}" fill="url(#${g})"/>`
+  + `<path d="M8 ${y + 8} q4 -2 8 0 M40 ${y + 14} q4 -2 8 0 M70 ${y + 6} q4 -2 8 0 M58 ${y + 22} q4 -2 8 0" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+// Núi đá vôi tròn đỉnh (Ninh Bình, Hạ Long): x giữa, chân y, rộng w, cao h.
+const karst = (x, y, w, h) => `<path d="M${x - w / 2} ${y} C${x - w / 2} ${y - h * 0.7} ${x - w * 0.3} ${y - h} ${x} ${y - h} C${x + w * 0.35} ${y - h} ${x + w / 2} ${y - h * 0.6} ${x + w / 2} ${y}Z" fill="url(#tp-karst)"/>`
+  + `<path d="M${x - w * 0.2} ${y - h * 0.8} q4 10 1 20" stroke="#2f5232" stroke-opacity=".45" stroke-width="1" fill="none"/>`;
+const pine = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-1" y="-4" width="2" height="5" fill="#6b4a2b"/><path d="M0 -26 L-7 -12 H-3 L-9 -4 H9 L3 -12 H7Z" fill="#2f6b3a"/><path d="M0 -26 L-7 -12 H-3 L-9 -4 H0Z" fill="#3e8a4b"/></g>`;
+const palm = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 Q-2 -14 2 -30" stroke="#7a5230" stroke-width="2.6" fill="none"/>`
+  + `<path d="M2 -30 q-12 -2 -18 6 q10 -8 18 -6 q-6 -10 -16 -12 q12 2 16 12 q4 -12 14 -14 q-10 6 -14 14 q12 -4 18 4 q-10 -6 -18 -4Z" fill="#2f9e44"/></g>`;
+const boat = (x, y, s = 1, sail = '') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 0 H10 L7 4 H-7Z" fill="#7a4b24"/>`
+  + (sail || `<path d="M-2 0 L-2 -2 L2 -2 L2 0Z" fill="#7a4b24"/><path d="M-4 -2 L0 -7 L4 -2Z" fill="#f4e2b0"/>`) + `</g>`;
+
+// ---------- Tranh từng ô (chỉ số ô trên bàn → tranh) ----------
+export const SCENES = {
+  // Hà Giang: núi đá tai mèo, ruộng bậc thang, cột cờ Lũng Cú, hoa tam giác mạch
+  1: sky() + cloud(22, 18) + farHills(48)
+    + `<path d="M0 70 L22 34 L38 52 L58 22 L80 50 L100 38 V100 H0Z" fill="url(#tp-hill)"/>`
+    + `<path d="M6 74 Q30 66 52 72 T100 66 M4 82 Q30 74 54 80 T100 74 M0 90 Q30 82 56 88 T100 82" stroke="#cfe6a8" stroke-width="1.4" fill="none"/>`
+    + `<rect x="57" y="8" width="1.6" height="16" fill="#5c4a36"/><path d="M58.6 9 L72 12 L58.6 15Z" fill="#da251d"/><circle cx="64" cy="12" r="1.2" fill="#ffde00"/>`
+    + `<path d="M0 92 Q25 86 50 92 T100 90 V100 H0Z" fill="#e4a5cf"/>`
+    + `<g fill="#fff0f8">${[8, 18, 30, 44, 60, 74, 88].map((x, k) => `<circle cx="${x}" cy="${94 + (k % 2) * 2}" r="1.3"/>`).join('')}</g>`,
+  // Cao Bằng: thác Bản Giốc nhiều tầng giữa vách xanh
+  2: sky() + farHills(44)
+    + `<path d="M0 40 Q20 30 30 44 V100 H0Z M100 36 Q78 28 70 44 V100 H100Z" fill="url(#tp-hill)"/>`
+    + `<path d="M30 44 H70 V58 H30Z" fill="#5d8f53"/><path d="M26 62 H74 V76 H26Z" fill="#5d8f53"/>`
+    + `<path d="M32 44 H68 L70 60 H30Z M28 60 H72 L76 78 H24Z" fill="#e8f7ff"/>`
+    + `<path d="M36 46 V58 M44 46 V58 M52 46 V58 M60 46 V58 M32 62 V76 M42 62 V76 M52 62 V76 M62 62 V76 M70 62 V76" stroke="#9fd8f0" stroke-width="1.3"/>`
+    + `<path d="M0 80 Q50 74 100 80 V100 H0Z" fill="url(#tp-river)"/><ellipse cx="50" cy="80" rx="30" ry="3" fill="#fff" opacity=".7"/>`,
+  // Lạng Sơn: núi Tô Thị phía xa, cành hoa đào tiền cảnh
+  3: sky() + farHills(56) + ground(74)
+    + `<path d="M74 56 l2 -12 l3 2 l-1 10Z" fill="#8a8170"/>`
+    + `<path d="M0 28 Q22 30 40 44 Q52 52 66 50 M24 32 Q30 20 42 16 M44 46 Q46 34 56 28" stroke="#5a3a22" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+    + `<g fill="#f7a8c4">${[[18, 28], [30, 22], [40, 16], [36, 36], [48, 44], [56, 28], [62, 48], [26, 34], [52, 36]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2"/>`).join('')}</g>`
+    + `<g fill="#e05a8c">${[[18, 28], [40, 16], [48, 44], [56, 28], [30, 22]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1"/>`).join('')}</g>`,
+  // Điện Biên: đồi A1, lá cờ "Quyết chiến quyết thắng"
+  5: sky() + cloud(76, 20, 0.9) + farHills(60)
+    + `<path d="M0 100 V72 Q26 42 52 46 Q78 50 100 74 V100Z" fill="url(#tp-hill)"/>`
+    + `<rect x="50" y="18" width="1.6" height="30" fill="#5c4a36"/><path d="M51.6 19 Q62 16 72 21 Q62 26 51.6 31Z" fill="#da251d"/>`
+    + `<path d="M58 23 l1 -2.4 l1 2.4 l-2 -1.4 h2.4Z" fill="#ffde00"/>`
+    + `<path d="M30 70 q6 -4 12 0 M60 64 q6 -4 12 0" stroke="#2f5a2c" stroke-width="1.2" fill="none"/>`,
+  // Sơn La: đồi chè Mộc Châu xếp luống
+  6: sky() + cloud(70, 18) + farHills(50)
+    + `<path d="M0 100 V62 Q40 38 100 58 V100Z" fill="#6fae4a"/>`
+    + `<path d="M0 68 Q40 46 100 64 M0 76 Q40 54 100 72 M0 84 Q40 62 100 80 M0 92 Q40 70 100 88" stroke="#3f7d2e" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+    + `<rect x="80" y="40" width="1.8" height="14" fill="#6b4a2b"/><circle cx="81" cy="38" r="7" fill="#3e8a4b"/>`,
+  // Ninh Bình: núi đá Tràng An soi bóng sông, thuyền nan
+  7: sky() + sun(80, 18, 10) + karst(22, 66, 30, 48) + karst(52, 66, 22, 34) + karst(82, 66, 28, 44)
+    + `<rect y="66" width="100" height="34" fill="url(#tp-river)"/>`
+    + `<path d="M8 72 h28 M44 76 h18 M70 72 h26" stroke="#4f7f52" stroke-opacity=".5" stroke-width="3"/>`
+    + boat(50, 84, 1.3),
+  // Thanh Hoá: cổng Thành nhà Hồ bằng đá xanh
+  9: sky() + cloud(20, 16) + ground(78)
+    + `<path d="M12 78 V36 H88 V78Z" fill="url(#tp-stone)"/>`
+    + `<path d="M12 46 H88 M12 56 H88 M12 66 H88 M30 36 V46 M50 36 V46 M70 36 V46 M22 46 V56 M42 46 V56 M62 46 V56 M80 46 V56" stroke="#867e6e" stroke-width=".8"/>`
+    + `<path d="M38 78 V58 Q50 44 62 58 V78Z" fill="#3b342a"/><path d="M10 34 H90 V38 H10Z" fill="#a59d8c"/>`,
+  // Nghệ An: đầm sen quê Bác
+  10: sky() + farHills(46)
+    + `<rect y="52" width="100" height="48" fill="url(#tp-river)"/>`
+    + `<g fill="#3e9a52">${[[16, 70, 10], [44, 84, 12], [78, 66, 10], [70, 90, 9], [24, 92, 8]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.45}"/>`).join('')}</g>`
+    + [[30, 60], [58, 70], [88, 80]].map(([x, y]) => `<path d="M${x} ${y + 12} V${y}" stroke="#2f7a3e" stroke-width="1.2"/>`
+      + `<path d="M${x} ${y - 9} Q${x - 7} ${y - 4} ${x} ${y} Q${x + 7} ${y - 4} ${x} ${y - 9}Z" fill="#f48fb1"/>`
+      + `<path d="M${x} ${y} Q${x - 9} ${y - 1} ${x - 7} ${y - 6} Q${x - 3} ${y - 2} ${x} ${y}Z M${x} ${y} Q${x + 9} ${y - 1} ${x + 7} ${y - 6} Q${x + 3} ${y - 2} ${x} ${y}Z" fill="#ec6a9c"/>`).join(''),
+  // Huế: Ngọ Môn, lầu Ngũ Phụng mái vàng, sông Hương
+  11: sky() + cloud(82, 14, 0.8)
+    + `<path d="M8 82 V54 H92 V82Z" fill="url(#tp-brick)"/>`
+    + `<path d="M22 82 V68 Q26 62 30 68 V82Z M45 82 V66 Q50 59 55 66 V82Z M70 82 V68 Q74 62 78 68 V82Z" fill="#3b2a1e"/>`
+    + `<rect x="20" y="40" width="60" height="14" fill="#c9302c"/><path d="M14 42 L50 30 L86 42Z" fill="url(#tp-gold)"/><path d="M24 30 L50 20 L76 30Z" fill="url(#tp-gold)"/>`
+    + `<rect x="24" y="30" width="52" height="4" fill="#c9302c"/>`
+    + `<rect y="84" width="100" height="16" fill="url(#tp-river)"/>`,
+  // Quảng Nam: phố cổ Hội An, đèn lồng
+  13: sky('tp-dusk')
+    + `<path d="M0 58 H46 V90 H0Z" fill="#f2c94c"/><path d="M-4 60 L22 44 L50 60Z" fill="#8a4b2a"/>`
+    + `<path d="M50 62 H100 V90 H50Z" fill="#e9b949"/><path d="M46 64 L76 48 L104 64Z" fill="#7a3f22"/>`
+    + `<rect x="12" y="70" width="10" height="20" fill="#5a3a22"/><rect x="66" y="72" width="10" height="18" fill="#5a3a22"/>`
+    + `<path d="M0 22 Q50 36 100 22" stroke="#5c4a36" stroke-width=".8" fill="none"/>`
+    + [[14, 25], [32, 29], [50, 30], [68, 29], [86, 25]].map(([x, y]) => `<line x1="${x}" y1="${y - 2}" x2="${x}" y2="${y + 1}" stroke="#5c4a36" stroke-width=".6"/><ellipse cx="${x}" cy="${y + 6}" rx="5" ry="6" fill="url(#tp-lantern)"/><rect x="${x - 2}" y="${y + 11}" width="4" height="2" fill="#5c4a36"/>`).join('')
+    + `<rect y="90" width="100" height="10" fill="url(#tp-river)"/>`,
+  // Quảng Ngãi: đảo Lý Sơn, củ tỏi
+  15: sky() + sun(18, 18, 9) + sea(54)
+    + `<path d="M40 56 Q56 30 74 40 Q84 44 92 56Z" fill="#6f9a61"/><path d="M58 40 l4 -6 l4 6Z" fill="#7a6a50"/>`
+    + [[24, 88], [42, 92], [60, 86]].map(([x, y]) => `<path d="M${x} ${y} Q${x - 9} ${y - 3} ${x - 6} ${y - 12} Q${x - 2} ${y - 16} ${x} ${y - 22} Q${x + 2} ${y - 16} ${x + 6} ${y - 12} Q${x + 9} ${y - 3} ${x} ${y}Z" fill="#f6f1e6" stroke="#c9b9a0" stroke-width=".8"/>`
+      + `<path d="M${x} ${y} V${y - 18} M${x - 4} ${y - 2} Q${x - 4} ${y - 8} ${x - 1} ${y - 15} M${x + 4} ${y - 2} Q${x + 4} ${y - 8} ${x + 1} ${y - 15}" stroke="#d9cbb2" stroke-width=".7" fill="none"/>`).join(''),
+  // Bình Định: tháp Chăm gạch đỏ trên đồi
+  17: sky() + cloud(20, 20) + ground(80)
+    + `<path d="M34 82 V50 H66 V82Z" fill="url(#tp-brick)"/><path d="M38 50 V36 H62 V50Z" fill="url(#tp-brick)"/><path d="M42 36 V26 H58 V36Z" fill="url(#tp-brick)"/>`
+    + `<path d="M46 26 Q50 14 54 26Z" fill="#9a4224"/><path d="M44 82 V64 Q50 56 56 64 V82Z" fill="#4a2414"/>`
+    + `<path d="M32 50 H68 M36 36 H64 M40 26 H60" stroke="#7a3318" stroke-width="1.6"/>`,
+  // Khánh Hoà: vịnh Nha Trang, cáp treo vượt biển
+  19: sky() + sun(84, 16, 9) + sea(58)
+    + `<path d="M60 60 Q74 40 92 46 Q100 50 100 60Z" fill="#6f9a61"/><path d="M0 92 Q30 86 60 94 V100 H0Z" fill="url(#tp-sand)"/>`
+    + `<path d="M4 40 L96 22" stroke="#4a4a4a" stroke-width=".8"/><rect x="20" y="10" width="1.6" height="78" fill="#7a7a7a"/>`
+    + [[34, 33], [62, 27]].map(([x, y]) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 4}" stroke="#4a4a4a" stroke-width=".6"/><rect x="${x - 4}" y="${y + 4}" width="8" height="6" rx="1.5" fill="#e03131"/><rect x="${x - 3}" y="${y + 5}" width="6" height="2" fill="#cfe9ff"/>`).join(''),
+  // Lâm Đồng: rừng thông Đà Lạt, sương sớm, hoa
+  21: sky() + farHills(50)
+    + `<rect y="46" width="100" height="10" fill="#fff" opacity=".45"/>` + ground(70)
+    + pine(14, 74, 1.1) + pine(30, 70, 1.3) + pine(50, 76, 1) + pine(70, 70, 1.4) + pine(88, 74, 1.1)
+    + `<g>${[[8, 90, '#d6336c'], [20, 94, '#ae3ec9'], [40, 92, '#ffd43b'], [58, 95, '#d6336c'], [76, 92, '#f08c00'], [92, 95, '#ae3ec9']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="${c}"/><circle cx="${x}" cy="${y}" r=".8" fill="#fff6c4"/>`).join('')}</g>`,
+  // An Giang: cây thốt nốt trên đồng lúa, núi Sam xa
+  22: sky('tp-dusk') + sun(70, 40, 12) + farHills(62)
+    + `<rect y="70" width="100" height="30" fill="#b8d26a"/><path d="M0 78 H100 M0 86 H100 M0 94 H100" stroke="#9cbc4f" stroke-width="1"/>`
+    + [[24, 74, 1.1], [44, 76, 0.9], [80, 74, 1.2]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-1.2" y="-34" width="2.4" height="34" fill="#5a3a22"/>`
+      + `<g fill="#2f6b3a">${[-60, -30, 0, 30, 60, 90, 120, 150, 180, 210, 240, 270].map((a) => `<path d="M0 -34 L${(9 * Math.cos((a * Math.PI) / 180)).toFixed(1)} ${(-34 + 7 * Math.sin((a * Math.PI) / 180)).toFixed(1)}" stroke="#2f6b3a" stroke-width="2.2" stroke-linecap="round"/>`).join('')}</g></g>`).join(''),
+  // Cần Thơ: chợ nổi Cái Răng, ghe chở trái cây
+  23: sky() + cloud(24, 16) + farHills(42)
+    + `<rect y="44" width="100" height="56" fill="url(#tp-river)"/>`
+    + [[30, 62, 1.4, ['#f08c00', '#40c057', '#e03131']], [72, 82, 1.6, ['#ffd43b', '#e03131', '#a3d977']], [74, 54, 1, ['#40c057', '#f08c00']]].map(([x, y, s, fr]) =>
+      `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 0 H14 Q12 5 0 5 Q-12 5 -14 0Z" fill="#6b3f1f"/><path d="M-12 0 H12" stroke="#a0662f" stroke-width="1"/>`
+      + fr.map((c, k) => `<circle cx="${-6 + k * 6}" cy="-2.5" r="3" fill="${c}"/>`).join('') + `<rect x="9" y="-14" width="1" height="14" fill="#5a3a22"/><path d="M10 -14 l6 2 l-6 2Z" fill="#da251d"/></g>`).join(''),
+  // Quảng Ninh: vịnh Hạ Long, đảo đá, thuyền buồm nâu
+  26: sky() + cloud(20, 14) + sea(64, 'tp-jade')
+    + karst(16, 66, 22, 36) + karst(46, 66, 14, 24) + karst(80, 66, 26, 44)
+    + boat(50, 84, 1.5, `<rect x="-0.6" y="-16" width="1.2" height="16" fill="#5a3a22"/><path d="M0 -16 Q-9 -10 -8 -2 H0Z M0 -14 Q7 -9 6 -2 H0Z" fill="#c0612b"/><path d="M-8 -9 H0 M-7 -5 H0 M0 -9 H6" stroke="#8a3f18" stroke-width=".5"/>`),
+  // Hải Phòng: hoa phượng đỏ, phố
+  27: sky()
+    + `<rect x="0" y="62" width="22" height="30" fill="#e9e1d0"/><rect x="74" y="58" width="26" height="34" fill="#f2e6c9"/>`
+    + `<path d="M4 68 h5 v5 h-5Z M13 68 h5 v5 h-5Z M78 64 h6 v6 h-6Z M88 64 h6 v6 h-6Z M78 76 h6 v6 h-6Z M88 76 h6 v6 h-6Z" fill="#8fb8d6"/>`
+    + `<path d="M0 92 H100 V100 H0Z" fill="#9a9a9a"/><path d="M48 92 Q46 70 50 52" stroke="#5a3a22" stroke-width="4" fill="none"/>`
+    + `<path d="M50 60 Q38 54 30 58 M50 56 Q62 50 70 54" stroke="#5a3a22" stroke-width="2" fill="none"/>`
+    + `<g fill="#e8342a">${[[50, 30, 20], [28, 44, 14], [72, 42, 15], [40, 52, 10], [62, 52, 11]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.7}"/>`).join('')}</g>`
+    + `<g fill="#ff8a5c">${[[44, 26], [56, 30], [30, 42], [74, 40], [50, 40], [66, 50]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</g>`
+    + `<g fill="#3e8a4b">${[[36, 34], [64, 34], [22, 48], [80, 46]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="2"/>`).join('')}</g>`,
+  // Hà Nội: Chùa Một Cột giữa hồ sen
+  29: sky() + cloud(80, 16, 0.9)
+    + `<rect y="62" width="100" height="38" fill="url(#tp-river)"/><rect x="10" y="60" width="80" height="4" fill="#c9c2b2"/>`
+    + `<rect x="46" y="46" width="8" height="34" fill="url(#tp-stone)"/><ellipse cx="50" cy="80" rx="10" ry="2.5" fill="#000" opacity=".15"/>`
+    + `<rect x="34" y="34" width="32" height="12" fill="#a8452a"/><rect x="38" y="36" width="24" height="9" fill="#5a2a18"/>`
+    + `<path d="M26 36 Q50 26 74 36 L70 30 Q50 18 30 30Z" fill="#6b3a24"/><path d="M26 36 Q22 34 24 30 M74 36 Q78 34 76 30" stroke="#6b3a24" stroke-width="1.6" fill="none"/>`
+    + `<g fill="#3e9a52">${[[18, 84], [80, 88], [30, 94]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="3"/>`).join('')}</g>`
+    + `<path d="M84 84 q-3 -6 0 -9 q3 3 0 9Z" fill="#f48fb1"/>`,
+  // TP.HCM: chợ Bến Thành phía trước, toà Landmark 81 phía sau
+  31: sky('tp-dusk') + sun(18, 30, 10)
+    + `<path d="M72 6 L76 2 L80 6 V70 H72Z" fill="#8fa9c4"/><path d="M76 2 V70" stroke="#b7cbe0" stroke-width="1"/>`
+    + `<rect x="56" y="34" width="12" height="36" fill="#a7b9cc"/><rect x="86" y="28" width="12" height="42" fill="#9cb0c6"/><rect x="4" y="42" width="14" height="28" fill="#b4c3d3"/>`
+    + `<g fill="#e9f2fb" opacity=".8">${[60, 64].flatMap((x) => [40, 48, 56, 64].map((y) => `<rect x="${x}" y="${y}" width="2" height="3"/>`)).join('')}</g>`
+    + `<rect x="14" y="62" width="56" height="26" fill="#f1e3c2"/><rect x="36" y="44" width="12" height="44" fill="#f6ead0"/><path d="M34 46 L42 38 L50 46Z" fill="#b5462e"/>`
+    + `<circle cx="42" cy="54" r="4" fill="#fff" stroke="#5c4a36" stroke-width=".8"/><path d="M42 54 V51.5 M42 54 H44" stroke="#5c4a36" stroke-width=".6"/>`
+    + `<path d="M38 88 V76 Q42 70 46 76 V88Z" fill="#7a4b24"/><path d="M12 62 H72" stroke="#b5462e" stroke-width="2"/>`
+    + `<rect y="88" width="100" height="12" fill="#8c8c8c"/>`,
+
+  // ---------- Bãi biển ----------
+  // Trà Cổ: bãi dài, rặng phi lao
+  4: sky() + sea(46) + `<path d="M0 70 Q50 62 100 72 V100 H0Z" fill="url(#tp-sand)"/>`
+    + [12, 26, 40].map((x) => `<g transform="translate(${x} 84)"><rect x="-1" y="-16" width="2" height="16" fill="#6b4a2b"/><path d="M0 -36 Q-8 -22 -6 -14 Q0 -18 6 -14 Q8 -22 0 -36Z" fill="#3f6b3a"/></g>`).join(''),
+  // Mỹ Khê (Đà Nẵng): cầu Rồng vàng phía xa
+  14: sky() + sun(82, 18, 9) + sea(40)
+    + `<path d="M4 40 Q18 22 32 36 Q46 50 60 34 Q72 20 84 32" stroke="url(#tp-gold)" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="85" cy="31" r="3" fill="#d89b1d"/>`
+    + `<path d="M0 72 Q50 64 100 74 V100 H0Z" fill="url(#tp-sand)"/>`
+    + `<path d="M30 80 L40 72 L50 80Z" fill="#e03131"/><rect x="39.4" y="80" width="1.2" height="10" fill="#6b4a2b"/>`,
+  // Mũi Né: đồi cát đỏ
+  18: sky('tp-dusk') + sun(76, 22, 12)
+    + `<path d="M0 60 Q30 40 60 56 T100 50 V100 H0Z" fill="url(#tp-dune)"/>`
+    + `<path d="M0 78 Q40 58 100 74 V100 H0Z" fill="#e7a35c"/>`
+    + `<path d="M10 70 q10 -4 20 0 M50 66 q10 -4 20 0 M30 86 q10 -4 20 0" stroke="#fff" stroke-opacity=".5" stroke-width="1" fill="none"/>`,
+  // Phú Quốc: hoàng hôn, hàng dừa
+  25: sky('tp-dusk') + sun(60, 40, 14) + sea(52)
+    + `<path d="M0 76 Q50 70 100 78 V100 H0Z" fill="url(#tp-sand)"/>` + palm(18, 88, 1.3) + palm(84, 86, 1.1),
+};

@@ -1,7 +1,8 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { ANIM, segMs, BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, squareValue } from './engine.js?v=3'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, squareValue } from './engine.js?v=4'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
+import { DEFS, SCENES } from './scenes.js?v=4';
 
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
 // còn bản cũ mà main.js đã bản mới (hoặc ngược lại) thì nhà / quân cờ bị đặt sai chỗ. Chung một file thì luôn khớp nhau.
@@ -19,8 +20,16 @@ const CSS = `
            background-image:linear-gradient(rgb(255 255 255 / .15) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .15) 1px, transparent 1px); background-size:25% 25%; }
   .sq { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1cqw; min-width:0; min-height:0; overflow:hidden;
         padding:.2cqw; border:0; border-radius:.4cqw; background:var(--tile); color:var(--tile-ink); font:600 clamp(5px,1.15cqw,11px)/1.05 system-ui, sans-serif; text-align:center; cursor:pointer; }
-  .sq[style*="--own"] { background:color-mix(in srgb, var(--own) 22%, var(--tile)); box-shadow:inset 0 0 0 .25cqw var(--own); }
-  .sq.mort { background:repeating-linear-gradient(45deg,var(--tile) 0 4px,#e2d6c4 4px 8px); }
+  /* Tranh nền (scenes.js) che nền ô, nên viền chủ / tăng giá / sọc thế chấp vẽ trên lớp ::after phủ lên trên tranh. */
+  .sq .scene { position:absolute; inset:0; }
+  .sq .scene svg { display:block; width:100%; height:100%; }
+  .s2 .scene, .s4 .scene { transform:rotate(-90deg); }
+  .sq::after { content:''; position:absolute; inset:0; pointer-events:none; }
+  .sq.hot::after { box-shadow:inset 0 0 0 .3cqw #ff922b; }
+  .sq[style*="--own"]::after { background:color-mix(in srgb, var(--own) 14%, transparent); box-shadow:inset 0 0 0 .35cqw var(--own); }
+  .sq.hot[style*="--own"]::after { box-shadow:inset 0 0 0 .35cqw var(--own), inset 0 0 0 .65cqw #ff922b; }
+  .sq.mort::after { background:repeating-linear-gradient(45deg, rgb(255 255 255 / .6) 0 4px, transparent 4px 8px); }
+  .sq.scened .nm, .sq.scened .rent { background:rgb(255 255 255 / .85); border-radius:.4cqw; padding:0 .3cqw; }
   .sq.sel { outline:.5cqw solid var(--accent); z-index:1; }
   .sq.corner { font-size:clamp(6px,1.3cqw,12px); }
   /* Thanh màu nhóm nằm ở mép trong của ô (giáp sân cỏ); chữ ở cạnh 2 và 4 xoay để chạy dọc theo cạnh bàn. */
@@ -33,7 +42,6 @@ const CSS = `
   .s2 .in { padding-bottom:1.3cqw; } .s4 .in { padding-top:1.3cqw; }
   .sq .ic { font-size:clamp(7px,1.8cqw,16px); line-height:1; }
   .sq .nm { word-break:break-word; }
-  .sq.hot { box-shadow:inset 0 0 0 .3cqw #ff922b; }
   /* Ô Cơ hội: vòng quay nhiều màu */
   .wheel { display:block; width:clamp(9px,2.6cqw,24px); aspect-ratio:1; border-radius:50%; border:.25cqw solid #fff; box-shadow:0 0 0 .1cqw rgb(0 0 0 / .2);
            background:conic-gradient(#e03131 0 60deg,#fab005 0 120deg,#40c057 0 180deg,#15aabf 0 240deg,#7950f2 0 300deg,#f783ac 0); }
@@ -67,6 +75,20 @@ const CSS = `
   .bld { position:absolute; left:0; top:0; width:clamp(44px,11cqw,110px); transform:translate(-50%,-79.2%); filter:drop-shadow(.2cqw .3cqw .2cqw rgb(0 0 0 / .3)); }
   .bld svg { display:block; width:100%; height:auto; overflow:visible; }
   .flag { font-size:clamp(8px,2cqw,18px); }
+  /* Pháo hoa ở ô Lễ hội: 3 quả bắn lên rồi nở (chấm vẽ bằng box-shadow, nở bằng scale), lặp lệch nhịp nhau. */
+  .fw { position:absolute; left:0; top:0; width:0; height:0; pointer-events:none; }
+  .fw i { position:absolute; left:0; top:0; width:.6cqw; height:.6cqw; margin:-.3cqw; border-radius:50%; background:#fff; --c:#ffd43b;
+          box-shadow:2.6cqw 0 0 .2cqw var(--c), 1.8cqw 1.8cqw 0 .2cqw var(--c), 0 2.6cqw 0 .2cqw var(--c), -1.8cqw 1.8cqw 0 .2cqw var(--c),
+                     -2.6cqw 0 0 .2cqw var(--c), -1.8cqw -1.8cqw 0 .2cqw var(--c), 0 -2.6cqw 0 .2cqw var(--c), 1.8cqw -1.8cqw 0 .2cqw var(--c);
+          animation:fw 2.4s ease-out infinite; opacity:0; }
+  .fw i:nth-child(2) { left:-3cqw; --c:#ff6b9d; animation-delay:.8s; }
+  .fw i:nth-child(3) { left:3cqw; --c:#4dabf7; animation-delay:1.6s; }
+  @keyframes fw { 0% { transform:translateY(0) scale(.12); opacity:1; } 35% { transform:translateY(-10cqw) scale(.12); opacity:1; }
+                  45% { transform:translateY(-10cqw) scale(.7); opacity:1; } 100% { transform:translateY(-8cqw) scale(1.3); opacity:0; } }
+  /* Độc quyền nhóm màu: ô nhấp nháy viền vàng, vương miện đứng trên ô. */
+  .sq.mono::after { animation:mono 1.2s ease-in-out infinite alternate; }
+  @keyframes mono { to { box-shadow:inset 0 0 0 .35cqw var(--own, #ffd43b), inset 0 0 1.4cqw .5cqw #ffd43b; } }
+  .crown { font-size:clamp(9px,2.2cqw,20px); line-height:1; filter:drop-shadow(0 .2cqw .2cqw rgb(0 0 0 / .4)); }
   .art.small { font-size:clamp(11px,2.8cqw,26px); margin-bottom:.4cqw; }
   .art { font-size:clamp(16px,4.6cqw,44px); line-height:1; filter:drop-shadow(0 .4cqw .2cqw rgb(0 0 0 / .3)); margin-bottom:1cqw; }
   /* Ô tăng giá: 2 lá cờ cam treo trên xà ngang, cắm cột */
@@ -119,9 +141,10 @@ const CSS = `
   .clock { text-align:center; font: 700 16px ui-monospace, Menlo, Consolas, monospace; }
   /* Màn hẹp (điện thoại): sân khấu cao hơn, hạ bàn xuống để nút Nhật ký không đè ô Lễ hội. */
   @media (max-width: 560px) { .stage { aspect-ratio:1.2; --bt:57%; } .center { top:53%; } }
-  @media (prefers-reduced-motion: reduce) { .die.rolling, .pawn.now, .pawn.walking, .wheel.big { animation:none; } }
+  @media (prefers-reduced-motion: reduce) { .die.rolling, .pawn.now, .pawn.walking, .wheel.big, .sq.mono::after { animation:none; } .fw { display:none; } }
 `;
-document.head.append(el('style', {}, CSS)); // transform:none / background:none ở trên: đè lên CSS cũ nếu index.html bản cũ còn trong cache
+document.head.append(el('style', {}, CSS));
+document.body.insertAdjacentHTML('beforeend', DEFS); // màu chuyển dùng chung cho tranh nền các ô // transform:none / background:none ở trên: đè lên CSS cũ nếu index.html bản cũ còn trong cache
 
 const ICON = { tax: '💸' };
 // Hình đứng trên ô (Xuất phát có biển hiệu riêng).
@@ -194,6 +217,11 @@ function chibi(seat, color, cls) {
   e.innerHTML = `<svg viewBox="-38 -16 76 118">${CHIBI_BODY}${CHIBI_HAIR[seat % CHIBI_HAIR.length]}</svg>`;
   return e;
 }
+function scene(i) {
+  const e = el('span', { class: 'scene', 'aria-hidden': 'true' });
+  e.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${SCENES[i]}</svg>`;
+  return e;
+}
 const fmt = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M$` : `${+(n / 1000).toFixed(1)}K$`);
 const money = (n) => `${n.toLocaleString('vi-VN')}$`;
 const shortName = (b) => b.name.replace('Biển ', '').replace('TP. Hồ Chí Minh', 'TP.HCM');
@@ -251,7 +279,7 @@ const die = (n, rolling, delay) => el('div', { class: 'die' + (rolling ? ' rolli
 
 let selected = null, logOpen = false;
 let hostNow = () => Date.now();
-let seenNotice = null, animTimer = null;
+let seenNotice = null, animTimer = null, seenMono = null;
 setInterval(() => {
   const e = document.getElementById('clock');
   if (e) {
@@ -285,6 +313,21 @@ function renderTable(v, api) {
   if (seenNotice !== null && nt && nt.n !== seenNotice && nt.to === me) setTimeout(() => toast(nt.text), Math.max(0, animEnd(v) - t));
   seenNotice = nt?.n ?? 0;
 
+  // Độc quyền nhóm màu (đủ cả nhóm → tiền thuê đất trống ×2): ô sáng vàng + vương miện; nhóm mới thành thì báo cả bàn.
+  const mono = {};
+  const monoNow = [];
+  for (let g = 1; g <= 8; g++) {
+    const cells = BOARD.map((b, k) => (b.g === g ? k : -1)).filter((k) => k >= 0);
+    const owner = v.own[cells[0]]?.owner;
+    if (owner && cells.every((k) => v.own[k]?.owner === owner)) { cells.forEach((k) => { mono[k] = owner; }); monoNow.push(`${g}:${owner}`); }
+  }
+  if (seenMono) monoNow.filter((x) => !seenMono.includes(x)).forEach((x) => {
+    const [g, owner] = x.split(/:(.*)/);
+    const names = BOARD.filter((b) => b.g === Number(g)).map((b) => b.name).join(', ');
+    setTimeout(() => toast(`👑 ${who(owner)} độc quyền ${names}! Tiền thuê đất trống ×2`), Math.max(0, animEnd(v) - t));
+  });
+  seenMono = monoNow;
+
   // ----- Bàn cờ nghiêng: lớp ô phẳng (bấm được) + lớp nhà/quân/cờ đứng (chỉ để nhìn) -----
   const tiles = [], standing = [];
   BOARD.forEach((b, i) => {
@@ -295,10 +338,11 @@ function renderTable(v, api) {
     const side = 1 + Math.floor(i / 8); // 1..4; cạnh 2 và 4 xoay chữ dọc theo cạnh bàn
     const hot = v.hot?.includes(i);
     tiles.push(el('button', {
-      class: `sq ${corner ? `corner k-${b.t}` : `s${side}`}${b.t === 'beach' ? ' beach' : ''}${o?.mort ? ' mort' : ''}${hot ? ' hot' : ''}${selected === i ? ' sel' : ''}`,
+      class: `sq ${corner ? `corner k-${b.t}` : `s${side}`}${b.t === 'beach' ? ' beach' : ''}${SCENES[i] ? ' scened' : ''}${mono[i] ? ' mono' : ''}${o?.mort ? ' mort' : ''}${hot ? ' hot' : ''}${selected === i ? ' sel' : ''}`,
       style: at + (o ? `;--own:${color(o.owner)}` : ''), 'aria-label': b.name + (hot ? ', tiền thuê ×1.5' : '') + (o ? `, chủ ${who(o.owner)}` : ''),
       onclick: () => { selected = selected === i ? null : i; rerender(); },
     },
+    SCENES[i] ? scene(i) : null,
     b.t === 'land' ? el('span', { class: `bar g${b.g}` }) : null,
     el('span', { class: 'in' },
       b.t === 'event' ? el('span', { class: 'wheel' }) : ICON[b.t] ? el('span', { class: 'ic' }, ICON[b.t]) : null,
@@ -307,13 +351,15 @@ function renderTable(v, api) {
     const toks = v.players.filter((p) => !p.out && shownPos(v, p, t) === i);
     const bld = o?.level ? building(o.level) : null;
     const art = STAND_ART[b.t];
-    if (bld || toks.length || v.festival === i || hot || art || b.t === 'start') {
+    if (bld || toks.length || v.festival === i || hot || art || mono[i] || b.t === 'start') {
       const [sx, sy] = screenOf(r, c);
-      standing.push([r + c, el('div', { class: 'stand', style: `--x:${sx.toFixed(2)};--y:${sy.toFixed(2)}` + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, bld, el('div', { class: 'up' },
+      standing.push([r + c, el('div', { class: 'stand', style: `--x:${sx.toFixed(2)};--y:${sy.toFixed(2)}` + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, bld,
+        v.festival === i ? el('span', { class: 'fw' }, el('i'), el('i'), el('i')) : null, el('div', { class: 'up' },
         b.t === 'start' ? el('span', { class: 'sign' }, '🏁 XUẤT PHÁT 🏁') : null,
         art ? el('span', { class: 'art' + (b.t === 'beach' ? ' small' : '') }, art) : null,
         hot ? el('span', { class: 'banners' }, el('i'), el('i')) : null,
         v.festival === i ? el('span', { class: 'flag' }, '🎉') : null,
+        mono[i] ? el('span', { class: 'crown' }, '👑') : null,
         toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(v.players.indexOf(p), color(p.id), p.id === walking ? 'walking' : p.id === v.turn && !busy ? 'now' : ''))) : null))]);
     }
   });
@@ -343,7 +389,8 @@ function renderTable(v, api) {
 
   // ----- Hành động -----
   const actions = el('div', { class: 'actions' });
-  const btn = (label, action, primary = false) => el('button', { class: 'btn' + (primary ? ' btn-primary' : ''), disabled: !can, onclick: () => send(action) }, label);
+  // ask: câu hỏi xác nhận trước khi gửi (bán nhà không lấy lại được).
+  const btn = (label, action, primary = false, ask = null) => el('button', { class: 'btn' + (primary ? ' btn-primary' : ''), disabled: !can, onclick: () => (!ask || confirm(ask)) && send(action) }, label);
   let status = myTurn ? '' : `Đang chờ ${nameOf(v.turn)}…`;
   if (myTurn && busy) status = 'Đang đi…'; // chờ quân tới nơi rồi mới hiện nút
   else if (myTurn) {
@@ -371,7 +418,7 @@ function renderTable(v, api) {
       Object.entries(v.own).filter(([, o]) => o.owner === me).forEach(([pos, o]) => {
         pos = Number(pos);
         const name = shortName(BOARD[pos]);
-        if (o.level) actions.append(btn(`Bán 1 cấp ${name} (+${fmt(buildCost(pos, o.level) / 2)})`, { type: 'sell', pos }));
+        if (o.level) actions.append(btn(`Bán 1 cấp ${name} (+${fmt(buildCost(pos, o.level) / 2)})`, { type: 'sell', pos }, false, `Bán 1 cấp nhà ở ${BOARD[pos].name}, nhận ${fmt(buildCost(pos, o.level) / 2)}?`));
         else if (!o.mort) actions.append(btn(`Thế chấp ${name} (+${fmt(BOARD[pos].price / 2)})`, { type: 'mortgage', pos }));
       });
       actions.append(el('button', { class: 'btn', disabled: !can, onclick: () => confirm('Phá sản? Bạn sẽ bị loại khỏi ván.') && send({ type: 'bankrupt' }) }, '💀 Phá sản'));
@@ -413,7 +460,7 @@ function renderTable(v, api) {
         o.mort ? null : el('div', {}, `Tiền thuê hiện tại: ${fmt(rentOf(v, selected))}`));
       if (o.owner === me && myTurn && !['festival', 'fly', 'upgrade'].includes(v.phase)) {
         const row = el('div', { class: 'actions' });
-        if (o.level) row.append(btn(`Bán 1 cấp (+${fmt(buildCost(selected, o.level) / 2)})`, { type: 'sell', pos: selected }));
+        if (o.level) row.append(btn(`Bán 1 cấp (+${fmt(buildCost(selected, o.level) / 2)})`, { type: 'sell', pos: selected }, false, `Bán 1 cấp nhà ở ${BOARD[selected].name}, nhận ${fmt(buildCost(selected, o.level) / 2)}?`));
         else if (!o.mort) row.append(btn(`Thế chấp (+${fmt(b.price / 2)})`, { type: 'mortgage', pos: selected }));
         else if (v.phase !== 'debt') row.append(btn(`Chuộc (−${fmt(Math.round(b.price * 0.55))})`, { type: 'unmortgage', pos: selected }));
         rows.push(row);

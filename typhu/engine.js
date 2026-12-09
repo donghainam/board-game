@@ -287,7 +287,8 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
     s.anim = { n: (s.anim?.n || 0) + 1, at: now, until, segs };
     s.busyUntil = until; // shared/table.js: bot chờ tới mốc này mới đi tiếp
   }
-  if (s.phase !== 'act' || s.passAt || cur(s).id !== id || hasChoice(s, cur(s))) return r;
+  // Xây nhà xong là hết lượt luôn, kể cả khi còn đủ tiền xây thêm cấp (ANam chốt).
+  if (s.phase !== 'act' || s.passAt || cur(s).id !== id || (action.type !== 'build' && hasChoice(s, cur(s)))) return r;
   const p = cur(s), here = BOARD[p.pos];
   let why = DONE[action.type] ? `${DONE[action.type]} ${here.name}.` : '';
   if (!why && ownable(p.pos) && !s.own[p.pos] && p.cash < here.price) why = `Không đủ tiền mua ${here.name}.`;
