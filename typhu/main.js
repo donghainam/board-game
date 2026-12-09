@@ -2,22 +2,24 @@ import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX } from './engine.js?v=9'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
-import { DEFS, SCENES, DRUM, SEA } from './scenes.js?v=6';
+import { DEFS, SCENES, DRUM, SEA, SLAB } from './scenes.js?v=7';
 
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
 // còn bản cũ mà main.js đã bản mới (hoặc ngược lại) thì nhà / quân cờ bị đặt sai chỗ. Chung một file thì luôn khớp nhau.
 const CSS = `
   /* Bộ màu "Trời biển" (ANam chọn): quanh bàn vẽ cảnh trời biển (SEA trong scenes.js), giữa bàn sơn mài đỏ son viền chỉ vàng. Nền cả trang theo giao diện sáng / tối của máy. */
-  :root { --p0:#e03131; --p1:#1c7ed6; --p2:#2f9e44; --p3:#f08c00; --p4:#ae3ec9; --p5:#15aabf; --tile:#fbf7f0; --tile-ink:#2a2118; --edge:#a8916c; }
+  :root { --p0:#e03131; --p1:#1c7ed6; --p2:#2f9e44; --p3:#f08c00; --p4:#ae3ec9; --p5:#15aabf; --tile:#fbf7f0; --tile-ink:#2a2118; }
   .wrap { max-width: 980px; }
   /* Sân khấu: bàn cờ xoay 45° và nghiêng 55° (isometric); 4 góc trống đặt thẻ người chơi. Đơn vị cqw = % bề rộng sân khấu. */
   .stage { --bt:53%; position:relative; width:100%; aspect-ratio:1.4; container-type:inline-size; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);
            background:#8fd3f4; }
   .sea { position:absolute; inset:0; }
   .sea svg { display:block; width:100%; height:100%; }
+  /* Khối bàn (thành gỗ, bãi cát, bóng) vẽ phẳng ngay dưới bàn: SVG 100×70cqw, gốc toạ độ trùng tâm bàn. */
+  .slab { position:absolute; left:0; top:calc(var(--bt) - 35cqw); width:100cqw; height:70cqw; pointer-events:none; }
+  .slab svg { display:block; width:100%; height:100%; overflow:visible; }
   .board3d { position:absolute; left:50%; top:var(--bt); width:66cqw; aspect-ratio:1; display:grid; grid-template:repeat(9,1fr)/repeat(9,1fr); gap:.3cqw; padding:.4cqw;
-             background:#d9cbb4; border-radius:1.2cqw; transform:translate(-50%,-50%) rotateX(55deg) rotateZ(45deg); transform-style:preserve-3d;
-             box-shadow:.4cqw .4cqw 0 var(--edge), .8cqw .8cqw 0 var(--edge), 1.2cqw 1.2cqw 0 #8c7553, 1.6cqw 1.6cqw 1.5cqw rgb(0 0 0 / .25); }
+             background:#d9cbb4; border-radius:.3cqw; transform:translate(-50%,-50%) rotateX(55deg) rotateZ(45deg); transform-style:preserve-3d; }
   .field svg { display:block; width:92%; height:92%; margin:4%; }
   .field { grid-row:2/9; grid-column:2/9; border-radius:.6cqw; background:radial-gradient(circle at 50% 45%, #c8372a, #9a1f17 60%, #6e130e);
            box-shadow:inset 0 0 0 .3cqw #e0ad4a, inset 0 0 0 .55cqw #7a1611, inset 0 0 0 .7cqw #f0cf7a, inset 0 0 2.5cqw rgb(0 0 0 / .4); }
@@ -433,7 +435,8 @@ function renderTable(v, api) {
     }
   });
   const field = el('div', { class: 'field' });
-  const sea = el('div', { class: 'sea' }); sea.innerHTML = SEA; // cảnh trời biển sau bàn cờ (chuỗi cố định)
+  const sea = el('div', { class: 'sea' }); sea.innerHTML = SEA;
+  const slab = el('div', { class: 'slab' }); slab.innerHTML = SLAB; // cảnh trời biển sau bàn cờ (chuỗi cố định)
   field.innerHTML = DRUM; // mặt trống đồng Đông Sơn (chuỗi cố định)
   const board = el('div', { class: 'board3d' }, tiles, field);
   // Vẽ từ xa tới gần (r + c tăng dần) để nhà phía trước che nhà phía sau.
@@ -467,7 +470,7 @@ function renderTable(v, api) {
   // Bàn được vẽ lại liên tục (mỗi bước quân đi), phần tử mới thì hiệu ứng lặp chạy lại từ đầu → pháo hoa / viền độc quyền /
   // quân nhún bị "reset". Delay âm theo đồng hồ chung: phần tử vẽ lại tiếp đúng nhịp cũ. --ph24: chu kỳ 2,4s, --ph10: 1s.
   const nowMs = Date.now();
-  const stage = el('div', { class: 'stage', style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, sea, board, standLayer, labels, cards, logBox, center);
+  const stage = el('div', { class: 'stage', style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, sea, slab, board, standLayer, labels, cards, logBox, center);
 
   // ----- Hành động -----
   const actions = el('div', { class: 'actions' });

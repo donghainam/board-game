@@ -218,35 +218,34 @@ export const DRUM = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radial
   + ring(40, (a) => { const [x, y] = at(45.8, a); return `<circle cx="${x}" cy="${y}" r=".7" fill="#6b4a16"/>`; })
   + `</g></svg>`;
 
-// ---------- Cảnh trời biển quanh bàn cờ (khung 140×100, chân trời y=62) ----------
-// Bàn cờ che phần giữa, nên chi tiết đặt ở 4 góc và 2 mép: mặt trời, mây, hải âu, đảo đá vôi, thuyền buồm, thuyền thúng, bọt sóng.
+// ---------- Cảnh biển quanh bàn cờ (khung 140×100) ----------
+// Nhìn từ trên cao xuống cùng góc với bàn cờ, nên chân trời nằm sát mép trên (y=13): một dải trời mỏng, còn lại là mặt biển.
+// Bàn cờ che phần giữa và thẻ người chơi che 4 góc, nên chi tiết đặt ở các khoảng hở: giữa mép trên, hai bên sườn, hai góc dưới.
 const puff = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="1.2" rx="9" ry="2.2" fill="#cfe9f7"/>`
   + `<circle cx="-4.5" cy="0" r="3"/><circle cx="0" cy="-1.6" r="4"/><circle cx="4.5" cy="-.3" r="3.2"/><ellipse cx="0" cy=".8" rx="8.5" ry="2"/></g>`;
 const gull = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-2 0 Q-1 -1.3 0 0 Q1 -1.3 2 0"/>`;
 const wave = (x, y, w) => `<path d="M${x} ${y} q${w / 4} -${w / 6} ${w / 2} 0 t${w / 2} 0"/>`;
+const H = 13; // chân trời
 export const SEA = `<svg viewBox="0 0 140 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>`
-  + `<linearGradient id="tp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc0ec"/><stop offset="1" stop-color="#dff4ff"/></linearGradient>`
-  + `<linearGradient id="tp-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3e4"/><stop offset=".4" stop-color="#3fb0cc"/><stop offset="1" stop-color="#1a7a9c"/></linearGradient>`
+  + `<linearGradient id="tp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ee"/><stop offset="1" stop-color="#e2f5ff"/></linearGradient>`
+  + `<linearGradient id="tp-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcea"/><stop offset=".25" stop-color="#4cb9d2"/><stop offset="1" stop-color="#1b7c9e"/></linearGradient>`
   + `<radialGradient id="tp-sun"><stop offset="0" stop-color="#fff8d0"/><stop offset="1" stop-color="#fff8d0" stop-opacity="0"/></radialGradient></defs>`
-  + `<rect width="140" height="62" fill="url(#tp-sky)"/><rect y="62" width="140" height="38" fill="url(#tp-sea)"/>`
-  // mặt trời có tia
-  + `<circle cx="116" cy="11" r="14" fill="url(#tp-sun)"/>`
-  + `<g stroke="#ffd43b" stroke-width=".7" stroke-linecap="round">${ring(12, (a) => { const r = (d) => [116 + d * Math.cos(a * Math.PI / 180), 11 + d * Math.sin(a * Math.PI / 180)].map((v) => v.toFixed(2)); const [x1, y1] = r(6.5), [x2, y2] = r(9); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; })}</g>`
-  + `<circle cx="116" cy="11" r="5" fill="#ffe066" stroke="#fcc419" stroke-width=".6"/>`
-  // mây nhiều lớp: xa nhạt nhỏ, gần trắng to
-  + `<g fill="#fff" opacity=".65">${puff(44, 6, .55)}${puff(132, 27, .5)}${puff(6, 30, .5)}</g>`
-  + `<g fill="#fff">${puff(15, 12, 1.1)}${puff(30, 21, .7)}${puff(97, 22, .85)}${puff(128, 38, .6)}</g>`
-  // đàn hải âu
-  + `<g fill="none" stroke="#3b4a5a" stroke-width=".45" stroke-linecap="round">${gull(34, 9, 1)}${gull(39, 12, .8)}${gull(31, 13.5, .7)}${gull(104, 33, .8)}${gull(108, 30, .6)}</g>`
-  // đảo đá vôi xa ở chân trời (kiểu vịnh Hạ Long) + bóng dưới nước
-  + `<g fill="#9cc7b6"><path d="M0 62 V55 Q2 50 4 54 Q6 47 9 52 Q11 49 13 55 Q15 53 17 62Z"/><path d="M120 62 Q122 54 125 56 Q127 49 130 53 Q133 51 135 57 Q138 52 140 55 V62Z"/></g>`
-  + `<g fill="#6e9f8c"><path d="M2 62 Q3 57 5 58 Q7 53 9 57 Q10 56 11 62Z"/><path d="M127 62 Q128 58 130 59 Q132 55 134 60 L135 62Z"/></g>`
-  + `<g fill="#2f8fa8" opacity=".35"><path d="M0 62 H17 Q13 65 4 66 Q1 65 0 64Z"/><path d="M120 62 H140 V64 Q130 66 122 64Z"/></g>`
-  // lấp lánh dưới mặt trời + bọt sóng
-  + `<g stroke="#fff" stroke-width=".5" stroke-linecap="round" opacity=".8"><line x1="124" y1="64" x2="132" y2="64"/><line x1="126" y1="66" x2="137" y2="66"/><line x1="129" y1="68.4" x2="135" y2="68.4"/></g>`
-  + `<g fill="none" stroke="#fff" stroke-width=".45" stroke-linecap="round" opacity=".7">${[[3, 70, 6], [10, 76, 5], [2, 92, 7], [24, 96, 6], [30, 88, 5], [118, 74, 6], [131, 80, 5], [112, 95, 7], [128, 97, 5], [137, 88, 4]].map((w) => wave(...w)).join('')}</g>`
+  + `<rect width="140" height="${H}" fill="url(#tp-sky)"/><rect y="${H}" width="140" height="${100 - H}" fill="url(#tp-sea)"/>`
+  // mặt trời có tia, mây nhỏ (ở xa) trong dải trời
+  + `<circle cx="100" cy="6" r="8" fill="url(#tp-sun)"/>`
+  + `<g stroke="#ffd43b" stroke-width=".5" stroke-linecap="round">${ring(12, (a) => { const p = (d) => [100 + d * Math.cos(a * Math.PI / 180), 6 + d * Math.sin(a * Math.PI / 180)].map((v) => v.toFixed(2)); const [x1, y1] = p(4), [x2, y2] = p(5.6); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; })}</g>`
+  + `<circle cx="100" cy="6" r="3" fill="#ffe066" stroke="#fcc419" stroke-width=".4"/>`
+  + `<g fill="#fff">${puff(40, 7, .45)}${puff(53, 4, .3)}${puff(84, 8, .4)}${puff(118, 5, .3)}${puff(20, 5, .35)}</g>`
+  // đảo đá vôi xa ở chân trời + vệt sáng dưới mặt trời
+  + `<g fill="#8fbfad"><path d="M26 ${H} Q27 9 29 10 Q30 7 32 9.5 Q33 8.5 34 ${H}Z"/><path d="M104 ${H} Q105 10 107 10.5 Q108 8 110 10 Q112 9 113 ${H}Z"/><path d="M76 ${H} Q77 11 78.5 11.5 Q79.5 10.5 80.5 ${H}Z"/></g>`
+  + `<g stroke="#fff" stroke-width=".4" stroke-linecap="round" opacity=".8"><line x1="96" y1="14.2" x2="104" y2="14.2"/><line x1="97.5" y1="15.6" x2="103" y2="15.6"/><line x1="99" y1="17" x2="101.5" y2="17"/></g>`
+  // gợn sóng và bọt trắng rải trên mặt biển, nhỏ dần về phía xa
+  + `<g fill="none" stroke="#fff" stroke-width=".45" stroke-linecap="round" opacity=".65">${[[30, 18, 3], [62, 16, 2.5], [88, 18, 3], [118, 17, 2.5], [4, 24, 4], [16, 34, 5], [6, 46, 5], [20, 56, 4], [3, 64, 6], [130, 24, 4], [122, 36, 5], [134, 48, 5], [118, 60, 4], [132, 68, 6], [8, 92, 7], [28, 97, 6], [36, 88, 5], [104, 96, 6], [116, 85, 5], [135, 95, 4], [60, 98, 6], [80, 96, 5]].map((w) => wave(...w)).join('')}</g>`
+  // đàn hải âu bay trên biển (sườn trái) và một cánh buồm nhỏ ở xa (sườn phải)
+  + `<g fill="none" stroke="#2f3e4e" stroke-width=".45" stroke-linecap="round">${gull(12, 28, 1)}${gull(17, 31, .8)}${gull(9, 32.5, .7)}${gull(128, 43, .8)}${gull(132, 40, .6)}</g>`
+  + `<g transform="translate(124 28) scale(.45)"><path d="M-6 0 H6 L4.5 2 H-4.5Z" fill="#6b3d1f"/><line x1="0" y1="0" x2="0" y2="-10" stroke="#3e2210" stroke-width=".6"/><path d="M0 -9.5 Q-5 -7 -5.5 -1 H0Z" fill="#c4572b"/></g>`
   // thuyền buồm nâu (góc dưới trái)
-  + `<g transform="translate(14 83)"><path d="M-8 0 H8 L6 3 H-6Z" fill="#6b3d1f"/><path d="M-8 0 H8" stroke="#3e2210" stroke-width=".6"/>`
+  + `<g transform="translate(14 83)"><ellipse cx="1" cy="3" rx="10" ry="1.6" fill="#145f7a" opacity=".35"/><path d="M-8 0 H8 L6 3 H-6Z" fill="#6b3d1f"/><path d="M-8 0 H8" stroke="#3e2210" stroke-width=".6"/>`
   + `<line x1="-1" y1="0" x2="-1" y2="-14" stroke="#3e2210" stroke-width=".6"/><line x1="4.5" y1="0" x2="4.5" y2="-9" stroke="#3e2210" stroke-width=".5"/>`
   + `<path d="M-1 -13.5 Q-7 -11 -7.5 -1.5 H-1Z" fill="#c4572b"/><path d="M4.5 -8.5 Q1 -6 .8 -1.5 H4.5Z" fill="#d9733a"/>`
   + `<g stroke="#8a3517" stroke-width=".35"><line x1="-1" y1="-10.5" x2="-6" y2="-9.5"/><line x1="-1" y1="-7" x2="-7" y2="-6.4"/><line x1="-1" y1="-3.8" x2="-7.3" y2="-3.5"/><line x1="4.5" y1="-4.8" x2="1.4" y2="-4.4"/></g>`
@@ -258,4 +257,21 @@ export const SEA = `<svg viewBox="0 0 140 100" preserveAspectRatio="xMidYMid sli
   + `<rect x="-.9" y="-3.6" width="1.8" height="3.2" rx=".6" fill="#3a6ea5"/><circle cx="0" cy="-4.3" r=".9" fill="#f1c9a0"/>`
   + `<path d="M-2.4 -4.4 L0 -6.6 L2.4 -4.4Z" fill="#e8c77a" stroke="#a8843a" stroke-width=".25"/>`
   + `<line x1="1" y1="-2.6" x2="5.5" y2="2.5" stroke="#5e3b18" stroke-width=".4"/></g>`
+  + `</svg>`;
+
+// ---------- Khối bàn cờ: thành gỗ 2 mặt, bãi cát, bọt sóng, bóng đổ xuống nước ----------
+// Đơn vị cqw, gốc = tâm bàn. Bàn 66cqw xoay 45° rồi nghiêng 55° thành hình thoi nửa rộng D = 33·√2, nửa cao Hh = D·cos55° (khớp screenOf ở main.js).
+const D = 33 * Math.SQRT2, Hh = D * Math.cos((55 * Math.PI) / 180), T = 2.4;
+const dia = (cy, dx, dy) => `M${-dx} ${cy} L0 ${cy + dy} L${dx} ${cy} L0 ${cy - dy}Z`;
+export const SLAB = `<svg viewBox="-50 -35 100 70" aria-hidden="true"><defs>`
+  + `<filter id="tp-blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.2"/></filter>`
+  + `<linearGradient id="tp-wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99f5f"/><stop offset="1" stop-color="#9c733c"/></linearGradient>`
+  + `<linearGradient id="tp-wr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6232"/><stop offset="1" stop-color="#634320"/></linearGradient></defs>`
+  + `<path d="${dia(T + 2.6, D + 5, Hh + 3.6)}" fill="none" stroke="#fff" stroke-width=".4" stroke-dasharray="2 1.4" opacity=".55"/>`
+  + `<path d="${dia(T + 1.6, D + 3.4, Hh + 2.4)}" fill="#f2dca6" stroke="#fff" stroke-width=".7"/>`
+  + `<path d="${dia(T + 2.2, D + 1.2, Hh + .9)}" fill="#5a4320" opacity=".45" filter="url(#tp-blur)"/>`
+  + `<path d="M${-D} 0 L0 ${Hh} L0 ${Hh + T} L${-D} ${T}Z" fill="url(#tp-wl)"/>`
+  + `<path d="M0 ${Hh} L${D} 0 L${D} ${T} L0 ${Hh + T}Z" fill="url(#tp-wr)"/>`
+  + `<path d="M${-D} ${T / 2} L0 ${Hh + T / 2} L${D} ${T / 2}" fill="none" stroke="#3e2a12" stroke-width=".15" opacity=".5"/>`
+  + `<path d="M${-D} 0 L0 ${Hh} L${D} 0" fill="none" stroke="#f3e2bf" stroke-width=".25"/>`
   + `</svg>`;
