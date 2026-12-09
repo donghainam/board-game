@@ -207,7 +207,7 @@ function setupPanel(config, set) {
 const REASON = { 'doc-quyen': 'độc quyền', 'pha-san': 'các người chơi khác đã phá sản', 'het-gio': 'hết giờ – tổng tài sản cao nhất' };
 
 runTable({
-  gameCode: 'P', minPlayers: 2, maxPlayers: 4,
+  gameCode: 'P', minPlayers: 2, maxPlayers: 6,
   setup: { initial: { minutes: 45 }, render: setupPanel },
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s), nextTimer, onTimer },
   renderTable,

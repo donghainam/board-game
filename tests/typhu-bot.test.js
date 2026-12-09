@@ -9,7 +9,7 @@ const seeded = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647);
 test('toàn bot: mọi hành động bot chọn đều hợp lệ và ván luôn kết thúc', () => {
   for (let g = 0; g < 40; g++) {
     const rng = seeded(g + 1);
-    const ids = Array.from({ length: 2 + (g % 3) }, (_, i) => 'bot' + i);
+    const ids = Array.from({ length: 2 + (g % 5) }, (_, i) => 'bot' + i);
     let s = start(ids, {}, rng, 0);
     let steps = 0;
     while (!s.winner && steps++ < 20000) {

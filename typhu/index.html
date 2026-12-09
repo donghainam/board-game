@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../shared/ui.css">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
-  :root { --p0:#e03131; --p1:#1c7ed6; --p2:#2f9e44; --p3:#f08c00; --sky:#cfe8f7; --tile:#fbf7f0; --tile-ink:#2a2118; --edge:#a8916c; --grass:#9ccc65; }
+  :root { --p0:#e03131; --p1:#1c7ed6; --p2:#2f9e44; --p3:#f08c00; --p4:#ae3ec9; --p5:#15aabf; --sky:#cfe8f7; --tile:#fbf7f0; --tile-ink:#2a2118; --edge:#a8916c; --grass:#9ccc65; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sky:#1d3445; } }
   :root[data-theme="dark"] { --sky:#1d3445; }
   .wrap { max-width: 980px; }
@@ -80,11 +80,12 @@
           box-shadow:0 .3cqw .4cqw rgb(0 0 0 / .4); }
   .pawn.now { animation:hop 1s ease-in-out infinite; }
   @keyframes hop { 50% { transform:translateY(-30%); } }
-  /* Thẻ người chơi ở 4 góc */
+  /* Thẻ người chơi ở 4 góc; người thứ 5, 6 xếp tầng thứ hai ở góc phải trên / trái dưới */
   .pcard { position:absolute; display:flex; align-items:center; gap:1cqw; max-width:31cqw; padding:.8cqw 1.4cqw .8cqw .8cqw; background:var(--surface); color:var(--text);
            border-radius:1.6cqw; box-shadow:var(--shadow); border-bottom:.6cqw solid var(--c); font-size:clamp(10px,2cqw,16px); line-height:1.15; }
   .pcard.c0 { left:1.5cqw; top:1.5cqw; } .pcard.c1 { right:1.5cqw; top:1.5cqw; }
   .pcard.c2 { right:1.5cqw; bottom:1.5cqw; } .pcard.c3 { left:1.5cqw; bottom:1.5cqw; }
+  .pcard.c4 { right:1.5cqw; top:11cqw; } .pcard.c5 { left:1.5cqw; bottom:11cqw; }
   .pcard.turn { outline:.5cqw solid var(--c); }
   .pcard.out { opacity:.45; filter:grayscale(1); }
   .pcard .ava { flex:none; display:grid; place-items:center; width:clamp(22px,5.5cqw,48px); aspect-ratio:1; border-radius:22%; background:var(--c); color:#fff; font-weight:800; font-size:1.3em; }
