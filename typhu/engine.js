@@ -76,6 +76,8 @@ function buildingsValue(pos, level) {
   return v;
 }
 export const squareValue = (s, pos) => BOARD[pos].price + buildingsValue(pos, s.own[pos]?.level || 0);
+// Bán cả ô cho ngân hàng: nhận 100% giá trị (đất + nhà) (ANam chốt); ô đang thế chấp thì đã nhận trước 50% giá đất nên trừ ra.
+export const sellValue = (s, pos) => squareValue(s, pos) - (s.own[pos]?.mort ? BOARD[pos].price / 2 : 0);
 const ownsAll = (s, id, list) => list.every((p) => s.own[p]?.owner === id);
 
 export const RENT = [0.1, 0.4, 1, 2, 3.5, 6]; // × giá đất: đất trống, 1–4 nhà, Khách sạn
@@ -317,9 +319,12 @@ function step(state, id, action, rng, now) {
     if (!mine(pos)) return fail('Đây không phải đất của bạn.');
     const o = s.own[pos];
     if (type === 'sell') {
-      if (!o.level) return fail('Ô này chưa có nhà.');
-      p.cash += buildCost(pos, o.level) / 2;
-      o.level--;
+      // Bán cả ô (đất + toàn bộ nhà): ô về ngân hàng, thành đất trống người khác mua được.
+      p.cash += sellValue(s, pos);
+      delete s.own[pos];
+      if (s.festival === pos) s.festival = null;
+      if (s.offer.build === pos) s.offer = {};
+      log(s, `${id} bán ${BOARD[pos].name} cho ngân hàng`);
     } else if (type === 'mortgage') {
       if (o.mort || o.level) return fail(o.level ? 'Bán hết nhà trước khi thế chấp.' : 'Đã thế chấp rồi.');
       o.mort = true; p.cash += BOARD[pos].price / 2;
@@ -455,9 +460,10 @@ export function forceSkip(state, rng = Math.random, now = Date.now()) {
     let a;
     if (s.phase === 'debt') {
       const props = Object.entries(s.own).filter(([, o]) => o.owner === p.id);
-      const built = props.find(([, o]) => o.level > 0);
+      // Thế chấp đất trống trước (giữ được ô), rồi mới bán ô có nhà / ô đã thế chấp; hết ô mới phá sản.
       const plain = props.find(([, o]) => !o.mort && !o.level);
-      a = built ? { type: 'sell', pos: Number(built[0]) } : plain ? { type: 'mortgage', pos: Number(plain[0]) } : { type: 'bankrupt' };
+      const any = props[0];
+      a = plain ? { type: 'mortgage', pos: Number(plain[0]) } : any ? { type: 'sell', pos: Number(any[0]) } : { type: 'bankrupt' };
     } else if (s.phase === 'roll') a = { type: 'roll' };
     else if (s.phase === 'festival') a = { type: 'festival', pos: null };
     else if (s.phase === 'fly') a = { type: 'fly', pos: 0 };

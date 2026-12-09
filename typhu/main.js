@@ -1,6 +1,6 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { ANIM, segMs, BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, squareValue } from './engine.js?v=4'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, squareValue, sellValue } from './engine.js?v=5'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 import { DEFS, SCENES } from './scenes.js?v=4';
 
@@ -80,13 +80,13 @@ const CSS = `
   .fw i { position:absolute; left:0; top:0; width:.6cqw; height:.6cqw; margin:-.3cqw; border-radius:50%; background:#fff; --c:#ffd43b;
           box-shadow:2.6cqw 0 0 .2cqw var(--c), 1.8cqw 1.8cqw 0 .2cqw var(--c), 0 2.6cqw 0 .2cqw var(--c), -1.8cqw 1.8cqw 0 .2cqw var(--c),
                      -2.6cqw 0 0 .2cqw var(--c), -1.8cqw -1.8cqw 0 .2cqw var(--c), 0 -2.6cqw 0 .2cqw var(--c), 1.8cqw -1.8cqw 0 .2cqw var(--c);
-          animation:fw 2.4s ease-out infinite; opacity:0; }
-  .fw i:nth-child(2) { left:-3cqw; --c:#ff6b9d; animation-delay:.8s; }
-  .fw i:nth-child(3) { left:3cqw; --c:#4dabf7; animation-delay:1.6s; }
+          animation:fw 2.4s ease-out infinite; animation-delay:var(--ph24); opacity:0; }
+  .fw i:nth-child(2) { left:-3cqw; --c:#ff6b9d; animation-delay:calc(var(--ph24) + .8s); }
+  .fw i:nth-child(3) { left:3cqw; --c:#4dabf7; animation-delay:calc(var(--ph24) + 1.6s); }
   @keyframes fw { 0% { transform:translateY(0) scale(.12); opacity:1; } 35% { transform:translateY(-10cqw) scale(.12); opacity:1; }
                   45% { transform:translateY(-10cqw) scale(.7); opacity:1; } 100% { transform:translateY(-8cqw) scale(1.3); opacity:0; } }
   /* Độc quyền nhóm màu: ô nhấp nháy viền vàng, vương miện đứng trên ô. */
-  .sq.mono::after { animation:mono 1.2s ease-in-out infinite alternate; }
+  .sq.mono::after { animation:mono 1.2s ease-in-out infinite alternate; animation-delay:var(--ph24); }
   @keyframes mono { to { box-shadow:inset 0 0 0 .35cqw var(--own, #ffd43b), inset 0 0 1.4cqw .5cqw #ffd43b; } }
   .crown { font-size:clamp(9px,2.2cqw,20px); line-height:1; filter:drop-shadow(0 .2cqw .2cqw rgb(0 0 0 / .4)); }
   .art.small { font-size:clamp(11px,2.8cqw,26px); margin-bottom:.4cqw; }
@@ -101,7 +101,7 @@ const CSS = `
   .pawn { display:block; width:auto; height:auto; background:none; border:0; border-radius:0; box-shadow:none; filter:drop-shadow(0 .2cqw .2cqw rgb(0 0 0 / .35)); }
   .pawn + .pawn { margin-left:-2cqw; }
   .pawn svg { display:block; height:clamp(30px,6.5cqw,62px); width:auto; overflow:visible; }
-  .pawn.now { animation:hop 1s ease-in-out infinite; }
+  .pawn.now { animation:hop 1s ease-in-out infinite; animation-delay:var(--ph10); }
   .pawn.walking { animation:hop .25s ease-in-out infinite; }
   @keyframes hop { 50% { transform:translateY(-30%); } }
   /* Thẻ người chơi ở 4 góc; người thứ 5, 6 xếp tầng thứ hai ở góc phải trên / trái dưới */
@@ -385,12 +385,21 @@ function renderTable(v, api) {
     v.dice && !rolling && !spinning ? el('span', { class: 'who-rolled' }, `${who(v.diceBy)} gieo ${v.dice[0]}-${v.dice[1]}`) : null,
     el('b', { class: 'whose' }, myTurn ? 'Lượt của bạn' : `Lượt của ${nameOf(v.turn)}`),
     v.lastEvent && !rolling && !spinning ? el('div', { class: 'bubble' }, `🎡 ${who(v.lastEvent.by)}: ${v.lastEvent.text}`) : null);
-  const stage = el('div', { class: 'stage' }, board, standLayer, cards, logBox, center);
+  // Bàn được vẽ lại liên tục (mỗi bước quân đi), phần tử mới thì hiệu ứng lặp chạy lại từ đầu → pháo hoa / viền độc quyền /
+  // quân nhún bị "reset". Delay âm theo đồng hồ chung: phần tử vẽ lại tiếp đúng nhịp cũ. --ph24: chu kỳ 2,4s, --ph10: 1s.
+  const nowMs = Date.now();
+  const stage = el('div', { class: 'stage', style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, board, standLayer, cards, logBox, center);
 
   // ----- Hành động -----
   const actions = el('div', { class: 'actions' });
-  // ask: câu hỏi xác nhận trước khi gửi (bán nhà không lấy lại được).
+  // ask: câu hỏi xác nhận trước khi gửi (bán ô không lấy lại được).
   const btn = (label, action, primary = false, ask = null) => el('button', { class: 'btn' + (primary ? ' btn-primary' : ''), disabled: !can, onclick: () => (!ask || confirm(ask)) && send(action) }, label);
+  const sellBtn = (pos, label) => {
+    const lv = v.own[pos].level;
+    const what = lv ? `đất + ${LEVEL_NAME[lv]}` : 'đất';
+    return btn(`${label} (+${fmt(sellValue(v, pos))})`, { type: 'sell', pos }, false,
+      `Bán cả ô ${BOARD[pos].name} (${what}) cho ngân hàng, nhận ${fmt(sellValue(v, pos))}? Ô sẽ thành đất trống, người khác mua được.`);
+  };
   let status = myTurn ? '' : `Đang chờ ${nameOf(v.turn)}…`;
   if (myTurn && busy) status = 'Đang đi…'; // chờ quân tới nơi rồi mới hiện nút
   else if (myTurn) {
@@ -418,8 +427,8 @@ function renderTable(v, api) {
       Object.entries(v.own).filter(([, o]) => o.owner === me).forEach(([pos, o]) => {
         pos = Number(pos);
         const name = shortName(BOARD[pos]);
-        if (o.level) actions.append(btn(`Bán 1 cấp ${name} (+${fmt(buildCost(pos, o.level) / 2)})`, { type: 'sell', pos }, false, `Bán 1 cấp nhà ở ${BOARD[pos].name}, nhận ${fmt(buildCost(pos, o.level) / 2)}?`));
-        else if (!o.mort) actions.append(btn(`Thế chấp ${name} (+${fmt(BOARD[pos].price / 2)})`, { type: 'mortgage', pos }));
+        if (!o.mort && !o.level) actions.append(btn(`Thế chấp ${name} (+${fmt(BOARD[pos].price / 2)})`, { type: 'mortgage', pos }));
+        actions.append(sellBtn(pos, `Bán ${name}`));
       });
       actions.append(el('button', { class: 'btn', disabled: !can, onclick: () => confirm('Phá sản? Bạn sẽ bị loại khỏi ván.') && send({ type: 'bankrupt' }) }, '💀 Phá sản'));
     } else if (v.phase === 'act') {
@@ -460,9 +469,9 @@ function renderTable(v, api) {
         o.mort ? null : el('div', {}, `Tiền thuê hiện tại: ${fmt(rentOf(v, selected))}`));
       if (o.owner === me && myTurn && !['festival', 'fly', 'upgrade'].includes(v.phase)) {
         const row = el('div', { class: 'actions' });
-        if (o.level) row.append(btn(`Bán 1 cấp (+${fmt(buildCost(selected, o.level) / 2)})`, { type: 'sell', pos: selected }, false, `Bán 1 cấp nhà ở ${BOARD[selected].name}, nhận ${fmt(buildCost(selected, o.level) / 2)}?`));
-        else if (!o.mort) row.append(btn(`Thế chấp (+${fmt(b.price / 2)})`, { type: 'mortgage', pos: selected }));
-        else if (v.phase !== 'debt') row.append(btn(`Chuộc (−${fmt(Math.round(b.price * 0.55))})`, { type: 'unmortgage', pos: selected }));
+        if (!o.mort && !o.level) row.append(btn(`Thế chấp (+${fmt(b.price / 2)})`, { type: 'mortgage', pos: selected }));
+        else if (o.mort && v.phase !== 'debt') row.append(btn(`Chuộc (−${fmt(Math.round(b.price * 0.55))})`, { type: 'unmortgage', pos: selected }));
+        row.append(sellBtn(selected, 'Bán ô'));
         rows.push(row);
       }
     } else if (b.price) rows.push(el('div', { class: 'muted' }, 'Chưa có chủ'));

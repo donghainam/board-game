@@ -1,5 +1,5 @@
 // Bot đơn giản cho Cờ Tỷ Phú (để test): chỉ nhìn đúng góc nhìn (view) của nó, trả về 1 hành động hợp lệ.
-// Mua / xây / mua lại khi vẫn còn RESERVE tiền dự phòng; nợ thì bán nhà, thế chấp, hết cách mới phá sản.
+// Mua / xây / mua lại khi vẫn còn RESERVE tiền dự phòng; nợ thì thế chấp, bán ô, hết cách mới phá sản.
 import { BOARD, buildCost, rentOf, squareValue } from './engine.js';
 
 const RESERVE = 200_000;
@@ -12,9 +12,9 @@ export function botAction(v) {
   const byPrice = (a, b) => BOARD[b[0]].price - BOARD[a[0]].price;
 
   if (v.phase === 'debt') {
-    const built = mineList.find(([, o]) => o.level > 0);
+    // Thế chấp đất trống trước (giữ được ô), rồi bán ô; hết ô mới phá sản.
     const plain = mineList.find(([, o]) => !o.mort && !o.level);
-    return built ? { type: 'sell', pos: built[0] } : plain ? { type: 'mortgage', pos: plain[0] } : { type: 'bankrupt' };
+    return plain ? { type: 'mortgage', pos: plain[0] } : mineList.length ? { type: 'sell', pos: mineList[0][0] } : { type: 'bankrupt' };
   }
   if (v.phase === 'roll') return { type: 'roll' };
 

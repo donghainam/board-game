@@ -519,8 +519,9 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 - Lần gieo thứ 3 vẫn không ra đôi thì bắt buộc trả 50.000$ rồi đi. Lượt ở Đảo hoang vẫn thu tiền thuê bình thường.
 
 ### Thế chấp, nợ, phá sản
-- **Thế chấp:** trong lượt của mình, hoặc khi đang nợ, được thế chấp một ô và nhận 50% giá đất. Chuộc lại thì trả 55% (không chuộc khi đang nợ). Ô có nhà phải bán nhà trước; bán nhà theo từng cấp, ngân hàng trả 50% giá xây của cấp đó.
-- **Nợ:** khi phải trả nhiều hơn số tiền đang có, người chơi vào trạng thái **Nợ** và phải bán nhà hoặc thế chấp cho tới khi đủ tiền. Nếu không thể đủ thì bấm **Phá sản**.
+- **Thế chấp:** trong lượt của mình, hoặc khi đang nợ, được thế chấp một ô **chưa có nhà** và nhận 50% giá đất. Chuộc lại thì trả 55%.
+- **Bán ô:** trong lượt của mình hoặc khi đang nợ, được bán **cả ô (đất + toàn bộ nhà)** cho ngân hàng và nhận **100% giá trị ô** (ô đang thế chấp thì nhận nốt 50% giá đất còn lại). Ô trở thành đất trống, người khác dừng vào thì mua được; ô đang Lễ hội thì mất Lễ hội. Phải bấm xác nhận mới bán. *(ANam chốt: bán là bán cả ô, không bán từng cấp nhà)*
+- **Nợ:** khi phải trả nhiều hơn số tiền đang có, người chơi vào trạng thái **Nợ** và phải thế chấp hoặc bán ô cho tới khi đủ tiền. Nếu không thể đủ thì bấm **Phá sản**.
 - **Phá sản:** toàn bộ tiền và đất chuyển cho chủ nợ. Nếu chủ nợ là ngân hàng (hoặc nợ chia cho cả bàn) thì đất trở về trạng thái chưa có chủ.
 
 ### Thắng
@@ -529,7 +530,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 - **Hết giờ:** chủ bàn chọn 30 / 45 (mặc định) / 60 phút hoặc Không giới hạn. Hết giờ thì ai có **tổng tài sản** lớn nhất thắng. Tổng tài sản = tiền mặt + giá đất (ô đang thế chấp tính 50%) + giá nhà và Khách sạn đã xây.
 
 ### Người chơi offline
-Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho người đó, không mua, không xây, bỏ qua Lễ hội; đang ở lượt bay thì bay về Xuất phát; có thẻ nâng cấp thì nâng ô đầu tiên được. Nếu người đó đang nợ thì tự bán nhà / thế chấp theo thứ tự; vẫn không đủ thì phá sản.
+Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho người đó, không mua, không xây, bỏ qua Lễ hội; đang ở lượt bay thì bay về Xuất phát; có thẻ nâng cấp thì nâng ô đầu tiên được. Nếu người đó đang nợ thì tự thế chấp đất trống trước, rồi bán ô; vẫn không đủ thì phá sản.
 
 ### Giao diện
 - Bàn cờ lưới 9×9 (vòng 32 ô quanh viền), **xoay nghiêng 45°**: Xuất phát ở dưới cùng, Đảo hoang bên trái, Sân bay bên phải. Ô góc có hình riêng; nhà, cờ treo, cờ Lễ hội và quân cờ **dựng đứng** trên ô.
@@ -538,7 +539,6 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 - Quân cờ là chấm tròn mang màu của từng người; ô có chủ viền màu người chủ.
 - Xúc xắc có hiệu ứng lăn; rút Cơ hội có vòng quay.
 - Ô đang tổ chức **Lễ hội** có pháo hoa bắn lên liên tục. Ai sở hữu **trọn một nhóm màu** thì các ô nhóm đó viền vàng nhấp nháy, có vương miện, và cả bàn nhận thông báo lúc nhóm vừa trọn.
-- **Bán nhà** phải bấm xác nhận (hiện số tiền nhận lại) mới bán.
 - Quân cờ **đi từng ô** (0,25 giây một ô): gieo xúc xắc và thẻ Cơ hội đưa tới ô khác thì đi tiến, thẻ "lùi 3 ô" thì đi lùi; bay từ Sân bay và bị đưa ra Đảo hoang thì nhảy thẳng. Engine ghi dòng thời gian hiệu ứng (`anim`) để mọi máy vẽ giống nhau; nút hành động, thông báo, 2 giây chờ qua lượt và bot đều đợi quân tới nơi.
 - Nút **📜 Nhật ký** giữa cạnh trên, bấm để xổ xuống (giống Loạn Đả).
 - Phía dưới bàn cờ: tiền của mọi người, đồng hồ đếm ngược nếu có giới hạn thời gian, các nút hành động của lượt hiện tại; lúc nợ hiện sẵn danh sách ô của mình để bán / thế chấp.

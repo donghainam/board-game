@@ -244,10 +244,11 @@ test('nợ: thế chấp để trả; không đủ thì phá sản, tài sản v
   t.players[0].cash = 10_000;
   t.players[0].pos = 29;
   t = A(t, 'A', { type: 'roll' }, dice(1, 1)); // thuê 216K
-  t = A(t, 'A', { type: 'sell', pos: 6 });
-  t = A(t, 'A', { type: 'sell', pos: 6 });
-  t = A(t, 'A', { type: 'mortgage', pos: 6 });
-  assert.equal(t.phase, 'debt');
+  NO(t, 'A', { type: 'mortgage', pos: 6 }); // ô có nhà không thế chấp được
+  t = A(t, 'A', { type: 'sell', pos: 6 }); // bán cả ô: 140K đất + 2 × 70K nhà = 280K
+  assert.equal(t.own[6], undefined);
+  assert.notEqual(t.phase, 'debt');
+  assert.equal(cash(t, 'A'), 10_000 + 280_000 - 216_000);
 });
 
 test('độc quyền: 4 nhóm màu / trọn 1 cạnh / 4 bãi biển', () => {
@@ -444,4 +445,21 @@ test('xây nhà xong là hết lượt luôn, kể cả khi còn đủ tiền x�
   let d = A(mk(), 'A', { type: 'roll' }, dice(3, 3));
   d = A(A(d, 'A', { type: 'buy' }), 'A', { type: 'build', levels: 1 });
   assert.deepEqual([d.players[d.turn].id, d.phase], ['A', 'roll']);
+});
+
+test('bán ô: nhận 100% giá trị (đất + nhà), ô về ngân hàng, người khác dừng vào mua được', () => {
+  let s = own(own(mk(), 11, 'A', 2), 9, 'A', 0, true);
+  s.festival = 11;
+  s = A(s, 'A', { type: 'sell', pos: 11 }); // Huế 220K + 2 nhà × 110K
+  assert.equal(cash(s, 'A'), S + 440_000);
+  assert.equal(s.own[11], undefined);
+  assert.equal(s.festival, null, 'bán ô đang Lễ hội thì mất Lễ hội');
+  s = A(s, 'A', { type: 'sell', pos: 9 }); // Thanh Hoá đang thế chấp: đã nhận 50% đất trước, giờ nhận nốt 50%
+  assert.equal(cash(s, 'A'), S + 440_000 + 90_000);
+  NO(s, 'A', { type: 'sell', pos: 11 });
+  // B đi vào Huế: được mua như đất trống, không phải trả thuê
+  s = { ...s, turn: 1 }; s.players[1].pos = 8;
+  const b = A(s, 'B', { type: 'roll' }, dice(1, 2));
+  assert.equal(b.offer.buy, 11);
+  assert.equal(cash(b, 'B'), S);
 });
