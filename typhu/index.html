@@ -62,7 +62,8 @@
   .g1{background:#8d6e63}.g2{background:#4fc3f7}.g3{background:#f06292}.g4{background:#ffb74d}
   .g5{background:#e53935}.g6{background:#fdd835}.g7{background:#43a047}.g8{background:#1e3a8a}
   /* Nhà và quân cờ "đứng" trên ô: xoay ngược lại phép nghiêng của bàn nên luôn quay mặt về người xem. */
-  .stand { place-self:center; width:0; height:0; transform:rotateZ(-45deg) rotateX(-55deg); pointer-events:none; }
+  /* translateZ: nhích lớp đứng về phía người xem, nếu không phần chân nhà (thấp hơn tâm ô) bị mặt bàn nghiêng cắt mất. */
+  .stand { place-self:center; width:0; height:0; transform:rotateZ(-45deg) rotateX(-55deg) translateZ(clamp(20px,5cqw,50px)); pointer-events:none; }
   .stand .up { position:absolute; left:0; bottom:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; white-space:nowrap; line-height:1; }
   /* Nhà isometric: tâm ô trong SVG nằm ở 122/154 chiều cao (xem building() trong main.js), đặt đúng vào tâm ô. */
   .bld { position:absolute; left:0; top:0; width:clamp(60px,15cqw,150px); transform:translate(-50%,-79.2%); filter:drop-shadow(.2cqw .3cqw .2cqw rgb(0 0 0 / .3)); }
