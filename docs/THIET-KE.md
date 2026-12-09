@@ -485,7 +485,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
    - **Khách sạn** chỉ xây được khi ô đã đủ 4 nhà từ trước và mình dừng lại đúng ô đó.
    - Không cần đủ bộ màu mới được xây.
 5. Dừng ở góc **Sân bay**: hết quyền gieo tiếp; lượt sau không gieo mà chọn 1 ô bất kỳ để bay tới (bay qua Xuất phát vẫn được lương).
-6. **Tự qua lượt:** khi không còn gì để chọn (không mua / mua lại / xây được, kể cả vì không đủ tiền), chủ bàn chờ **2 giây** rồi tự chuyển sang người sau, để cả bàn kịp nhìn (bot cũng chờ như người). Người vừa đi chỉ nhận thông báo khi có chuyện đáng báo, ví dụ "Đã mua Huế." hoặc "Không đủ tiền mua Hà Nội."; đi vào ô không có gì thì không báo. Nếu vừa đổ đôi thì không chờ mà về bước gieo luôn, kèm "Đổ đôi! Gieo tiếp 🎲". Trong 2 giây chờ vẫn bấm "Kết thúc lượt" để qua nhanh được.
+6. **Tự qua lượt:** khi không còn gì để chọn (không mua / mua lại / xây được, kể cả vì không đủ tiền), chủ bàn chờ **2 giây** (tính từ lúc quân đi tới nơi) rồi tự chuyển sang người sau, để cả bàn kịp nhìn (bot cũng chờ như người). Người vừa đi chỉ nhận thông báo khi có chuyện đáng báo, ví dụ "Đã mua Huế." hoặc "Không đủ tiền mua Hà Nội."; đi vào ô không có gì thì không báo. Nếu vừa đổ đôi thì không chờ mà về bước gieo luôn, kèm "Đổ đôi! Gieo tiếp 🎲". Trong 2 giây chờ vẫn bấm "Kết thúc lượt" để qua nhanh được.
 
 ### Tiền thuê
 - Tính theo giá đất P: đất trống 10% P; 1 nhà 40% P; 2 nhà 100% P; 3 nhà 200% P; 4 nhà 350% P; Khách sạn 600% P.
@@ -535,6 +535,7 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 - Chạm vào một ô để xem chi tiết: giá, chủ, cấp nhà, tiền thuê, có phải ô tăng giá không.
 - Quân cờ là chấm tròn mang màu của từng người; ô có chủ viền màu người chủ.
 - Xúc xắc có hiệu ứng lăn; rút Cơ hội có vòng quay.
+- Quân cờ **đi từng ô** (0,25 giây một ô): gieo xúc xắc và thẻ Cơ hội đưa tới ô khác thì đi tiến, thẻ "lùi 3 ô" thì đi lùi; bay từ Sân bay và bị đưa ra Đảo hoang thì nhảy thẳng. Engine ghi dòng thời gian hiệu ứng (`anim`) để mọi máy vẽ giống nhau; nút hành động, thông báo, 2 giây chờ qua lượt và bot đều đợi quân tới nơi.
 - Nút **📜 Nhật ký** giữa cạnh trên, bấm để xổ xuống (giống Loạn Đả).
 - Phía dưới bàn cờ: tiền của mọi người, đồng hồ đếm ngược nếu có giới hạn thời gian, các nút hành động của lượt hiện tại; lúc nợ hiện sẵn danh sách ô của mình để bán / thế chấp.
 

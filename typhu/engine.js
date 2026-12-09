@@ -40,6 +40,12 @@ export const EVENTS = [
   { text: 'Nâng cấp miễn phí: chọn 1 ô đất của bạn để lên thêm 1 cấp', upgrade: true },
 ];
 
+// Dòng thời gian hiệu ứng của 1 hành động (lăn xúc xắc → quân đi từng ô → quay Cơ hội → ...), đơn vị ms.
+// Engine ghi lại để máy nào cũng vẽ giống nhau, và để chờ quân tới nơi rồi mới tính 2 giây qua lượt / cho bot đi tiếp.
+export const ANIM = { roll: 800, step: 250, spin: 1200 };
+export const segMs = (g) => (g.t === 'roll' ? ANIM.roll : g.t === 'spin' ? ANIM.spin : g.t === 'walk' ? g.steps * ANIM.step : 0);
+const seg = (s, g) => s._segs?.push(g);
+
 export const GO = 300 * K, JAIL_FINE = 50 * K, START_CASH = 2_000 * K;
 export const BEACH_RENT = [0, 50 * K, 100 * K, 200 * K, 400 * K]; // theo số bãi biển cùng chủ, gấp đôi mỗi bãi thêm
 const ownable = (pos) => ['land', 'beach'].includes(BOARD[pos]?.t);
@@ -133,6 +139,7 @@ function settleDebt(s) {
 }
 
 function goJail(s, p) {
+  if (p.pos !== JAIL) seg(s, { t: 'jump', id: p.id, from: p.pos, to: JAIL });
   p.pos = JAIL; p.jail = 1; p.fly = false; s.doubles = 0;
   log(s, `${p.id} ra Đảo hoang`);
   nextTurn(s);
@@ -149,7 +156,11 @@ function nextTurn(s) {
   s.phase = cur(s).fly ? 'fly' : 'roll';
 }
 
-function moveTo(s, p, pos, rng) {
+// how: 'walk' = đi tiến từng ô (xúc xắc, thẻ Cơ hội), 'jump' = bay thẳng tới (Sân bay).
+function moveTo(s, p, pos, rng, how = 'walk') {
+  const steps = (pos - p.pos + N) % N;
+  if (how === 'walk' && steps) seg(s, { t: 'walk', id: p.id, from: p.pos, to: pos, steps, dir: 1 });
+  else if (pos !== p.pos) seg(s, { t: 'jump', id: p.id, from: p.pos, to: pos });
   if ((pos < p.pos || pos === 0) && pos !== p.pos) { p.cash += GO; p.laps++; }
   p.pos = pos;
   land(s, p, rng);
@@ -188,6 +199,7 @@ function drawEvent(s, p, rng) {
   if (!s.deck.length) s.deck = shuffle([...EVENTS.keys()], rng);
   const id = s.deck.shift();
   const e = EVENTS[id];
+  seg(s, { t: 'spin' });
   s.lastEvent = { id, by: p.id, text: e.text, n: (s.lastEvent?.n || 0) + 1 }; // n: để máy khách biết có lá mới (cho vòng quay)
   log(s, `${p.id}: ${e.text}`);
   if (e.cash > 0) p.cash += e.cash;
@@ -199,7 +211,12 @@ function drawEvent(s, p, rng) {
   } else if (e.nextBeach) moveTo(s, p, BEACHES.find((a) => a > p.pos) ?? BEACHES[0], rng);
   else if (e.jail) goJail(s, p);
   else if (e.jailCard) p.jailCard = true;
-  else if (e.back) { p.pos = (p.pos + N - e.back) % N; land(s, p, rng); }
+  else if (e.back) {
+    const to = (p.pos + N - e.back) % N;
+    seg(s, { t: 'walk', id: p.id, from: p.pos, to, steps: e.back, dir: -1 });
+    p.pos = to;
+    land(s, p, rng);
+  }
   // Người khác không đủ tiền thì chỉ tặng phần đang có: không đẩy người ngoài lượt vào trạng thái nợ.
   else if (e.fromEach) s.players.filter((o) => !o.out && o !== p).forEach((o) => { const x = Math.min(o.cash, e.fromEach); o.cash -= x; p.cash += x; });
   else if (e.toEach) charge(s, p, e.toEach * s.players.filter((o) => !o.out && o !== p).length, 'each');
@@ -232,6 +249,7 @@ function roll(s, p, rng) {
   const d = [1 + Math.floor(rng() * 6), 1 + Math.floor(rng() * 6)];
   const dbl = d[0] === d[1];
   s.dice = d; s.diceBy = p.id; s.rolls++;
+  seg(s, { t: 'roll' });
   const sum = d[0] + d[1];
   if (p.jail) {
     if (dbl) { p.jail = 0; s.doubles = 0; log(s, `${p.id} gieo đôi ${d[0]}-${d[1]}, rời Đảo hoang`); return moveTo(s, p, (p.pos + sum) % N, rng); }
@@ -261,7 +279,15 @@ export const PASS_MS = 2000;
 export function apply(state, id, action, rng = Math.random, now = Date.now()) {
   const r = step(state, id, action, rng, now);
   const s = r.state;
-  if (!r.ok || s.phase !== 'act' || s.passAt || cur(s).id !== id || hasChoice(s, cur(s))) return r;
+  if (!r.ok) return r;
+  const segs = s._segs;
+  delete s._segs;
+  if (segs?.length) {
+    const until = now + segs.reduce((a, g) => a + segMs(g), 0);
+    s.anim = { n: (s.anim?.n || 0) + 1, at: now, until, segs };
+    s.busyUntil = until; // shared/table.js: bot chờ tới mốc này mới đi tiếp
+  }
+  if (s.phase !== 'act' || s.passAt || cur(s).id !== id || hasChoice(s, cur(s))) return r;
   const p = cur(s), here = BOARD[p.pos];
   let why = DONE[action.type] ? `${DONE[action.type]} ${here.name}.` : '';
   if (!why && ownable(p.pos) && !s.own[p.pos] && p.cash < here.price) why = `Không đủ tiền mua ${here.name}.`;
@@ -270,7 +296,7 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
   const text = again ? `${why} Đổ đôi! Gieo tiếp 🎲`.trim() : why;
   if (text) s.notice = { to: id, text, n: (s.notice?.n || 0) + 1 };
   s.offer = {};
-  if (again) s.phase = 'roll'; else s.passAt = now + PASS_MS;
+  if (again) s.phase = 'roll'; else s.passAt = Math.max(now, s.busyUntil || 0) + PASS_MS; // 2 giây tính từ lúc quân tới nơi
   return r;
 }
 
@@ -278,6 +304,7 @@ function step(state, id, action, rng, now) {
   if (state.winner) return fail('Ván đã kết thúc.');
   if (state.endsAt && now >= state.endsAt) return { ok: true, state: onTimer(state, now) };
   const s = structuredClone(state);
+  s._segs = []; // apply() gom thành s.anim
   const p = cur(s);
   const type = action?.type;
   if (!p || p.id !== id) return fail('Chưa tới lượt bạn.');
@@ -332,7 +359,7 @@ function step(state, id, action, rng, now) {
     if (!isPos(action.pos) || action.pos === p.pos) return fail('Chọn 1 ô khác trên bàn cờ.');
     p.fly = false;
     log(s, `${id} bay tới ${BOARD[action.pos].name}`);
-    moveTo(s, p, action.pos, rng);
+    moveTo(s, p, action.pos, rng, 'jump');
     return { ok: true, state: s };
   }
 

@@ -65,13 +65,15 @@ export async function runTable({
     // passAt: engine đang hẹn giờ tự qua lượt (Cờ Tỷ Phú chờ 2 giây) → bot đứng chờ như người, không tự bấm kết thúc.
     const due = bots.find((b) => { const v = engine.viewFor(state, b); return v && !v.passAt && (v.turn === b || v.waitingOn?.includes(b)); });
     if (!due) return;
+    // busyUntil: engine báo hiệu ứng (vd quân đang đi từng ô) chạy tới mốc này → bot chờ xong rồi mới đi tiếp.
+    const wait = 900 + Math.max(0, (engine.viewFor(state, due).busyUntil || 0) - Date.now());
     botTimer = setTimeout(() => {
       if (!state || state.winner) return;
       const v = engine.viewFor(state, due);
       let r;
       try { r = engine.apply(state, due, bot(v)); } catch { r = { ok: false }; }
       setState(r.ok ? r.state : engine.forceSkip(state, [due])); // hành động lỗi thì cho bỏ qua lượt bot
-    }, 900);
+    }, wait);
   }
 
   // Hẹn giờ do engine yêu cầu (vd cửa sổ Chặn 3 giây); chỉ host chạy.

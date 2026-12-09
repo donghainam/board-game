@@ -1,6 +1,6 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, squareValue } from './engine.js';
+import { ANIM, segMs, BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, squareValue } from './engine.js?v=3'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
@@ -80,6 +80,7 @@ const CSS = `
   .pawn + .pawn { margin-left:-2cqw; }
   .pawn svg { display:block; height:clamp(30px,6.5cqw,62px); width:auto; overflow:visible; }
   .pawn.now { animation:hop 1s ease-in-out infinite; }
+  .pawn.walking { animation:hop .25s ease-in-out infinite; }
   @keyframes hop { 50% { transform:translateY(-30%); } }
   /* Thẻ người chơi ở 4 góc; người thứ 5, 6 xếp tầng thứ hai ở góc phải trên / trái dưới */
   .pcard { position:absolute; display:flex; align-items:center; gap:1cqw; max-width:31cqw; padding:.8cqw 1.4cqw .8cqw .8cqw; background:var(--surface); color:var(--text);
@@ -118,7 +119,7 @@ const CSS = `
   .clock { text-align:center; font: 700 16px ui-monospace, Menlo, Consolas, monospace; }
   /* Màn hẹp (điện thoại): sân khấu cao hơn, hạ bàn xuống để nút Nhật ký không đè ô Lễ hội. */
   @media (max-width: 560px) { .stage { aspect-ratio:1.2; --bt:57%; } .center { top:53%; } }
-  @media (prefers-reduced-motion: reduce) { .die.rolling, .pawn.now, .wheel.big { animation:none; } }
+  @media (prefers-reduced-motion: reduce) { .die.rolling, .pawn.now, .pawn.walking, .wheel.big { animation:none; } }
 `;
 document.head.append(el('style', {}, CSS)); // transform:none / background:none ở trên: đè lên CSS cũ nếu index.html bản cũ còn trong cache
 
@@ -188,8 +189,8 @@ const CHIBI_HAIR = [
   `<path d="M-28 46Q-34-4 0-3Q34-4 28 46Q26 20 18 12Q0 4-18 12Q-26 20-28 46Z" fill="#b5462e" ${INK}/><circle cx="14" cy="-2" r="5" fill="#ffd43b" stroke="#3f2f1f"/>`, // tóc dài, kẹp
   `<path d="M-27 26Q-26-2 0-2Q26-2 27 26Q16 6-2 8Q-20 6-27 26Z" fill="#6b6b6b" ${INK}/><rect x="-18" y="26" width="14" height="10" rx="4" fill="none" stroke="#3f2f1f" stroke-width="1.6"/><rect x="4" y="26" width="14" height="10" rx="4" fill="none" stroke="#3f2f1f" stroke-width="1.6"/><path d="M-4 30H4" stroke="#3f2f1f" stroke-width="1.6"/>`, // kính cận
 ];
-function chibi(seat, color, now) {
-  const e = el('span', { class: 'pawn' + (now ? ' now' : ''), style: `--c:${color}` });
+function chibi(seat, color, cls) {
+  const e = el('span', { class: 'pawn' + (cls ? ' ' + cls : ''), style: `--c:${color}` });
   e.innerHTML = `<svg viewBox="-38 -16 76 118">${CHIBI_BODY}${CHIBI_HAIR[seat % CHIBI_HAIR.length]}</svg>`;
   return e;
 }
@@ -198,7 +199,34 @@ const money = (n) => `${n.toLocaleString('vi-VN')}$`;
 const shortName = (b) => b.name.replace('Biển ', '').replace('TP. Hồ Chí Minh', 'TP.HCM');
 const LEVEL_NAME = ['', '1 nhà', '2 nhà', '3 nhà', '4 nhà', 'Khách sạn'];
 const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
-const ROLL_MS = 800, SPIN_MS = 1200;
+
+// Dòng thời gian hiệu ứng do engine ghi (v.anim, giờ của máy chủ bàn): t = số ms kể từ anim.at.
+const animEnd = (v) => (v.anim ? v.anim.until - v.anim.at : 0);
+function animAt(v, t) {
+  let start = 0;
+  for (const g of v.anim?.segs || []) {
+    const d = segMs(g);
+    if (t < start + d) return { g, start };
+    start += d;
+  }
+  return null;
+}
+// Ô đang hiện của quân p lúc t: đi dần từng ô theo các đoạn walk / jump của chính nó; hết hiệu ứng thì là p.pos thật.
+function shownPos(v, p, t) {
+  if (!v.anim || t >= animEnd(v)) return p.pos;
+  let start = 0, pos = null;
+  for (const g of v.anim.segs) {
+    const d = segMs(g);
+    if (g.id === p.id) {
+      if (pos === null) pos = g.from;
+      if (t < start) return pos;
+      if (g.t === 'walk' && t < start + d) return (g.from + g.dir * Math.min(g.steps, Math.floor((t - start) / ANIM.step) + 1) + BOARD.length) % BOARD.length;
+      pos = g.to;
+    }
+    start += d;
+  }
+  return pos ?? p.pos;
+}
 
 // Vị trí ô trên lưới 9×9: 0 ở góc dưới phải; bàn xoay 45° nên ô 0 nằm dưới cùng, Đảo hoang bên trái, Sân bay bên phải.
 // Toạ độ tâm ô (r, c) trên sân khấu, đơn vị cqw, tính từ tâm bàn — khớp phép biến đổi của .board3d trong index.html
@@ -223,8 +251,7 @@ const die = (n, rolling, delay) => el('div', { class: 'die' + (rolling ? ' rolli
 
 let selected = null, logOpen = false;
 let hostNow = () => Date.now();
-// Hiệu ứng: xúc xắc lăn khi có lần gieo mới, sau đó vòng quay Cơ hội nếu có lá mới. Vẽ lại giữa chừng thì chạy tiếp (delay âm).
-let seenRolls = null, rollAt = 0, seenEvent = null, spinAt = 0, seenNotice = null;
+let seenNotice = null, animTimer = null;
 setInterval(() => {
   const e = document.getElementById('clock');
   if (e) {
@@ -244,18 +271,19 @@ function renderTable(v, api) {
   const meP = v.players.find((p) => p.id === me);
   const can = myTurn && !pending;
 
-  const now = Date.now();
-  if (seenRolls !== null && v.rolls !== seenRolls && v.dice) { rollAt = now; setTimeout(rerender, ROLL_MS); }
-  seenRolls = v.rolls;
-  const evN = v.lastEvent?.n ?? 0;
-  if (seenEvent !== null && evN !== seenEvent) { spinAt = Math.max(now, rollAt + ROLL_MS); setTimeout(rerender, spinAt + SPIN_MS - now); }
-  seenEvent = evN;
-  // Thông báo khi tự qua lượt: chỉ người vừa đi thấy, hiện sau khi xúc xắc / vòng quay chạy xong.
+  // Hiệu ứng (lăn xúc xắc → quân đi từng ô → quay Cơ hội…) chạy theo v.anim; vẽ lại mỗi bước tới khi xong.
+  const t = v.anim ? hostNow() - v.anim.at : 0;
+  const busy = t < animEnd(v);
+  const seg = busy ? animAt(v, t) : null;
+  clearTimeout(animTimer);
+  // Vẽ lại đúng mốc bước kế tiếp của đoạn đang chạy (không cộng dồn độ trễ, nên không nhảy cóc ô).
+  if (busy) animTimer = setTimeout(rerender, Math.min(seg.start + (Math.floor((t - seg.start) / ANIM.step) + 1) * ANIM.step, animEnd(v)) - t + 5);
+  const rolling = seg?.g.t === 'roll', spinning = seg?.g.t === 'spin';
+  const walking = seg?.g.t === 'walk' ? seg.g.id : null;
+  // Thông báo: chỉ người vừa đi thấy, hiện khi quân đã tới nơi.
   const nt = v.notice;
-  if (seenNotice !== null && nt && nt.n !== seenNotice && nt.to === me) setTimeout(() => toast(nt.text), Math.max(rollAt + ROLL_MS, spinAt + SPIN_MS) - now);
+  if (seenNotice !== null && nt && nt.n !== seenNotice && nt.to === me) setTimeout(() => toast(nt.text), Math.max(0, animEnd(v) - t));
   seenNotice = nt?.n ?? 0;
-  const rolling = now < rollAt + ROLL_MS;
-  const spinning = !rolling && now < spinAt + SPIN_MS;
 
   // ----- Bàn cờ nghiêng: lớp ô phẳng (bấm được) + lớp nhà/quân/cờ đứng (chỉ để nhìn) -----
   const tiles = [], standing = [];
@@ -276,7 +304,7 @@ function renderTable(v, api) {
       b.t === 'event' ? el('span', { class: 'wheel' }) : ICON[b.t] ? el('span', { class: 'ic' }, ICON[b.t]) : null,
       b.t === 'start' ? null : el('span', { class: 'nm' }, shortName(b)),
       o && !o.mort ? el('span', { class: 'rent' }, fmt(rentOf(v, i))) : null)));
-    const toks = v.players.filter((p) => !p.out && p.pos === i);
+    const toks = v.players.filter((p) => !p.out && shownPos(v, p, t) === i);
     const bld = o?.level ? building(o.level) : null;
     const art = STAND_ART[b.t];
     if (bld || toks.length || v.festival === i || hot || art || b.t === 'start') {
@@ -286,7 +314,7 @@ function renderTable(v, api) {
         art ? el('span', { class: 'art' + (b.t === 'beach' ? ' small' : '') }, art) : null,
         hot ? el('span', { class: 'banners' }, el('i'), el('i')) : null,
         v.festival === i ? el('span', { class: 'flag' }, '🎉') : null,
-        toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(v.players.indexOf(p), color(p.id), p.id === v.turn))) : null))]);
+        toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(v.players.indexOf(p), color(p.id), p.id === walking ? 'walking' : p.id === v.turn && !busy ? 'now' : ''))) : null))]);
     }
   });
   const board = el('div', { class: 'board3d' }, tiles, el('div', { class: 'field' }));
@@ -306,8 +334,8 @@ function renderTable(v, api) {
 
   const center = el('div', { class: 'center' },
     spinning
-      ? el('div', { class: 'spinner', 'aria-label': 'Đang quay Cơ hội' }, el('span', { class: 'wheel big', style: `animation-delay:${spinAt - now}ms` }), el('span', { class: 'pointer' }))
-      : el('div', { class: 'dice' }, v.dice ? v.dice.map((d) => die(d, rolling, rollAt - now)) : [die(6), die(6)]),
+      ? el('div', { class: 'spinner', 'aria-label': 'Đang quay Cơ hội' }, el('span', { class: 'wheel big', style: `animation-delay:${seg.start - t}ms` }), el('span', { class: 'pointer' }))
+      : el('div', { class: 'dice' }, v.dice ? v.dice.map((d) => die(d, rolling, rolling ? seg.start - t : 0)) : [die(6), die(6)]),
     v.dice && !rolling && !spinning ? el('span', { class: 'who-rolled' }, `${who(v.diceBy)} gieo ${v.dice[0]}-${v.dice[1]}`) : null,
     el('b', { class: 'whose' }, myTurn ? 'Lượt của bạn' : `Lượt của ${nameOf(v.turn)}`),
     v.lastEvent && !rolling && !spinning ? el('div', { class: 'bubble' }, `🎡 ${who(v.lastEvent.by)}: ${v.lastEvent.text}`) : null);
@@ -317,7 +345,8 @@ function renderTable(v, api) {
   const actions = el('div', { class: 'actions' });
   const btn = (label, action, primary = false) => el('button', { class: 'btn' + (primary ? ' btn-primary' : ''), disabled: !can, onclick: () => send(action) }, label);
   let status = myTurn ? '' : `Đang chờ ${nameOf(v.turn)}…`;
-  if (myTurn) {
+  if (myTurn && busy) status = 'Đang đi…'; // chờ quân tới nơi rồi mới hiện nút
+  else if (myTurn) {
     if (v.phase === 'roll') {
       status = meP.jail ? `Bạn đang ở Đảo hoang (lượt ${meP.jail}/3). Gieo ra đôi để rời đảo.` : v.doubles ? '🎲 Đổ đôi! Gieo tiếp.' : 'Gieo xúc xắc!';
       actions.append(btn('Gieo 🎲', { type: 'roll' }, true));

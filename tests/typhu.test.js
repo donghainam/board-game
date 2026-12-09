@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BOARD, EVENTS, GO, JAIL_FINE, PASS_MS, START_CASH as S, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, assets } from '../typhu/engine.js';
+import { ANIM, BOARD, EVENTS, GO, JAIL_FINE, PASS_MS, START_CASH as S, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, assets } from '../typhu/engine.js';
 
 const T = 1_000_000;
 // rng cho ra lần lượt các mặt xúc xắc trong mảng (mỗi phần tử là 1 mặt 1..6).
@@ -370,10 +370,12 @@ test('hết việc để làm: chờ 2 giây rồi mới qua lượt, chỉ báo
   s = A(s, 'A', { type: 'buy' });
   assert.deepEqual([s.notice.to, s.notice.text], ['A', 'Đã mua Lạng Sơn.']);
   assert.equal(s.players[s.turn].id, 'A', 'chưa qua lượt ngay');
-  assert.equal(s.passAt, T + PASS_MS);
-  assert.equal(nextTimer(s), T + PASS_MS);
-  assert.equal(onTimer(s, T + PASS_MS - 1), s, 'chưa tới 2 giây thì giữ nguyên');
-  const after = onTimer(s, T + PASS_MS);
+  const arrive = T + ANIM.roll + 3 * ANIM.step; // lăn xúc xắc rồi đi 3 ô
+  assert.equal(s.busyUntil, arrive);
+  assert.equal(s.passAt, arrive + PASS_MS, '2 giây tính từ lúc quân tới nơi');
+  assert.equal(nextTimer(s), arrive + PASS_MS);
+  assert.equal(onTimer(s, arrive + PASS_MS - 1), s, 'chưa tới 2 giây thì giữ nguyên');
+  const after = onTimer(s, arrive + PASS_MS);
   assert.equal(after.players[after.turn].id, 'B');
   assert.equal(after.phase, 'roll');
   assert.equal(after.passAt, null);
@@ -405,4 +407,25 @@ test('hết việc để làm: chờ 2 giây rồi mới qua lượt, chỉ báo
   const rich = A(A(mk(), 'A', { type: 'roll' }, dice(1, 2)), 'A', { type: 'buy' });
   assert.equal(rich.phase, 'act');
   assert.equal(rich.passAt, undefined);
+});
+
+test('dòng thời gian hiệu ứng: lăn, đi từng ô, quay Cơ hội, lùi, bay, ra Đảo hoang', () => {
+  // gieo 1-2 từ ô 0 → đi 3 ô tới Lạng Sơn
+  const a = A(mk(), 'A', { type: 'roll' }, dice(1, 2));
+  assert.deepEqual(a.anim.segs, [{ t: 'roll' }, { t: 'walk', id: 'A', from: 0, to: 3, steps: 3, dir: 1 }]);
+  assert.deepEqual([a.anim.at, a.anim.until], [T, T + ANIM.roll + 3 * ANIM.step]);
+  // qua Xuất phát: đi vòng qua ô 0
+  const g = mk(); g.players[0].pos = 30;
+  assert.deepEqual(A(g, 'A', { type: 'roll' }, dice(1, 2)).anim.segs[1], { t: 'walk', id: 'A', from: 30, to: 1, steps: 3, dir: 1 });
+  // tới Cơ hội, thẻ "lùi 3 ô" → quay rồi đi lùi
+  const b = mk(); b.deck = [EVENTS.findIndex((e) => e.back)]; b.players[0].pos = 9;
+  assert.deepEqual(A(b, 'A', { type: 'roll' }, dice(1, 2)).anim.segs.slice(2), [{ t: 'spin' }, { t: 'walk', id: 'A', from: 12, to: 9, steps: 3, dir: -1 }]);
+  // thẻ ra Đảo hoang → nhảy thẳng
+  const j = mk(); j.deck = [EVENTS.findIndex((e) => e.jail)]; j.players[0].pos = 9;
+  assert.deepEqual(A(j, 'A', { type: 'roll' }, dice(1, 2)).anim.segs.slice(2), [{ t: 'spin' }, { t: 'jump', id: 'A', from: 12, to: 8 }]);
+  // bay từ Sân bay → nhảy thẳng, không lăn
+  const f = { ...mk(), phase: 'fly' }; Object.assign(f.players[0], { fly: true, pos: 24 });
+  assert.deepEqual(A(f, 'A', { type: 'fly', pos: 5 }).anim.segs, [{ t: 'jump', id: 'A', from: 24, to: 5 }]);
+  // hành động không di chuyển (mua) giữ nguyên dòng thời gian cũ
+  assert.equal(A(a, 'A', { type: 'buy' }).anim.n, a.anim.n);
 });
