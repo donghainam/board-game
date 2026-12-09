@@ -479,12 +479,13 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 2. Dừng ở **ô đất / bãi biển chưa có chủ**: được mua (nếu đủ tiền) hoặc bỏ qua.
 3. Dừng ở **đất của người khác**: trả tiền thuê. Sau đó được **Mua lại** ô đó với giá **gấp đôi giá trị ô** (đất + nhà). Người chủ cũ nhận số tiền này. Không mua lại được bãi biển, ô đang thế chấp hoặc ô đã có Khách sạn.
 4. Dừng ở **đất của mình** (hoặc vừa mua xong): được xây thêm, nhiều cấp một lúc nếu đủ tiền.
-   - Thứ tự: nhà 1 → 2 → 3 → 4 → **Khách sạn**. Trên bàn cờ mỗi cấp là một kiểu nhà khác, to dần.
+   - Thứ tự: nhà 1 → 2 → 3 → 4 → **Khách sạn**. Trên bàn cờ, cấp 1–4 là đúng số căn nhà nhỏ, Khách sạn là toà nhà cao; mái và cửa tô màu người chủ.
    - Mỗi nhà giá 50% giá đất; Khách sạn giá bằng giá đất.
    - **Vòng đầu** (chưa qua Xuất phát lần nào) chỉ xây tối đa 3 nhà; từ vòng sau được tới 4 nhà.
    - **Khách sạn** chỉ xây được khi ô đã đủ 4 nhà từ trước và mình dừng lại đúng ô đó.
    - Không cần đủ bộ màu mới được xây.
 5. Dừng ở góc **Sân bay**: hết quyền gieo tiếp; lượt sau không gieo mà chọn 1 ô bất kỳ để bay tới (bay qua Xuất phát vẫn được lương).
+6. **Tự qua lượt:** khi không còn gì để chọn (không mua / mua lại / xây được, kể cả vì không đủ tiền), lượt tự kết thúc và người vừa đi nhận thông báo, ví dụ "Đã mua Huế. Qua lượt." hoặc "Không đủ tiền mua Hà Nội. Qua lượt.". Nếu vừa đổ đôi thì không qua lượt mà về bước gieo, kèm "Đổ đôi! Gieo tiếp 🎲". Vẫn còn nút "Kết thúc lượt" khi người chơi không muốn mua / xây.
 
 ### Tiền thuê
 - Tính theo giá đất P: đất trống 10% P; 1 nhà 40% P; 2 nhà 100% P; 3 nhà 200% P; 4 nhà 350% P; Khách sạn 600% P.

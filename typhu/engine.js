@@ -247,7 +247,30 @@ function roll(s, p, rng) {
   moveTo(s, p, (p.pos + sum) % N, rng);
 }
 
+// Không còn gì để chọn (mua / mua lại / xây được) thì tự qua lượt và báo cho người vừa đi; đổ đôi thì gieo tiếp luôn.
+function hasChoice(s, p) {
+  const { buy, rebuy, build } = s.offer;
+  const o = s.own[build];
+  return (buy !== undefined && p.cash >= BOARD[buy].price) || (rebuy !== undefined && p.cash >= 2 * squareValue(s, rebuy))
+    || (build !== undefined && !o.mort && o.level < s.offer.max && p.cash >= buildCost(build, o.level + 1));
+}
+const DONE = { buy: 'Đã mua', rebuy: 'Đã mua lại', build: 'Đã xây nhà ở' };
+
 export function apply(state, id, action, rng = Math.random, now = Date.now()) {
+  const r = step(state, id, action, rng, now);
+  const s = r.state;
+  if (!r.ok || s.phase !== 'act' || cur(s).id !== id || hasChoice(s, cur(s))) return r;
+  const p = cur(s), here = BOARD[p.pos];
+  let why = DONE[action.type] ? `${DONE[action.type]} ${here.name}. ` : '';
+  if (!why && ownable(p.pos) && !s.own[p.pos] && p.cash < here.price) why = `Không đủ tiền mua ${here.name}. `;
+  if (!why && s.offer.rebuy !== undefined) why = `Không đủ tiền mua lại ${here.name}. `;
+  const again = s.doubles && !p.jail;
+  s.notice = { to: id, text: why + (again ? 'Đổ đôi! Gieo tiếp 🎲' : 'Qua lượt.'), n: (s.notice?.n || 0) + 1 };
+  if (again) { s.phase = 'roll'; s.offer = {}; } else nextTurn(s);
+  return r;
+}
+
+function step(state, id, action, rng, now) {
   if (state.winner) return fail('Ván đã kết thúc.');
   if (state.endsAt && now >= state.endsAt) return { ok: true, state: onTimer(state, now) };
   const s = structuredClone(state);

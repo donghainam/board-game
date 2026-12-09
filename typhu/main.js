@@ -1,4 +1,4 @@
-import { el } from '../shared/lobby.js';
+import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, squareValue } from './engine.js';
 import { botAction } from './bot.js';
@@ -6,7 +6,19 @@ import { botAction } from './bot.js';
 const ICON = { tax: '💸' };
 // Hình đứng trên ô (Xuất phát có biển hiệu riêng).
 const STAND_ART = { jail: '🌴', festival: '🎪', travel: '✈️', beach: '⛱️' };
-const TIER = ['', '🏠', '🏡', '🏘️', '🏢', '🏨']; // mỗi cấp một kiểu nhà, to dần
+// Nhà vẽ bằng SVG để tô theo màu chủ (--own): cấp 1–4 = số căn nhà, cấp 5 = Khách sạn. Chuỗi cố định, không chứa dữ liệu người chơi.
+const LINE = 'stroke="#5c4a36" stroke-width=".6" stroke-linejoin="round"';
+const HOUSE = `<path d="M0 6 6 0l6 6z" fill="var(--own)" ${LINE}/><rect x="1.5" y="6" width="9" height="8" fill="#fbf7f0" ${LINE}/><rect x="4.8" y="9" width="2.6" height="5" fill="var(--own)"/>`;
+const HOTEL_SVG = `<rect x="1" y="4" width="14" height="20" fill="var(--own)" ${LINE}/><rect x="0" y="2" width="16" height="3" fill="#fbf7f0" ${LINE}/>`
+  + [7, 12].flatMap((y) => [3, 7, 11].map((x) => `<rect x="${x}" y="${y}" width="2.4" height="3" fill="#fbf7f0"/>`)).join('')
+  + '<rect x="6" y="18" width="4" height="6" fill="#fbf7f0"/>';
+function building(level) {
+  const svg = level === 5 ? `<svg viewBox="0 0 16 24">${HOTEL_SVG}</svg>`
+    : `<svg viewBox="0 -3 ${12 + (level - 1) * 9} 17">${[...Array(level).keys()].map((k) => `<g transform="translate(${k * 9} ${k % 2 ? -3 : 0})">${HOUSE}</g>`).join('')}</svg>`;
+  const e = el('span', { class: `bld lv${level}` });
+  e.innerHTML = svg;
+  return e;
+}
 const fmt = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M$` : `${+(n / 1000).toFixed(1)}K$`);
 const money = (n) => `${n.toLocaleString('vi-VN')}$`;
 const shortName = (b) => b.name.replace('Biển ', '').replace('TP. Hồ Chí Minh', 'TP.HCM');
@@ -28,7 +40,7 @@ const die = (n, rolling, delay) => el('div', { class: 'die' + (rolling ? ' rolli
 let selected = null, logOpen = false;
 let hostNow = () => Date.now();
 // Hiệu ứng: xúc xắc lăn khi có lần gieo mới, sau đó vòng quay Cơ hội nếu có lá mới. Vẽ lại giữa chừng thì chạy tiếp (delay âm).
-let seenRolls = null, rollAt = 0, seenEvent = null, spinAt = 0;
+let seenRolls = null, rollAt = 0, seenEvent = null, spinAt = 0, seenNotice = null;
 setInterval(() => {
   const e = document.getElementById('clock');
   if (e) {
@@ -54,6 +66,10 @@ function renderTable(v, api) {
   const evN = v.lastEvent?.n ?? 0;
   if (seenEvent !== null && evN !== seenEvent) { spinAt = Math.max(now, rollAt + ROLL_MS); setTimeout(rerender, spinAt + SPIN_MS - now); }
   seenEvent = evN;
+  // Thông báo khi tự qua lượt: chỉ người vừa đi thấy, hiện sau khi xúc xắc / vòng quay chạy xong.
+  const nt = v.notice;
+  if (seenNotice !== null && nt && nt.n !== seenNotice && nt.to === me) setTimeout(() => toast(nt.text), Math.max(rollAt + ROLL_MS, spinAt + SPIN_MS) - now);
+  seenNotice = nt?.n ?? 0;
   const rolling = now < rollAt + ROLL_MS;
   const spinning = !rolling && now < spinAt + SPIN_MS;
 
@@ -77,15 +93,15 @@ function renderTable(v, api) {
       b.t === 'start' ? null : el('span', { class: 'nm' }, shortName(b)),
       o && !o.mort ? el('span', { class: 'rent' }, fmt(rentOf(v, i))) : null)));
     const toks = v.players.filter((p) => !p.out && p.pos === i);
-    const bld = o?.level ? TIER[o.level] : '';
+    const bld = o?.level ? building(o.level) : null;
     const art = STAND_ART[b.t];
     if (bld || toks.length || v.festival === i || hot || art || b.t === 'start') {
-      standing.push(el('div', { class: 'stand', style: at, 'aria-hidden': 'true' }, el('div', { class: 'up' },
+      standing.push(el('div', { class: 'stand', style: at + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, el('div', { class: 'up' },
         b.t === 'start' ? el('span', { class: 'sign' }, '🏁 XUẤT PHÁT 🏁') : null,
         art ? el('span', { class: 'art' + (b.t === 'beach' ? ' small' : '') }, art) : null,
         hot ? el('span', { class: 'banners' }, el('i'), el('i')) : null,
         v.festival === i ? el('span', { class: 'flag' }, '🎉') : null,
-        bld ? el('span', { class: `bld lv${o.level}` }, bld) : null,
+        bld,
         toks.length ? el('span', { class: 'toks' }, toks.map((p) => el('span', { class: 'pawn' + (p.id === v.turn ? ' now' : ''), style: `--c:${color(p.id)}` }))) : null)));
     }
   });
@@ -117,7 +133,7 @@ function renderTable(v, api) {
   let status = myTurn ? '' : `Đang chờ ${nameOf(v.turn)}…`;
   if (myTurn) {
     if (v.phase === 'roll') {
-      status = meP.jail ? `Bạn đang ở Đảo hoang (lượt ${meP.jail}/3). Gieo ra đôi để rời đảo.` : 'Gieo xúc xắc!';
+      status = meP.jail ? `Bạn đang ở Đảo hoang (lượt ${meP.jail}/3). Gieo ra đôi để rời đảo.` : v.doubles ? '🎲 Đổ đôi! Gieo tiếp.' : 'Gieo xúc xắc!';
       actions.append(btn('Gieo 🎲', { type: 'roll' }, true));
       if (meP.jail) actions.append(btn(`Thuê thuyền ${fmt(JAIL_FINE)}`, { type: 'pay-jail' }), meP.jailCard ? btn('Dùng thẻ cứu hộ', { type: 'use-card' }) : '');
     } else if (v.phase === 'festival') {

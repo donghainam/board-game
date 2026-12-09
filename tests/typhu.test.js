@@ -184,7 +184,7 @@ test('Sân bay: lượt sau chọn bay tới ô bất kỳ, bay qua Xuất phát
   s.players[0].pos = 21;
   s = A(s, 'A', { type: 'roll' }, dice(1, 2)); // 21 → 24
   assert.equal(s.players[0].fly, true);
-  s = A(s, 'A', { type: 'end' });
+  assert.equal(s.players[s.turn].id, 'B', 'ô Sân bay không có gì để chọn → tự qua lượt');
   s = A(s, 'B', { type: 'roll' }, dice(1, 2));
   s = A(s, 'B', { type: 'end' });
   assert.equal(s.players[s.turn].id, 'A');
@@ -209,7 +209,9 @@ test('thẻ Cơ hội nâng cấp: +1 cấp miễn phí, vòng đầu tối đa 
     Object.assign(s.players[0], { pos: 9, laps });
     return A(s, 'A', { type: 'roll' }, dice(1, 2)); // 9 → 12 (Cơ hội)
   };
-  assert.equal(base(3, 0).phase, 'act', 'vòng đầu, đã 3 nhà → thẻ không có tác dụng');
+  const none = base(3, 0);
+  assert.equal(none.own[6].level, 3, 'vòng đầu, đã 3 nhà → thẻ không có tác dụng');
+  assert.equal(none.players[none.turn].id, 'B');
   const u = base(2, 0);
   assert.equal(u.phase, 'upgrade');
   NO(u, 'A', { type: 'upgrade', pos: 5 });
@@ -306,7 +308,7 @@ test('lễ hội: chọn đất của mình', () => {
   NO(s, 'A', { type: 'festival', pos: 23 });
   s = A(s, 'A', { type: 'festival', pos: 21 });
   assert.equal(s.festival, 21);
-  assert.equal(s.phase, 'act');
+  assert.equal(s.players[s.turn].id, 'B');
 });
 
 test('forceSkip chuyển lượt (kể cả khi đang chờ bay); đầu vào rác bị từ chối', () => {
@@ -327,7 +329,7 @@ test('sinh nhật: người không đủ tiền chỉ tặng phần đang có, k
   s.players[0].pos = 9;
   s.players[1].cash = 5_000;
   const g = A(s, 'A', { type: 'roll' }, dice(1, 2));
-  assert.equal(g.phase, 'act');
+  assert.equal(g.phase, 'roll');
   assert.equal(cash(g, 'B'), 0);
   assert.equal(cash(g, 'A'), S + 5_000 + 30_000);
 });
@@ -349,9 +351,39 @@ test('review: không xây trên ô thế chấp; chuộc ra số nguyên; thẻ 
   const f = own(mk(), 4, 'A');
   f.players[0].pos = 13;
   const ff = A(f, 'A', { type: 'roll' }, dice(1, 2));
-  assert.equal(ff.phase, 'act', 'chỉ có bãi biển → không vào chọn lễ hội');
+  assert.notEqual(ff.phase, 'festival', 'chỉ có bãi biển → không vào chọn lễ hội');
   const f2 = own(own(mk(), 4, 'A'), 21, 'A');
   f2.players[0].pos = 13;
   const fe = A(f2, 'A', { type: 'roll' }, dice(1, 2));
   NO(fe, 'A', { type: 'festival', pos: 4 });
+});
+
+test('tự qua lượt khi không còn gì để chọn, báo cho người vừa đi; đổ đôi thì gieo tiếp', () => {
+  // mua xong không đủ tiền xây → qua lượt
+  let s = mk();
+  s.players[0].cash = 100_000;
+  s = A(s, 'A', { type: 'roll' }, dice(1, 2)); // Lạng Sơn 100K$
+  assert.equal(s.offer.buy, 3);
+  s = A(s, 'A', { type: 'buy' });
+  assert.equal(s.players[s.turn].id, 'B');
+  assert.deepEqual([s.notice.to, s.notice.text], ['A', 'Đã mua Lạng Sơn. Qua lượt.']);
+  // không đủ tiền mua → báo và qua lượt ngay sau khi gieo
+  const poor = mk();
+  poor.players[0].cash = 50_000;
+  const p = A(poor, 'A', { type: 'roll' }, dice(1, 2));
+  assert.equal(p.players[p.turn].id, 'B');
+  assert.equal(p.notice.text, 'Không đủ tiền mua Lạng Sơn. Qua lượt.');
+  // đổ đôi, mua xong hết tiền → vẫn lượt mình, về bước gieo
+  const d0 = mk();
+  d0.players[0].cash = 80_000;
+  let d = A(d0, 'A', { type: 'roll' }, dice(1, 1)); // Cao Bằng 80K$
+  d = A(d, 'A', { type: 'buy' });
+  assert.equal(d.players[d.turn].id, 'A');
+  assert.equal(d.phase, 'roll');
+  assert.equal(d.notice.text, 'Đã mua Cao Bằng. Đổ đôi! Gieo tiếp 🎲');
+  assert.equal(d.notice.n, 1);
+  // còn tiền xây → chưa qua lượt
+  const rich = A(A(mk(), 'A', { type: 'roll' }, dice(1, 2)), 'A', { type: 'buy' });
+  assert.equal(rich.players[rich.turn].id, 'A');
+  assert.equal(rich.phase, 'act');
 });
