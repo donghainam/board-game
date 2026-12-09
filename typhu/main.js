@@ -161,34 +161,46 @@ function box(u0, v0, u1, v1, h0, h1, left, right, top) {
     + poly([[u1, v1, h0], [u1, v0, h0], [u1, v0, h1], [u1, v1, h1]], right)
     + (top ? poly([[u0, v0, h1], [u1, v0, h1], [u1, v1, h1], [u0, v1, h1]], top) : '');
 }
-// Nhà mái dốc, tâm (cu, cv), nửa cạnh r.
-function house(cu, cv, r) {
-  const [u0, u1, v0, v1, w, t] = [cu - r, cu + r, cv - r, cv + r, 44 * r, 70 * r];
-  const vm = cv;
-  const door = poly([[cu - r * .25, v1, 0], [cu + r * .25, v1, 0], [cu + r * .25, v1, w * .6], [cu - r * .25, v1, w * .6]], 'var(--own)');
-  const win = poly([[u1, cv + r * .45, w * .35], [u1, cv - r * .1, w * .35], [u1, cv - r * .1, w * .75], [u1, cv + r * .45, w * .75]], '#8ec5e8');
-  return box(u0, v0, u1, v1, 0, w, '#f2d9a6', '#c4a36f') + door + win
-    + poly([[u0, v0, w], [u1, v0, w], [u1, vm, t], [u0, vm, t]], 'var(--own)') + poly([[u0, v0, w], [u1, v0, w], [u1, vm, t], [u0, vm, t]], '#000', 'fill-opacity=".25"') // mái sau (tối)
-    + poly([[u0, v1, w], [u1, v1, w], [u1, vm, t], [u0, vm, t]], 'var(--own)') // mái trước
-    + poly([[u1, v1, w], [u1, v0, w], [u1, vm, t]], '#c4a36f'); // đầu hồi
+// Nhà mái dốc 1 căn ở giữa ô: nửa cạnh r, cao `floors` tầng (mỗi tầng fh), mái cao thêm `roof`.
+// Tầng 2 trở lên có dải ban công màu chủ; mỗi mặt nhìn thấy có cửa sổ theo từng tầng, tầng trệt mặt trái có cửa ra vào.
+function house(r, floors, fh, roof) {
+  const [u0, u1, v0, v1, w] = [-r, r, -r, r, floors * fh];
+  const t = w + roof;
+  const xs = r >= 0.5 ? [-r * 0.45, r * 0.45] : [0];
+  let s = box(u0, v0, u1, v1, 0, w, '#f2d9a6', '#c4a36f');
+  for (let f = 0; f < floors; f++) {
+    const h0 = f * fh + fh * 0.3, h1 = f * fh + fh * 0.75, d = r * 0.16;
+    if (f) s += poly([[u0, v1, f * fh], [u1, v1, f * fh], [u1, v1, f * fh + 2], [u0, v1, f * fh + 2]], 'var(--own)') // ban công
+      + poly([[u1, v1, f * fh], [u1, v0, f * fh], [u1, v0, f * fh + 2], [u1, v1, f * fh + 2]], 'var(--own)', 'fill-opacity=".8"');
+    xs.forEach((x, k) => {
+      if (!f && k === xs.length - 1) return; // chỗ cửa ra vào
+      s += poly([[x - d, v1, h0], [x + d, v1, h0], [x + d, v1, h1], [x - d, v1, h1]], '#8ec5e8');
+    });
+    xs.forEach((x) => { s += poly([[u1, -x + d, h0], [u1, -x - d, h0], [u1, -x - d, h1], [u1, -x + d, h1]], '#7fb3d9'); });
+  }
+  const dx = xs[xs.length - 1];
+  s += poly([[dx - r * 0.2, v1, 0], [dx + r * 0.2, v1, 0], [dx + r * 0.2, v1, fh * 0.75], [dx - r * 0.2, v1, fh * 0.75]], 'var(--own)'); // cửa ra vào
+  return s
+    + poly([[u0, v0, w], [u1, v0, w], [u1, 0, t], [u0, 0, t]], 'var(--own)') + poly([[u0, v0, w], [u1, v0, w], [u1, 0, t], [u0, 0, t]], '#000', 'fill-opacity=".25"') // mái sau (tối)
+    + poly([[u0, v1, w], [u1, v1, w], [u1, 0, t], [u0, 0, t]], 'var(--own)') // mái trước
+    + poly([[u1, v1, w], [u1, v0, w], [u1, 0, t]], '#c4a36f'); // đầu hồi
 }
 function hotel() {
-  const [a, b, H] = [-.62, .62, 74];
+  const [a, b, H] = [-.66, .66, 90];
   let s = box(a, a, b, b, 0, H, 'var(--own)', 'var(--own)', '#fbf7f0') + poly([[b, b, 0], [b, a, 0], [b, a, H], [b, b, H]], '#000', 'fill-opacity=".22"');
-  for (let f = 0; f < 4; f++) {
+  for (let f = 0; f < 5; f++) {
     const h = 12 + f * 15;
-    for (const x of [-.4, 0, .4]) {
+    for (const x of [-.42, 0, .42]) {
       s += poly([[x - .12, b, h], [x + .12, b, h], [x + .12, b, h + 8], [x - .12, b, h + 8]], '#fbf7f0'); // cửa sổ mặt trái
       s += poly([[b, -x + .12, h], [b, -x - .12, h], [b, -x - .12, h + 8], [b, -x + .12, h + 8]], '#d9e9f5'); // mặt phải
     }
   }
   return s + box(-.25, -.25, .25, .25, H, H + 10, '#fbf7f0', '#ddd0b8', 'var(--own)'); // tầng mái
 }
-// Vị trí các căn theo cấp: 1 căn to ở giữa; 2–4 căn xếp 2×2, vẽ từ sau ra trước.
-const SPOTS = [[], [[0, 0, .6]], [[-.45, .45, .4], [.45, -.45, .4]], [[-.48, -.48, .36], [-.48, .48, .36], [.48, -.48, .36]],
-  [[-.48, -.48, .36], [-.48, .48, .36], [.48, -.48, .36], [.48, .48, .36]]];
+// Mỗi cấp là 1 căn duy nhất, to và cao dần (ANam chốt): [nửa cạnh, số tầng, cao mỗi tầng, cao mái].
+const TIERS = [null, [0.42, 1, 20, 14], [0.5, 2, 17, 16], [0.57, 3, 16, 17], [0.62, 4, 15, 18]];
 function building(level) {
-  const body = level === 5 ? hotel() : SPOTS[level].map(([u, v, r]) => house(u, v, r)).join('');
+  const body = level === 5 ? hotel() : house(...TIERS[level]);
   const e = el('span', { class: `bld lv${level}` });
   e.innerHTML = `<svg viewBox="-52 -122 104 154">${body}</svg>`; // tâm ô ở (0,0); phần dưới 32 đơn vị để mép ô không bị cắt
   return e;
