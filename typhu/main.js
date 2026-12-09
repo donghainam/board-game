@@ -2,7 +2,7 @@ import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS } from './engine.js?v=10'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
-import { DEFS, SCENES, DRUM, THEMES, slab as slabSvg } from './scenes.js?v=9';
+import { DEFS, SCENES, DRUM, THEMES, slab as slabSvg } from './scenes.js?v=11';
 
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
 // còn bản cũ mà main.js đã bản mới (hoặc ngược lại) thì nhà / quân cờ bị đặt sai chỗ. Chung một file thì luôn khớp nhau.
@@ -336,6 +336,17 @@ function shownPos(v, p, t) {
 // trình duyệt tự xếp chiều sâu 3D (mỗi máy xếp một kiểu, có máy giấu nhà ra sau mặt bàn).
 const CELL = (66 - 0.8 - 8 * 0.3) / 9;
 const off = (k) => 0.4 + k * (CELL + 0.3) + CELL / 2 - 33;
+// Cảnh quanh bàn và khối chân bàn là tranh cố định (ruộng bậc thang ~90KB): dựng 1 lần mỗi nền rồi dùng lại node, không parse lại mỗi lần vẽ.
+const backdrops = {};
+function backdrop(theme) {
+  if (!backdrops[theme]) {
+    const sea = el('div', { class: 'sea' }), slab = el('div', { class: 'slab' });
+    sea.innerHTML = THEMES[theme].scene; slab.innerHTML = slabSvg(THEMES[theme].ground);
+    backdrops[theme] = [sea, slab];
+  }
+  return backdrops[theme];
+}
+
 function screenOf(r, c) {
   const x = off(c), y = off(r);
   return [(x - y) * Math.SQRT1_2, (x + y) * Math.SQRT1_2 * Math.cos((55 * Math.PI) / 180)];
@@ -440,8 +451,7 @@ function renderTable(v, api) {
   });
   const field = el('div', { class: 'field' });
   const theme = THEMES[v.theme] ? v.theme : 'bien'; // ván lưu từ trước khi có bộ nền: dùng Biển đảo
-  const sea = el('div', { class: 'sea' }); sea.innerHTML = THEMES[theme].scene; // cảnh quanh bàn (chuỗi cố định)
-  const slab = el('div', { class: 'slab' }); slab.innerHTML = slabSvg(THEMES[theme].ground);
+  const [sea, slab] = backdrop(theme);
   field.innerHTML = DRUM; // mặt trống đồng Đông Sơn (chuỗi cố định)
   const board = el('div', { class: 'board3d' }, tiles, field);
   // Vẽ từ xa tới gần (r + c tăng dần) để nhà phía trước che nhà phía sau.
