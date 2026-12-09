@@ -1,6 +1,6 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { ANIM, segMs, BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX } from './engine.js?v=8'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX } from './engine.js?v=9'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 import { DEFS, SCENES, DRUM } from './scenes.js?v=5';
 
@@ -40,6 +40,14 @@ const CSS = `
   .sq .in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.15cqw; padding:.3cqw; }
   .s2 .in, .s4 .in { transform:rotate(-90deg); }
   .s1 .in { padding-top:1.3cqw; } .s3 .in { padding-bottom:1.3cqw; }
+  /* Tên + tiền thuê nằm sát mép dưới ô (mép gần người xem) để nhà xây trên ô không đè mất chữ. */
+  .s1 .in, .s2 .in, .s3 .in, .s4 .in { justify-content:flex-end; }
+  .sq.built .nm, .sq.built .rent { visibility:hidden; } /* thay bằng .tlabel nổi trên nhà */
+  .labels { position:absolute; inset:0; pointer-events:none; }
+  .tlabel { position:absolute; left:calc(50% + var(--x) * 1cqw); top:calc(var(--bt) + var(--y) * 1cqw); transform:translate(-50%,-50%);
+            display:flex; flex-direction:column; align-items:center; padding:.1cqw .5cqw; border-radius:.6cqw; background:rgb(255 255 255 / .9);
+            border:.2cqw solid var(--own); color:var(--tile-ink); font-size:clamp(6px,1.15cqw,11px); line-height:1.1; white-space:nowrap; box-shadow:0 .2cqw .4cqw rgb(0 0 0 / .3); }
+  .tlabel b { font-weight:700; }
   .s2 .in { padding-bottom:1.3cqw; } .s4 .in { padding-top:1.3cqw; }
   .sq .ic { font-size:clamp(7px,1.8cqw,16px); line-height:1; }
   .sq .nm { word-break:break-word; }
@@ -199,6 +207,38 @@ function hotel() {
 }
 // Mỗi cấp là 1 căn duy nhất, to và cao dần (ANam chốt): [nửa cạnh, số tầng, cao mỗi tầng, cao mái].
 const TIERS = [null, [0.42, 1, 20, 14], [0.5, 2, 17, 16], [0.57, 3, 16, 17], [0.62, 4, 15, 18]];
+// ---------- Bãi biển đã có chủ: khu nghỉ 3D, nâng cấp theo số bãi người chủ đang có (đúng mức tiền thuê bãi) ----------
+const shift = (du, dv, svg) => `<g transform="translate(${((du - dv) * 25).toFixed(1)} ${((du + dv) * 14.5).toFixed(1)})">${svg}</g>`;
+const sunbed = () => box(-0.12, -0.24, 0.12, 0.24, 0, 3, '#fff', '#d9d4c8', '#fff') + box(-0.12, 0.12, 0.12, 0.24, 3, 6, 'var(--own)', 'var(--own)', 'var(--own)');
+function umbrella() {
+  const R = 0.34, H = 26, top = [0, 0, H + 7];
+  const rim = [[R, 0], [0, R], [-R, 0], [0, -R]].map(([u, v]) => [u, v, H]);
+  return box(-0.025, -0.025, 0.025, 0.025, 0, H, '#7a5230', '#5a3a22')
+    + poly([rim[3], rim[0], top], 'var(--own)') + poly([rim[3], rim[0], top], '#000', 'fill-opacity=".2"') // mặt sau
+    + poly([rim[0], rim[1], top], 'var(--own)') + poly([rim[1], rim[2], top], 'var(--own)') + poly([rim[1], rim[2], top], '#fff', 'fill-opacity=".35"');
+}
+function kiosk() {
+  const r = 0.22, H = 15, top = [0, 0, H + 10];
+  return box(-r, -r, r, r, 0, H, '#e9c46a', '#c9a04a') + poly([[-r, r, H * 0.45], [r, r, H * 0.45], [r, r, H * 0.85], [-r, r, H * 0.85]], '#fff', 'fill-opacity=".7"')
+    + poly([[r + 0.06, -r - 0.06, H], [r + 0.06, r + 0.06, H], top], 'var(--own)') + poly([[-r - 0.06, r + 0.06, H], [r + 0.06, r + 0.06, H], top], 'var(--own)')
+    + poly([[-r - 0.06, r + 0.06, H], [r + 0.06, r + 0.06, H], top], '#fff', 'fill-opacity=".3"');
+}
+const bungalow = () => house(0.26, 1, 14, 12);
+const pool = () => poly([[-0.2, -0.32, 1], [0.2, -0.32, 1], [0.2, 0.32, 1], [-0.2, 0.32, 1]], '#e9f6fb') + poly([[-0.15, -0.26, 1.2], [0.15, -0.26, 1.2], [0.15, 0.26, 1.2], [-0.15, 0.26, 1.2]], '#4dabf7', 'stroke-opacity="0"');
+const palmTree = () => `<path d="M0 0 Q-3 -18 2 -38" stroke="#7a5230" stroke-width="3" fill="none"/><path d="M2 -38 q-14 -2 -20 7 q11 -9 20 -7 q-7 -12 -18 -14 q14 2 18 14 q5 -14 16 -16 q-11 7 -16 16 q14 -4 20 5 q-11 -7 -20 -5Z" fill="#2f9e44" stroke="#1f6e30" stroke-width=".6"/>`;
+// Vị trí từng món theo số bãi (u, v trên ô), vẽ từ xa tới gần (u + v tăng dần).
+const RESORT = [null,
+  [[0, -0.15, umbrella], [0.32, 0.28, sunbed]],
+  [[-0.38, -0.38, kiosk], [0.25, 0, umbrella], [0.45, 0.4, sunbed]],
+  [[-0.42, -0.42, bungalow], [0.38, -0.45, kiosk], [0, 0.25, umbrella], [0.42, 0.46, sunbed]],
+  [[-0.48, -0.48, bungalow], [0.42, -0.5, bungalow], [0.18, 0.22, pool], [-0.4, 0.38, umbrella], [0.58, 0.05, palmTree]],
+];
+function resort(n) {
+  const body = RESORT[n].slice().sort((a, b) => a[0] + a[1] - b[0] - b[1]).map(([u, v, f]) => shift(u, v, f())).join('');
+  const e = el('span', { class: 'bld resort' });
+  e.innerHTML = `<svg viewBox="-52 -122 104 154">${body}</svg>`; // cùng khung với building(): tâm ô ở (0,0)
+  return e;
+}
 function building(level) {
   const body = level === 5 ? hotel() : house(...TIERS[level]);
   const e = el('span', { class: `bld lv${level}` });
@@ -351,7 +391,7 @@ function renderTable(v, api) {
     const side = 1 + Math.floor(i / 8); // 1..4; cạnh 2 và 4 xoay chữ dọc theo cạnh bàn
     const hot = v.hot?.includes(i);
     tiles.push(el('button', {
-      class: `sq ${corner ? `corner k-${b.t}` : `s${side}`}${b.t === 'beach' ? ' beach' : ''}${SCENES[i] ? ' scened' : ''}${mono[i] ? ' mono' : ''}${o?.mort ? ' mort' : ''}${hot ? ' hot' : ''}${selected === i ? ' sel' : ''}`,
+      class: `sq ${corner ? `corner k-${b.t}` : `s${side}`}${o?.level || (o && b.t === 'beach') ? ' built' : ''}${b.t === 'beach' ? ' beach' : ''}${SCENES[i] ? ' scened' : ''}${mono[i] ? ' mono' : ''}${o?.mort ? ' mort' : ''}${hot ? ' hot' : ''}${selected === i ? ' sel' : ''}`,
       style: at + (o ? `;--own:${color(o.owner)}` : ''), 'aria-label': b.name + (hot ? ', tiền thuê ×1.5' : '') + (o ? `, chủ ${who(o.owner)}` : ''),
       onclick: () => { selected = selected === i ? null : i; rerender(); },
     },
@@ -362,8 +402,9 @@ function renderTable(v, api) {
       b.t === 'start' ? null : el('span', { class: 'nm' }, shortName(b)),
       o && !o.mort ? el('span', { class: 'rent' }, fmt(rentOf(v, i))) : null)));
     const toks = v.players.filter((p) => !p.out && shownPos(v, p, t) === i);
-    const bld = o?.level ? building(o.level) : null;
-    const art = STAND_ART[b.t];
+    const beachN = b.t === 'beach' && o ? BEACHES.filter((k) => v.own[k]?.owner === o.owner).length : 0;
+    const bld = o?.level ? building(o.level) : beachN ? resort(beachN) : null;
+    const art = beachN ? null : STAND_ART[b.t]; // bãi đã có chủ: khu nghỉ thay cho chiếc dù
     if (bld || toks.length || v.festival === i || hot || art || mono[i] || b.t === 'start') {
       const [sx, sy] = screenOf(r, c);
       standing.push([r + c, el('div', { class: 'stand', style: `--x:${sx.toFixed(2)};--y:${sy.toFixed(2)}` + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, bld,
@@ -381,6 +422,13 @@ function renderTable(v, api) {
   const board = el('div', { class: 'board3d' }, tiles, field);
   // Vẽ từ xa tới gần (r + c tăng dần) để nhà phía trước che nhà phía sau.
   const standLayer = el('div', { class: 'standing' }, standing.sort((a, b) => a[0] - b[0]).map(([, e]) => e));
+  // Ô đã xây / bãi biển có chủ: công trình (của ô này hoặc ô bên cạnh) che chữ in trên ô → vẽ nhãn tên + tiền thuê nổi trên lớp nhà, ở phần dưới ô.
+  const labels = el('div', { class: 'labels' }, Object.entries(v.own).filter(([pos, o]) => o.level || BOARD[pos].t === 'beach').map(([pos, o]) => {
+    pos = Number(pos);
+    const [sx, sy] = screenOf(...cellOf(pos));
+    return el('span', { class: 'tlabel', style: `--x:${sx.toFixed(2)};--y:${(sy + CELL * 0.22).toFixed(2)};--own:${color(o.owner)}`, 'aria-hidden': 'true' },
+      el('b', {}, shortName(BOARD[pos])), o.mort ? null : el('span', {}, fmt(rentOf(v, pos))));
+  }));
 
   // ----- Thẻ người chơi ở 4 góc -----
   const cards = v.players.map((p, k) => el('div', { class: `pcard c${k}${p.id === v.turn ? ' turn' : ''}${p.out ? ' out' : ''}`, style: `--c:${color(p.id)}` },
@@ -403,7 +451,7 @@ function renderTable(v, api) {
   // Bàn được vẽ lại liên tục (mỗi bước quân đi), phần tử mới thì hiệu ứng lặp chạy lại từ đầu → pháo hoa / viền độc quyền /
   // quân nhún bị "reset". Delay âm theo đồng hồ chung: phần tử vẽ lại tiếp đúng nhịp cũ. --ph24: chu kỳ 2,4s, --ph10: 1s.
   const nowMs = Date.now();
-  const stage = el('div', { class: 'stage', style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, board, standLayer, cards, logBox, center);
+  const stage = el('div', { class: 'stage', style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, board, standLayer, labels, cards, logBox, center);
 
   // ----- Hành động -----
   const actions = el('div', { class: 'actions' });

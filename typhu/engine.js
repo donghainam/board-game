@@ -51,7 +51,7 @@ export const GO = 300 * K, JAIL_FINE = 50 * K, START_CASH = 2_000 * K;
 export const BEACH_RENT = [0, 50 * K, 100 * K, 200 * K, 400 * K]; // theo số bãi biển cùng chủ, gấp đôi mỗi bãi thêm
 const ownable = (pos) => ['land', 'beach'].includes(BOARD[pos]?.t);
 const groupOf = (g) => BOARD.map((b, i) => (b.g === g ? i : -1)).filter((i) => i >= 0);
-const BEACHES = [4, 14, 18, 25];
+export const BEACHES = [4, 14, 18, 25];
 const OWNABLE = BOARD.map((b, i) => i).filter(ownable);
 const SIDES = [0, 1, 2, 3].map((k) => BOARD.map((b, i) => i).filter((i) => i > 8 * k && i < 8 * k + 8 && ownable(i)));
 // Cấp cao nhất được xây: vòng đầu (chưa qua Xuất phát) tối đa 3 nhà, sau đó 4 nhà. Khách sạn có luật riêng.
