@@ -182,3 +182,38 @@ export const SCENES = {
   25: sky('tp-dusk') + sun(60, 40, 14) + sea(52)
     + `<path d="M0 76 Q50 70 100 78 V100 H0Z" fill="url(#tp-sand)"/>` + palm(18, 88, 1.3) + palm(84, 86, 1.1),
 };
+
+// ---------- Ô Cơ hội (12, 20, 28): bao lì xì đỏ, dấu hỏi vàng ----------
+const LIXI = `<rect width="100" height="100" fill="#fff1d6"/>`
+  + `<g fill="#f2c14e">${[[14, 18, 3], [86, 26, 2.5], [84, 84, 3], [16, 82, 2.5], [50, 10, 2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`
+  + `<rect x="27" y="18" width="46" height="66" rx="5" fill="#d9302c"/><rect x="27" y="18" width="46" height="66" rx="5" fill="none" stroke="#a3241f" stroke-width="1.5"/>`
+  + `<path d="M27 32 L50 46 L73 32" fill="none" stroke="#f2c14e" stroke-width="2.5"/>`
+  + `<circle cx="50" cy="64" r="11" fill="#f2c14e"/><text x="50" y="70" font-size="16" font-weight="800" text-anchor="middle" fill="#a3241f" font-family="system-ui, sans-serif">?</text>`;
+SCENES[12] = SCENES[20] = SCENES[28] = LIXI;
+
+// ---------- Ô Thuế (30): chồng xu và con dấu đỏ ----------
+SCENES[30] = `<rect width="100" height="100" fill="#eef1f4"/>`
+  + `<g fill="#e9b949" stroke="#a87b1a" stroke-width="1">${[78, 72, 66, 60, 54].map((y) => `<ellipse cx="34" cy="${y}" rx="17" ry="5.5"/>`).join('')}${[78, 72].map((y) => `<ellipse cx="66" cy="${y}" rx="15" ry="5"/>`).join('')}</g>`
+  + `<g transform="rotate(-14 62 34)"><rect x="40" y="22" width="44" height="22" rx="4" fill="none" stroke="#d9302c" stroke-width="2.4"/>`
+  + `<text x="62" y="38" font-size="12" font-weight="800" text-anchor="middle" fill="#d9302c" font-family="system-ui, sans-serif">THUẾ</text></g>`;
+
+// ---------- Mặt trống đồng Đông Sơn: nền giữa bàn (tâm 50,50) ----------
+// Ngôi sao 14 cánh ở giữa, vòng tròn chấm, vòng chim Lạc bay, vòng vạch, vòng chấm ngoài. In nhạt để xúc xắc / chữ đè lên vẫn rõ.
+const ring = (n, f) => Array.from({ length: n }, (_, k) => f((k * 360) / n)).join('');
+const at = (r, a) => [50 + r * Math.cos((a * Math.PI) / 180), 50 + r * Math.sin((a * Math.PI) / 180)].map((x) => x.toFixed(2));
+const star = Array.from({ length: 28 }, (_, k) => at(k % 2 ? 5 : 15, (k * 360) / 28 - 90).join(',')).join(' ');
+export const DRUM = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="tp-drum" cx=".5" cy=".5" r=".5">`
+  + `<stop offset="0" stop-color="#f1cf7a"/><stop offset=".7" stop-color="#d4a04a"/><stop offset="1" stop-color="#a8742a"/></radialGradient></defs>`
+  + `<g opacity=".5"><circle cx="50" cy="50" r="48" fill="url(#tp-drum)"/>`
+  + `<g fill="none" stroke="#6b4a16" stroke-width=".6">${[47, 44.5, 38, 36.5, 27.5, 26, 17.5, 16].map((r) => `<circle cx="50" cy="50" r="${r}"/>`).join('')}</g>`
+  + `<polygon points="${star}" fill="#6b4a16"/>`
+  // vòng tròn có chấm giữa (16 → 26)
+  + ring(18, (a) => { const [x, y] = at(21.8, a); return `<circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="#6b4a16" stroke-width=".5"/><circle cx="${x}" cy="${y}" r=".8" fill="#6b4a16"/>`; })
+  // chim Lạc bay ngược chiều kim đồng hồ (27.5 → 36.5): mỏ dài, thân thon, đuôi xoè
+  + ring(10, (a) => { const [x, y] = at(32, a); return `<g transform="translate(${x} ${y}) rotate(${(a - 90).toFixed(1)})" fill="#6b4a16">`
+    + `<path d="M-6 0 Q-2 -1.6 3 -.6 L7 -.2 L3 .4 Q-2 1.4 -6 0Z"/><path d="M-1 -.8 L1.5 -3.4 L2 -.8Z M-1 .8 L1.5 3.4 L2 .8Z"/><path d="M-6 0 L-8.5 -1.8 L-7.6 0 L-8.5 1.8Z"/></g>`; })
+  // vòng vạch chéo (38 → 44.5)
+  + ring(56, (a) => { const [x1, y1] = at(38.6, a), [x2, y2] = at(44, a + 3); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#6b4a16" stroke-width=".5"/>`; })
+  // vòng chấm ngoài (44.5 → 47)
+  + ring(40, (a) => { const [x, y] = at(45.8, a); return `<circle cx="${x}" cy="${y}" r=".7" fill="#6b4a16"/>`; })
+  + `</g></svg>`;

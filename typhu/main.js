@@ -1,8 +1,8 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { ANIM, segMs, BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX } from './engine.js?v=7'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX } from './engine.js?v=8'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
-import { DEFS, SCENES } from './scenes.js?v=4';
+import { DEFS, SCENES, DRUM } from './scenes.js?v=5';
 
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
 // còn bản cũ mà main.js đã bản mới (hoặc ngược lại) thì nhà / quân cờ bị đặt sai chỗ. Chung một file thì luôn khớp nhau.
@@ -16,6 +16,7 @@ const CSS = `
   .board3d { position:absolute; left:50%; top:var(--bt); width:66cqw; aspect-ratio:1; display:grid; grid-template:repeat(9,1fr)/repeat(9,1fr); gap:.3cqw; padding:.4cqw;
              background:#d9cbb4; border-radius:1.2cqw; transform:translate(-50%,-50%) rotateX(55deg) rotateZ(45deg); transform-style:preserve-3d;
              box-shadow:.4cqw .4cqw 0 var(--edge), .8cqw .8cqw 0 var(--edge), 1.2cqw 1.2cqw 0 #8c7553, 1.6cqw 1.6cqw 1.5cqw rgb(0 0 0 / .25); }
+  .field svg { display:block; width:92%; height:92%; margin:4%; }
   .field { grid-row:2/9; grid-column:2/9; background:var(--grass); border-radius:.6cqw;
            background-image:linear-gradient(rgb(255 255 255 / .15) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .15) 1px, transparent 1px); background-size:25% 25%; }
   .sq { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1cqw; min-width:0; min-height:0; overflow:hidden;
@@ -345,7 +346,7 @@ function renderTable(v, api) {
     SCENES[i] ? scene(i) : null,
     b.t === 'land' ? el('span', { class: `bar g${b.g}` }) : null,
     el('span', { class: 'in' },
-      b.t === 'event' ? el('span', { class: 'wheel' }) : ICON[b.t] ? el('span', { class: 'ic' }, ICON[b.t]) : null,
+      SCENES[i] ? null : b.t === 'event' ? el('span', { class: 'wheel' }) : ICON[b.t] ? el('span', { class: 'ic' }, ICON[b.t]) : null,
       b.t === 'start' ? null : el('span', { class: 'nm' }, shortName(b)),
       o && !o.mort ? el('span', { class: 'rent' }, fmt(rentOf(v, i))) : null)));
     const toks = v.players.filter((p) => !p.out && shownPos(v, p, t) === i);
@@ -363,7 +364,9 @@ function renderTable(v, api) {
         toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(v.players.indexOf(p), color(p.id), p.id === walking ? 'walking' : p.id === v.turn && !busy ? 'now' : ''))) : null))]);
     }
   });
-  const board = el('div', { class: 'board3d' }, tiles, el('div', { class: 'field' }));
+  const field = el('div', { class: 'field' });
+  field.innerHTML = DRUM; // mặt trống đồng Đông Sơn (chuỗi cố định)
+  const board = el('div', { class: 'board3d' }, tiles, field);
   // Vẽ từ xa tới gần (r + c tăng dần) để nhà phía trước che nhà phía sau.
   const standLayer = el('div', { class: 'standing' }, standing.sort((a, b) => a[0] - b[0]).map(([, e]) => e));
 
@@ -467,7 +470,7 @@ function renderTable(v, api) {
     const o = v.own[selected];
     const rows = [el('h3', {}, b.name)];
     if (b.price) rows.push(el('div', {}, `Giá: ${fmt(b.price)}`));
-    if (b.t === 'land') rows.push(el('div', { class: 'muted' }, `Thuê: ${RENT.map((k) => fmt(b.price * k)).join(' / ')} (đất / 1–4 nhà / Khách sạn)`));
+    if (b.t === 'land') rows.push(el('div', { class: 'muted' }, `Thuê: ${RENT.slice(1).map((k) => fmt(b.price * k)).join(' / ')} (1–4 nhà / Khách sạn)`));
     if (b.t === 'beach') rows.push(el('div', { class: 'muted' }, `Thuê theo số bãi biển cùng chủ: ${BEACH_RENT.slice(1).map(fmt).join(' / ')}`));
     if (v.hot?.includes(selected)) rows.push(el('div', {}, '🎏 Ô tăng giá ván này: tiền thuê ×1.5'));
     if (o) {

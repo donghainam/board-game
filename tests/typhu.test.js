@@ -71,11 +71,11 @@ test('tiền thuê: nhà, khách sạn, đủ bộ màu, lễ hội, bãi biển
   own(s, 2, 'A'); own(s, 3, 'A');
   assert.equal(rentOf(s, 1), 8_000, 'không còn luật đất trống trọn nhóm ×2 (đất luôn mua kèm nhà)');
   own(s, 1, 'A', 2);
-  assert.equal(rentOf(s, 1), 80_000);
+  assert.equal(rentOf(s, 1), 60_000);
   own(s, 1, 'A', 5);
-  assert.equal(rentOf(s, 1), 480_000);
+  assert.equal(rentOf(s, 1), 240_000);
   s.festival = 1;
-  assert.equal(rentOf(s, 1), 960_000);
+  assert.equal(rentOf(s, 1), 480_000);
   own(s, 4, 'B'); own(s, 14, 'B');
   assert.equal(rentOf(s, 4), 100_000);
   own(s, 14, 'A');
@@ -83,7 +83,7 @@ test('tiền thuê: nhà, khách sạn, đủ bộ màu, lễ hội, bãi biển
   own(s, 14, 'B');
   s.hot = [4, 1];
   assert.equal(rentOf(s, 4), 150_000, 'ô tăng giá: tiền thuê ×1.5 (cả bãi biển)');
-  assert.equal(rentOf(s, 1), 1_440_000, 'ô tăng giá cộng dồn với lễ hội');
+  assert.equal(rentOf(s, 1), 720_000, 'ô tăng giá cộng dồn với lễ hội');
   s.hot = [];
   own(s, 1, 'A', 0, true);
   assert.equal(rentOf(s, 1), 0, 'thế chấp không thu');
@@ -93,7 +93,7 @@ test('dừng đất người khác: trả thuê rồi được mua lại gấp �
   let s = own(mk(), 6, 'B', 1);
   s = A(s, 'A', { type: 'roll' }, dice(2, 4));
   assert.equal(s.players[0].pos, 6);
-  const rent = 56_000;
+  const rent = 49_000;
   assert.equal(cash(s, 'A'), S - rent);
   assert.equal(cash(s, 'B'), S + rent);
   const value = 140_000 + 70_000;
@@ -231,7 +231,7 @@ test('nợ: thế chấp để trả; không đủ thì phá sản, tài sản v
   let s = own(own(mk(3), 31, 'B', 5), 1, 'A');
   s.players[0].cash = 100_000;
   s.players[0].pos = 29;
-  s = A(s, 'A', { type: 'roll' }, dice(1, 1)); // tới 31, thuê 3.24M
+  s = A(s, 'A', { type: 'roll' }, dice(1, 1)); // tới 31, thuê 1.62M
   assert.equal(s.phase, 'debt');
   NO(s, 'A', { type: 'end' });
   s = A(s, 'A', { type: 'mortgage', pos: 1 });
@@ -245,12 +245,12 @@ test('nợ: thế chấp để trả; không đủ thì phá sản, tài sản v
   let t = own(own(mk(), 31, 'B', 1), 6, 'A', 2);
   t.players[0].cash = 10_000;
   t.players[0].pos = 29;
-  t = A(t, 'A', { type: 'roll' }, dice(1, 1)); // thuê 216K
+  t = A(t, 'A', { type: 'roll' }, dice(1, 1)); // thuê 189K
   NO(t, 'A', { type: 'mortgage', pos: 6 }); // ô có nhà không thế chấp được
   t = A(t, 'A', { type: 'sell', pos: 6 }); // bán cả ô: 140K đất + 2 × 70K nhà = 280K
   assert.equal(t.own[6], undefined);
   assert.notEqual(t.phase, 'debt');
-  assert.equal(cash(t, 'A'), 10_000 + 280_000 - 216_000);
+  assert.equal(cash(t, 'A'), 10_000 + 280_000 - 189_000);
 });
 
 test('độc quyền: 4 nhóm màu / trọn 1 cạnh / 4 bãi biển', () => {

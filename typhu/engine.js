@@ -83,7 +83,9 @@ export const squareValue = (s, pos) => BOARD[pos].price + buildingsValue(pos, s.
 export const sellValue = (s, pos) => squareValue(s, pos) - (s.own[pos]?.mort ? BOARD[pos].price / 2 : 0);
 const ownsAll = (s, id, list) => list.every((p) => s.own[p]?.owner === id);
 
-export const RENT = [0.1, 0.4, 1, 2, 3.5, 6]; // × giá đất: đất trống, 1–4 nhà, Khách sạn
+// × giá đất theo số nhà: [0] chỉ còn cho ô đất trống (không xảy ra khi chơi, đất luôn mua kèm nhà), 1–4 nhà, Khách sạn.
+// Tăng đều, 3 nhà ≈ 52% giá mua (ANam chốt phương án A; bot đánh thử ~152 lần gieo/ván).
+export const RENT = [0.1, 0.35, 0.75, 1.3, 2, 3];
 export function rentOf(s, pos) {
   const o = s.own[pos];
   if (!o || o.mort) return 0;

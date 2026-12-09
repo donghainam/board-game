@@ -489,7 +489,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 6. **Tự qua lượt:** khi không còn gì để chọn (không mua / mua lại / xây được, kể cả vì không đủ tiền), chủ bàn chờ **2 giây** (tính từ lúc quân đi tới nơi) rồi tự chuyển sang người sau, để cả bàn kịp nhìn (bot cũng chờ như người). Người vừa đi chỉ nhận thông báo khi có chuyện đáng báo, ví dụ "Đã mua Huế." hoặc "Không đủ tiền mua Hà Nội."; đi vào ô không có gì thì không báo. Nếu vừa đổ đôi thì không chờ mà về bước gieo luôn, kèm "Đổ đôi! Gieo tiếp 🎲". Trong 2 giây chờ vẫn bấm "Kết thúc lượt" để qua nhanh được.
 
 ### Tiền thuê
-- Tính theo giá đất P: đất trống 10% P; 1 nhà 40% P; 2 nhà 100% P; 3 nhà 200% P; 4 nhà 350% P; Khách sạn 600% P.
+- Tính theo giá đất P: 1 nhà 35% P; 2 nhà 75% P; 3 nhà 130% P; 4 nhà 200% P; Khách sạn 300% P. Tăng đều, 3 nhà khoảng một nửa giá mua (đất + 3 nhà). *(ANam chốt phương án A sau khi cho bot đánh thử; ván ~152 lần gieo so với ~98 ở bảng cũ)*
 - Sở hữu **đủ cả nhóm màu** không nhân tiền thuê (luật "đất trống ×2" bỏ vì đất luôn mua kèm nhà); trọn nhóm vẫn có hiệu ứng vương miện và tính vào điều kiện thắng Độc quyền.
 - **Bãi biển:** chủ có 1/2/3/4 bãi thì thu 50K$ / 100K$ / 200K$ / 400K$.
 - **Ô tăng giá ×1.5**, **Lễ hội ×2** (nhân dồn nếu trùng).
@@ -535,6 +535,7 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 
 ### Giao diện
 - Bàn cờ lưới 9×9 (vòng 32 ô quanh viền), **xoay nghiêng 45°**: Xuất phát ở dưới cùng, Đảo hoang bên trái, Sân bay bên phải. Ô góc có hình riêng; nhà, cờ treo, cờ Lễ hội và quân cờ **dựng đứng** trên ô.
+- **Giữa bàn** là mặt trống đồng Đông Sơn in nhạt trên cỏ (ngôi sao 14 cánh, vòng chim Lạc, vòng tròn chấm). **Ô Cơ hội** vẽ bao lì xì đỏ có dấu hỏi, **ô Thuế** vẽ chồng xu và con dấu đỏ "THUẾ".
 - Mỗi ô đất / bãi biển có **tranh nền SVG** vẽ nét đặc trưng của vùng (`typhu/scenes.js`): Hà Giang cột cờ Lũng Cú và ruộng bậc thang, Cao Bằng thác Bản Giốc, Lạng Sơn hoa đào, Điện Biên đồi A1, Sơn La đồi chè, Ninh Bình núi đá Tràng An, Thanh Hoá Thành nhà Hồ, Nghệ An đầm sen, Huế Ngọ Môn, Quảng Nam đèn lồng Hội An, Quảng Ngãi tỏi Lý Sơn, Bình Định tháp Chăm, Khánh Hoà cáp treo Nha Trang, Lâm Đồng rừng thông, An Giang thốt nốt, Cần Thơ chợ nổi, Quảng Ninh vịnh Hạ Long, Hải Phòng hoa phượng, Hà Nội Chùa Một Cột, TP.HCM chợ Bến Thành; biển Trà Cổ phi lao, Mỹ Khê cầu Rồng, Mũi Né đồi cát, Phú Quốc hàng dừa. Viền chủ, viền ô tăng giá và sọc thế chấp vẽ phủ lên trên tranh.
 - Chạm vào một ô để xem chi tiết: giá, chủ, cấp nhà, tiền thuê, có phải ô tăng giá không.
 - Quân cờ là chấm tròn mang màu của từng người; ô có chủ viền màu người chủ.
