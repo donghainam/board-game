@@ -448,7 +448,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 
 **Không làm (đã chốt):** đấu giá, giao dịch đất giữa người chơi, gom tiền ở ô nghỉ.
 
-**Bot để test:** chủ bàn bấm "🤖 Thêm bot" ở phòng chờ (`typhu/bot.js`). Bot mua / xây / mua lại khi vẫn còn 200K$ dự phòng; Lễ hội chọn ô tiền thuê cao nhất; Sân bay bay tới ô trống mua được, không có thì về đất của mình hoặc Xuất phát; ở Đảo hoang cứ gieo; nợ thì bán nhà, thế chấp, hết cách mới phá sản; không chuộc ô thế chấp.
+**Bot để test:** chủ bàn bấm "🤖 Thêm bot" ở phòng chờ (`typhu/bot.js`). Bot mua (đất kèm nhiều nhà nhất có thể) / xây / mua lại khi vẫn còn 200K$ dự phòng; Lễ hội chọn ô tiền thuê cao nhất; Sân bay bay tới ô trống mua được, không có thì về đất của mình hoặc Xuất phát; ở Đảo hoang cứ gieo; nợ thì bán nhà, thế chấp, hết cách mới phá sản; không chuộc ô thế chấp.
 
 **Thất bại nếu:** client tự gieo xúc xắc, tự rút thẻ Cơ hội hoặc tự chọn ô tăng giá (chỉ chủ bàn làm việc này); có người bị trừ tiền sai; ván kẹt vì một người nợ tiền mà không có lối ra (phải luôn có lối ra: bán nhà, thế chấp hoặc phá sản).
 
@@ -476,9 +476,9 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 
 ### Lượt chơi
 1. Gieo 2 xúc xắc rồi đi tới. Gieo ra **đôi** thì được gieo thêm lượt; 3 lần đôi liên tiếp thì ra Đảo hoang.
-2. Dừng ở **ô đất / bãi biển chưa có chủ**: được mua (nếu đủ tiền) hoặc bỏ qua.
+2. Dừng ở **ô đất chưa có chủ**: **mua luôn đất kèm 1, 2 hoặc 3 nhà** trong một lần bấm (từ vòng 2 được tới 4 nhà), giá = tiền đất + tiền nhà; không có kiểu mua đất trống. Không đủ tiền mua đất + 1 nhà thì báo "Không đủ tiền mua X". Dừng ở **bãi biển chưa có chủ**: mua như cũ (không có nhà). Mua xong là hết lượt. *(ANam chốt)*
 3. Dừng ở **đất của người khác**: trả tiền thuê. Sau đó được **Mua lại** ô đó với giá **gấp đôi giá trị ô** (đất + nhà). Người chủ cũ nhận số tiền này. Không mua lại được bãi biển, ô đang thế chấp hoặc ô đã có Khách sạn.
-4. Dừng ở **đất của mình** (hoặc vừa mua xong): được xây thêm, nhiều cấp một lúc nếu đủ tiền.
+4. Dừng ở **đất của mình**: được xây thêm, nhiều cấp một lúc nếu đủ tiền.
    - Thứ tự: nhà 1 → 2 → 3 → 4 → **Khách sạn**. Trên bàn cờ, cấp 1–4 là đúng số căn nhà nhỏ, Khách sạn là toà nhà cao; mái và cửa tô màu người chủ.
    - Mỗi nhà giá 50% giá đất; Khách sạn giá bằng giá đất.
    - **Vòng đầu** (chưa qua Xuất phát lần nào) chỉ xây tối đa 3 nhà; từ vòng sau được tới 4 nhà.
@@ -490,7 +490,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 
 ### Tiền thuê
 - Tính theo giá đất P: đất trống 10% P; 1 nhà 40% P; 2 nhà 100% P; 3 nhà 200% P; 4 nhà 350% P; Khách sạn 600% P.
-- Sở hữu **đủ cả nhóm màu** thì tiền thuê đất trống được ×2.
+- Sở hữu **đủ cả nhóm màu** không nhân tiền thuê (luật "đất trống ×2" bỏ vì đất luôn mua kèm nhà); trọn nhóm vẫn có hiệu ứng vương miện và tính vào điều kiện thắng Độc quyền.
 - **Bãi biển:** chủ có 1/2/3/4 bãi thì thu 50K$ / 100K$ / 200K$ / 400K$.
 - **Ô tăng giá ×1.5**, **Lễ hội ×2** (nhân dồn nếu trùng).
 - **Ô đang thế chấp** không thu tiền thuê.

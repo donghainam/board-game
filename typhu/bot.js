@@ -1,6 +1,6 @@
 // Bot đơn giản cho Cờ Tỷ Phú (để test): chỉ nhìn đúng góc nhìn (view) của nó, trả về 1 hành động hợp lệ.
 // Mua / xây / mua lại khi vẫn còn RESERVE tiền dự phòng; nợ thì thế chấp, bán ô, hết cách mới phá sản.
-import { BOARD, buildCost, rentOf, squareValue } from './engine.js';
+import { BOARD, buildCost, buyCost, rentOf, squareValue } from './engine.js';
 
 const RESERVE = 200_000;
 const HOTEL = 5;
@@ -38,7 +38,13 @@ export function botAction(v) {
 
   // phase 'act'
   const { buy, rebuy, build, max } = v.offer;
-  if (buy !== undefined && BOARD[buy].price <= spare) return { type: 'buy' };
+  if (buy !== undefined) {
+    if (BOARD[buy].t !== 'land') { if (BOARD[buy].price <= spare) return { type: 'buy' }; } else {
+      let n = 0; // mua kèm nhiều nhà nhất mà vẫn giữ tiền dự phòng
+      while (n < max && buyCost(buy, n + 1) <= spare) n++;
+      if (n) return { type: 'buy', levels: n };
+    }
+  }
   if (rebuy !== undefined && 2 * squareValue(v, rebuy) <= spare) return { type: 'rebuy' };
   if (build !== undefined) {
     let n = 0, cost = 0;

@@ -75,6 +75,8 @@ function buildingsValue(pos, level) {
   for (let l = 1; l <= level; l++) v += buildCost(pos, l);
   return v;
 }
+// Mua ô đất trống là mua luôn đất + `levels` nhà (1..3 vòng đầu, 4 về sau) (ANam chốt); bãi biển mua như cũ.
+export const buyCost = (pos, levels = 0) => BOARD[pos].price + buildingsValue(pos, levels);
 export const squareValue = (s, pos) => BOARD[pos].price + buildingsValue(pos, s.own[pos]?.level || 0);
 // Bán cả ô cho ngân hàng: nhận 100% giá trị (đất + nhà) (ANam chốt); ô đang thế chấp thì đã nhận trước 50% giá đất nên trừ ra.
 export const sellValue = (s, pos) => squareValue(s, pos) - (s.own[pos]?.mort ? BOARD[pos].price / 2 : 0);
@@ -86,7 +88,6 @@ export function rentOf(s, pos) {
   if (!o || o.mort) return 0;
   const b = BOARD[pos];
   let r = b.t === 'beach' ? BEACH_RENT[BEACHES.filter((p) => s.own[p]?.owner === o.owner).length] : b.price * RENT[o.level];
-  if (b.t === 'land' && o.level === 0 && ownsAll(s, o.owner, groupOf(b.g))) r *= 2;
   if (s.hot?.includes(pos)) r *= 1.5;
   if (s.festival === pos) r *= 2;
   return Math.round(r);
@@ -181,7 +182,11 @@ function land(s, p, rng) {
   const b = BOARD[p.pos];
   if (ownable(p.pos)) {
     const o = s.own[p.pos];
-    if (!o) { if (p.cash >= b.price) s.offer.buy = p.pos; return; }
+    if (!o) {
+      const land = b.t === 'land';
+      if (p.cash >= buyCost(p.pos, land ? 1 : 0)) s.offer = land ? { buy: p.pos, max: houseCap(p) } : { buy: p.pos };
+      return;
+    }
     if (o.owner === p.id) return offerBuild(s, p, p.pos);
     const rent = rentOf(s, p.pos);
     if (b.t === 'land' && o.level < HOTEL && !o.mort) s.offer.rebuy = p.pos;
@@ -272,7 +277,7 @@ function roll(s, p, rng) {
 function hasChoice(s, p) {
   const { buy, rebuy, build } = s.offer;
   const o = s.own[build];
-  return (buy !== undefined && p.cash >= BOARD[buy].price) || (rebuy !== undefined && p.cash >= 2 * squareValue(s, rebuy))
+  return (buy !== undefined && p.cash >= buyCost(buy, BOARD[buy].t === 'land' ? 1 : 0)) || (rebuy !== undefined && p.cash >= 2 * squareValue(s, rebuy))
     || (build !== undefined && !o.mort && o.level < s.offer.max && p.cash >= buildCost(build, o.level + 1));
 }
 const DONE = { buy: 'Đã mua', rebuy: 'Đã mua lại', build: 'Đã xây nhà ở' };
@@ -292,8 +297,8 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
   // Xây nhà xong là hết lượt luôn, kể cả khi còn đủ tiền xây thêm cấp (ANam chốt).
   if (s.phase !== 'act' || s.passAt || cur(s).id !== id || (action.type !== 'build' && hasChoice(s, cur(s)))) return r;
   const p = cur(s), here = BOARD[p.pos];
-  let why = DONE[action.type] ? `${DONE[action.type]} ${here.name}.` : '';
-  if (!why && ownable(p.pos) && !s.own[p.pos] && p.cash < here.price) why = `Không đủ tiền mua ${here.name}.`;
+  let why = DONE[action.type] ? `${DONE[action.type]} ${here.name}${action.type === 'buy' && s.own[p.pos]?.level ? ` (${s.own[p.pos].level} nhà)` : ''}.` : '';
+  if (!why && ownable(p.pos) && !s.own[p.pos] && p.cash < buyCost(p.pos, here.t === 'land' ? 1 : 0)) why = `Không đủ tiền mua ${here.name}.`;
   if (!why && s.offer.rebuy !== undefined) why = `Không đủ tiền mua lại ${here.name}.`;
   const again = s.doubles && !p.jail;
   const text = again ? `${why} Đổ đôi! Gieo tiếp 🎲`.trim() : why;
@@ -390,12 +395,14 @@ function step(state, id, action, rng, now) {
   if (type === 'buy') {
     const pos = s.offer.buy;
     if (pos === undefined) return fail('Không có gì để mua.');
-    if (p.cash < BOARD[pos].price) return fail('Không đủ tiền.');
-    p.cash -= BOARD[pos].price;
-    s.own[pos] = { owner: id, level: 0, mort: false };
+    const n = BOARD[pos].t === 'land' ? action.levels : 0;
+    if (BOARD[pos].t === 'land' && (!Number.isInteger(n) || n < 1 || n > s.offer.max)) return fail('Chọn mua kèm 1 đến ' + s.offer.max + ' nhà.');
+    const cost = buyCost(pos, n);
+    if (p.cash < cost) return fail('Không đủ tiền.');
+    p.cash -= cost;
+    s.own[pos] = { owner: id, level: n, mort: false };
     s.offer = {};
-    offerBuild(s, p, pos);
-    log(s, `${id} mua ${BOARD[pos].name}`);
+    log(s, `${id} mua ${BOARD[pos].name}${n ? ` + ${n} nhà` : ''}`);
     checkMonopoly(s, id);
     return { ok: true, state: s };
   }

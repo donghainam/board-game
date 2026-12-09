@@ -1,6 +1,6 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { ANIM, segMs, BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, squareValue, sellValue } from './engine.js?v=5'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue } from './engine.js?v=6'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 import { DEFS, SCENES } from './scenes.js?v=4';
 
@@ -313,7 +313,7 @@ function renderTable(v, api) {
   if (seenNotice !== null && nt && nt.n !== seenNotice && nt.to === me) setTimeout(() => toast(nt.text), Math.max(0, animEnd(v) - t));
   seenNotice = nt?.n ?? 0;
 
-  // Độc quyền nhóm màu (đủ cả nhóm → tiền thuê đất trống ×2): ô sáng vàng + vương miện; nhóm mới thành thì báo cả bàn.
+  // Trọn nhóm màu (tiến gần thắng Độc quyền: 4 nhóm): ô sáng vàng + vương miện; nhóm mới thành thì báo cả bàn.
   const mono = {};
   const monoNow = [];
   for (let g = 1; g <= 8; g++) {
@@ -324,7 +324,7 @@ function renderTable(v, api) {
   if (seenMono) monoNow.filter((x) => !seenMono.includes(x)).forEach((x) => {
     const [g, owner] = x.split(/:(.*)/);
     const names = BOARD.filter((b) => b.g === Number(g)).map((b) => b.name).join(', ');
-    setTimeout(() => toast(`👑 ${who(owner)} độc quyền ${names}! Tiền thuê đất trống ×2`), Math.max(0, animEnd(v) - t));
+    setTimeout(() => toast(`👑 ${who(owner)} sở hữu trọn nhóm ${names}!`), Math.max(0, animEnd(v) - t));
   });
   seenMono = monoNow;
 
@@ -434,7 +434,13 @@ function renderTable(v, api) {
     } else if (v.phase === 'act') {
       const here = BOARD[meP.pos];
       status = `Bạn đang ở ${here.name}.`;
-      if (v.offer.buy !== undefined) actions.append(btn(`Mua ${shortName(BOARD[v.offer.buy])} (${fmt(BOARD[v.offer.buy].price)})`, { type: 'buy' }, true));
+      const buy = v.offer.buy;
+      if (buy !== undefined && BOARD[buy].t !== 'land') actions.append(btn(`Mua ${shortName(BOARD[buy])} (${fmt(BOARD[buy].price)})`, { type: 'buy' }, true));
+      // Đất: mua luôn kèm 1..max nhà, mỗi lựa chọn một nút (giá = đất + nhà).
+      if (buy !== undefined && BOARD[buy].t === 'land') for (let n = 1; n <= v.offer.max; n++) {
+        actions.append(el('button', { class: 'btn' + (n === 1 ? ' btn-primary' : ''), disabled: !can || meP.cash < buyCost(buy, n), onclick: () => send({ type: 'buy', levels: n }) },
+          `🏠 Mua + ${n} nhà (${fmt(buyCost(buy, n))})`));
+      }
       if (v.offer.rebuy !== undefined) {
         const price = 2 * squareValue(v, v.offer.rebuy);
         actions.append(el('button', { class: 'btn', disabled: !can || meP.cash < price, onclick: () => send({ type: 'rebuy' }) }, `Mua lại (${fmt(price)})`));
