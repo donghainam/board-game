@@ -1,0 +1,49 @@
+// Bot đơn giản cho Cờ Tỷ Phú (để test): chỉ nhìn đúng góc nhìn (view) của nó, trả về 1 hành động hợp lệ.
+// Mua / xây / mua lại khi vẫn còn RESERVE tiền dự phòng; nợ thì bán nhà, thế chấp, hết cách mới phá sản.
+import { BOARD, buildCost, rentOf, squareValue } from './engine.js';
+
+const RESERVE = 200_000;
+const HOTEL = 5;
+
+export function botAction(v) {
+  const me = v.players.find((p) => p.id === v.me);
+  const spare = me.cash - RESERVE;
+  const mineList = Object.entries(v.own).filter(([, o]) => o.owner === me.id).map(([pos, o]) => [Number(pos), o]);
+  const byPrice = (a, b) => BOARD[b[0]].price - BOARD[a[0]].price;
+
+  if (v.phase === 'debt') {
+    const built = mineList.find(([, o]) => o.level > 0);
+    const plain = mineList.find(([, o]) => !o.mort && !o.level);
+    return built ? { type: 'sell', pos: built[0] } : plain ? { type: 'mortgage', pos: plain[0] } : { type: 'bankrupt' };
+  }
+  if (v.phase === 'roll') return { type: 'roll' };
+
+  if (v.phase === 'fly') {
+    const free = BOARD.findIndex((b, i) => ['land', 'beach'].includes(b.t) && !v.own[i] && b.price <= spare);
+    const grow = mineList.find(([pos, o]) => BOARD[pos].t === 'land' && !o.mort && o.level < HOTEL);
+    return { type: 'fly', pos: free >= 0 ? free : grow ? grow[0] : 0 };
+  }
+
+  if (v.phase === 'festival') {
+    const lands = mineList.filter(([pos, o]) => BOARD[pos].t === 'land' && !o.mort);
+    lands.sort((a, b) => rentOf(v, b[0]) - rentOf(v, a[0]));
+    return { type: 'festival', pos: lands[0]?.[0] ?? null };
+  }
+
+  if (v.phase === 'upgrade') {
+    const cap = me.laps ? HOTEL : 3;
+    const ok = mineList.filter(([pos, o]) => BOARD[pos].t === 'land' && !o.mort && o.level < cap).sort(byPrice);
+    return { type: 'upgrade', pos: ok[0]?.[0] };
+  }
+
+  // phase 'act'
+  const { buy, rebuy, build, max } = v.offer;
+  if (buy !== undefined && BOARD[buy].price <= spare) return { type: 'buy' };
+  if (rebuy !== undefined && 2 * squareValue(v, rebuy) <= spare) return { type: 'rebuy' };
+  if (build !== undefined) {
+    let n = 0, cost = 0;
+    for (let l = v.own[build].level + 1; l <= max && cost + buildCost(build, l) <= spare; l++) { cost += buildCost(build, l); n++; }
+    if (n) return { type: 'build', levels: n };
+  }
+  return { type: 'end' };
+}

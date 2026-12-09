@@ -446,7 +446,9 @@ Mã phòng bắt đầu bằng `P` · 2–6 người · tiền ảo tính bằng
 ### Mục đích
 Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên các tỉnh thành và bãi biển Việt Nam. Luật theo kiểu cờ tỷ phú phổ biến ở Việt Nam: 4 nhà + Khách sạn, Mua lại, Lễ hội, Sân bay, Độc quyền.
 
-**Không làm (đã chốt):** đấu giá, giao dịch đất giữa người chơi, gom tiền ở ô nghỉ, bot.
+**Không làm (đã chốt):** đấu giá, giao dịch đất giữa người chơi, gom tiền ở ô nghỉ.
+
+**Bot để test:** chủ bàn bấm "🤖 Thêm bot" ở phòng chờ (`typhu/bot.js`). Bot mua / xây / mua lại khi vẫn còn 200K$ dự phòng; Lễ hội chọn ô tiền thuê cao nhất; Sân bay bay tới ô trống mua được, không có thì về đất của mình hoặc Xuất phát; ở Đảo hoang cứ gieo; nợ thì bán nhà, thế chấp, hết cách mới phá sản; không chuộc ô thế chấp.
 
 **Thất bại nếu:** client tự gieo xúc xắc, tự rút thẻ Cơ hội hoặc tự chọn ô tăng giá (chỉ chủ bàn làm việc này); có người bị trừ tiền sai; ván kẹt vì một người nợ tiền mà không có lối ra (phải luôn có lối ra: bán nhà, thế chấp hoặc phá sản).
 

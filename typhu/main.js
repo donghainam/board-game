@@ -1,6 +1,7 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { BOARD, RENT, BEACH_RENT, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, squareValue } from './engine.js';
+import { botAction } from './bot.js';
 
 const ICON = { tax: '💸' };
 // Hình đứng trên ô (Xuất phát có biển hiệu riêng).
@@ -210,5 +211,6 @@ runTable({
   setup: { initial: { minutes: 45 }, render: setupPanel },
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s), nextTimer, onTimer },
   renderTable,
+  bot: botAction,
   resultOf: (v) => ({ reason: REASON[v.winReason] || '' }),
 });
