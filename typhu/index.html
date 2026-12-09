@@ -64,9 +64,9 @@
   /* Nhà và quân cờ "đứng" trên ô: xoay ngược lại phép nghiêng của bàn nên luôn quay mặt về người xem. */
   .stand { place-self:center; width:0; height:0; transform:rotateZ(-45deg) rotateX(-55deg); pointer-events:none; }
   .stand .up { position:absolute; left:0; bottom:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; white-space:nowrap; line-height:1; }
-  .bld { line-height:1; filter:drop-shadow(0 .3cqw .1cqw rgb(0 0 0 / .3)); }
-  .bld svg { display:block; height:clamp(36px,8.5cqw,72px); width:auto; overflow:visible; }
-  .bld.lv5 svg { height:clamp(50px,12cqw,100px); }
+  /* Nhà isometric: tâm ô trong SVG nằm ở 122/154 chiều cao (xem building() trong main.js), đặt đúng vào tâm ô. */
+  .bld { position:absolute; left:0; top:0; width:clamp(60px,15cqw,150px); transform:translate(-50%,-79.2%); filter:drop-shadow(.2cqw .3cqw .2cqw rgb(0 0 0 / .3)); }
+  .bld svg { display:block; width:100%; height:auto; overflow:visible; }
   .flag { font-size:clamp(8px,2cqw,18px); }
   .art.small { font-size:clamp(11px,2.8cqw,26px); margin-bottom:.4cqw; }
   .art { font-size:clamp(16px,4.6cqw,44px); line-height:1; filter:drop-shadow(0 .4cqw .2cqw rgb(0 0 0 / .3)); margin-bottom:1cqw; }

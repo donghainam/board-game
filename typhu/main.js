@@ -6,23 +6,47 @@ import { botAction } from './bot.js';
 const ICON = { tax: '💸' };
 // Hình đứng trên ô (Xuất phát có biển hiệu riêng).
 const STAND_ART = { jail: '🌴', festival: '🎪', travel: '✈️', beach: '⛱️' };
-// Nhà 3D vẽ bằng SVG (mặt trước, mặt bên tối hơn, mái nghiêng) để tô theo màu chủ (--own): cấp 1–4 = số căn nhà, cấp 5 = Khách sạn.
-// Phải to hơn hẳn quân cờ (cùng màu chủ), nếu không trên điện thoại nhìn như thêm một quân cờ. Chuỗi cố định, không chứa dữ liệu người chơi.
-const LINE = 'stroke="#5c4a36" stroke-width=".5" stroke-linejoin="round"';
-const SHADE = 'fill="#000" fill-opacity=".25"';
-const HOUSE = `<path d="M8.5 7 13.5 4.5V12.5L8.5 15z" fill="#d8c8ab" ${LINE}/><path d="M10 9.2 12.2 8.1V10.3L10 11.4z" fill="#8ec5e8"/>`
-  + `<rect x=".5" y="7" width="8" height="8" fill="#fbf7f0" ${LINE}/><rect x="3.3" y="10.5" width="2.4" height="4.5" fill="var(--own)"/>`
-  + `<path d="M4.5 2 9.5-.5 14.5 5 9.5 7.5z" fill="var(--own)" ${LINE}/><path d="M4.5 2 9.5-.5 14.5 5 9.5 7.5z" ${SHADE}/>`
-  + `<path d="M-.5 7.5 4.5 2 9.5 7.5z" fill="var(--own)" ${LINE}/>`;
-const HOTEL_SVG = `<path d="M12.5 5 18 2.5V22.5L12.5 25z" fill="var(--own)" ${LINE}/><path d="M12.5 5 18 2.5V22.5L12.5 25z" ${SHADE}/>`
-  + `<rect x=".5" y="5" width="12" height="20" fill="var(--own)" ${LINE}/><path d="M.5 5 6 2.5H18L12.5 5z" fill="#fbf7f0" ${LINE}/>`
-  + [8, 12, 16].flatMap((y) => [2.5, 7.5].map((x) => `<rect x="${x}" y="${y}" width="3" height="2.6" fill="#fbf7f0"/>`)).join('')
-  + `<rect x="4.8" y="20" width="3.4" height="5" fill="#fbf7f0"/><text x="6.5" y="4.6" font-size="2.6" font-weight="800" text-anchor="middle" fill="var(--own)">H</text>`;
+// Nhà isometric 3D vẽ bằng SVG, nằm trên ô theo đúng góc nghiêng của bàn (xoay 45°, nghiêng ~55° ≈ isometric).
+// Toạ độ ô: u, v ∈ [-1, 1] (tâm ô = 0,0), h = độ cao. Tường be (không trùng màu kem của ô), mái / thân Khách sạn tô màu chủ (--own).
+// Chuỗi SVG chỉ ghép từ số và màu cố định, không chứa dữ liệu người chơi.
+const iso = (u, v, h) => `${((u - v) * 25).toFixed(1)},${((u + v) * 14.5 - h).toFixed(1)}`;
+const poly = (pts, fill, extra = '') => `<polygon points="${pts.map((p) => iso(...p)).join(' ')}" fill="${fill}" ${extra} stroke="#3f2f1f" stroke-width="1" stroke-linejoin="round"/>`;
+// Mặt nhìn thấy của khối hộp: mặt trên, mặt v = v1 (trái, sáng), mặt u = u1 (phải, tối).
+function box(u0, v0, u1, v1, h0, h1, left, right, top) {
+  return poly([[u0, v1, h0], [u1, v1, h0], [u1, v1, h1], [u0, v1, h1]], left)
+    + poly([[u1, v1, h0], [u1, v0, h0], [u1, v0, h1], [u1, v1, h1]], right)
+    + (top ? poly([[u0, v0, h1], [u1, v0, h1], [u1, v1, h1], [u0, v1, h1]], top) : '');
+}
+// Nhà mái dốc, tâm (cu, cv), nửa cạnh r.
+function house(cu, cv, r) {
+  const [u0, u1, v0, v1, w, t] = [cu - r, cu + r, cv - r, cv + r, 44 * r, 70 * r];
+  const vm = cv;
+  const door = poly([[cu - r * .25, v1, 0], [cu + r * .25, v1, 0], [cu + r * .25, v1, w * .6], [cu - r * .25, v1, w * .6]], 'var(--own)');
+  const win = poly([[u1, cv + r * .45, w * .35], [u1, cv - r * .1, w * .35], [u1, cv - r * .1, w * .75], [u1, cv + r * .45, w * .75]], '#8ec5e8');
+  return box(u0, v0, u1, v1, 0, w, '#f2d9a6', '#c4a36f') + door + win
+    + poly([[u0, v0, w], [u1, v0, w], [u1, vm, t], [u0, vm, t]], 'var(--own)') + poly([[u0, v0, w], [u1, v0, w], [u1, vm, t], [u0, vm, t]], '#000', 'fill-opacity=".25"') // mái sau (tối)
+    + poly([[u0, v1, w], [u1, v1, w], [u1, vm, t], [u0, vm, t]], 'var(--own)') // mái trước
+    + poly([[u1, v1, w], [u1, v0, w], [u1, vm, t]], '#c4a36f'); // đầu hồi
+}
+function hotel() {
+  const [a, b, H] = [-.62, .62, 74];
+  let s = box(a, a, b, b, 0, H, 'var(--own)', 'var(--own)', '#fbf7f0') + poly([[b, b, 0], [b, a, 0], [b, a, H], [b, b, H]], '#000', 'fill-opacity=".22"');
+  for (let f = 0; f < 4; f++) {
+    const h = 12 + f * 15;
+    for (const x of [-.4, 0, .4]) {
+      s += poly([[x - .12, b, h], [x + .12, b, h], [x + .12, b, h + 8], [x - .12, b, h + 8]], '#fbf7f0'); // cửa sổ mặt trái
+      s += poly([[b, -x + .12, h], [b, -x - .12, h], [b, -x - .12, h + 8], [b, -x + .12, h + 8]], '#d9e9f5'); // mặt phải
+    }
+  }
+  return s + box(-.25, -.25, .25, .25, H, H + 10, '#fbf7f0', '#ddd0b8', 'var(--own)'); // tầng mái
+}
+// Vị trí các căn theo cấp: 1 căn to ở giữa; 2–4 căn xếp 2×2, vẽ từ sau ra trước.
+const SPOTS = [[], [[0, 0, .6]], [[-.45, .45, .4], [.45, -.45, .4]], [[-.48, -.48, .36], [-.48, .48, .36], [.48, -.48, .36]],
+  [[-.48, -.48, .36], [-.48, .48, .36], [.48, -.48, .36], [.48, .48, .36]]];
 function building(level) {
-  const svg = level === 5 ? `<svg viewBox="-.5 1.5 19 24">${HOTEL_SVG}</svg>`
-    : `<svg viewBox="-1 -4 ${16 + (level - 1) * 7} 20">${[...Array(level).keys()].map((k) => `<g transform="translate(${k * 7} ${k % 2 ? -3 : 0})">${HOUSE}</g>`).join('')}</svg>`;
+  const body = level === 5 ? hotel() : SPOTS[level].map(([u, v, r]) => house(u, v, r)).join('');
   const e = el('span', { class: `bld lv${level}` });
-  e.innerHTML = svg;
+  e.innerHTML = `<svg viewBox="-52 -122 104 154">${body}</svg>`; // tâm ô ở (0,0); phần dưới 32 đơn vị để mép ô không bị cắt
   return e;
 }
 const fmt = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M$` : `${+(n / 1000).toFixed(1)}K$`);
@@ -102,12 +126,11 @@ function renderTable(v, api) {
     const bld = o?.level ? building(o.level) : null;
     const art = STAND_ART[b.t];
     if (bld || toks.length || v.festival === i || hot || art || b.t === 'start') {
-      standing.push(el('div', { class: 'stand', style: at + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, el('div', { class: 'up' },
+      standing.push(el('div', { class: 'stand', style: at + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, bld, el('div', { class: 'up' },
         b.t === 'start' ? el('span', { class: 'sign' }, '🏁 XUẤT PHÁT 🏁') : null,
         art ? el('span', { class: 'art' + (b.t === 'beach' ? ' small' : '') }, art) : null,
         hot ? el('span', { class: 'banners' }, el('i'), el('i')) : null,
         v.festival === i ? el('span', { class: 'flag' }, '🎉') : null,
-        bld,
         toks.length ? el('span', { class: 'toks' }, toks.map((p) => el('span', { class: 'pawn' + (p.id === v.turn ? ' now' : ''), style: `--c:${color(p.id)}` }))) : null)));
     }
   });
