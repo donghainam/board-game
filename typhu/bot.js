@@ -30,6 +30,12 @@ export function botAction(v) {
     return { type: 'festival', pos: lands[0]?.[0] ?? null };
   }
 
+  // Xây từ xa ở ô Xuất phát: chọn ô giá cao nhất xây được mà vẫn còn tiền dự phòng, không thì bỏ qua.
+  if (v.phase === 'remote') {
+    const ok = mineList.filter(([pos, o]) => BOARD[pos].t === 'land' && !o.mort && o.level < (o.level === 4 ? HOTEL : me.laps ? 4 : 3) && me.cash - buildCost(pos, o.level + 1) >= RESERVE).sort(byPrice);
+    return { type: 'remote', pos: ok[0]?.[0] ?? null };
+  }
+
   if (v.phase === 'upgrade') {
     const cap = me.laps ? HOTEL : 3;
     const ok = mineList.filter(([pos, o]) => BOARD[pos].t === 'land' && !o.mort && o.level < cap).sort(byPrice);

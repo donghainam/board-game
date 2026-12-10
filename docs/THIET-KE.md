@@ -476,6 +476,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 ### Tiền
 - Mỗi người bắt đầu với **2.000.000$**.
 - Đi qua hoặc dừng ở ô Xuất phát được nhận lương **300.000$**.
+- **Xây từ xa** (ANam chốt, kiểu các game "Marble"): **dừng đúng** ô Xuất phát (gieo xúc xắc hoặc thẻ "Về ô Xuất phát") thì được chọn 1 ô đất của mình ở bất kỳ đâu để xây thêm 1 cấp, trả tiền xây như thường, hoặc bỏ qua. Giới hạn cấp như khi dừng ở ô đó (vòng đầu tối đa 3 nhà, Khách sạn chỉ khi đã đủ 4 nhà); không có ô nào xây được / không đủ tiền thì không hỏi. Xây xong là hết lượt. Bot chọn ô giá cao nhất vẫn giữ được 200K$ dự phòng; "Bỏ lượt hộ" thì bỏ qua. Tìm hiểu bản online (Business Tour, ZingPlay): các hướng dẫn công khai chỉ ghi lương khi qua Xuất phát, không ghi sự kiện riêng khi dừng đúng ô. Bot đánh thử 300 ván 4 người: trung vị ~178 lần gieo (trước ~181).
 - Mỗi ván chủ bàn bốc ngẫu nhiên **3 ô tăng giá** (đất hoặc bãi biển): tiền thuê ô đó ×2. Trên bàn cờ, ô tăng giá có cờ treo.
 
 ### Lượt chơi

@@ -520,3 +520,33 @@ test('nợ: chọn nhiều ô bán 1 lần; sai 1 ô (trùng / không phải c�
   assert.notEqual(r.phase, 'debt', 'đủ tiền thì tự trả nợ');
   assert.equal(cash(r, 'A'), 10_000 + gain - 189_000);
 });
+
+test('Xây từ xa: dừng đúng Xuất phát thì chọn 1 ô của mình xây thêm 1 cấp (trả tiền), hoặc bỏ qua; đi qua thì không', () => {
+  let s = own(own(mk(), 5, 'A', 1), 13, 'A');
+  s.players[0].pos = 29;
+  s.players[0].laps = 1;
+  s = A(s, 'A', { type: 'roll' }, dice(1, 2)); // 29 → 0
+  assert.equal(s.phase, 'remote');
+  assert.equal(cash(s, 'A'), S + GO);
+  NO(s, 'A', { type: 'remote', pos: 31 }); // không phải ô của mình
+  NO(s, 'A', { type: 'end' });
+  const r = A(s, 'A', { type: 'remote', pos: 5 }); // Điện Biên 1 → 2 nhà, 70K
+  assert.equal(r.own[5].level, 2);
+  assert.equal(cash(r, 'A'), S + GO - 70_000);
+  assert.equal(pass(r).players[pass(r).turn].id, 'B', 'xây xong thì hết lượt');
+  const k = A(s, 'A', { type: 'remote', pos: null });
+  assert.equal(k.own[5].level, 1);
+  assert.equal(cash(k, 'A'), S + GO);
+  let q = own(mk(), 5, 'A', 1);
+  q.players[0].pos = 29;
+  q = A(q, 'A', { type: 'roll' }, dice(2, 2)); // 29 → 1: đi qua Xuất phát
+  assert.notEqual(q.phase, 'remote');
+  let poor = own(mk(), 5, 'A', 1);
+  poor.players[0].pos = 29; poor.players[0].cash = 0;
+  poor = A(poor, 'A', { type: 'roll' }, dice(1, 2)); // nhận lương 300K vẫn đủ xây 70K → được hỏi
+  assert.equal(poor.phase, 'remote');
+  let none = mk();
+  none.players[0].pos = 29;
+  none = A(none, 'A', { type: 'roll' }, dice(1, 2));
+  assert.notEqual(none.phase, 'remote', 'không có đất thì không hỏi');
+});

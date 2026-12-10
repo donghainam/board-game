@@ -203,6 +203,8 @@ function land(s, p, rng) {
     charge(s, p, rent, o.owner);
     return;
   }
+  // Dừng đúng ô Xuất phát: được xây thêm 1 cấp cho 1 ô đất của mình ở bất kỳ đâu, trả tiền xây như thường (ANam chốt, kiểu game "Marble").
+  if (b.t === 'start') { if (Object.keys(s.own).some((pos) => remoteOk(s, p, Number(pos)))) s.phase = 'remote'; return; }
   if (b.t === 'tax') { const t = taxOf(s, p.id); log(s, `${p.id} nộp thuế ${t.toLocaleString('vi-VN')}$`); return charge(s, p, t, null); }
   if (b.t === 'jail') return goJail(s, p);
   if (b.t === 'travel') { p.fly = true; s.doubles = 0; return charge(s, p, FLY_FEE, null); } // trả phí, bay ở lượt sau, hết quyền gieo tiếp
@@ -210,6 +212,9 @@ function land(s, p, rng) {
   if (b.t === 'event') return drawEvent(s, p, rng);
 }
 
+// Xây từ xa: cùng giới hạn cấp như khi dừng ở ô (vòng đầu tối đa 3 nhà; Khách sạn chỉ khi đã đủ 4 nhà) và phải đủ tiền.
+export const remoteOk = (s, p, pos) => { const o = s.own[pos];
+  return o?.owner === p.id && BOARD[pos].t === 'land' && !o.mort && o.level < (o.level === 4 ? HOTEL : houseCap(p)) && p.cash >= buildCost(pos, o.level + 1); };
 const upgradable = (s, p, pos) => s.own[pos]?.owner === p.id && BOARD[pos].t === 'land' && !s.own[pos].mort && s.own[pos].level < (p.laps ? HOTEL : 3);
 
 function drawEvent(s, p, rng) {
@@ -388,6 +393,19 @@ function step(state, id, action, rng, now) {
     return { ok: true, state: s };
   }
 
+  if (s.phase === 'remote') {
+    if (type !== 'remote') return fail('Chọn 1 ô đất để xây từ xa, hoặc bỏ qua.');
+    if (action.pos !== null) {
+      if (!isPos(action.pos) || !remoteOk(s, p, action.pos)) return fail('Ô này không xây thêm được.');
+      const o = s.own[action.pos];
+      p.cash -= buildCost(action.pos, o.level + 1);
+      o.level++;
+      log(s, `${id} xây từ xa ở ${BOARD[action.pos].name}`);
+    }
+    s.phase = 'act';
+    return { ok: true, state: s };
+  }
+
   if (s.phase === 'upgrade') {
     if (type !== 'upgrade') return fail('Hãy chọn 1 ô đất để nâng cấp.');
     if (!isPos(action.pos) || !upgradable(s, p, action.pos)) return fail('Ô này không nâng cấp được.');
@@ -492,6 +510,7 @@ export function forceSkip(state, rng = Math.random, now = Date.now()) {
       a = plain ? { type: 'mortgage', pos: Number(plain[0]) } : any ? { type: 'sell', pos: Number(any[0]) } : { type: 'bankrupt' };
     } else if (s.phase === 'roll') a = { type: 'roll' };
     else if (s.phase === 'festival') a = { type: 'festival', pos: null };
+    else if (s.phase === 'remote') a = { type: 'remote', pos: null };
     else if (s.phase === 'fly') a = { type: 'fly', pos: 0 };
     else if (s.phase === 'upgrade') a = { type: 'upgrade', pos: Number(Object.keys(s.own).find((pos) => upgradable(s, p, Number(pos)))) };
     else a = { type: 'end' };

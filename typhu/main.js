@@ -1,6 +1,6 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf } from './engine.js?v=12'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, remoteOk } from './engine.js?v=13'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 import { DEFS, SCENES, THEMES, slab as slabSvg } from './scenes.js?v=12';
 import { SPRITE_DEFS, buildingSvg, resortSvg, ICONS } from './sprites.js?v=1';
@@ -422,17 +422,24 @@ function renderTable(v, api) {
     } else if (v.phase === 'festival') {
       status = `🎉 Chọn 1 ô đất của bạn để tổ chức Lễ hội (tiền thuê ×2; chọn lại đúng ô đang Lễ hội thì tăng thêm, tối đa ×${FEST_MAX}). Chạm ô rồi bấm chọn.`;
       const ok = selected !== null && v.own[selected]?.owner === me && !v.own[selected].mort;
-      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => send({ type: 'festival', pos: selected }) }, ok ? `Tổ chức ở ${BOARD[selected].name} (×${selected === v.festival ? Math.min(FEST_MAX, (v.festLv || 2) + 1) : 2})` : 'Chạm 1 ô đất của bạn'),
+      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { send({ type: 'festival', pos: selected }); selected = null; } }, ok ? `Tổ chức ở ${BOARD[selected].name} (×${selected === v.festival ? Math.min(FEST_MAX, (v.festLv || 2) + 1) : 2})` : 'Chạm 1 ô đất của bạn'),
         btn('Bỏ qua', { type: 'festival', pos: null }));
     } else if (v.phase === 'fly') {
       status = '✈️ Chạm 1 ô bất kỳ trên bàn cờ rồi bấm Bay.';
       const ok = selected !== null && selected !== meP.pos;
-      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => send({ type: 'fly', pos: selected }) }, ok ? `✈️ Bay tới ${BOARD[selected].name}` : 'Chạm 1 ô để chọn'));
+      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { send({ type: 'fly', pos: selected }); selected = null; } }, ok ? `✈️ Bay tới ${BOARD[selected].name}` : 'Chạm 1 ô để chọn'));
+    } else if (v.phase === 'remote') {
+      status = `🏗️ Dừng đúng ô Xuất phát: được xây thêm 1 cấp cho 1 ô đất của bạn ở bất kỳ đâu (trả tiền xây như thường). Chạm ô rồi bấm Xây, hoặc bỏ qua.`;
+      const ok = selected !== null && remoteOk(v, meP, selected);
+      const o = ok ? v.own[selected] : null;
+      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { send({ type: 'remote', pos: selected }); selected = null; } },
+        ok ? `🏗️ Xây ${BOARD[selected].name} lên ${LEVEL_NAME[o.level + 1]} (${fmt(buildCost(selected, o.level + 1))})` : 'Chạm 1 ô đất của bạn'),
+        btn('Bỏ qua', { type: 'remote', pos: null }));
     } else if (v.phase === 'upgrade') {
       status = '⬆️ Thẻ nâng cấp: chạm 1 ô đất của bạn rồi bấm Nâng cấp.';
       const o = selected !== null ? v.own[selected] : null;
       const ok = o?.owner === me && BOARD[selected].t === 'land' && !o.mort && o.level < (meP.laps ? 5 : 3);
-      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => send({ type: 'upgrade', pos: selected }) }, ok ? `⬆️ Nâng ${BOARD[selected].name} lên ${LEVEL_NAME[o.level + 1]}` : 'Chạm 1 ô đất của bạn'));
+      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { send({ type: 'upgrade', pos: selected }); selected = null; } }, ok ? `⬆️ Nâng ${BOARD[selected].name} lên ${LEVEL_NAME[o.level + 1]}` : 'Chạm 1 ô đất của bạn'));
     } else if (v.phase === 'debt') {
       // Đánh dấu nhiều ô cùng lúc; đủ tiền trả nợ thì nút xác nhận mới bật, bán hết các ô đã chọn trong 1 lần (ANam chốt).
       const mineNow = Object.entries(v.own).filter(([, o]) => o.owner === me).map(([pos, o]) => [Number(pos), o]);
@@ -497,7 +504,7 @@ function renderTable(v, api) {
     if (o) {
       rows.push(el('div', {}, `Chủ: ${who(o.owner)}${o.mort ? ' · đang thế chấp' : ''}${o.level ? ` · ${LEVEL_NAME[o.level]}` : ''}`),
         o.mort ? null : el('div', {}, `Tiền thuê hiện tại: ${fmt(rentOf(v, selected))}`));
-      if (o.owner === me && myTurn && !['festival', 'fly', 'upgrade', 'debt'].includes(v.phase)) {
+      if (o.owner === me && myTurn && !['festival', 'fly', 'upgrade', 'remote', 'debt'].includes(v.phase)) {
         const row = el('div', { class: 'actions' });
         if (!o.mort && !o.level) row.append(btn(`Thế chấp (+${fmt(b.price / 2)})`, { type: 'mortgage', pos: selected }));
         else if (o.mort && v.phase !== 'debt') row.append(btn(`Chuộc (−${fmt(Math.round(b.price * 0.55))})`, { type: 'unmortgage', pos: selected }));
@@ -507,7 +514,7 @@ function renderTable(v, api) {
     } else if (b.price) rows.push(el('div', { class: 'muted' }, 'Chưa có chủ'));
     // Bảng thông tin nổi giữa màn hình (ANam chốt); bấm nền tối, nút ✕ hoặc Esc để đóng.
     // Lúc đang chọn ô để Lễ hội / Bay / Nâng cấp thì không hiện, để không che nút hành động bên dưới.
-    if (!['festival', 'fly', 'upgrade'].includes(v.phase) || !myTurn) {
+    if (!['festival', 'fly', 'upgrade', 'remote'].includes(v.phase) || !myTurn) {
       const close = () => { selected = null; rerender(); };
       closeDetail = close;
       detail = el('div', { class: 'modal', onclick: (e) => e.target === e.currentTarget && close() },
