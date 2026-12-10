@@ -1,0 +1,94 @@
+import { el } from '../shared/lobby.js';
+import { runTable } from '../shared/table.js';
+import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
+import { newGame, applyAction, forceSkip, viewFor, arrange, points, RANKS, SUITS } from './engine.js';
+import { botAction } from './bot.js';
+
+const REASON = { u: 'Ù!', 'u-khan': 'Ù khan (không có cạ nào)', diem: 'ít điểm rác nhất' };
+const PLACE = ['Nhất', 'Nhì', 'Ba', 'Bét'];
+
+let sel = null; // chạm lá để chọn (lá rút lên), bấm Đánh mới đánh
+
+const lb = (c) => RANKS[c >> 2] + SUITS[c & 3];
+const pc = (c, attrs = {}) => el(attrs.onclick ? 'button' : 'span', { class: 'pc' + ((c & 3) >= 2 ? ' red' : ''), 'aria-label': RANKS[c >> 2] + ' ' + SUITS[c & 3], ...attrs },
+  el('span', {}, RANKS[c >> 2]), el('span', { class: 's' }, SUITS[c & 3]));
+
+const RULES = [
+  ['Chia bài', 'Mỗi người 9 lá, người đi trước 10 lá và đánh luôn.'],
+  ['Lượt', 'Ăn lá người trước vừa đánh (nếu ghép thành phỏm với 2 lá trên tay) hoặc bốc 1 lá, rồi đánh 1 lá.'],
+  ['Phỏm', '3+ lá cùng số, hoặc 3+ lá liên tiếp cùng chất. A nhỏ nhất (không có Q-K-A).'],
+  ['Lá đã ăn', 'Có viền vàng; không được đánh, phải nằm trong phỏm; 2 lá ăn không chung 1 phỏm.'],
+  ['Hạ', 'Lá đánh thứ 4 xong, máy tự hạ phỏm (cách ít điểm rác nhất) và gửi lá rác vào phỏm người hạ trước.'],
+  ['Điểm', 'A = 1 … K = 13. Ít điểm rác nhất thắng; bằng điểm thì ai hạ trước hơn. Không có phỏm: Móm, xếp cuối.'],
+  ['Ù', 'Bốc / ăn xong mà 9 lá (trừ 1 lá) đều thành phỏm: thắng ngay. Ăn lá thứ 3 rồi ù thì người bị ăn lá đó đền.'],
+  ['Ù khan', 'Chia ra không có cạ nào (2 lá cùng số, hoặc cùng chất cách 1–2 số): thắng ngay.'],
+];
+
+function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender }) {
+  if (!v.me.hand.includes(sel)) sel = null;
+  const myTurn = v.turn === me;
+  const who = (id) => (id === me ? 'Bạn' : nameOf(id));
+  const info = Object.fromEntries(v.seats.map((x) => [x.id, x]));
+
+  const seat = (id) => {
+    const x = info[id];
+    const st = x.melds ? (x.mom ? 'Móm' : `hạ · ${points(x.dead)} điểm`) : `vòng ${Math.min(4, x.turns + 1)}/4`;
+    return [
+      seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${x.count}`), x.eaten.length ? el('span', { class: 'rt-flag' }, '⭐'.repeat(x.eaten.length)) : null),
+      el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
+      el('div', { class: 'rt-sub' }, st),
+      x.discards.length ? el('div', { class: 'rt-sub disc' }, x.discards.map(lb).join(' ')) : null,
+    ];
+  };
+  const seatAttrs = (id) => ({ cls: v.turn === id ? 'turn' : '' });
+  const center = [
+    v.last ? pc(v.last.card, { class: 'pc big' + ((v.last.card & 3) >= 2 ? ' red' : '') }) : null,
+    el('div', { class: 'msg' }, v.last ? `${who(v.last.by)} vừa đánh · Nọc: ${v.deckCount}` : `Nọc: ${v.deckCount}`),
+  ];
+
+  const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' },
+    !myTurn ? `Đang chờ ${nameOf(v.turn)}…` : v.phase === 'draw' ? (v.canEat ? 'Ăn lá vừa đánh hoặc bốc.' : 'Bốc 1 lá.') : 'Chọn 1 lá để đánh.');
+
+  const eaten = v.me.eaten;
+  const hand = fanHand(v.me.hand.map((c) => pc(c, {
+    class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (sel === c ? ' sel' : '') + (eaten.includes(c) ? ' eat' : ''),
+    'aria-pressed': String(sel === c), 'aria-label': lb(c) + (eaten.includes(c) ? ' (đã ăn)' : ''),
+    onclick: () => { sel = sel === c ? null : c; rerender(); },
+  })), 46);
+
+  // Cùng luật với engine.discardError: không đánh lá đã ăn, không làm vỡ phỏm chứa lá đã ăn.
+  const why = sel === null ? null : eaten.includes(sel) ? 'Không được đánh lá đã ăn.'
+    : !arrange(v.me.hand.filter((x) => x !== sel), eaten) ? 'Đánh lá này thì vỡ phỏm chứa lá đã ăn.' : null;
+  const hint = myTurn && v.phase === 'discard' && why ? why
+    : myTurn && v.phase === 'discard' && v.lastTurn ? 'Lá đánh thứ 4: đánh xong máy tự hạ phỏm và gửi bài.' : null;
+  const actions = el('div', { class: 'actions' }, v.phase === 'draw' && myTurn
+    ? [el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'draw' }) }, 'Bốc'),
+      v.last ? el('button', { class: 'btn btn-primary', disabled: !v.canEat || pending, onclick: () => send({ type: 'eat' }) }, `Ăn ${lb(v.last.card)}`) : null]
+    : [el('button', { class: 'btn btn-primary', disabled: !myTurn || v.phase !== 'discard' || sel === null || !!why || pending,
+      onclick: () => { const card = sel; sel = null; send({ type: 'discard', card }); } }, 'Đánh')]);
+
+  const laid = v.seats.filter((x) => x.melds);
+  const right = { icon: '🂡', title: 'Đã hạ', body: laid.length ? laid.map((x) => el('div', { class: 'chr' }, el('b', {}, `${who(x.id)} · ${x.mom ? 'Móm' : ''} ${points(x.dead)} điểm`),
+    el('small', {}, [...x.melds.map((m) => '[' + m.map(lb).join(' ') + ']'), x.dead.length ? 'rác: ' + x.dead.map(lb).join(' ') : ''].join(' ')))) : [el('p', { class: 'muted' }, 'Chưa ai hạ.')] };
+  const left = { icon: '📖', title: 'Luật', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
+  const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
+  return [sideLayout({ left, right, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)],
+    ctrl: [status, hand, hint && el('small', { class: 'muted', style: 'text-align:center' }, hint), actions].filter(Boolean) })] })];
+}
+
+runTable({
+  gameCode: 'F', minPlayers: 2, maxPlayers: 4,
+  engine: {
+    start: (ids, { lastWinner }) => newGame(ids, { leader: lastWinner }),
+    apply: applyAction, viewFor, forceSkip,
+  },
+  renderTable,
+  bot: botAction,
+  resultOf: (v, nameOf) => ({
+    reason: REASON[v.endReason] || '',
+    lines: [
+      ...(v.ranking || []).map((r, i) => `${i === v.ranking.length - 1 && i ? 'Bét' : PLACE[i]}: ${nameOf(r.id)} · ${r.mom ? 'Móm' : r.points + ' điểm'}`),
+      v.den ? `${nameOf(v.den)} đền` : null,
+    ].filter(Boolean),
+  }),
+});

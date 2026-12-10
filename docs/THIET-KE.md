@@ -8,6 +8,7 @@ Tài liệu gộp các quyết định thiết kế của dự án, theo thứ t
 2. Thiết kế đợt 2: Cờ tướng + Cờ cá ngựa
 3. Thiết kế đợt 3 – phần 1: Sắc Bài + Bom Xịt
 4. Thiết kế đợt 3 – phần 2: Ma Sói
+5. Thiết kế đợt 6: Tiến Lên miền Bắc, Phỏm, Tấn, Sâm Lốc
 
 ## Thiết kế đợt 1: Trang chủ + lớp mạng + Tiến Lên
 ### 1. Mục đích
@@ -745,3 +746,76 @@ Mã phòng bắt đầu bằng `V`, thư mục `covua/`. Khung giống Cờ tư�
 - **Xin đi lại / Xin hoà:** Xin đi lại giống Cờ tướng. Xin hoà gửi được bất cứ lúc nào. Mỗi lúc chỉ có một lời xin, và chưa trả lời thì chưa ai đi tiếp được.
 - **Bot** (`covua/bot.js`): chiếu hết được thì chiếu, không thì ăn quân giá trị cao nhất, không thì đi ngẫu nhiên; phong cấp luôn lên Hậu. Luôn cho đi lại, luôn từ chối hoà. *(em tự quyết phần trả lời lời xin)*
 - **Giao diện:** bàn 8×8 vẽ SVG, có toạ độ a–h, 1–8. Quân là hình SVG tự vẽ, không dùng ký tự ♔♟ vì iPhone hiện ♟ thành emoji. Đánh dấu nước vừa đi, ô vua đang bị chiếu, chấm các ô đi được. Đi tốt tới hàng cuối thì hiện hàng nút chọn quân phong cấp.
+
+## Thiết kế đợt 6: Tiến Lên miền Bắc, Phỏm, Tấn, Sâm Lốc
+
+Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên miền Nam (`engine.js` thuần logic, `main.js` dùng `runTable` + giao diện bàn tròn khít màn hình, `bot.js`, `index.html`). Bài trên tay cầm thành vòng cung, chạm lá để chọn (lá rút lên), bấm nút mới đánh; nút đánh chỉ bật khi hợp luật, kèm một dòng lý do khi chưa hợp. Engine ghi `logs` (12 dòng, viết bằng id). Trang chủ có thêm 4 thẻ. Test: `tests/tienlenbac.test.js`, `tests/phom.test.js`, `tests/tan.test.js`, `tests/samloc.test.js` (luật chính + 200–300 ván toàn bot có seed: mọi hành động bot hợp lệ, ván luôn kết thúc).
+
+### 1. 🎴 Tiến Lên miền Bắc (2–4 người), mã phòng `K`, thư mục `tienlenbac/`
+
+**ANam đã chốt:**
+- Rác chặn bằng lá **cùng chất** lớn hơn; heo đè được mọi rác (heo đè heo theo chất).
+- Đôi chặn bằng đôi lớn hơn **cùng màu**: đỏ–đỏ, đen–đen, lẫn–lẫn. Đôi heo đè mọi đôi. *(em tự quyết: đôi lẫn màu chặn bằng đôi lẫn màu; đôi heo được miễn như heo lẻ)*
+- Sám chặn bằng sám lớn hơn (3 lá không thể cùng màu nên không xét màu). *(em tự quyết)*
+- Sảnh phải **đồng chất**, từ 3 lá, không có heo; chặn bằng sảnh cùng chất, cùng số lá, lớn hơn.
+- Không có đôi thông. Chỉ **tứ quý** chặt heo, đôi heo, và tứ quý nhỏ hơn.
+- **Không được về bằng heo** (bộ đánh cuối có heo). Không có tới trắng. Ai hết bài trước thắng.
+
+**Em tự quyết:**
+- Ván đầu: người có lá nhỏ nhất đi trước và phải đánh lá đó (như miền Nam); ván sau người thắng đi trước.
+- Chỉ còn đúng 1 lá heo thì không bao giờ đánh được: khi tới lượt đi trước, người đó có nút **Nhường đi trước**. Nếu cả bàn ai cũng chỉ còn 1 heo thì hết đường đi, người cầm heo to nhất thắng.
+- Kết quả ghi ai thối heo.
+- **Bot:** liệt kê mọi bộ lấy được, giữ bộ hợp luật; đi trước thì xả lá nhỏ nhất kèm bộ dài nhất của nó; chặn thì bộ nhỏ nhất, tứ quý để sau cùng.
+
+### 2. 🀄 Phỏm / Tá lả (2–4 người), mã phòng `F`, thư mục `phom/`
+
+**ANam đã chốt:**
+- Mỗi người 9 lá, người đi trước 10 lá (đánh luôn). Mỗi lượt: **ăn** lá người trước vừa đánh (nếu ghép thành phỏm) hoặc **bốc** 1 lá, rồi đánh 1 lá.
+- Phỏm: 3+ lá cùng số, hoặc 3+ lá liên tiếp cùng chất; A nhỏ nhất (không có Q-K-A).
+- Sau 4 vòng đánh thì hạ phỏm, gửi lá vào phỏm người khác, đếm điểm lá rác (A = 1 … K = 13): ít điểm nhất thắng. Không có phỏm là **Móm** (xếp cuối).
+- **Ù:** cả 9 lá đều nằm trong phỏm thì thắng ngay. **Ù khan** (chia ra không có cạ nào) thắng ngay.
+- **Đền** chỉ là dòng ghi chú trong kết quả (trang chỉ đếm số ván thắng).
+
+**Em tự quyết:**
+- Lá đã ăn (viền vàng) không được đánh, phải nằm trong phỏm, 2 lá ăn không chung 1 phỏm; đánh lá nào làm vỡ phỏm chứa lá ăn thì bị từ chối. Ăn thì lá đó rời khỏi hàng bài đã đánh của người kia. Không làm luật chuyển bài.
+- **Tự hạ:** lá đánh thứ 4 xong, máy tự hạ phỏm theo cách ít điểm rác nhất, rồi tự gửi lá rác vào phỏm của những người hạ trước (Móm thì không gửi). Người chơi không phải xếp phỏm bằng tay.
+- **Tự ù:** bốc / ăn xong mà bỏ 1 lá (không phải lá ăn) thì phần còn lại thành phỏm hết → ù ngay. Người đi trước có 10 lá như thế cũng ù ngay.
+- Cạ = 2 lá cùng số, hoặc cùng chất cách nhau 1–2 số.
+- Đền: người ù đã ăn từ 3 lá trở lên thì người bị ăn lá thứ 3 đền.
+- Bằng điểm thì ai hạ trước xếp trên. Ai cũng Móm thì vẫn xếp theo điểm.
+- Ván đầu chọn ngẫu nhiên người đi trước, ván sau người thắng đi trước. 4 người: nọc còn 15 lá, vừa đủ 15 lần bốc.
+- **Bot:** ăn được thì ăn, không thì bốc; đánh lá làm bài còn lại ít điểm rác nhất.
+
+### 3. 🛡️ Tấn (2–6 người), mã phòng `D`, thư mục `tan/`
+
+**ANam mô tả và chốt:**
+- Bộ 52 lá (2 nhỏ nhất, A to nhất), mỗi người 8 lá. Lá cuối chồng bài lật ngửa làm **chất chủ**; ai cầm lá 2 chủ được đổi lấy lá đó.
+- Tấn theo vòng tròn: người tấn tấn người bên cạnh. Người đỡ đỡ bằng lá **cùng chất lớn hơn** hoặc **lá chủ** (chủ chỉ đỡ được bằng chủ lớn hơn).
+- Người tấn đánh thêm được lá cùng số với lá người tấn hoặc người đỡ đã đánh; **mọi người khác** (trừ người đỡ) đều tấn thêm được.
+- Không đỡ nổi thì bốc hết bài vừa bị tấn và lá đỡ, mất lượt tấn: người sau người đỡ tấn. Đỡ được hết thì người đỡ thành người tấn.
+- Hết lượt tấn: bốc theo vòng tròn từ người tấn cho đủ 8 lá. Đang tấn mà hết bài trên tay thì bốc ngay cho đủ rồi đánh tiếp.
+- Ván đầu ngẫu nhiên người tấn; ván sau người thắng tấn.
+- Chồng bài hết, ai hết bài trước thắng (cộng 1 ván thắng); chơi tiếp tới người cầm bài cuối cùng, ghi "thua" trong kết quả. Không có luật cúng.
+
+**Em tự quyết:**
+- Mỗi lần chỉ tấn 1 lá; người đỡ đỡ xong lá đó thì mọi người mới tấn thêm được. Lúc mọi lá đã được đỡ, ai được tấn thêm thì phải bấm **Tấn thêm** hoặc **Xong**; tất cả bấm Xong thì hết lượt tấn. Tối đa 8 lá tấn mỗi lượt.
+- Bấm **Bốc** là hết lượt tấn ngay (không cho tấn thêm vào người đang bốc).
+- Đổi 2 chủ làm tự động lúc chia (luôn có lợi).
+- Người offline: đang đỡ thì bốc hộ, đang mở lượt tấn thì tấn hộ lá nhỏ nhất, đang được tấn thêm thì bấm Xong hộ.
+- **Bot:** mở tấn bằng lá thường nhỏ nhất; đỡ bằng lá nhỏ nhất đỡ được (lá thường trước, chủ sau), không có thì bốc; tấn thêm lá thường nhỏ nhất cùng số, không tấn thêm bằng chủ.
+
+### 4. 🔥 Sâm Lốc (2–5 người), mã phòng `L`, thư mục `samloc/`
+
+**ANam đã chốt:**
+- 10 lá mỗi người, không xét chất. Bộ: rác, đôi, sám, sảnh (từ 3 lá, có thể A-2-3), tứ quý. Chặn bằng bộ cùng loại, cùng số lá, lớn hơn (bằng số thì không chặn được).
+- Tứ quý chặt heo.
+- Đầu ván được **báo Sâm**: đánh hết bài mà không ai chặn được thì thắng; bị chặn thì người chặn thắng.
+- Còn 1 lá thì báo. Ai hết bài trước thắng.
+
+**Em tự quyết:**
+- Sảnh có heo chỉ khi heo đứng đầu: A-2-3…, 2-3-4…; đó là sảnh nhỏ nhất cùng số lá. Không có K-A-2. Tứ quý chặt 1 heo và tứ quý nhỏ hơn, không chặt đôi heo.
+- Báo Sâm: đầu ván cả bàn cùng chọn Báo / Không (khung nổi). Nhiều người báo thì người gần người đi trước nhất được báo và đi trước. Người báo Sâm hụt được ghi "đền".
+- Báo 1 lá là tự động: ghế hiện ☝️ và "báo 1 lá", nhật ký ghi lại.
+- Ván đầu ngẫu nhiên người đi trước, ván sau người thắng đi trước. Không có tới trắng.
+- Người offline: lúc hỏi Sâm thì chọn "Không" hộ; đi trước thì đánh hộ lá nhỏ nhất; đang chặn thì bỏ lượt.
+- **Bot:** không báo Sâm; đánh bộ hợp luật nhỏ nhất như bot Tiến Lên miền Bắc.

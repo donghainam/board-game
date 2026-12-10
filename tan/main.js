@@ -1,0 +1,93 @@
+import { el } from '../shared/lobby.js';
+import { runTable } from '../shared/table.js';
+import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
+import { newGame, applyAction, forceSkip, viewFor, beats, RANKS, SUITS } from './engine.js';
+import { botAction } from './bot.js';
+
+let sel = null; // lá đang chọn: chạm để chọn (lá rút lên), bấm nút mới đánh
+
+const pc = (c, attrs = {}) => el(attrs.onclick ? 'button' : 'span', { class: 'pc' + ((c & 3) >= 2 ? ' red' : ''), 'aria-label': RANKS[c >> 2] + ' ' + SUITS[c & 3], ...attrs },
+  el('span', {}, RANKS[c >> 2]), el('span', { class: 's' }, SUITS[c & 3]));
+
+const RULES = [
+  ['Chia bài', 'Mỗi người 8 lá. Lá cuối chồng bài lật ngửa: chất của nó là chất chủ. Ai cầm lá 2 chủ được đổi lấy lá đó (tự đổi).'],
+  ['Tấn', 'Người tấn đánh 1 lá vào người bên cạnh (người đỡ).'],
+  ['Đỡ', 'Bằng lá cùng chất lớn hơn, hoặc bằng lá chủ. Lá chủ chỉ đỡ được bằng chủ lớn hơn.'],
+  ['Tấn thêm', 'Đỡ xong, ai (trừ người đỡ) cũng được tấn thêm lá cùng số với lá đã có trên bàn. Tối đa 8 lá tấn mỗi lượt. Mọi người bấm Xong thì hết lượt.'],
+  ['Bốc', 'Không đỡ nổi thì bốc hết bài trên bàn và mất lượt tấn.'],
+  ['Bốc bù', 'Hết lượt tấn, bốc theo vòng từ người tấn cho đủ 8 lá. Đang tấn mà hết bài thì bốc ngay cho đủ 8.'],
+  ['Lượt sau', 'Đỡ được: người đỡ tấn tiếp. Phải bốc: người sau người đỡ tấn.'],
+  ['Thắng', 'Chồng bài hết, ai hết bài trước thắng. Người cầm bài cuối cùng thua.'],
+  ['Thứ tự', '2 < 3 < … < K < A.'],
+];
+
+function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender }) {
+  if (!v.me.hand.includes(sel)) sel = null;
+  const who = (id) => (id === me ? 'Bạn' : nameOf(id));
+  const count = Object.fromEntries(v.others.map((o) => [o.id, o.count]));
+  count[me] = v.me.hand.length;
+  const out = (id) => v.outs.includes(id);
+  const role = (id) => (out(id) ? (v.firstOut === id ? '🏆 hết bài trước' : 'hết bài') : id === v.att ? '⚔️ tấn' : id === v.def ? '🛡️ đỡ' : '');
+
+  const seat = (id) => [
+    seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${count[id]}`),
+      id === v.def ? el('span', { class: 'rt-flag' }, '🛡️') : id === v.att ? el('span', { class: 'rt-flag' }, '⚔️') : null),
+    el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
+    el('div', { class: 'rt-sub' }, `${count[id]} lá`, role(id) ? ' · ' + role(id) : '', v.waitingOn.includes(id) ? ' · đang nghĩ…' : ''),
+  ];
+  const seatAttrs = (id) => ({ cls: (v.turn === id || v.waitingOn.includes(id) ? 'turn' : '') + (out(id) ? ' out' : '') });
+  const center = [
+    el('div', { class: 'deck-row' },
+      v.trumpCard !== null ? pc(v.trumpCard, { class: 'pc trump' + ((v.trumpCard & 3) >= 2 ? ' red' : '') }) : null,
+      el('div', { class: 'msg' }, `Chủ ${SUITS[v.trump]} · Chồng bài: ${v.deckCount}`)),
+    v.bout.length ? el('div', { class: 'bout' }, v.bout.map((x) => el('div', { class: 'pair' }, pc(x.a), x.d !== null ? pc(x.d, { class: 'pc d' + ((x.d & 3) >= 2 ? ' red' : '') }) : null)))
+      : el('div', { class: 'msg' }, `${who(v.att)} tấn ${who(v.def)}`),
+  ];
+
+  const open = v.bout.find((x) => x.d === null);
+  const leading = v.turn === me && !v.bout.length;
+  const defending = v.turn === me && !!open;
+  const adding = v.waitingOn.includes(me);
+  const ranks = new Set(v.bout.flatMap((x) => [x.a, x.d]).filter((c) => c !== null).map((c) => c >> 2));
+  let statusText = leading ? 'Tới lượt bạn tấn: chọn 1 lá.' : defending ? `Đỡ lá ${RANKS[open.a >> 2]}${SUITS[open.a & 3]}, hoặc bốc.`
+    : adding ? 'Tấn thêm lá cùng số, hoặc bấm Xong.' : out(me) ? 'Bạn đã hết bài 🎉' : v.turn ? `Đang chờ ${nameOf(v.turn)}…` : 'Đang chờ người khác tấn thêm…';
+  const status = el('div', { class: 'status' + (leading || defending || adding ? ' me' : ''), role: 'status' }, statusText);
+
+  const hand = fanHand(v.me.hand.map((c) => pc(c, {
+    class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (sel === c ? ' sel' : '') + ((c & 3) === v.trump ? ' tr' : ''),
+    'aria-pressed': String(sel === c),
+    onclick: () => { sel = sel === c ? null : c; rerender(); },
+  })), 46);
+
+  const go = (a) => { sel = null; send(a); };
+  let actions;
+  if (defending) {
+    const ok = sel !== null && beats(sel, open.a, v.trump);
+    actions = [el('button', { class: 'btn', disabled: pending, onclick: () => go({ type: 'take' }) }, `Bốc ${v.bout.length * 2 - 1} lá`),
+      el('button', { class: 'btn btn-primary', disabled: !ok || pending, onclick: () => go({ type: 'defend', card: sel }) }, 'Đỡ')];
+  } else if (adding) {
+    const ok = sel !== null && ranks.has(sel >> 2);
+    actions = [el('button', { class: 'btn', disabled: pending, onclick: () => go({ type: 'done' }) }, 'Xong'),
+      el('button', { class: 'btn btn-primary', disabled: !ok || pending, onclick: () => go({ type: 'attack', card: sel }) }, 'Tấn thêm')];
+  } else {
+    actions = [el('button', { class: 'btn btn-primary', disabled: !leading || sel === null || pending, onclick: () => go({ type: 'attack', card: sel }) }, 'Tấn')];
+  }
+  const hint = sel !== null && defending && !beats(sel, open.a, v.trump) ? 'Lá này không đỡ được: cần cùng chất lớn hơn, hoặc lá chủ.'
+    : sel !== null && adding && !ranks.has(sel >> 2) ? 'Chỉ tấn thêm lá cùng số với lá trên bàn.' : null;
+
+  const left = { icon: '📖', title: 'Luật', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
+  const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
+  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)],
+    ctrl: [status, hand, hint && el('small', { class: 'muted', style: 'text-align:center' }, hint), el('div', { class: 'actions' }, actions)].filter(Boolean) })] })];
+}
+
+runTable({
+  gameCode: 'D', minPlayers: 2, maxPlayers: 6,
+  engine: {
+    start: (ids, { lastWinner }) => newGame(ids, { leader: lastWinner }),
+    apply: applyAction, viewFor, forceSkip,
+  },
+  renderTable,
+  bot: botAction,
+  resultOf: (v, nameOf) => ({ reason: 'hết bài trước', lines: v.loser ? [`${nameOf(v.loser)} cầm bài cuối cùng: thua`] : [] }),
+});

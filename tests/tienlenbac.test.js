@@ -1,0 +1,79 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { card, newGame, applyAction, viewFor, forceSkip, playError, classify } from '../tienlenbac/engine.js';
+import { botAction } from '../tienlenbac/bot.js';
+
+const c = (s) => s.split(' ').map((t) => card(t.slice(0, -1), t.slice(-1)));
+const seeded = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647);
+const mk = (hands, extra = {}) => ({
+  players: hands.map((h, i) => ({ id: 'ABCD'[i], hand: c(h).sort((a, b) => a - b) })),
+  turn: 0, trick: null, passed: [], mustInclude: null, winner: null, endReason: null, logs: [], ...extra,
+});
+const err = (hand, cards, trick) => playError(c(hand), c(cards), trick && classify(c(trick)));
+
+test('rác chặn phải cùng chất, heo đè mọi rác', () => {
+  assert.equal(err('9♠ 9♥', '9♠', '5♠'), null);
+  assert.match(err('9♠ 9♥', '9♥', '5♠'), /chặn/);
+  assert.equal(err('2♠ 3♠', '2♠', 'A♥'), null);
+  assert.equal(err('2♥ 3♠', '2♥', '2♠'), null);
+});
+
+test('đôi chặn phải cùng màu; đôi heo đè mọi đôi', () => {
+  assert.equal(err('9♦ 9♥ 3♠', '9♦ 9♥', '5♦ 5♥'), null);
+  assert.match(err('9♠ 9♥ 3♠', '9♠ 9♥', '5♦ 5♥'), /chặn/);
+  assert.equal(err('9♠ 9♥ 3♠', '9♠ 9♥', '5♣ 5♦'), null); // lẫn chặn lẫn
+  assert.equal(err('2♠ 2♣ 3♠', '2♠ 2♣', 'A♦ A♥'), null);
+});
+
+test('sảnh phải đồng chất, chặn bằng sảnh cùng chất; không có đôi thông', () => {
+  assert.equal(classify(c('3♠ 4♠ 5♥')), null);
+  assert.equal(classify(c('3♠ 3♣ 4♠ 4♣ 5♠ 5♣')), null);
+  assert.equal(err('6♠ 7♠ 8♠ 3♥', '6♠ 7♠ 8♠', '3♠ 4♠ 5♠'), null);
+  assert.match(err('6♥ 7♥ 8♥ 3♥', '6♥ 7♥ 8♥', '3♠ 4♠ 5♠'), /chặn/);
+});
+
+test('chỉ tứ quý chặt heo / đôi heo', () => {
+  assert.equal(err('5♠ 5♣ 5♦ 5♥ 3♠', '5♠ 5♣ 5♦ 5♥', '2♥'), null);
+  assert.equal(err('5♠ 5♣ 5♦ 5♥ 3♠', '5♠ 5♣ 5♦ 5♥', '2♦ 2♥'), null);
+  assert.match(err('5♠ 5♣ 5♦ 5♥ 3♠', '5♠ 5♣ 5♦ 5♥', 'A♥'), /chặn/);
+});
+
+test('không được về bằng heo; chỉ còn 1 heo thì nhường đi trước', () => {
+  assert.match(err('2♠', '2♠'), /heo/);
+  assert.match(err('2♠ 2♣', '2♠ 2♣'), /heo/);
+  let s = mk(['2♠', '4♠ 9♣']);
+  assert.equal(applyAction(s, 'A', { type: 'play', cards: c('2♠') }).ok, false);
+  s = applyAction(s, 'A', { type: 'pass' }).state;
+  assert.equal(s.players[s.turn].id, 'B');
+  assert.equal(applyAction(mk(['3♠', '4♠']), 'A', { type: 'pass' }).ok, false);
+  // ai cũng chỉ còn 1 heo: heo to nhất thắng
+  s = applyAction(mk(['2♠', '2♥']), 'A', { type: 'pass' }).state;
+  assert.equal(s.winner, 'B');
+  assert.equal(s.endReason, 'het-duong');
+});
+
+test('ván đầu người có lá nhỏ nhất đi trước, phải đánh lá đó; hết bài thì thắng', () => {
+  const s = newGame(['A', 'B', 'C', 'D'], { rng: seeded(4) });
+  assert.equal(s.mustInclude, 0);
+  assert.ok(s.players[s.turn].hand.includes(0));
+  const w = applyAction(mk(['3♠', '4♠']), 'A', { type: 'play', cards: c('3♠') }).state;
+  assert.equal(w.winner, 'A');
+  assert.equal(viewFor(w, 'B').left.length, 2);
+  assert.equal(forceSkip(mk(['3♠', '4♠'])).turn, 1);
+});
+
+test('toàn bot: mọi hành động hợp lệ và ván luôn kết thúc', () => {
+  for (let g = 0; g < 300; g++) {
+    const ids = Array.from({ length: 2 + (g % 3) }, (_, i) => 'bot' + i);
+    let s = newGame(ids, { rng: seeded(g + 1) });
+    let steps = 0;
+    while (!s.winner && steps++ < 3000) {
+      const actor = s.players[s.turn].id;
+      const r = applyAction(s, actor, botAction(viewFor(s, actor)));
+      assert.equal(r.ok, true, `ván ${g}, bước ${steps}: ${r.error}`);
+      s = r.state;
+    }
+    assert.ok(s.winner, `ván ${g} không kết thúc`);
+    assert.ok(s.logs.length <= 12);
+  }
+});

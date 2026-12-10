@@ -1,0 +1,79 @@
+import { el } from '../shared/lobby.js';
+import { runTable } from '../shared/table.js';
+import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
+import { newGame, applyAction, forceSkip, viewFor, classify, playError, stuck, RANKS, SUITS } from './engine.js';
+import { botAction } from './bot.js';
+
+const REASON = { 'het-bai': 'đánh hết bài', 'het-duong': 'ai cũng chỉ còn 1 heo: heo to nhất thắng' };
+
+let selected = new Set(); // chạm lá để chọn (lá rút lên), bấm Đánh mới đánh
+
+const pc = (c, attrs = {}) => el('button', { class: 'pc' + ((c & 3) >= 2 ? ' red' : ''), 'aria-label': RANKS[c >> 2] + ' ' + SUITS[c & 3], ...attrs },
+  el('span', {}, RANKS[c >> 2]), el('span', { class: 's' }, SUITS[c & 3]));
+
+const RULES = [
+  ['Rác', '1 lá. Chặn bằng lá cùng chất lớn hơn; heo (2) đè được mọi rác.'],
+  ['Đôi', '2 lá cùng số. Chặn bằng đôi lớn hơn cùng màu (đỏ–đỏ, đen–đen, lẫn–lẫn); đôi heo đè mọi đôi.'],
+  ['Sám', '3 lá cùng số, chặn bằng sám lớn hơn.'],
+  ['Sảnh', 'Từ 3 lá liên tiếp đồng chất, không có heo. Chặn bằng sảnh cùng chất, cùng số lá, lớn hơn.'],
+  ['Tứ quý', '4 lá cùng số: chặt heo, đôi heo và tứ quý nhỏ hơn. Không có đôi thông.'],
+  ['Về', 'Ai hết bài trước thắng. Không được về bằng heo; chỉ còn 1 heo thì được nhường đi trước.'],
+  ['Thứ tự', '3 < 4 < … < A < 2 · ♠ < ♣ < ♦ < ♥.'],
+];
+
+function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender }) {
+  selected = new Set([...selected].filter((c) => v.me.hand.includes(c)));
+  const myTurn = v.turn === me;
+  const who = (id) => (id === me ? 'Bạn' : nameOf(id));
+  const count = Object.fromEntries(v.others.map((o) => [o.id, o.count]));
+  count[me] = v.me.hand.length;
+
+  const seat = (id) => [
+    seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${count[id]}`)),
+    el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
+    el('div', { class: 'rt-sub' }, `${count[id]} lá`, v.passed.includes(id) ? ' · bỏ lượt' : ''),
+  ];
+  const seatAttrs = (id) => ({ cls: v.turn === id ? 'turn' : '' });
+  const center = v.trick
+    ? [el('div', { class: 'cards' }, v.trick.cards.map((c) => pc(c, { tabindex: -1 }))), el('div', { class: 'msg' }, `${who(v.trick.by)} vừa đánh`)]
+    : [el('div', { class: 'msg' }, `Vòng mới · ${myTurn ? 'bạn' : nameOf(v.turn)} được đi trước`)];
+
+  let statusText = myTurn ? 'Tới lượt bạn!' : `Đang chờ ${nameOf(v.turn)}…`;
+  if (myTurn && v.mustInclude !== null) statusText += ` (phải có lá ${RANKS[v.mustInclude >> 2]}${SUITS[v.mustInclude & 3]})`;
+  if (v.passed.includes(me)) statusText = 'Bạn đã bỏ lượt vòng này';
+  const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText);
+
+  const hand = fanHand(v.me.hand.map((c) => pc(c, {
+    class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (selected.has(c) ? ' sel' : ''),
+    'aria-pressed': selected.has(c) ? 'true' : 'false',
+    onclick: () => { selected.has(c) ? selected.delete(c) : selected.add(c); rerender(); },
+  })), 46);
+
+  const err = selected.size ? playError(v.me.hand, [...selected], v.trick && classify(v.trick.cards), v.mustInclude) : null;
+  const info = selected.size && err ? el('small', { class: 'muted', style: 'text-align:center' }, err) : null;
+  const canPass = myTurn && (v.trick || stuck(v.me.hand));
+  const actions = el('div', { class: 'actions' },
+    el('button', { class: 'btn', disabled: !canPass || pending, onclick: () => send({ type: 'pass' }) }, !v.trick && stuck(v.me.hand) ? 'Nhường đi trước' : 'Bỏ lượt'),
+    el('button', { class: 'btn', disabled: !selected.size, onclick: () => { selected.clear(); rerender(); } }, 'Bỏ chọn'),
+    el('button', { class: 'btn btn-primary', disabled: !myTurn || !selected.size || !!err || pending,
+      onclick: () => { const cards = [...selected]; selected.clear(); send({ type: 'play', cards }); } }, 'Đánh'));
+
+  const left = { icon: '📖', title: 'Luật', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
+  const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
+  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: [status, hand, info, actions].filter(Boolean) })] })];
+}
+
+runTable({
+  gameCode: 'K', minPlayers: 2, maxPlayers: 4,
+  engine: {
+    start: (ids, { lastWinner }) => newGame(ids, { leader: lastWinner }),
+    apply: applyAction, viewFor, forceSkip,
+  },
+  renderTable,
+  bot: botAction,
+  resultOf: (v, nameOf) => ({
+    reason: REASON[v.endReason] || '',
+    lines: (v.left || []).filter((p) => p.id !== v.winner && p.hand.some((c) => c >> 2 === 12))
+      .map((p) => `${nameOf(p.id)} thối heo (${p.hand.filter((c) => c >> 2 === 12).length} lá)`),
+  }),
+});

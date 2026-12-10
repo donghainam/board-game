@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Phỏm</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/cards.css">
+<link rel="stylesheet" href="../shared/fit.css">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<style>
+  .rt-center .cards { display:flex; flex-wrap:wrap; justify-content:center; gap:3px; max-width:100%; }
+  .rt-center .pc { width:36px; height:52px; font-size:14px; }
+  .rt-center .pc .s { font-size:15px; }
+  .pc { width:46px; height:66px; border-radius:8px; border:1px solid #cdbfae; background:#fffdf8; color:#1d1d1d;
+        display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+        font: 700 17px/1.05 system-ui, sans-serif; padding:0; box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
+  .pc.red { color: var(--red-suit); }
+  .pc .s { font-size: 19px; }
+  .fan .pc { cursor:pointer; }
+  .fan .pc.sel { border-color: var(--accent); box-shadow: 0 4px 10px rgb(232 89 12 / .45); }
+  .rt-center .pc.big { width:46px; height:66px; font-size:17px; }
+  .rt-sub.disc { letter-spacing:-.3px; opacity:.85; }
+  .fan .pc.eat { border:2px solid #f2b200; background:#fff4d6; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pc { background:#f6efe4; } }
+</style>
+</head>
+<body>
+<main class="wrap stack">
+  <div class="top"><a href="../">← Trang chủ</a><b>Phỏm</b><span class="net muted" id="net"></span></div>
+  <div id="app" class="stack"></div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
