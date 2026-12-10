@@ -1,6 +1,7 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
+import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
 import { newGame, applyAction, forceSkip, viewFor, beats, RANKS, SUITS } from './engine.js';
 import { botAction } from './bot.js';
 
@@ -53,7 +54,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
     : adding ? 'Tấn thêm lá cùng số, hoặc bấm Xong.' : out(me) ? 'Bạn đã hết bài 🎉' : v.turn ? `Đang chờ ${nameOf(v.turn)}…` : 'Đang chờ người khác tấn thêm…';
   const status = el('div', { class: 'status' + (leading || defending || adding ? ' me' : ''), role: 'status' }, statusText);
 
-  const hand = fanHand(v.me.hand.map((c) => pc(c, {
+  const hand = fanHand(handOrder(v.me.hand).map((c) => pc(c, { ...dragAttrs(c, rerender),
     class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (sel === c ? ' sel' : '') + ((c & 3) === v.trump ? ' tr' : ''),
     'aria-pressed': String(sel === c),
     onclick: () => { sel = sel === c ? null : c; rerender(); },

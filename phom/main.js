@@ -1,6 +1,7 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
+import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
 import { newGame, applyAction, forceSkip, viewFor, arrange, points, RANKS, SUITS } from './engine.js';
 import { botAction } from './bot.js';
 
@@ -50,7 +51,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
     !myTurn ? `Đang chờ ${nameOf(v.turn)}…` : v.phase === 'draw' ? (v.canEat ? 'Ăn lá vừa đánh hoặc bốc.' : 'Bốc 1 lá.') : 'Chọn 1 lá để đánh.');
 
   const eaten = v.me.eaten;
-  const hand = fanHand(v.me.hand.map((c) => pc(c, {
+  const hand = fanHand(handOrder(v.me.hand).map((c) => pc(c, { ...dragAttrs(c, rerender),
     class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (sel === c ? ' sel' : '') + (eaten.includes(c) ? ' eat' : ''),
     'aria-pressed': String(sel === c), 'aria-label': lb(c) + (eaten.includes(c) ? ' (đã ăn)' : ''),
     onclick: () => { sel = sel === c ? null : c; rerender(); },

@@ -749,7 +749,9 @@ Mã phòng bắt đầu bằng `V`, thư mục `covua/`. Khung giống Cờ tư�
 
 ## Thiết kế đợt 6: Tiến Lên miền Bắc, Phỏm, Tấn, Sâm Lốc
 
-Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên miền Nam (`engine.js` thuần logic, `main.js` dùng `runTable` + giao diện bàn tròn khít màn hình, `bot.js`, `index.html`). Bài trên tay cầm thành vòng cung, chạm lá để chọn (lá rút lên), bấm nút mới đánh; nút đánh chỉ bật khi hợp luật, kèm một dòng lý do khi chưa hợp. Engine ghi `logs` (12 dòng, viết bằng id). Trang chủ có thêm 4 thẻ. Test: `tests/tienlenbac.test.js`, `tests/phom.test.js`, `tests/tan.test.js`, `tests/samloc.test.js` (luật chính + 200–300 ván toàn bot có seed: mọi hành động bot hợp lệ, ván luôn kết thúc).
+Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên miền Nam (`engine.js` thuần logic, `main.js` dùng `runTable` + giao diện bàn tròn khít màn hình, `bot.js`, `index.html`). Bài trên tay cầm thành vòng cung, chạm lá để chọn (lá rút lên), bấm nút mới đánh; nút đánh chỉ bật khi hợp luật, kèm một dòng lý do khi chưa hợp. Engine ghi `logs` (12 dòng, viết bằng id). Trang chủ có thêm 4 thẻ.
+
+**Kéo thả xếp bài (ANam chốt):** ở 5 game bài tây (Tiến Lên miền Nam, Tiến Lên miền Bắc, Phỏm, Tấn, Sâm Lốc) người chơi giữ một lá và kéo ngang để đổi chỗ trên tay; chạm rồi thả tại chỗ vẫn là chọn lá. Code ở `shared/handsort.js` (file mới, các game import trực tiếp). *(em tự quyết:)* thứ tự chỉ lưu trên máy người chơi, không gửi lên chủ bàn, mất khi tải lại trang; lá mới về (bốc, ăn, bốc bài trên bàn) nằm cuối; kéo quá 8px mới tính là kéo. Sắc Bài, Bom Xịt không có. Test: `tests/tienlenbac.test.js`, `tests/phom.test.js`, `tests/tan.test.js`, `tests/samloc.test.js` (luật chính + 200–300 ván toàn bot có seed: mọi hành động bot hợp lệ, ván luôn kết thúc).
 
 ### 1. 🎴 Tiến Lên miền Bắc (2–4 người), mã phòng `K`, thư mục `tienlenbac/`
 
