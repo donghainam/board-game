@@ -20,3 +20,12 @@ test('toàn bot: mọi hành động bot chọn đều hợp lệ và ván luôn
     assert.ok(s.winner, `ván ${g} không kết thúc`);
   }
 });
+
+test('bot ưu tiên đá ngựa đối thủ hơn đi con xa nhất', () => {
+  // Đỏ (màu 0) ngựa 0 ở bước 3, ngựa 1 ở bước 20; Vàng (màu 2) có ngựa ở ô tuyệt đối 5 = bước 31 của màu 2.
+  const v = {
+    me: 'A', roll: 2, movable: [0, 1],
+    players: [{ id: 'A', color: 0, horses: [3, 20, -1, -1] }, { id: 'B', color: 2, horses: [31, -1, -1, -1] }],
+  };
+  assert.deepEqual(botAction(v), { type: 'move', horse: 0 });
+});

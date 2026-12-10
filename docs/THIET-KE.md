@@ -206,6 +206,7 @@ Mỗi `view` có các field chung: `turn` (id người đang tới lượt), `wi
   - Bàn cờ vẽ bằng SVG, có sông và cung. Mỗi người thấy quân của mình ở phía dưới; người xem thấy quân Đỏ ở dưới.
   - Đánh dấu nước vừa đi. Chạm quân thì hiện các ô đi được.
   - Báo "Chiếu!" khi tướng đang bị chiếu.
+- **Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `cotuong/bot.js`; bot ngồi 1 trong 2 ghế đầu thì mới được đánh): nhìn trước 1 nước. Có nước thắng ngay (chiếu bí / đối thủ hết nước) thì đi; còn lại chọn nước lời nhất = giá quân ăn được trừ giá quân đắt nhất của mình mà đối thủ ăn được ngay sau đó (Xe 9, Pháo 4,5, Mã 4, Tượng/Sĩ 2, Tốt 1, tốt qua sông 2; không tính chuyện ăn lại). Thích chiếu và đẩy tốt một chút; các nước ngang điểm thì chọn theo một số băm từ thế cờ để không đi đi lại lại. Người chơi xin đi lại thì bot luôn đồng ý. Luật không có hoà nên ván 2 bot có thể kéo dài mãi.
 
 ### 5. Cờ cá ngựa
 
@@ -230,7 +231,7 @@ Mỗi `view` có các field chung: `turn` (id người đang tới lượt), `wi
 - **Người đi trước:** ván đầu là chủ bàn, các ván sau là người thắng ván trước. *(em tự quyết)*
 - **Có "Bỏ lượt hộ":** khi người đang tới lượt bị offline.
 
-**Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `cangua/bot.js`): gieo xúc xắc; nếu ra 6 và xuất được ngựa thì xuất, không thì đi con ngựa đã chạy xa nhất trong các con đi được. Bot không tính chuyện đá ngựa hay né bị đá.
+**Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `cangua/bot.js`): gieo xúc xắc; trong các con đi được, ưu tiên con **đá được ngựa đối thủ**, rồi tới xuất ngựa (ra 6), rồi con đã chạy xa nhất. Bot không tính chuyện né bị đá.
 
 ### 6. Trang chủ
 

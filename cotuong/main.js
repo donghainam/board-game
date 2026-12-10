@@ -1,6 +1,7 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { start, apply, viewFor, legalMoves } from './engine.js';
+import { botAction } from './bot.js';
 
 const GLYPH = {
   rK: '帥', rA: '仕', rB: '相', rN: '傌', rR: '俥', rC: '炮', rP: '兵',
@@ -89,5 +90,6 @@ runTable({
   pickPlayers: (ids) => ids.slice(0, 2),
   engine: { start, apply, viewFor },
   renderTable,
+  bot: botAction,
   resultOf: (v) => ({ reason: v.endReason === 'chieu-bi' ? 'chiếu bí' : 'đối thủ hết nước đi' }),
 });

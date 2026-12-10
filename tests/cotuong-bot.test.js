@@ -1,0 +1,42 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { start, apply, viewFor, legalMoves } from '../cotuong/engine.js';
+import { botAction } from '../cotuong/bot.js';
+
+const seeded = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647);
+const at = (r, c) => r * 9 + c;
+const board = (...ps) => { const b = Array(90).fill(null); ps.forEach(([p, r, c]) => (b[at(r, c)] = p)); return b; };
+const mkState = (b, turn = 'r') => ({ board: b, red: 'R', black: 'B', turn, last: null, history: [], undoAsk: null, winner: null, endReason: null });
+
+// Cờ tướng không có luật hoà, 2 bot có thể đi mãi: chỉ kiểm nước nào cũng hợp lệ; khai cuộc ngẫu nhiên để mỗi ván một khác.
+test('toàn bot: mọi nước bot chọn đều hợp lệ', () => {
+  let ended = 0;
+  for (let g = 0; g < 20; g++) {
+    const rng = seeded(g + 1);
+    let s = start(['R', 'B']);
+    for (let k = 0; k < 6 && !s.winner; k++) {
+      const ms = legalMoves(s.board, s.turn);
+      s = apply(s, viewFor(s, 'R').turn, { type: 'move', ...ms[Math.floor(rng() * ms.length)] }).state;
+    }
+    for (let steps = 0; !s.winner && steps < 300; steps++) {
+      const actor = viewFor(s, 'R').turn;
+      const r = apply(s, actor, botAction(viewFor(s, actor)));
+      assert.equal(r.ok, true, `ván ${g}, nước ${steps}: ${r.error}`);
+      s = r.state;
+    }
+    if (s.winner) ended++;
+  }
+  assert.ok(ended > 0, 'phải có ván kết thúc bằng chiếu bí / hết nước');
+});
+
+test('bot chiếu bí khi có thể, ăn quân không bị ăn lại, đồng ý cho đi lại', () => {
+  // Xe đỏ giữ hàng 1, còn nước thắng ngay: bot phải chọn nước thắng, không phải nước chiếu thường.
+  const mate = mkState(board(['bK', 0, 4], ['rR', 1, 8], ['rR', 5, 0], ['rK', 9, 3]));
+  const m = botAction(viewFor(mate, 'R'));
+  assert.equal(apply(mate, 'R', m).state.winner, 'R'); // chiếu bí hoặc làm đối thủ hết nước: luật repo đều tính thắng
+  // Pháo đỏ ăn xe đen không ai bảo vệ.
+  const grab = mkState(board(['bK', 0, 3], ['bR', 2, 8], ['rC', 6, 8], ['rP', 4, 8], ['rK', 9, 4]));
+  assert.deepEqual(botAction(viewFor(grab, 'R')), { type: 'move', from: at(6, 8), to: at(2, 8) });
+  const ask = { ...mkState(board(['bK', 0, 3], ['rK', 9, 4]), 'r'), undoAsk: 'B' };
+  assert.deepEqual(botAction(viewFor(ask, 'R')), { type: 'undo-yes' });
+});
