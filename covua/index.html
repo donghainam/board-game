@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cờ vua</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
+<link rel="stylesheet" href="../shared/ui.css">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<style>
+  .sides { display:flex; justify-content:space-between; gap:8px; font-weight:600; }
+  .sides .on { color: var(--accent); }
+  .board { width:100%; max-width:440px; margin:0 auto; display:block; touch-action:manipulation; user-select:none; border-radius:6px; }
+  .board .lt { fill:#f0dcb4; } .board .dk { fill:#b07d4f; }
+  .board .co { font: 600 10px system-ui, sans-serif; fill:#5a3d1e; opacity:.8; pointer-events:none; }
+  .pc { stroke-width:3.5; stroke-linejoin:round; }
+  .pc.w { fill:#fffaf0; stroke:#2b2118; } .pc.w .dt { fill:#2b2118; stroke:#2b2118; }
+  .pc.b { fill:#2b2118; stroke:#120c07; } .pc.b .dt { fill:#f0dcb4; stroke:#f0dcb4; }
+  .board .dot { fill: rgb(40 140 70 / .7); pointer-events:none; }
+  .board .ring { fill:none; stroke: rgb(40 140 70 / .8); stroke-width:4; pointer-events:none; }
+  .board .last { fill: rgb(232 200 12 / .35); }
+  .board .sel { fill: rgb(40 140 70 / .35); }
+  .board .chk { fill: rgb(220 40 40 / .5); }
+  .check { color: var(--danger); font-weight:800; text-align:center; font-size:20px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; }
+  .promo .btn { padding:4px; line-height:0; }
+</style>
+</head>
+<body>
+<main class="wrap stack">
+  <div class="top"><a href="../">← Trang chủ</a><b>Cờ vua</b><span class="net muted" id="net"></span></div>
+  <div id="app" class="stack"></div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

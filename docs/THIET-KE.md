@@ -719,3 +719,21 @@ Viền xanh dương = trang bị, đặt ra trước mặt rồi mới có tác 
 - **Danh sách người chơi** theo vòng ghế, mỗi người có: máu (❤️), số lá trên tay, trang bị đang đặt, và khoảng cách tính từ mình.
 - **Bài trên tay:** chạm 1 lá → nếu lá đó cần chọn người thì chạm tiếp vào người. Ô người chơi nào đang ngoài tầm bắn thì bị làm mờ.
 - **Khung phản ứng** hiện nổi lên khi mình đang bị nhắm.
+
+---
+
+## Thiết kế đợt 5: Cờ vua
+
+Mã phòng bắt đầu bằng `V`, thư mục `covua/`. Khung giống Cờ tướng: 2 người đánh, những người còn lại xem, phòng tối đa 10 người, mỗi ván hai bên đổi màu, Trắng đi trước. Người xem thấy quân Trắng ở dưới.
+
+**ANam đã chốt:** không có đồng hồ; có Xin đi lại, Xin hoà, Đầu hàng; phong cấp có bảng chọn 4 quân; có bot đơn giản.
+
+- **Luật:** cờ vua chuẩn, gồm nhập thành (vua không đang bị chiếu, không đi qua hoặc tới ô bị khống chế; mất quyền khi vua hoặc xe đó đã đi, hoặc xe bị ăn ở góc), bắt tốt qua đường (chỉ ngay nước sau), phong cấp thành Hậu, Xe, Tượng hoặc Mã.
+- **Kết thúc:**
+  - Chiếu hết: bên bị chiếu hết thua. Đầu hàng: đối thủ thắng.
+  - Hoà tự động: hết nước đi mà không bị chiếu; thiếu quân (chỉ còn vua, vua + 1 mã hoặc 1 tượng, hoặc chỉ còn tượng đi cùng màu ô); thế cờ lặp lại 3 lần; 50 nước liền không ăn quân, không đi tốt.
+  - Hoà thoả thuận: một bên xin, bên kia đồng ý.
+  - Ván hoà lưu là `winner: []`: `shared/table.js` vẫn coi là hết ván, và không cộng điểm cho ai. *(em tự quyết)*
+- **Xin đi lại / Xin hoà:** Xin đi lại giống Cờ tướng. Xin hoà gửi được bất cứ lúc nào. Mỗi lúc chỉ có một lời xin, và chưa trả lời thì chưa ai đi tiếp được.
+- **Bot** (`covua/bot.js`): chiếu hết được thì chiếu, không thì ăn quân giá trị cao nhất, không thì đi ngẫu nhiên; phong cấp luôn lên Hậu. Luôn cho đi lại, luôn từ chối hoà. *(em tự quyết phần trả lời lời xin)*
+- **Giao diện:** bàn 8×8 vẽ SVG, có toạ độ a–h, 1–8. Quân là hình SVG tự vẽ, không dùng ký tự ♔♟ vì iPhone hiện ♟ thành emoji. Đánh dấu nước vừa đi, ô vua đang bị chiếu, chấm các ô đi được. Đi tốt tới hàng cuối thì hiện hàng nút chọn quân phong cấp.
