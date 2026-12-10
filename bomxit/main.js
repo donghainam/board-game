@@ -1,6 +1,7 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
+import { handRows } from '../shared/endview.js'; // hết ván: khung lộ bài mọi người
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { start, apply, viewFor, forceSkip, nextTimer, onTimer, WINDOW } from './engine.js';
 import { botAction } from './bot.js';
@@ -29,7 +30,7 @@ const ac = (t, attrs = {}) => el(attrs.onclick ? 'button' : 'div', {
   class: 'ac' + (t ? '' : ' back') + (attrs.big ? ' big' : '') + (attrs.sel ? ' sel' : ''), 'aria-pressed': attrs.onclick ? String(!!attrs.sel) : null, onclick: attrs.onclick, title: MEAN[t] || '', 'aria-label': NAME[t] || 'Lá úp',
 }, t ? [art(t), el('span', { class: 't' }, NAME[t])] : []);
 
-function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender }) {
+function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const myTurn = v.turn === me && v.me.alive;
   const P = Object.fromEntries(v.players.map((p) => [p.id, p]));
@@ -86,13 +87,14 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   // Nút Chặn (3 giây) là khung nổi (như Loạn Đả): bàn không co lại khi nó hiện ra; lúc đó chưa được bốc nên che nút Bốc không sao
   const pops = [chanBtn && el('div', { class: 'card-tile stack', style: 'align-items:center;border-color:var(--danger)' }, chanBtn)].filter(Boolean);
   const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText);
-  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, ids, who, rerender)], ctrl: [status, hand, info, actions].filter(Boolean), pops })] })];
+  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, ids, who, rerender)], ctrl: endPanel ? [endPanel] : [status, hand, info, actions].filter(Boolean), pops: endPanel ? [] : pops })] })];
 }
 
 runTable({
   gameCode: 'B', minPlayers: 2, maxPlayers: 5,
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s), nextTimer, onTimer },
   renderTable,
+  reveal: (v, nameOf) => handRows((v.left || []).map((p) => ({ name: nameOf(p.id), note: p.id === v.winner ? 'còn sống: thắng' : v.players.find((x) => x.id === p.id)?.alive ? `còn ${p.hand.length} lá` : 'đã nổ', cards: p.hand.map((c) => ac(c.t)) }))),
   bot: botAction,
   resultOf: () => ({ reason: 'người cuối cùng còn sống' }),
 });

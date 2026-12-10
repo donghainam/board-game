@@ -1,6 +1,7 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
+import { handRows } from '../shared/endview.js'; // hết ván: khung lộ bài mọi người
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { start, apply, viewFor, forceSkip, COLORS } from './engine.js';
 import * as engineNs from './engine.js'; // canPlay lấy kiểu namespace: engine.js bản cũ trong cache chưa có thì không vỡ trang
@@ -29,7 +30,7 @@ const RULES = [
   ['BÁO!', 'Còn 1 lá phải bấm BÁO trước khi người kế đi; bị người khác Bắt trước thì bốc 2 lá.'],
 ];
 
-function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender }) {
+function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
   const myTurn = v.turn === me;
   if (!myTurn) picking = null;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
@@ -89,7 +90,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
   // BÁO và chọn màu là khung nổi (như Loạn Đả): bàn không co lại khi chúng hiện ra
   const pops = [bao && el('div', { class: 'card-tile stack', style: 'align-items:center' }, bao), swatches && el('div', { class: 'card-tile' }, swatches)].filter(Boolean);
-  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: [status, hand, info, actions].filter(Boolean), pops })] })];
+  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: endPanel ? [endPanel] : [status, hand, info, actions].filter(Boolean), pops: endPanel ? [] : pops })] })];
 }
 
 document.documentElement.style.cssText += ';--sw-r:#e03131;--sw-y:#f2b200;--sw-g:#2f9e44;--sw-b:#1c7ed6';
@@ -98,6 +99,7 @@ runTable({
   gameCode: 'S', minPlayers: 2, maxPlayers: 10,
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s) },
   renderTable,
+  reveal: (v, nameOf) => handRows((v.left || []).map((p) => ({ name: nameOf(p.id), note: p.id === v.winner ? 'thắng' : `còn ${p.hand.length} lá`, cards: p.hand.map((c) => card(c)) }))),
   bot: botAction,
   resultOf: () => ({ reason: 'đánh hết bài trước' }),
 });

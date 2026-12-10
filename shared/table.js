@@ -5,6 +5,8 @@ import { mountLobby, roomInfo, el, toast, store } from './lobby.js';
 export async function runTable({
   gameCode, minPlayers, maxPlayers, maxSeats = maxPlayers,
   engine, pickPlayers = (ids) => ids, renderTable, resultOf, setup = null, bot = null,
+  // reveal(v, nameOf): game bài truyền vào thì hết ván vẫn ở lại bàn, khung Kết quả lộ bài mọi người (ANam chốt).
+  reveal = null,
 }) {
   const root = document.getElementById('app');
   const net = document.getElementById('net');
@@ -31,6 +33,7 @@ export async function runTable({
   let screen = { t: 'lobby', scores: {} };
   let pending = false; // đã gửi nước đi, chờ host trả lời → chặn bấm 2 lần
   let offset = 0; // giờ host − giờ máy này, để đồng hồ đếm ngược không lệch giữa các điện thoại
+  let showLobby = false; // hết ván (game có reveal): máy này bấm "Phòng chờ" thì xem phòng chờ thay vì bàn
 
   // ---------------- Host ----------------
   let state = null, scores = {}, lastWinner = null, round = 0, config = setup?.initial ?? null;
@@ -127,6 +130,7 @@ export async function runTable({
     const prevTurn = screen.view?.turn;
     screen = m;
     pending = false;
+    if (m.t === 'view' && !m.view.winner) showLobby = false; // ván mới: về lại bàn
     if (m.now) offset = m.now - Date.now();
     if (m.t === 'view' && m.view.turn === me && prevTurn !== me && navigator.userActivation?.hasBeenActive && navigator.vibrate) navigator.vibrate(60);
     render();
@@ -167,6 +171,21 @@ export async function runTable({
     return parts;
   }
 
+  // Khung Kết quả cuối ván ngay trên bàn: ai thắng, bài còn lại của mọi người, số ván thắng, nút Chơi tiếp / Phòng chờ.
+  function endPanel(v) {
+    const { title, reason = '', lines = [] } = resultOf(v, nameOf) || {};
+    return el('div', { class: 'card-tile stack end-panel' },
+      el('h3', { style: 'margin:0' }, title || `🏆 ${v.winner === me ? 'Bạn' : nameOf(v.winner)} thắng!`),
+      reason ? el('small', { class: 'muted' }, reason) : null,
+      el('div', { class: 'actions' }, // nút đặt trên cùng: điện thoại không phải cuộn mới thấy
+        isHost ? el('button', { class: 'btn btn-primary', disabled: !canStart(), onclick: startRound }, 'Chơi tiếp')
+          : el('span', { class: 'muted', style: 'align-self:center' }, 'Chờ chủ bàn chơi tiếp…'),
+        el('button', { class: 'btn', onclick: () => { showLobby = true; render(); } }, 'Phòng chờ')),
+      reveal(v, nameOf),
+      lines.length ? el('ul', { style: 'margin:0;padding-left:18px' }, lines.map((t) => el('li', {}, t))) : null,
+      scoreBoard(screen.scores || {}));
+  }
+
   const api = {
     me, isHost, nameOf, avatarOf, online, send,
     get pending() { return pending; },
@@ -192,6 +211,8 @@ export async function runTable({
           v.turn ? `Bỏ lượt hộ ${nameOf(v.turn)} (đang offline)` : `Bỏ qua người đang offline (${stuck.map(nameOf).join(', ')})`)
         : null;
       parts = [...renderTable(v, api), skip];
+    } else if (screen.t === 'view' && reveal && !showLobby) {
+      parts = renderTable(screen.view, { ...api, endPanel: endPanel(screen.view) }); // hết ván: ở lại bàn, game đặt khung Kết quả vào chỗ bài trên tay
     } else parts = lobbyScreen(screen.t === 'view' ? screen.view : null);
     if (hostMenu) { hostMenu.hidden = !(screen.t === 'view' && !screen.view.winner); if (hostMenu.hidden) hostMenu.open = false; }
     root.replaceChildren(...parts.filter(Boolean));

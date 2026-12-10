@@ -137,6 +137,7 @@ export function viewFor(s, id) {
     drew: s.drew, drawnId: s.players[s.turn].id === id ? s.drawnId : null, unannounced: s.unannounced,
     waitingOn: s.unannounced ? [s.unannounced] : [], // để bot (shared/table.js) được gọi BÁO dù chưa tới lượt
     deckCount: s.deck.length, winner: s.winner, logs: s.logs || [],
+    left: s.winner ? s.players.map((p) => ({ id: p.id, hand: p.hand })) : null, // hết ván: lộ bài còn lại của mọi người
   };
 }
 

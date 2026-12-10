@@ -1,6 +1,7 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
+import { handRows } from '../shared/endview.js'; // hết ván: khung lộ bài mọi người
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
 import * as handsort from '../shared/handsort.js'; // nút Xếp lấy kiểu namespace: handsort.js bản cũ trong cache chưa có thì chỉ ẩn nút
@@ -28,7 +29,7 @@ const RULES = [
   ['Ù khan', 'Chia ra không có cạ nào (2 lá cùng số, hoặc cùng chất cách 1–2 số): thắng ngay.'],
 ];
 
-function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender }) {
+function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
   if (!v.me.hand.includes(sel)) sel = null;
   const myTurn = v.turn === me;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
@@ -85,7 +86,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const left = { icon: '📖', title: 'Luật', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
   const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
   return [sideLayout({ left, right, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)],
-    ctrl: [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { groups: (h) => arrange(h, v.me.eaten)?.melds || [], kinds: ['bo', 'so', 'chat'], names: { bo: 'phỏm' } })), hand, hint && el('small', { class: 'muted', style: 'text-align:center' }, hint), actions].filter(Boolean) })] })];
+    ctrl: endPanel ? [endPanel] : [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { groups: (h) => arrange(h, v.me.eaten)?.melds || [], kinds: ['bo', 'so', 'chat'], names: { bo: 'phỏm' } })), hand, hint && el('small', { class: 'muted', style: 'text-align:center' }, hint), actions].filter(Boolean) })] })];
 }
 
 runTable({
@@ -95,6 +96,12 @@ runTable({
     apply: applyAction, viewFor, forceSkip,
   },
   renderTable,
+  reveal: (v, nameOf) => handRows(v.seats.map((x) => {
+    const p = (v.left || []).find((y) => y.id === x.id);
+    const a = x.melds ? { melds: x.melds, dead: x.dead } : arrange(p?.hand || [], p?.eaten || []) || { melds: [], dead: p?.hand || [] };
+    const note = x.id === v.winner ? (v.endReason === 'diem' ? `thắng · ${points(a.dead)} điểm` : REASON[v.endReason]) : x.mom ? 'Móm' : `${points(a.dead)} điểm`;
+    return { name: nameOf(x.id), note, groups: a.melds.map((m) => m.map((c) => pc(c))), cards: a.dead.map((c) => pc(c)) };
+  })),
   bot: botAction,
   resultOf: (v, nameOf) => ({
     reason: REASON[v.endReason] || '',

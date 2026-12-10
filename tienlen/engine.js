@@ -166,5 +166,6 @@ export function viewFor(s, id) {
     trick: s.trick && { cards: s.trick.cards, type: s.trick.combo.type, by: s.players[s.trick.by].id },
     passed: s.passed, mustInclude: s.mustInclude, logs: s.logs || [],
     winner: s.winner, endReason: s.endReason, notes: s.notes,
+    left: s.winner ? s.players.map((p) => ({ id: p.id, hand: p.hand })) : null, // hết ván: lộ bài còn lại của mọi người
   };
 }

@@ -212,5 +212,6 @@ export function viewFor(s, id) {
     canEat: s.turn === i && !eatError(s, i),
     lastTurn: me.turns === TURNS - 1,
     logs: s.logs || [], winner: s.winner, endReason: s.endReason, ranking: s.ranking, den: s.den || null,
+    left: s.winner ? s.players.map((p) => ({ id: p.id, hand: p.hand, eaten: p.eaten })) : null, // hết ván: lộ bài (người chưa hạ)
   };
 }

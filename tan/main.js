@@ -1,6 +1,7 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
+import { handRows } from '../shared/endview.js'; // hết ván: khung lộ bài mọi người
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
 import * as handsort from '../shared/handsort.js'; // nút Xếp lấy kiểu namespace: handsort.js bản cũ trong cache chưa có thì chỉ ẩn nút
@@ -25,7 +26,7 @@ const RULES = [
   ['Thứ tự', '2 < 3 < … < K < A.'],
 ];
 
-function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender }) {
+function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
   if (!v.me.hand.includes(sel)) sel = null;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const count = Object.fromEntries(v.others.map((o) => [o.id, o.count]));
@@ -84,7 +85,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const left = { icon: '📖', title: 'Luật', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
   const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
   return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)],
-    ctrl: [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { trump: v.trump })), hand, hint && el('small', { class: 'muted', style: 'text-align:center' }, hint), el('div', { class: 'actions' }, actions)].filter(Boolean) })] })];
+    ctrl: endPanel ? [endPanel] : [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { trump: v.trump })), hand, hint && el('small', { class: 'muted', style: 'text-align:center' }, hint), el('div', { class: 'actions' }, actions)].filter(Boolean) })] })];
 }
 
 runTable({
@@ -94,6 +95,7 @@ runTable({
     apply: applyAction, viewFor, forceSkip,
   },
   renderTable,
+  reveal: (v, nameOf) => handRows((v.left || []).map((p) => ({ name: nameOf(p.id), note: p.id === v.winner ? 'hết bài trước: thắng' : p.id === v.loser ? 'cầm bài cuối: thua' : v.outs.includes(p.id) ? 'hết bài' : `còn ${p.hand.length} lá`, cards: p.hand.map((c) => pc(c)) }))),
   bot: botAction,
   resultOf: (v, nameOf) => ({ reason: 'hết bài trước', lines: v.loser ? [`${nameOf(v.loser)} cầm bài cuối cùng: thua`] : [] }),
 });

@@ -174,5 +174,6 @@ export function viewFor(s, id) {
     turn: !s.bout.length ? s.players[s.att].id : open ? s.players[s.def].id : null,
     waitingOn: adders(s).map((i) => s.players[i].id),
     logs: s.logs || [], winner: s.winner, loser: s.loser, firstOut: s.firstOut,
+    left: s.winner ? s.players.map((p) => ({ id: p.id, hand: p.hand })) : null, // hết ván: lộ bài còn lại của mọi người
   };
 }
