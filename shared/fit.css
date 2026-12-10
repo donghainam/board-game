@@ -81,3 +81,5 @@ button.ov, .ov button, .ov ul { pointer-events:auto; } /* nút "🎭 Vai ▾" (t
 /* Bài xòe chồng sát chỉ thấy mép trái mỗi lá: đưa số / chất lên góc trên trái như bài thật (Tiến Lên .pc, Sắc Bài .gc) */
 .lz .fan > .pc, .lz .fan > .gc { flex-direction:column; justify-content:flex-start; align-items:flex-start; padding:4px 5px; }
 .lz .fan > .gc { font-size:17px; }
+/* Lá trên tay có z-index riêng (lá phải đè lá trái): gói vùng điều khiển thành lớp riêng để lá không đè lên khung nổi (.ov-pop) */
+.lz-ctrl { isolation:isolate; }
