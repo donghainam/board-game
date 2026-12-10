@@ -56,8 +56,14 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
     !myTurn ? `Đang chờ ${nameOf(v.turn)}…` : v.phase === 'draw' ? (v.canEat ? 'Ăn lá vừa đánh hoặc bốc.' : 'Bốc 1 lá.') : 'Chọn 1 lá để đánh.');
 
   const eaten = v.me.eaten;
-  const hand = fanHand(handOrder(v.me.hand).map((c) => pc(c, { ...dragAttrs(c, rerender),
-    class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (sel === c ? ' sel' : '') + (eaten.includes(c) ? ' eat' : ''),
+  // Phỏm đã thành (cách xếp ít điểm rác nhất): viền xanh, và hở ra ở chỗ đổi nhóm để các phỏm nằm gọn từng cụm (ANam chốt).
+  const meldOf = new Map((arrange(v.me.hand, eaten)?.melds || []).flatMap((m, k) => m.map((c) => [c, k])));
+  const shown = handOrder(v.me.hand);
+  // Chỉ hở ra khi mỗi phỏm đang nằm liền một cụm (vd vừa bấm Xếp theo phỏm); xếp theo số thì phỏm rải rác, hở sẽ lộn xộn.
+  const grouped = shown.every((c, i) => !meldOf.has(c) || i === 0 || meldOf.get(shown[i - 1]) === meldOf.get(c) || shown.slice(0, i).every((d) => meldOf.get(d) !== meldOf.get(c)));
+  const gap = (c, i) => grouped && i > 0 && (meldOf.has(c) || meldOf.has(shown[i - 1])) && meldOf.get(c) !== meldOf.get(shown[i - 1]);
+  const hand = fanHand(shown.map((c, i) => pc(c, { ...dragAttrs(c, rerender),
+    class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (sel === c ? ' sel' : '') + (meldOf.has(c) ? ' meld' : '') + (gap(c, i) ? ' gapl' : '') + (eaten.includes(c) ? ' eat' : ''),
     'aria-pressed': String(sel === c), 'aria-label': lb(c) + (eaten.includes(c) ? ' (đã ăn)' : ''),
     onclick: () => { sel = sel === c ? null : c; rerender(); },
   })), 46);
@@ -79,7 +85,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const left = { icon: '📖', title: 'Luật', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
   const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
   return [sideLayout({ left, right, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)],
-    ctrl: [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { groups: (h) => arrange(h, v.me.eaten)?.melds || [] })), hand, hint && el('small', { class: 'muted', style: 'text-align:center' }, hint), actions].filter(Boolean) })] })];
+    ctrl: [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { groups: (h) => arrange(h, v.me.eaten)?.melds || [], kinds: ['bo', 'so', 'chat'], names: { bo: 'phỏm' } })), hand, hint && el('small', { class: 'muted', style: 'text-align:center' }, hint), actions].filter(Boolean) })] })];
 }
 
 runTable({

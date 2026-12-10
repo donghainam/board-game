@@ -22,7 +22,10 @@
   .fan .pc.sel { border-color: var(--accent); box-shadow: 0 4px 10px rgb(232 89 12 / .45); }
   .rt-center .pc.big { width:46px; height:66px; font-size:17px; }
   .rt-sub.disc { letter-spacing:-.3px; opacity:.85; }
+  .fan .pc.meld { border:2px solid #2f9e44; }
   .fan .pc.eat { border:2px solid #f2b200; background:#fff4d6; }
+  /* hở ra ở chỗ đổi nhóm (giữa các phỏm, giữa phỏm và rác): khoảng xếp chồng thường (fit.css) + 14px */
+  .lz .fan > .pc.gapl { margin-left:calc(clamp(calc(var(--cw, 66px) * -.7), calc((100cqw - var(--fan-pad, 40px) - var(--n) * var(--cw, 66px)) / max(1, var(--n) - 1)), -14px) + 14px); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pc { background:#f6efe4; } }
 </style>
 </head>
