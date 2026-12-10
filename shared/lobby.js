@@ -37,18 +37,25 @@ const roomLink = (code) => location.origin + location.pathname + '?phong=' + cod
 // Ảnh đại diện nhỏ (phần đầu nhân vật chibi) dùng chung cho danh sách ghế và các game.
 export const avatarEl = (id, seat = 0, cls = 'ava-chibi') => { const e = el('span', { class: cls, 'aria-hidden': 'true' }); e.innerHTML = avatarSvg(avatarFor(id, seat), { head: true }); return e; };
 
+// Lưới 12 nhân vật để chọn (màn nhập tên và nút "Đổi nhân vật" ở sảnh chờ).
+function avatarGrid(current, onPick) {
+  let pick = current;
+  const grid = el('div', { class: 'ava-grid', role: 'radiogroup', 'aria-label': 'Chọn nhân vật' });
+  const draw = () => grid.replaceChildren(...AVATARS.map((a, k) => el('button', {
+    class: 'ava-opt' + (a.id === pick ? ' on' : ''), role: 'radio', 'aria-checked': String(a.id === pick), title: a.name, type: 'button',
+    onclick: () => { pick = a.id; draw(); grid.querySelector('.on')?.focus(); onPick(pick); },
+  }, avatarEl(a.id, k), el('span', { class: 'ava-name' }, a.name))));
+  draw();
+  return grid;
+}
+
 // Nhập biệt danh + chọn nhân vật chibi (ANam chốt: chọn 1 lần, dùng chung mọi game, cho phép trùng). Lưu trên máy này.
 function askName(root) {
   return new Promise((resolve) => {
     const input = el('input', { class: 'input', maxlength: 20, placeholder: 'Ví dụ: Nam', autocomplete: 'nickname' });
     input.value = store.get('bg.name') || '';
     let pick = isAvatar(store.get('bg.avatar')) ? store.get('bg.avatar') : AVATARS[0].id;
-    const grid = el('div', { class: 'ava-grid', role: 'radiogroup', 'aria-label': 'Chọn nhân vật' });
-    const draw = () => grid.replaceChildren(...AVATARS.map((a, k) => el('button', {
-      class: 'ava-opt' + (a.id === pick ? ' on' : ''), role: 'radio', 'aria-checked': String(a.id === pick), title: a.name, type: 'button',
-      onclick: () => { pick = a.id; draw(); grid.querySelector('.on')?.focus(); },
-    }, avatarEl(a.id, k), el('span', { class: 'ava-name' }, a.name))));
-    draw();
+    const grid = avatarGrid(pick, (id) => { pick = id; });
     const go = () => {
       const n = input.value.trim().slice(0, 20);
       if (!n) return input.focus();
@@ -166,6 +173,18 @@ export async function mountLobby(root, { gameCode, maxPlayers }) {
       session.seats.push({ id: 'bot-' + makeCode('x').slice(1) + n, name: `🤖 Bot ${n}`, online: true, bot: true, avatar: (free.length ? free : AVATARS)[Math.floor(Math.random() * (free.length || AVATARS.length))].id });
       publish();
     };
+    // Đổi nhân vật ngay ở sảnh chờ: chủ bàn sửa ghế mình; người khác gửi tin 'avatar', chủ bàn kiểm tra rồi sửa ghế người đó.
+    session.setAvatar = (id) => {
+      if (!isAvatar(id)) return;
+      store.set('bg.avatar', id); me.avatar = id;
+      const seat = session.seats.find((s) => s.id === me.id);
+      if (seat) { seat.avatar = id; publish(); }
+    };
+    h.onMessage((pid, m) => {
+      if (m?.t !== 'avatar' || !isAvatar(m.avatar)) return;
+      const seat = session.seats.find((s) => s.id === pid);
+      if (seat) { seat.avatar = m.avatar; publish(); }
+    });
     session.closeRoom = () => {
       store.set('bg.hosting.' + gameCode, null);
       store.set('bg.seats.' + pick.code, null);
@@ -175,8 +194,16 @@ export async function mountLobby(root, { gameCode, maxPlayers }) {
     };
     publish();
   } else {
-    const c = joinRoom(pick.code, { playerId: me.id, secret: getSecret(), name, avatar });
+    const hello = { playerId: me.id, secret: getSecret(), name, avatar }; // giữ tham chiếu: nối lại mạng thì gửi nhân vật mới nhất
+    const c = joinRoom(pick.code, hello);
     session.client = c;
+    session.setAvatar = (id) => {
+      if (!isAvatar(id)) return;
+      store.set('bg.avatar', id); me.avatar = id; hello.avatar = id;
+      c.send({ t: 'avatar', avatar: id });
+      const seat = session.seats.find((s) => s.id === me.id);
+      if (seat) { seat.avatar = id; changed(); } // hiện ngay trên máy mình, chủ bàn gửi lại danh sách ghế sau
+    };
     const stop = (msg) => {
       c.close();
       root.replaceChildren(el('div', { class: 'card-tile stack' }, el('p', {}, msg),
@@ -203,18 +230,23 @@ export function roomInfo(session, { canKick = false } = {}) {
   const qrBox = el('div', { class: 'qr', 'aria-label': 'Mã QR vào phòng' });
   qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); // SVG do thư viện sinh từ link của mình
   const list = el('ul', { class: 'seats stack', style: 'list-style:none;padding:0;margin:0' });
-  const draw = () => list.replaceChildren(...session.seats.map((s) => el('li', { class: 'row' },
+  let draw;
+  const drawSeats = () => list.replaceChildren(...session.seats.map((s) => el('li', { class: 'row' },
     el('span', { class: 'dot' + (s.online ? ' on' : '') }), avatarEl(s.avatar, session.seats.indexOf(s)), el('span', {}, s.name),
     s.id === session.me.id ? el('span', { class: 'badge' }, 'bạn') : null,
+    s.id === session.me.id && session.setAvatar ? el('button', { class: 'btn btn-small', 'aria-expanded': String(!!session.avaOpen), onclick: () => { session.avaOpen = !session.avaOpen; draw(); } }, session.avaOpen ? 'Xong' : 'Đổi nhân vật') : null,
     canKick && session.role === 'host' && s.id !== session.me.id
       ? el('button', { class: 'btn btn-small', onclick: () => session.kick(s.id) }, 'Mời ra') : null)));
+  const pickBox = el('div');
+  const drawAll = () => { drawSeats(); pickBox.replaceChildren(session.avaOpen ? avatarGrid(session.me.avatar, (id) => session.setAvatar(id)) : ''); };
+  draw = drawAll;
   draw();
-  const off = session.onSeats(() => (list.isConnected ? draw() : off()));
+  const off = session.onSeats(() => (list.isConnected ? drawSeats() : off()));
   return el('div', { class: 'card-tile stack' },
     el('div', { class: 'row', style: 'justify-content:space-between;align-items:flex-start' },
       el('div', { class: 'stack', style: 'gap:6px' },
         el('span', { class: 'muted' }, 'Mã phòng'), el('span', { class: 'code-big' }, session.code),
         el('button', { class: 'btn btn-small', onclick: () => (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Đã copy link'), () => toast(link)) }, 'Copy link')),
       qrBox),
-    list);
+    list, pickBox);
 }
