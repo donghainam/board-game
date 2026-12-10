@@ -1,5 +1,6 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
+import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { start, apply, viewFor, forceSkip, COLORS } from './engine.js';
 import * as engineNs from './engine.js'; // canPlay lấy kiểu namespace: engine.js bản cũ trong cache chưa có thì không vỡ trang
@@ -34,6 +35,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const count = Object.fromEntries(v.others.map((o) => [o.id, o.count]));
   count[me] = v.me.hand.length;
+  dealFx({ order: v.order, me, counts: count, deck: v.deckCount, logs: v.logs });
   const seat = (id) => [
     seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${count[id]}`), v.unannounced === id ? el('span', { class: 'rt-flag' }, '📣') : null),
     el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
@@ -46,8 +48,8 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
     label: who(id),
   });
   const center = [
-    card(v.top, {}, true),
-    el('div', { class: 'msg' }, `Màu: ${COLOR_NAME[v.color]} · Chồng bài: ${v.deckCount}`),
+    el('div', { class: 'row', style: 'gap:10px;justify-content:center;align-items:center;flex-wrap:nowrap' }, deckPile(v.deckCount), card(v.top, {}, true)),
+    el('div', { class: 'msg' }, `Màu: ${COLOR_NAME[v.color]}`),
     v.penalty ? el('div', { class: 'alert-big' }, `Phạt dồn +${v.penalty.n}`) : null,
   ];
 

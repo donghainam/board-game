@@ -1,5 +1,6 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
+import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
 import * as handsort from '../shared/handsort.js'; // nút Xếp lấy kiểu namespace: handsort.js bản cũ trong cache chưa có thì chỉ ẩn nút
@@ -29,6 +30,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const count = Object.fromEntries(v.others.map((o) => [o.id, o.count]));
   count[me] = v.me.hand.length;
+  dealFx({ order: v.order, me, counts: count, deck: v.deckCount, logs: v.logs });
   const out = (id) => v.outs.includes(id);
   const role = (id) => (out(id) ? (v.firstOut === id ? '🏆 hết bài trước' : 'hết bài') : id === v.att ? '⚔️ tấn' : id === v.def ? (v.taking ? '🛡️ chịu bốc' : '🛡️ đỡ') : '');
 
@@ -41,8 +43,8 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const seatAttrs = (id) => ({ cls: (v.turn === id || v.waitingOn.includes(id) ? 'turn' : '') + (out(id) ? ' out' : '') });
   const center = [
     el('div', { class: 'deck-row' },
-      v.trumpCard !== null ? pc(v.trumpCard, { class: 'pc trump' + ((v.trumpCard & 3) >= 2 ? ' red' : '') }) : null,
-      el('div', { class: 'msg' }, `Chủ ${SUITS[v.trump]} · Chồng bài: ${v.deckCount}`)),
+      deckPile(v.deckCount, v.trumpCard !== null ? pc(v.trumpCard, { class: 'pc trump' + ((v.trumpCard & 3) >= 2 ? ' red' : '') }) : null), // lá chủ nằm ngang dưới chồng
+      el('div', { class: 'msg' }, `Chủ ${SUITS[v.trump]}`)),
     v.bout.length ? el('div', { class: 'bout' }, v.bout.map((x) => el('div', { class: 'pair' }, pc(x.a), x.d !== null ? pc(x.d, { class: 'pc d' + ((x.d & 3) >= 2 ? ' red' : '') }) : null)))
       : el('div', { class: 'msg' }, `${who(v.att)} tấn ${who(v.def)}`),
   ];

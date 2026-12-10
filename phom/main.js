@@ -1,5 +1,6 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
+import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
 import * as handsort from '../shared/handsort.js'; // nút Xếp lấy kiểu namespace: handsort.js bản cũ trong cache chưa có thì chỉ ẩn nút
@@ -32,6 +33,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const myTurn = v.turn === me;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const info = Object.fromEntries(v.seats.map((x) => [x.id, x]));
+  dealFx({ order: v.order, me, counts: Object.fromEntries(v.seats.map((x) => [x.id, x.count])), deck: v.deckCount, logs: v.logs });
 
   const seat = (id) => {
     const x = info[id];
@@ -45,7 +47,8 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   };
   const seatAttrs = (id) => ({ cls: v.turn === id ? 'turn' : '' });
   const center = [
-    v.last ? pc(v.last.card, { class: 'pc big' + ((v.last.card & 3) >= 2 ? ' red' : '') }) : null,
+    el('div', { class: 'row', style: 'gap:10px;justify-content:center;align-items:center;flex-wrap:nowrap' }, deckPile(v.deckCount),
+      v.last ? pc(v.last.card, { class: 'pc big' + ((v.last.card & 3) >= 2 ? ' red' : '') }) : null),
     el('div', { class: 'msg' }, v.last ? `${who(v.last.by)} vừa đánh · Nọc: ${v.deckCount}` : `Nọc: ${v.deckCount}`),
   ];
 

@@ -1,5 +1,6 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
+import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { start, apply, viewFor, forceSkip, nextTimer, onTimer, WINDOW } from './engine.js';
 import { botAction } from './bot.js';
@@ -32,6 +33,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const myTurn = v.turn === me && v.me.alive;
   const P = Object.fromEntries(v.players.map((p) => [p.id, p]));
+  dealFx({ order: v.players.map((p) => p.id), me, counts: Object.fromEntries(v.players.map((p) => [p.id, p.count])), deck: v.deckCount, logs: v.logs });
 
   const seat = (id) => {
     const p = P[id];
@@ -46,7 +48,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const pd = v.pending;
   const center = [
     el('div', { class: 'row', style: 'gap:10px;justify-content:center;align-items:flex-end' },
-      ac(null), pd ? ac(pd.card.t, { big: true }) : null),
+      deckPile(v.deckCount), pd ? ac(pd.card.t, { big: true }) : null),
     el('div', { class: 'msg' }, pd
       ? `${who(pd.by)} đánh ${NAME[pd.card.t]}${pd.chans ? ` · bị Chặn ×${pd.chans} (${pd.chans % 2 ? 'đang bị huỷ' : 'vẫn có tác dụng'})` : ''}`
       : `Chồng bài: ${v.deckCount} lá`),
