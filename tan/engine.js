@@ -58,10 +58,11 @@ export function newGame(ids, opts = {}) {
   return addLog(s, `Chủ ${SUITS[trump]} · ${s.players[s.att].id} tấn ${s.players[s.def].id}`);
 }
 
-// Ai đang được tấn thêm (lúc mọi lá trên bàn đã được đỡ): người còn chơi, không phải người đỡ, còn bài, chưa bấm Xong.
+// Ai đang được tấn thêm: người còn chơi, không phải người đỡ, còn bài, chưa bấm Xong. Lúc thường thì chờ mọi lá trên bàn
+// được đỡ xong; lúc người đỡ đã chịu bốc (taking) thì cả bàn ném thêm luôn, không cần đỡ (ANam chốt).
 function adders(s) {
-  if (!s.bout.length || s.bout.some((x) => x.d === null) || s.bout.length >= MAX_BOUT) return [];
-  if (!s.players[s.def].hand.length) return [];
+  if (!s.bout.length || s.bout.length >= MAX_BOUT) return [];
+  if (!s.taking && (s.bout.some((x) => x.d === null) || !s.players[s.def].hand.length)) return [];
   return active(s).filter((i) => i !== s.def && s.players[i].hand.length && !s.done.includes(s.players[i].id));
 }
 
@@ -80,7 +81,7 @@ function markOuts(s, from) {
 // Kết thúc lượt tấn: took = người đỡ bốc bài trên bàn.
 function endBout(s, took) {
   const defP = s.players[s.def];
-  let next = { ...s, bout: [], done: [] };
+  let next = { ...s, bout: [], done: [], taking: false };
   if (took) {
     const cards = s.bout.flatMap((x) => (x.d === null ? [x.a] : [x.a, x.d]));
     next.players = s.players.map((p, i) => (i === s.def ? { ...p, hand: [...p.hand, ...cards].sort((a, b) => a - b) } : p));
@@ -105,6 +106,7 @@ function endBout(s, took) {
 // Sau mỗi nước: lá vừa hết trên tay thì bốc ngay; không còn ai tấn thêm được thì hết lượt tấn.
 function settle(s, i) {
   if (!s.players[i].hand.length) s = drawUpTo(s, i);
+  if (s.taking && !adders(s).length) return endBout(s, true);
   if (s.bout.length && s.bout.every((x) => x.d !== null) && !adders(s).length) return endBout(s, false);
   return s;
 }
@@ -131,20 +133,21 @@ export function applyAction(s, id, action) {
     return { ok: true, state: settle(next, i) };
   }
   if (t === 'defend') {
-    if (i !== s.def || !open) return fail('Không có lá nào cần bạn đỡ.');
+    if (i !== s.def || !open || s.taking) return fail('Không có lá nào cần bạn đỡ.');
     if (!has(c)) return fail('Bạn không có lá này.');
     if (!beats(c, open.a, s.trump)) return fail(`${label(c)} không đỡ được ${label(open.a)}.`);
     const bout = s.bout.map((x) => (x === open ? { ...x, d: c } : x));
     return { ok: true, state: settle(addLog({ ...remove(s, i, c), bout }, `${id} đỡ ${label(open.a)} bằng ${label(c)}`), i) };
   }
-  if (t === 'take') {
-    if (i !== s.def || !open) return fail('Không có lá nào cần bạn đỡ.');
-    return { ok: true, state: endBout(s, true) };
+  if (t === 'take') { // chịu bốc: chưa bốc ngay, chờ cả bàn ném thêm lá cùng số rồi bấm Xong
+    if (i !== s.def || !open || s.taking) return fail('Không có lá nào cần bạn đỡ.');
+    const next = addLog({ ...s, taking: true, done: [] }, `${id} chịu bốc`);
+    return { ok: true, state: adders(next).length ? next : endBout(next, true) };
   }
   if (t === 'done') {
     if (!adders(s).includes(i)) return fail('Bạn không tấn thêm được lúc này.');
     const next = { ...s, done: [...s.done, id] };
-    return { ok: true, state: adders(next).length ? next : endBout(next, false) };
+    return { ok: true, state: adders(next).length ? next : endBout(next, !!s.taking) };
   }
   return fail('Thao tác không hợp lệ.');
 }
@@ -153,20 +156,20 @@ export function applyAction(s, id, action) {
 export function forceSkip(s, ids = []) {
   if (s.winner) return s;
   if (!s.bout.length) return applyAction(s, s.players[s.att].id, { type: 'attack', card: s.players[s.att].hand[0] }).state;
-  if (s.bout.some((x) => x.d === null)) return applyAction(s, s.players[s.def].id, { type: 'take' }).state;
+  if (s.bout.some((x) => x.d === null) && !s.taking) return applyAction(s, s.players[s.def].id, { type: 'take' }).state;
   return ids.reduce((x, id) => { const r = applyAction(x, id, { type: 'done' }); return r.ok ? r.state : x; }, s);
 }
 
 export function viewFor(s, id) {
   const me = s.players.find((p) => p.id === id);
   if (!me) return null;
-  const open = s.bout.some((x) => x.d === null);
+  const open = s.bout.some((x) => x.d === null) && !s.taking;
   return {
     me: { id, hand: me.hand },
     others: s.players.filter((p) => p.id !== id).map((p) => ({ id: p.id, count: p.hand.length })),
     order: s.players.map((p) => p.id),
     outs: s.outs, trump: s.trump, trumpCard: s.deck.length ? s.deck[s.deck.length - 1] : null, deckCount: s.deck.length,
-    att: s.players[s.att].id, def: s.players[s.def].id, bout: s.bout,
+    att: s.players[s.att].id, def: s.players[s.def].id, bout: s.bout, taking: !!s.taking,
     turn: !s.bout.length ? s.players[s.att].id : open ? s.players[s.def].id : null,
     waitingOn: adders(s).map((i) => s.players[i].id),
     logs: s.logs || [], winner: s.winner, loser: s.loser, firstOut: s.firstOut,

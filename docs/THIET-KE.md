@@ -805,9 +805,9 @@ Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên mi
 
 **Em tự quyết:**
 - Mỗi lần chỉ tấn 1 lá; người đỡ đỡ xong lá đó thì mọi người mới tấn thêm được. Lúc mọi lá đã được đỡ, ai được tấn thêm thì phải bấm **Tấn thêm** hoặc **Xong**; tất cả bấm Xong thì hết lượt tấn. Tối đa 8 lá tấn mỗi lượt.
-- Bấm **Bốc** là hết lượt tấn ngay (không cho tấn thêm vào người đang bốc).
+- Bấm **Bốc** là **chịu bốc** (ANam chốt, sửa lại quyết định cũ "bấm Bốc là hết lượt tấn ngay"): người đỡ chưa bốc ngay; những người còn lại được ném thêm lá cùng số với bài trên bàn (không phải đỡ), tối đa 8 lá tấn cả lượt; ai cũng bấm Xong thì người đỡ bốc hết bài trên bàn.
 - Đổi 2 chủ làm tự động lúc chia (luôn có lợi).
-- Người offline: đang đỡ thì bốc hộ, đang mở lượt tấn thì tấn hộ lá nhỏ nhất, đang được tấn thêm thì bấm Xong hộ.
+- Người offline: đang đỡ thì chịu bốc hộ, đang mở lượt tấn thì tấn hộ lá nhỏ nhất, đang được tấn thêm thì bấm Xong hộ.
 - **Bot:** mở tấn bằng lá thường nhỏ nhất; đỡ bằng lá nhỏ nhất đỡ được (lá thường trước, chủ sau), không có thì bốc; tấn thêm lá thường nhỏ nhất cùng số, không tấn thêm bằng chủ.
 
 ### 4. 🔥 Sâm Lốc (2–5 người), mã phòng `L`, thư mục `samloc/`

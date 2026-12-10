@@ -17,7 +17,7 @@ const RULES = [
   ['Tấn', 'Người tấn đánh 1 lá vào người bên cạnh (người đỡ).'],
   ['Đỡ', 'Bằng lá cùng chất lớn hơn, hoặc bằng lá chủ. Lá chủ chỉ đỡ được bằng chủ lớn hơn.'],
   ['Tấn thêm', 'Đỡ xong, ai (trừ người đỡ) cũng được tấn thêm lá cùng số với lá đã có trên bàn. Tối đa 8 lá tấn mỗi lượt. Mọi người bấm Xong thì hết lượt.'],
-  ['Bốc', 'Không đỡ nổi thì bốc hết bài trên bàn và mất lượt tấn.'],
+  ['Bốc', 'Không đỡ nổi thì bấm Bốc: cả bàn còn được ném thêm lá cùng số (không phải đỡ), mọi người bấm Xong thì người đỡ bốc hết bài trên bàn và mất lượt tấn.'],
   ['Bốc bù', 'Hết lượt tấn, bốc theo vòng từ người tấn cho đủ 8 lá. Đang tấn mà hết bài thì bốc ngay cho đủ 8.'],
   ['Lượt sau', 'Đỡ được: người đỡ tấn tiếp. Phải bốc: người sau người đỡ tấn.'],
   ['Thắng', 'Chồng bài hết, ai hết bài trước thắng. Người cầm bài cuối cùng thua.'],
@@ -30,7 +30,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const count = Object.fromEntries(v.others.map((o) => [o.id, o.count]));
   count[me] = v.me.hand.length;
   const out = (id) => v.outs.includes(id);
-  const role = (id) => (out(id) ? (v.firstOut === id ? '🏆 hết bài trước' : 'hết bài') : id === v.att ? '⚔️ tấn' : id === v.def ? '🛡️ đỡ' : '');
+  const role = (id) => (out(id) ? (v.firstOut === id ? '🏆 hết bài trước' : 'hết bài') : id === v.att ? '⚔️ tấn' : id === v.def ? (v.taking ? '🛡️ chịu bốc' : '🛡️ đỡ') : '');
 
   const seat = (id) => [
     seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${count[id]}`),
@@ -53,7 +53,8 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const adding = v.waitingOn.includes(me);
   const ranks = new Set(v.bout.flatMap((x) => [x.a, x.d]).filter((c) => c !== null).map((c) => c >> 2));
   let statusText = leading ? 'Tới lượt bạn tấn: chọn 1 lá.' : defending ? `Đỡ lá ${RANKS[open.a >> 2]}${SUITS[open.a & 3]}, hoặc bốc.`
-    : adding ? 'Tấn thêm lá cùng số, hoặc bấm Xong.' : out(me) ? 'Bạn đã hết bài 🎉' : v.turn ? `Đang chờ ${nameOf(v.turn)}…` : 'Đang chờ người khác tấn thêm…';
+    : adding ? (v.taking ? `${who(v.def)} chịu bốc: ném thêm lá cùng số, hoặc bấm Xong.` : 'Tấn thêm lá cùng số, hoặc bấm Xong.')
+    : v.taking && v.def === me ? 'Bạn chịu bốc, chờ mọi người ném thêm…' : out(me) ? 'Bạn đã hết bài 🎉' : v.turn ? `Đang chờ ${nameOf(v.turn)}…` : 'Đang chờ người khác tấn thêm…';
   const status = el('div', { class: 'status' + (leading || defending || adding ? ' me' : ''), role: 'status' }, statusText);
 
   const hand = fanHand(handOrder(v.me.hand).map((c) => pc(c, { ...dragAttrs(c, rerender),

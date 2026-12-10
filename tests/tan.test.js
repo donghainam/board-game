@@ -44,6 +44,9 @@ test('tấn thêm: ai cũng tấn được lá cùng số; đỡ hết thì ngư
   s = act(s, 'C', 'attack', '5♦').state;
   assert.equal(act(s, 'B', 'defend', '9♣').ok, false); // khác chất, không phải chủ
   s = act(s, 'B', 'take').state;
+  assert.deepEqual(viewFor(s, 'A').waitingOn, ['A', 'C']); // chịu bốc: cả bàn còn được ném thêm
+  s = applyAction(s, 'A', { type: 'done' }).state;
+  s = applyAction(s, 'C', { type: 'done' }).state;
   assert.equal(s.players[1].hand.length, 4 + 0 + 4); // 1 lá còn lại + 4 lá trên bàn, rồi bốc đủ 8
   assert.equal(s.att, 2); // bốc bài: người sau người đỡ tấn
   assert.ok(s.players.every((p) => p.hand.length >= 8));
@@ -74,7 +77,8 @@ test('forceSkip: người đỡ offline thì bốc; người mở tấn offline 
   let s = mk(['5♠ 6♠', '9♠ 3♦', '7♣ 8♣'], '4♠ 4♣ 4♦ 6♣ 6♦ 8♠ 8♦ 10♠ 10♣ 10♦ J♠ J♣ J♦ Q♠ Q♣ Q♦');
   s = forceSkip(s);
   assert.equal(s.bout.length, 1);
-  s = forceSkip(s);
+  s = forceSkip(s); // người đỡ offline: chịu bốc hộ
+  s = forceSkip(s, ['A', 'C']); // người được ném thêm offline: Xong hộ
   assert.equal(s.att, 2);
 });
 
@@ -94,4 +98,22 @@ test('toàn bot: mọi hành động hợp lệ và ván luôn kết thúc', () 
     const cards = s.players.flatMap((p) => p.hand).length;
     assert.ok(s.deck.length === 0 && cards >= 0);
   }
+});
+
+test('chịu bốc: cả bàn ném thêm lá cùng số (không cần đỡ), mọi người Xong thì người đỡ bốc hết', () => {
+  let s = mk(['5♠ 5♦ 9♣', '3♦ 4♣ 6♦', '5♥ K♣ 7♠'], '4♠ 4♦ 6♠ 6♣ 8♠ 8♣ 8♦ 10♠ 10♣ 10♦ J♠ J♣ J♦ Q♠ Q♣ Q♦');
+  s = act(s, 'A', 'attack', '5♠').state;
+  s = act(s, 'B', 'take').state;
+  assert.equal(viewFor(s, 'B').turn, null);
+  assert.equal(viewFor(s, 'B').taking, true);
+  assert.equal(act(s, 'B', 'defend', '6♦').ok, false); // đã chịu bốc thì không đỡ nữa
+  s = act(s, 'C', 'attack', '5♥').state; // ném thêm, không cần đỡ
+  s = act(s, 'A', 'attack', '5♦').state;
+  assert.equal(act(s, 'C', 'attack', 'K♣').ok, false); // khác số
+  s = applyAction(s, 'A', { type: 'done' }).state;
+  assert.equal(s.bout.length, 3); // C chưa Xong: chưa bốc
+  s = applyAction(s, 'C', { type: 'done' }).state;
+  assert.equal(s.bout.length, 0);
+  assert.ok([card('5', '♠'), card('5', '♥'), card('5', '♦')].every((x) => s.players[1].hand.includes(x)));
+  assert.equal(s.att, 2); // bốc bài: người sau người đỡ tấn
 });
