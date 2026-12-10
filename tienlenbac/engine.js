@@ -43,7 +43,8 @@ export function canBeat(play, cur) {
   if (play.type === 'single') return heo || suitOf(play.top) === suitOf(cur.top);
   if (play.type === 'pair') return heo || colorKey(play.cards) === colorKey(cur.cards);
   if (play.type === 'straight') return suitOf(play.top) === suitOf(cur.top);
-  return true; // sám: chỉ cần lớn hơn
+  // sám: phải cùng bộ chất với sám trên bàn (ANam chốt), vd 5♠5♣5♦ chỉ chặn bằng X♠X♣X♦; sám heo đè mọi sám như đôi heo
+  return heo || play.cards.map(suitOf).join() === cur.cards.map(suitOf).join();
 }
 
 // Lý do bộ bài không đánh được (null = đánh được). Dùng chung cho engine, nút Đánh và bot.

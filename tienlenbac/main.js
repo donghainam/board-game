@@ -21,7 +21,7 @@ const pc = (c, attrs = {}) => el('button', { class: 'pc' + ((c & 3) >= 2 ? ' red
 const RULES = [
   ['Rác', '1 lá. Chặn bằng lá cùng chất lớn hơn; heo (2) đè được mọi rác.'],
   ['Đôi', '2 lá cùng số, cùng màu (2 đỏ hoặc 2 đen; 1 đỏ 1 đen không phải đôi). Chặn bằng đôi lớn hơn cùng màu; đôi heo đè mọi đôi.'],
-  ['Sám', '3 lá cùng số, chặn bằng sám lớn hơn.'],
+  ['Sám', '3 lá cùng số. Chặn bằng sám lớn hơn cùng bộ chất (vd 5♠5♣5♦ chỉ chặn bằng 8♠8♣8♦…); sám heo đè mọi sám.'],
   ['Sảnh', 'Từ 3 lá liên tiếp đồng chất, không có heo. Chặn bằng sảnh cùng chất, cùng số lá, lớn hơn.'],
   ['Tứ quý', '4 lá cùng số: chặt heo, đôi heo và tứ quý nhỏ hơn. Không có đôi thông.'],
   ['Về', 'Ai hết bài trước thắng. Không được về bằng heo: đánh xong mà trên tay chỉ còn heo là thối 2, về bét ngay và thôi chơi.'],

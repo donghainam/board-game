@@ -26,6 +26,12 @@ test('đôi chặn phải cùng màu; đôi heo đè mọi đôi', () => {
   assert.equal(err('2♠ 2♣ 3♠', '2♠ 2♣', 'A♦ A♥'), null);
 });
 
+test('sám chặn phải cùng bộ chất; sám heo đè mọi sám', () => {
+  assert.equal(err('8♠ 8♣ 8♦ 3♥', '8♠ 8♣ 8♦', '5♠ 5♣ 5♦'), null);
+  assert.match(err('8♠ 8♣ 8♥ 3♥', '8♠ 8♣ 8♥', '5♠ 5♣ 5♦'), /chặn/);
+  assert.equal(err('2♠ 2♣ 2♥ 3♥', '2♠ 2♣ 2♥', 'A♠ A♣ A♦'), null);
+});
+
 test('sảnh phải đồng chất, chặn bằng sảnh cùng chất; không có đôi thông', () => {
   assert.equal(classify(c('3♠ 4♠ 5♥')), null);
   assert.equal(classify(c('3♠ 3♣ 4♠ 4♣ 5♠ 5♣')), null);

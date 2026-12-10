@@ -766,7 +766,7 @@ Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên mi
 **ANam đã chốt:**
 - Rác chặn bằng lá **cùng chất** lớn hơn; heo đè được mọi rác (heo đè heo theo chất).
 - **Đôi phải cùng màu** (ANam chốt, sửa lại): 2 lá đỏ hoặc 2 lá đen; 1 đỏ 1 đen không phải đôi (kể cả đôi heo). Đôi chặn bằng đôi lớn hơn cùng màu (đỏ–đỏ, đen–đen). Đôi heo đè mọi đôi. *(em tự quyết: đôi heo được miễn cùng màu với đôi trên bàn như heo lẻ)*
-- Sám chặn bằng sám lớn hơn (3 lá không thể cùng màu nên không xét màu). *(em tự quyết)*
+- **Sám chặn bằng sám lớn hơn cùng bộ chất** (ANam chốt, sửa lại): vd 5♠ 5♣ 5♦ chỉ chặn được bằng X♠ X♣ X♦ lớn hơn. *(em tự quyết: sám heo đè mọi sám, như đôi heo)*
 - Sảnh phải **đồng chất**, từ 3 lá, không có heo; chặn bằng sảnh cùng chất, cùng số lá, lớn hơn.
 - Không có đôi thông. Chỉ **tứ quý** chặt heo, đôi heo, và tứ quý nhỏ hơn.
 - **Không được về bằng heo** (bộ đánh cuối có heo). Không có tới trắng. Ai hết bài trước thắng.
