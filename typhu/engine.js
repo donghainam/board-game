@@ -16,7 +16,7 @@ export const BOARD = [
   { t: 'festival', name: 'Lễ hội' }, L('Bình Định', 5, 300), BEACH('Biển Mũi Né'), L('Khánh Hoà', 5, 320),
   EV, L('Lâm Đồng', 6, 340), L('An Giang', 6, 340), L('Cần Thơ', 6, 380),
   { t: 'travel', name: 'Sân bay' }, BEACH('Biển Phú Quốc'), L('Quảng Ninh', 7, 400), L('Hải Phòng', 7, 420),
-  EV, L('Hà Nội', 8, 460), { t: 'tax', name: 'Thuế', amount: 200 * K }, L('TP. Hồ Chí Minh', 8, 540),
+  EV, L('Hà Nội', 8, 460), { t: 'tax', name: 'Thuế' }, L('TP. Hồ Chí Minh', 8, 540),
 ];
 const N = BOARD.length, JAIL = 8, HOTEL = 5;
 
@@ -47,7 +47,9 @@ export const segMs = (g) => (g.t === 'roll' ? ANIM.roll : g.t === 'spin' ? ANIM.
 const seg = (s, g) => s._segs?.push(g);
 
 export const FEST_MAX = 5;
-export const GO = 300 * K, JAIL_FINE = 50 * K, START_CASH = 2_000 * K;
+export const GO = 300 * K, JAIL_FINE = 200 * K, START_CASH = 2_000 * K;
+// Phí theo kiểu Business Tour trên Steam (ANam chốt): Sân bay mất phí, ô tăng giá ×2, Thuế = 10% tổng giá trị đất đang sở hữu.
+export const FLY_FEE = 50 * K, HOT_X = 2, TAX_RATE = 0.1;
 export const BEACH_RENT = [0, 50 * K, 100 * K, 200 * K, 400 * K]; // theo số bãi biển cùng chủ, gấp đôi mỗi bãi thêm
 const ownable = (pos) => ['land', 'beach'].includes(BOARD[pos]?.t);
 const groupOf = (g) => BOARD.map((b, i) => (b.g === g ? i : -1)).filter((i) => i >= 0);
@@ -65,7 +67,7 @@ export function start(ids, { config, lastWinner } = {}, rng = Math.random, now =
   return {
     players: ids.map((id) => ({ id, cash: START_CASH, pos: 0, jail: 0, jailCard: false, out: false, laps: 0, fly: false })),
     own: {}, turn: Math.max(0, ids.indexOf(lastWinner)), phase: 'roll', dice: null, diceBy: null, rolls: 0, doubles: 0,
-    hot: shuffle([...OWNABLE], rng).slice(0, 3), // 3 ô được tăng sẵn tiền thuê ×1.5 trong ván này
+    hot: shuffle([...OWNABLE], rng).slice(0, 3), // 3 ô được tăng sẵn tiền thuê ×HOT_X trong ván này
     offer: {}, debt: null, festival: null, festLv: 2, deck: shuffle([...EVENTS.keys()], rng), lastEvent: null,
     log: [], endsAt: minutes ? now + minutes * 60000 : null, winner: null, winReason: null,
     theme: THEME_IDS.includes(config?.theme) ? config.theme : THEME_IDS[Math.floor(rng() * THEME_IDS.length)],
@@ -85,6 +87,7 @@ export const buyCost = (pos, levels = 0) => BOARD[pos].price + buildingsValue(po
 export const squareValue = (s, pos) => BOARD[pos].price + buildingsValue(pos, s.own[pos]?.level || 0);
 // Bán cả ô cho ngân hàng: nhận 100% giá trị (đất + nhà) (ANam chốt); ô đang thế chấp thì đã nhận trước 50% giá đất nên trừ ra.
 export const sellValue = (s, pos) => squareValue(s, pos) - (s.own[pos]?.mort ? BOARD[pos].price / 2 : 0);
+export const taxOf = (s, id) => Math.round(TAX_RATE * Object.keys(s.own).filter((q) => s.own[q].owner === id).reduce((a, q) => a + squareValue(s, +q), 0));
 const ownsAll = (s, id, list) => list.every((p) => s.own[p]?.owner === id);
 
 // × giá đất theo số nhà: [0] chỉ còn cho ô đất trống (không xảy ra khi chơi, đất luôn mua kèm nhà), 1–4 nhà, Khách sạn.
@@ -95,7 +98,7 @@ export function rentOf(s, pos) {
   if (!o || o.mort) return 0;
   const b = BOARD[pos];
   let r = b.t === 'beach' ? BEACH_RENT[BEACHES.filter((p) => s.own[p]?.owner === o.owner).length] : b.price * RENT[o.level];
-  if (s.hot?.includes(pos)) r *= 1.5;
+  if (s.hot?.includes(pos)) r *= HOT_X;
   if (s.festival === pos) r *= s.festLv || 2; // Lễ hội ×2, tổ chức lại đúng ô đó thì ×3, ×4, tối đa ×5
   return Math.round(r);
 }
@@ -200,9 +203,9 @@ function land(s, p, rng) {
     charge(s, p, rent, o.owner);
     return;
   }
-  if (b.t === 'tax') return charge(s, p, b.amount, null);
+  if (b.t === 'tax') { const t = taxOf(s, p.id); log(s, `${p.id} nộp thuế ${t.toLocaleString('vi-VN')}$`); return charge(s, p, t, null); }
   if (b.t === 'jail') return goJail(s, p);
-  if (b.t === 'travel') { p.fly = true; s.doubles = 0; return; } // bay ở lượt sau, hết quyền gieo tiếp
+  if (b.t === 'travel') { p.fly = true; s.doubles = 0; return charge(s, p, FLY_FEE, null); } // trả phí, bay ở lượt sau, hết quyền gieo tiếp
   if (b.t === 'festival') { if (Object.entries(s.own).some(([pos, o]) => o.owner === p.id && !o.mort && BOARD[pos].t === 'land')) s.phase = 'festival'; return; }
   if (b.t === 'event') return drawEvent(s, p, rng);
 }

@@ -465,14 +465,15 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
   - Nhóm 8 (2 ô): Hà Nội, TP. Hồ Chí Minh — 460K$–540K$
 - **4 bãi biển:** Trà Cổ, Mỹ Khê, Mũi Né, Phú Quốc (giá 200K$ mỗi bãi, không xây nhà được).
 - **3 ô Cơ hội.**
-- **1 ô Thuế:** 200K$.
+- **1 ô Thuế:** nộp 10% tổng giá trị đất đang sở hữu (đất + nhà, tính cả ô thế chấp); chưa có đất thì không mất gì. Bấm ô Thuế xem số tiền mình đang phải nộp.
+- **Các khoản phí** theo game Business Tour trên Steam (ANam chốt; chỉ tìm được phí từ hướng dẫn của người chơi, không có bảng giá ô nên giá đất giữ nguyên): Đảo hoang 200K$, Sân bay 50K$, ô tăng giá ×2, Thuế 10% giá trị đất. Bot đánh thử 300 ván 4 người: trung vị ~181 lần gieo (trước ~193), phá sản 126/300 ván (trước 82).
 
 *(Danh sách tỉnh, cách chia nhóm và mọi mức giá nằm trong `BOARD` ở `typhu/engine.js`)*
 
 ### Tiền
 - Mỗi người bắt đầu với **2.000.000$**.
 - Đi qua hoặc dừng ở ô Xuất phát được nhận lương **300.000$**.
-- Mỗi ván chủ bàn bốc ngẫu nhiên **3 ô tăng giá** (đất hoặc bãi biển): tiền thuê ô đó ×1.5. Trên bàn cờ, ô tăng giá có cờ treo.
+- Mỗi ván chủ bàn bốc ngẫu nhiên **3 ô tăng giá** (đất hoặc bãi biển): tiền thuê ô đó ×2. Trên bàn cờ, ô tăng giá có cờ treo.
 
 ### Lượt chơi
 1. Gieo 2 xúc xắc rồi đi tới. Gieo ra **đôi** thì được gieo thêm lượt; 3 lần đôi liên tiếp thì ra Đảo hoang.
@@ -485,14 +486,14 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
    - **Khách sạn** chỉ xây được khi ô đã đủ 4 nhà từ trước và mình dừng lại đúng ô đó.
    - Không cần đủ bộ màu mới được xây.
    - **Xây xong là hết lượt** (chờ 2 giây rồi qua người sau; đổ đôi thì gieo tiếp), kể cả khi còn đủ tiền xây thêm cấp: muốn lên nhiều cấp thì chọn luôn số cấp trong một lần xây.
-5. Dừng ở góc **Sân bay**: hết quyền gieo tiếp; lượt sau không gieo mà chọn 1 ô bất kỳ để bay tới (bay qua Xuất phát vẫn được lương).
+5. Dừng ở góc **Sân bay**: trả phí **50.000$**, hết quyền gieo tiếp; lượt sau không gieo mà chọn 1 ô bất kỳ để bay tới (bay qua Xuất phát vẫn được lương).
 6. **Tự qua lượt:** khi không còn gì để chọn (không mua / mua lại / xây được, kể cả vì không đủ tiền), chủ bàn chờ **2 giây** (tính từ lúc quân đi tới nơi) rồi tự chuyển sang người sau, để cả bàn kịp nhìn (bot cũng chờ như người). Người vừa đi chỉ nhận thông báo khi có chuyện đáng báo, ví dụ "Đã mua Huế." hoặc "Không đủ tiền mua Hà Nội."; đi vào ô không có gì thì không báo. Nếu vừa đổ đôi thì không chờ mà về bước gieo luôn, kèm "Đổ đôi! Gieo tiếp 🎲". Trong 2 giây chờ vẫn bấm "Kết thúc lượt" để qua nhanh được.
 
 ### Tiền thuê
 - Tính theo giá đất P: 1 nhà 35% P; 2 nhà 75% P; 3 nhà 130% P; 4 nhà 200% P; Khách sạn 300% P. Tăng đều, 3 nhà khoảng một nửa giá mua (đất + 3 nhà). *(ANam chốt phương án A sau khi cho bot đánh thử; ván ~152 lần gieo so với ~98 ở bảng cũ)*
 - Sở hữu **đủ cả nhóm màu** không nhân tiền thuê (luật "đất trống ×2" bỏ vì đất luôn mua kèm nhà); trọn nhóm vẫn có hiệu ứng vương miện và tính vào điều kiện thắng Độc quyền.
 - **Bãi biển:** chủ có 1/2/3/4 bãi thì thu 50K$ / 100K$ / 200K$ / 400K$.
-- **Ô tăng giá ×1.5**, **Lễ hội ×2** (nhân dồn nếu trùng).
+- **Ô tăng giá ×2**, **Lễ hội ×2** (nhân dồn nếu trùng).
 - **Ô đang thế chấp** không thu tiền thuê.
 
 ### Lễ hội (góc 16)
@@ -515,9 +516,9 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 - Ra Đảo hoang khi: dừng ở ô Đảo hoang, gieo đôi 3 lần liên tiếp, hoặc rút trúng thẻ.
 - Rời Đảo hoang bằng một trong các cách:
   - gieo ra đôi (tối đa 3 lượt): ra đảo và **được gieo tiếp** như đổ đôi bình thường *(ANam chốt)*;
-  - thuê thuyền **50.000$** trước khi gieo;
+  - thuê thuyền **200.000$** trước khi gieo;
   - dùng thẻ cứu hộ.
-- Lần gieo thứ 3 vẫn không ra đôi thì bắt buộc trả 50.000$ rồi đi. Lượt ở Đảo hoang vẫn thu tiền thuê bình thường.
+- Lần gieo thứ 3 vẫn không ra đôi thì bắt buộc trả 200.000$ rồi đi. Lượt ở Đảo hoang vẫn thu tiền thuê bình thường.
 
 ### Thế chấp, nợ, phá sản
 - **Thế chấp:** trong lượt của mình, hoặc khi đang nợ, được thế chấp một ô **chưa có nhà** và nhận 50% giá đất. Chuộc lại thì trả 55%.

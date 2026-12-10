@@ -1,6 +1,6 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS } from './engine.js?v=10'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf } from './engine.js?v=11'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 import { DEFS, SCENES, DRUM, THEMES, slab as slabSvg } from './scenes.js?v=11';
 
@@ -428,7 +428,7 @@ function renderTable(v, api) {
     const hot = v.hot?.includes(i);
     tiles.push([r + c, el('button', {
       class: `sq ${corner ? `corner k-${b.t}` : `s${side}`}${o?.level || (o && b.t === 'beach') ? ' built' : ''}${b.t === 'beach' ? ' beach' : ''}${SCENES[i] ? ' scened' : ''}${mono[i] ? ' mono' : ''}${o?.mort ? ' mort' : ''}${hot ? ' hot' : ''}${selected === i ? ' sel' : ''}`,
-      style: at + (o ? `;--own:${color(o.owner)}` : ''), 'aria-label': b.name + (hot ? ', tiền thuê ×1.5' : '') + (o ? `, chủ ${who(o.owner)}` : ''),
+      style: at + (o ? `;--own:${color(o.owner)}` : ''), 'aria-label': b.name + (hot ? `, tiền thuê ×${HOT_X}` : '') + (o ? `, chủ ${who(o.owner)}` : ''),
       onclick: () => { selected = selected === i ? null : i; rerender(); },
     },
     SCENES[i] ? scene(i) : null,
@@ -570,7 +570,10 @@ function renderTable(v, api) {
     if (b.price) rows.push(el('div', {}, `Giá: ${fmt(b.price)}`));
     if (b.t === 'land') rows.push(el('div', { class: 'muted' }, `Thuê: ${RENT.slice(1).map((k) => fmt(b.price * k)).join(' / ')} (1–4 nhà / Khách sạn)`));
     if (b.t === 'beach') rows.push(el('div', { class: 'muted' }, `Thuê theo số bãi biển cùng chủ: ${BEACH_RENT.slice(1).map(fmt).join(' / ')}`));
-    if (v.hot?.includes(selected)) rows.push(el('div', {}, '🎏 Ô tăng giá ván này: tiền thuê ×1.5'));
+    if (v.hot?.includes(selected)) rows.push(el('div', {}, `🎏 Ô tăng giá ván này: tiền thuê ×${HOT_X}`));
+    if (b.t === 'tax') rows.push(el('div', {}, `Nộp ${TAX_RATE * 100}% tổng giá trị đất đang sở hữu${meP ? ` (bạn đang phải nộp ${fmt(taxOf(v, me))})` : ''}`));
+    if (b.t === 'travel') rows.push(el('div', {}, `Trả ${fmt(FLY_FEE)}, lượt sau bay tới ô bất kỳ`));
+    if (b.t === 'jail') rows.push(el('div', {}, `Thuê thuyền ${fmt(JAIL_FINE)} để rời đảo sớm`));
     if (o) {
       rows.push(el('div', {}, `Chủ: ${who(o.owner)}${o.mort ? ' · đang thế chấp' : ''}${o.level ? ` · ${LEVEL_NAME[o.level]}` : ''}`),
         o.mort ? null : el('div', {}, `Tiền thuê hiện tại: ${fmt(rentOf(v, selected))}`));

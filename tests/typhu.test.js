@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ANIM, BOARD, EVENTS, GO, JAIL_FINE, PASS_MS, START_CASH as S, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, assets, THEME_IDS } from '../typhu/engine.js';
+import { ANIM, BOARD, EVENTS, GO, JAIL_FINE, PASS_MS, START_CASH as S, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, assets, THEME_IDS, FLY_FEE, taxOf } from '../typhu/engine.js';
 
 const T = 1_000_000;
 // rng cho ra lần lượt các mặt xúc xắc trong mảng (mỗi phần tử là 1 mặt 1..6).
@@ -82,8 +82,8 @@ test('tiền thuê: nhà, khách sạn, đủ bộ màu, lễ hội, bãi biển
   assert.equal(rentOf(s, 4), 50_000, '1 bãi biển: 50K$');
   own(s, 14, 'B');
   s.hot = [4, 1];
-  assert.equal(rentOf(s, 4), 150_000, 'ô tăng giá: tiền thuê ×1.5 (cả bãi biển)');
-  assert.equal(rentOf(s, 1), 720_000, 'ô tăng giá cộng dồn với lễ hội');
+  assert.equal(rentOf(s, 4), 200_000, 'ô tăng giá: tiền thuê ×2 (cả bãi biển)');
+  assert.equal(rentOf(s, 1), 960_000, 'ô tăng giá cộng dồn với lễ hội');
   s.hot = [];
   own(s, 1, 'A', 0, true);
   assert.equal(rentOf(s, 1), 0, 'thế chấp không thu');
@@ -188,6 +188,7 @@ test('Sân bay: lượt sau chọn bay tới ô bất kỳ, bay qua Xuất phát
   s.players[0].pos = 21;
   s = A(s, 'A', { type: 'roll' }, dice(1, 2)); // 21 → 24
   assert.equal(s.players[0].fly, true);
+  assert.equal(cash(s, 'A'), S - FLY_FEE, 'vào Sân bay trả phí');
   s = pass(s);
   assert.equal(s.players[s.turn].id, 'B', 'ô Sân bay không có gì để chọn → tự qua lượt');
   s = A(s, 'B', { type: 'roll' }, dice(1, 2));
@@ -201,10 +202,10 @@ test('Sân bay: lượt sau chọn bay tới ô bất kỳ, bay qua Xuất phát
   assert.equal(f.players[0].pos, 5);
   assert.equal(f.players[0].fly, false);
   assert.equal(f.players[0].laps, 1);
-  assert.equal(cash(f, 'A'), S + GO);
+  assert.equal(cash(f, 'A'), S - FLY_FEE + GO);
   assert.equal(f.offer.buy, 5);
   const g = A(s, 'A', { type: 'fly', pos: 29 });
-  assert.equal(cash(g, 'A'), S, 'không qua Xuất phát');
+  assert.equal(cash(g, 'A'), S - FLY_FEE, 'không qua Xuất phát');
 });
 
 test('thẻ Cơ hội nâng cấp: +1 cấp miễn phí, vòng đầu tối đa 3 nhà', () => {
@@ -490,4 +491,15 @@ test('bộ nền: chủ phòng chọn thì giữ đúng; để ngẫu nhiên / g
   assert.equal(start(['A', 'B'], { config: { theme: 'random' } }, () => 0.99, T).theme, THEME_IDS.at(-1));
   assert.ok(THEME_IDS.includes(start(['A', 'B'], { config: { theme: '<x>' } }, Math.random, T).theme));
   assert.equal(viewFor(start(['A', 'B'], { config: { theme: 'pho' } }, () => 0, T), 'B').theme, 'pho');
+});
+
+test('Thuế: nộp 10% tổng giá trị đất đang sở hữu (đất + nhà), chưa có đất thì không mất gì', () => {
+  const s = mk();
+  s.players[0].pos = 27;
+  assert.equal(cash(A(s, 'A', { type: 'roll' }, dice(1, 2)), 'A'), S, 'chưa có đất: thuế 0');
+  const r = mk(2, { own: { 1: { owner: 'A', level: 2, mort: false }, 4: { owner: 'A', level: 0, mort: false }, 5: { owner: 'B', level: 1, mort: false } } });
+  r.players[0].pos = 27;
+  // Hà Giang 80K + 2 nhà × 40K = 160K; Biển Trà Cổ 200K → 360K × 10% = 36K (ô của B không tính)
+  assert.equal(taxOf(r, 'A'), 36_000);
+  assert.equal(cash(A(r, 'A', { type: 'roll' }, dice(1, 2)), 'A'), S - 36_000);
 });
