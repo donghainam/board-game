@@ -523,6 +523,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 ### Thế chấp, nợ, phá sản
 - **Thế chấp:** trong lượt của mình, hoặc khi đang nợ, được thế chấp một ô **chưa có nhà** và nhận 50% giá đất. Chuộc lại thì trả 55%.
 - **Bán ô:** trong lượt của mình hoặc khi đang nợ, được bán **cả ô (đất + toàn bộ nhà)** cho ngân hàng và nhận **100% giá trị ô** (ô đang thế chấp thì nhận nốt 50% giá đất còn lại). Ô trở thành đất trống, người khác dừng vào thì mua được; ô đang Lễ hội thì mất Lễ hội. Phải bấm xác nhận mới bán. *(ANam chốt: bán là bán cả ô, không bán từng cấp nhà)*
+- **Đang nợ thì chọn nhiều ô bán 1 lần** (ANam chốt): đánh dấu các ô muốn bán trong danh sách, nút xác nhận hiện tổng tiền nhận được và chỉ bật khi tiền đang có + tiền bán đủ trả nợ (chưa đủ thì nút ghi "Còn thiếu …"). Bấm xác nhận thì bán hết các ô đã chọn và tự trả nợ. Engine nhận `{ type: 'sell', pos: [..] }`; danh sách có ô trùng hoặc ô không phải của mình thì không bán ô nào.
 - **Nợ:** khi phải trả nhiều hơn số tiền đang có, người chơi vào trạng thái **Nợ** và phải thế chấp hoặc bán ô cho tới khi đủ tiền. Nếu không thể đủ thì bấm **Phá sản**.
 - **Phá sản:** toàn bộ tiền và đất chuyển cho chủ nợ. Nếu chủ nợ là ngân hàng (hoặc nợ chia cho cả bàn) thì đất trở về trạng thái chưa có chủ.
 
@@ -548,14 +549,14 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 - **Bãi biển đã có chủ** có khu nghỉ 3D tô màu chủ, nâng cấp theo số bãi người đó đang có (đúng mức tiền thuê bãi): 1 bãi dù + ghế nằm; 2 bãi thêm chòi bán nước; 3 bãi thêm bungalow; 4 bãi khu resort có hồ bơi, 2 bungalow, cây dừa. Dù 8 múi sọc màu chủ / trắng, ghế nằm có khăn tắm, chòi lá bán nước dừa, bungalow mái lá trên cột, hồ bơi có phao. Bãi chưa có chủ là dù sọc đỏ trắng, khăn tắm, lâu đài cát.
 - **Biểu tượng ô góc và cờ** là hình vẽ SVG (thay emoji): Đảo hoang = gò cát có cây dừa và chai thư; Lễ hội = cổng chào mái cong đỏ có đèn lồng; Sân bay = máy bay chibi; ô tăng giá = cột cờ đuôi nheo đỏ / vàng; độc quyền = vương miện vàng có đá quý; cờ Lễ hội là nhãn đỏ "🎉×n".
 - **Biển Xuất phát** là tấm biển 3D thấp kiểu chibi (bo tròn, viền đậm) trên 2 cột, dựng ở mép trước ô Xuất phát, mặt biển chạy dọc cạnh Xuất phát → Hà Giang, mũi tên "⬅" chỉ hướng quân đi; biển đứng trước quân cờ.
-- Tên ô và tiền thuê in sát mép dưới ô. Không có nhãn nổi trên lớp nhà (ANam bỏ vì che hình); muốn xem chi tiết thì bấm vào ô.
+- Tên ô và tiền thuê in sát mép dưới ô. Không có nhãn nổi trên lớp nhà (ANam bỏ vì che hình); muốn xem chi tiết thì bấm vào ô: **bảng thông tin nổi giữa màn hình** trên nền tối, đóng bằng nút ✕, bấm ra ngoài hoặc phím Esc. Lúc đang chọn ô cho Lễ hội / Sân bay / thẻ nâng cấp thì không hiện bảng, để không che nút hành động.
 - Chạm vào một ô để xem chi tiết: giá, chủ, cấp nhà, tiền thuê, có phải ô tăng giá không.
 - Quân cờ là chấm tròn mang màu của từng người; ô có chủ viền màu người chủ.
 - Xúc xắc có hiệu ứng lăn; rút Cơ hội có vòng quay.
 - Ô đang tổ chức **Lễ hội** có pháo hoa bắn lên liên tục. Ai sở hữu **trọn một nhóm màu** thì các ô nhóm đó viền vàng nhấp nháy, có vương miện, và cả bàn nhận thông báo lúc nhóm vừa trọn.
 - Quân cờ **đi từng ô** (0,25 giây một ô): gieo xúc xắc và thẻ Cơ hội đưa tới ô khác thì đi tiến, thẻ "lùi 3 ô" thì đi lùi; bay từ Sân bay và bị đưa ra Đảo hoang thì nhảy thẳng. Engine ghi dòng thời gian hiệu ứng (`anim`) để mọi máy vẽ giống nhau; nút hành động, thông báo, 2 giây chờ qua lượt và bot đều đợi quân tới nơi.
 - Nút **📜 Nhật ký** giữa cạnh trên, bấm để xổ xuống (giống Loạn Đả).
-- Phía dưới bàn cờ: tiền của mọi người, đồng hồ đếm ngược nếu có giới hạn thời gian, các nút hành động của lượt hiện tại; lúc nợ hiện sẵn danh sách ô của mình để bán / thế chấp.
+- Phía dưới bàn cờ: tiền của mọi người, đồng hồ đếm ngược nếu có giới hạn thời gian, các nút hành động của lượt hiện tại; lúc nợ hiện sẵn danh sách ô của mình để đánh dấu bán (kèm nút thế chấp đất trống).
 
 ---
 

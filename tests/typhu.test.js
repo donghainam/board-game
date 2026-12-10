@@ -503,3 +503,20 @@ test('Thuế: nộp 10% tổng giá trị đất đang sở hữu (đất + nhà
   assert.equal(taxOf(r, 'A'), 36_000);
   assert.equal(cash(A(r, 'A', { type: 'roll' }, dice(1, 2)), 'A'), S - 36_000);
 });
+
+test('nợ: chọn nhiều ô bán 1 lần; sai 1 ô (trùng / không phải của mình) thì không bán ô nào', () => {
+  let t = own(own(own(own(mk(), 31, 'B', 1), 1, 'A', 1), 2, 'A', 1), 3, 'A');
+  t.players[0].cash = 10_000;
+  t.players[0].pos = 29;
+  t = A(t, 'A', { type: 'roll' }, dice(1, 1)); // thuê TP.HCM 1 nhà: 189K
+  assert.equal(t.debt.amount, 189_000);
+  NO(t, 'A', { type: 'sell', pos: [1, 1] });
+  NO(t, 'A', { type: 'sell', pos: [1, 31] });
+  NO(t, 'A', { type: 'sell', pos: [] });
+  assert.ok(t.own[1] && t.own[2] && t.own[3], 'không bán ô nào khi danh sách sai');
+  const r = A(t, 'A', { type: 'sell', pos: [1, 2, 3] });
+  assert.deepEqual([r.own[1], r.own[2], r.own[3]], [undefined, undefined, undefined]);
+  const gain = (80_000 + 40_000) * 2 + 100_000; // Hà Giang, Cao Bằng (đất + 1 nhà) + Lạng Sơn (đất)
+  assert.notEqual(r.phase, 'debt', 'đủ tiền thì tự trả nợ');
+  assert.equal(cash(r, 'A'), 10_000 + gain - 189_000);
+});

@@ -1,6 +1,6 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf } from './engine.js?v=11'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf } from './engine.js?v=12'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 import { DEFS, SCENES, DRUM, THEMES, slab as slabSvg } from './scenes.js?v=11';
 import { SPRITE_DEFS, buildingSvg, resortSvg, ICONS } from './sprites.js?v=1';
@@ -149,7 +149,17 @@ const CSS = `
   .logbox li { margin:2px 0; }
   .actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
   .actions .btn { flex:1; min-width:120px; }
-  .detail h3 { margin:0; }
+  .detail h3 { margin:0; padding-right:36px; }
+  .modal { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:16px; background:rgb(0 0 0 / .45); }
+  .modal .detail { position:relative; width:min(380px, 100%); max-height:85vh; overflow:auto; box-shadow:0 12px 40px rgb(0 0 0 / .45); }
+  .modal-x { position:absolute; top:8px; right:8px; width:32px; height:32px; border:0; border-radius:50%; background:var(--surface-2, rgb(127 127 127 / .2)); color:inherit; font-size:16px; cursor:pointer; }
+  /* Đang nợ: danh sách ô để đánh dấu bán, mỗi dòng 1 ô, bấm để chọn / bỏ */
+  .sell-list { width:100%; display:flex; flex-direction:column; gap:6px; }
+  .sell-pick { display:grid; grid-template-columns:24px 1fr auto auto; align-items:center; gap:8px; width:100%; min-height:40px; padding:6px 10px; text-align:left;
+               font:inherit; color:inherit; background:var(--surface); border:2px solid rgb(127 127 127 / .35); border-radius:10px; cursor:pointer; }
+  .sell-pick.on { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+  .sell-pick .tick { display:grid; place-items:center; width:22px; height:22px; border-radius:6px; border:2px solid rgb(127 127 127 / .6); font-weight:900; }
+  .sell-pick.on .tick { background:var(--accent); border-color:var(--accent); color:#fff; }
   .clock { text-align:center; font: 700 16px ui-monospace, Menlo, Consolas, monospace; }
   /* Màn hẹp (điện thoại): sân khấu cao hơn, hạ bàn xuống để nút Nhật ký không đè ô Lễ hội. */
   @media (max-width: 560px) { .stage { aspect-ratio:1.2; --bt:57%; } .center { top:53%; } }
@@ -290,6 +300,9 @@ const die = (n, rolling, delay) => el('div', { class: 'die' + (rolling ? ' rolli
   [...Array(9).keys()].map((k) => el('i', { class: PIPS[n].includes(k) ? 'pip' : '' })));
 
 let selected = null, logOpen = false;
+const sellPick = new Set(); // ô đã đánh dấu để bán khi đang nợ (bán 1 lần)
+let closeDetail = null; // đóng bảng thông tin ô đang mở (phím Esc)
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail?.(); });
 let hostNow = () => Date.now();
 let seenNotice = null, animTimer = null, seenMono = null;
 setInterval(() => {
@@ -417,6 +430,7 @@ function renderTable(v, api) {
     return btn(`${label} (+${fmt(sellValue(v, pos))})`, { type: 'sell', pos }, false,
       `Bán cả ô ${BOARD[pos].name} (${what}) cho ngân hàng, nhận ${fmt(sellValue(v, pos))}? Ô sẽ thành đất trống, người khác mua được.`);
   };
+  if (v.phase !== 'debt' || !myTurn) sellPick.clear();
   let status = myTurn ? '' : `Đang chờ ${nameOf(v.turn)}…`;
   if (myTurn && busy) status = 'Đang đi…'; // chờ quân tới nơi rồi mới hiện nút
   else if (myTurn) {
@@ -439,14 +453,22 @@ function renderTable(v, api) {
       const ok = o?.owner === me && BOARD[selected].t === 'land' && !o.mort && o.level < (meP.laps ? 5 : 3);
       actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => send({ type: 'upgrade', pos: selected }) }, ok ? `⬆️ Nâng ${BOARD[selected].name} lên ${LEVEL_NAME[o.level + 1]}` : 'Chạm 1 ô đất của bạn'));
     } else if (v.phase === 'debt') {
-      status = `⚠️ Bạn đang nợ ${fmt(v.debt.amount)} (đang có ${fmt(meP.cash)}). Bán nhà hoặc thế chấp để trả, hết cách mới phá sản.`;
-      // Danh sách ô của mình ngay tại chỗ: bàn cờ trên điện thoại quá nhỏ để dò từng ô.
-      Object.entries(v.own).filter(([, o]) => o.owner === me).forEach(([pos, o]) => {
-        pos = Number(pos);
-        const name = shortName(BOARD[pos]);
-        if (!o.mort && !o.level) actions.append(btn(`Thế chấp ${name} (+${fmt(BOARD[pos].price / 2)})`, { type: 'mortgage', pos }));
-        actions.append(sellBtn(pos, `Bán ${name}`));
-      });
+      // Đánh dấu nhiều ô cùng lúc; đủ tiền trả nợ thì nút xác nhận mới bật, bán hết các ô đã chọn trong 1 lần (ANam chốt).
+      const mineNow = Object.entries(v.own).filter(([, o]) => o.owner === me).map(([pos, o]) => [Number(pos), o]);
+      [...sellPick].forEach((q) => { if (v.own[q]?.owner !== me) sellPick.delete(q); });
+      const picked = [...sellPick], gain = picked.reduce((a, q) => a + sellValue(v, q), 0), enough = meP.cash + gain >= v.debt.amount;
+      status = `⚠️ Bạn đang nợ ${fmt(v.debt.amount)} (đang có ${fmt(meP.cash)}). Chọn các ô muốn bán: đủ tiền thì bấm xác nhận. Hoặc thế chấp đất trống, hết cách mới phá sản.`;
+      const list = el('div', { class: 'sell-list' }, mineNow.map(([pos, o]) => {
+        const on = sellPick.has(pos);
+        return el('button', { class: 'sell-pick' + (on ? ' on' : ''), 'aria-pressed': String(on), disabled: !can, onclick: () => { on ? sellPick.delete(pos) : sellPick.add(pos); rerender(); } },
+          el('span', { class: 'tick', 'aria-hidden': 'true' }, on ? '✓' : ''), el('b', {}, shortName(BOARD[pos])),
+          el('span', { class: 'muted' }, o.level ? LEVEL_NAME[o.level] : o.mort ? 'đang thế chấp' : BOARD[pos].t === 'beach' ? 'bãi biển' : 'đất trống'), el('span', {}, `+${fmt(sellValue(v, pos))}`));
+      }));
+      actions.append(list,
+        el('button', { class: 'btn btn-primary', disabled: !can || !picked.length || !enough,
+          onclick: () => confirm(`Bán ${picked.length} ô (${picked.map((q) => BOARD[q].name).join(', ')}) cho ngân hàng, nhận ${fmt(gain)} rồi trả nợ ${fmt(v.debt.amount)}? Các ô sẽ thành đất trống.`) && (sellPick.clear(), send({ type: 'sell', pos: picked })) },
+          !picked.length ? 'Chọn ô để bán' : enough ? `✅ Bán ${picked.length} ô (+${fmt(gain)}) và trả nợ` : `Còn thiếu ${fmt(v.debt.amount - meP.cash - gain)}`));
+      mineNow.filter(([, o]) => !o.mort && !o.level).forEach(([pos]) => actions.append(btn(`Thế chấp ${shortName(BOARD[pos])} (+${fmt(BOARD[pos].price / 2)})`, { type: 'mortgage', pos })));
       actions.append(el('button', { class: 'btn', disabled: !can, onclick: () => confirm('Phá sản? Bạn sẽ bị loại khỏi ván.') && send({ type: 'bankrupt' }) }, '💀 Phá sản'));
     } else if (v.phase === 'act') {
       const here = BOARD[meP.pos];
@@ -479,6 +501,7 @@ function renderTable(v, api) {
 
   // ----- Chi tiết ô đang chọn -----
   let detail = null;
+  closeDetail = null;
   if (selected !== null) {
     const b = BOARD[selected];
     const o = v.own[selected];
@@ -493,7 +516,7 @@ function renderTable(v, api) {
     if (o) {
       rows.push(el('div', {}, `Chủ: ${who(o.owner)}${o.mort ? ' · đang thế chấp' : ''}${o.level ? ` · ${LEVEL_NAME[o.level]}` : ''}`),
         o.mort ? null : el('div', {}, `Tiền thuê hiện tại: ${fmt(rentOf(v, selected))}`));
-      if (o.owner === me && myTurn && !['festival', 'fly', 'upgrade'].includes(v.phase)) {
+      if (o.owner === me && myTurn && !['festival', 'fly', 'upgrade', 'debt'].includes(v.phase)) {
         const row = el('div', { class: 'actions' });
         if (!o.mort && !o.level) row.append(btn(`Thế chấp (+${fmt(b.price / 2)})`, { type: 'mortgage', pos: selected }));
         else if (o.mort && v.phase !== 'debt') row.append(btn(`Chuộc (−${fmt(Math.round(b.price * 0.55))})`, { type: 'unmortgage', pos: selected }));
@@ -501,7 +524,16 @@ function renderTable(v, api) {
         rows.push(row);
       }
     } else if (b.price) rows.push(el('div', { class: 'muted' }, 'Chưa có chủ'));
-    detail = el('div', { class: 'card-tile stack detail', style: 'gap:4px' }, rows);
+    // Bảng thông tin nổi giữa màn hình (ANam chốt); bấm nền tối, nút ✕ hoặc Esc để đóng.
+    // Lúc đang chọn ô để Lễ hội / Bay / Nâng cấp thì không hiện, để không che nút hành động bên dưới.
+    if (!['festival', 'fly', 'upgrade'].includes(v.phase) || !myTurn) {
+      const close = () => { selected = null; rerender(); };
+      closeDetail = close;
+      detail = el('div', { class: 'modal', onclick: (e) => e.target === e.currentTarget && close() },
+        el('div', { class: 'card-tile stack detail', role: 'dialog', 'aria-modal': 'true', 'aria-label': b.name, style: 'gap:4px' },
+          el('button', { class: 'modal-x', 'aria-label': 'Đóng', onclick: close }, '✕'), rows));
+      setTimeout(() => detail.querySelector('.modal-x')?.focus({ preventScroll: true }));
+    }
   }
 
   return [
