@@ -558,6 +558,7 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 - Quân cờ là chấm tròn mang màu của từng người; ô có chủ viền màu người chủ.
 - Xúc xắc có hiệu ứng lăn; rút Cơ hội có vòng quay.
 - Ô đang tổ chức **Lễ hội** có pháo hoa bắn lên liên tục. Ai sở hữu **trọn một nhóm màu** thì các ô nhóm đó viền vàng nhấp nháy, có vương miện, và cả bàn nhận thông báo lúc nhóm vừa trọn.
+- **Gieo xúc xắc** (0,8 giây): xúc xắc rơi, lăn rồi nảy; mặt đổi ngẫu nhiên thưa dần, 300ms cuối hiện luôn số thật để mắt kịp đọc (không nháy tới khoảnh khắc cuối). Vẽ lại giữa lúc lăn thì mặt ban đầu cũng ngẫu nhiên, không loé số thật.
 - Quân cờ **đi từng ô** (0,25 giây một ô): gieo xúc xắc và thẻ Cơ hội đưa tới ô khác thì đi tiến, thẻ "lùi 3 ô" thì đi lùi; bay từ Sân bay và bị đưa ra Đảo hoang thì nhảy thẳng. Engine ghi dòng thời gian hiệu ứng (`anim`) để mọi máy vẽ giống nhau; nút hành động, thông báo, 2 giây chờ qua lượt và bot đều đợi quân tới nơi.
 - Nút **📜 Nhật ký** giữa cạnh trên, bấm để xổ xuống (giống Loạn Đả).
 - Phía dưới bàn cờ: tiền của mọi người, đồng hồ đếm ngược nếu có giới hạn thời gian, các nút hành động của lượt hiện tại; lúc nợ hiện sẵn danh sách ô của mình để đánh dấu bán (kèm nút thế chấp đất trống).

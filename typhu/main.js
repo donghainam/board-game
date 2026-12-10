@@ -277,8 +277,14 @@ function cellOf(i) {
   return [i - 24, 8];
 }
 
-const die = (n, rolling, delay) => el('div', { class: 'die' + (rolling ? ' rolling' : ''), style: rolling ? `animation-delay:${delay}ms` : null, 'aria-label': `Xúc xắc ${n}` },
-  [...Array(9).keys()].map((k) => el('i', { class: PIPS[n].includes(k) ? 'pip' : '' })));
+// rolling: delay = số ms âm đã lăn được (vẽ lại giữa chừng vẫn nối tiếp hiệu ứng); data-end = lúc xúc xắc dừng hẳn (đồng hồ máy này).
+// Vẽ lại giữa lúc lăn thì mặt ban đầu cũng là mặt ngẫu nhiên, không loé số thật rồi mới quay tiếp.
+const die = (n, rolling, delay, dur = ANIM.roll) => {
+  const settle = !rolling || dur + delay < 300, face = settle ? n : 1 + Math.floor(Math.random() * 6);
+  return el('div', { class: 'die' + (rolling ? ' rolling' : ''), style: rolling ? `animation-delay:${delay}ms` : null,
+    'data-n': n, 'data-face': face, 'data-end': rolling ? performance.now() + dur + delay : null, 'aria-label': `Xúc xắc ${n}` },
+    [...Array(9).keys()].map((k) => el('i', { class: PIPS[face].includes(k) ? 'pip' : '' })));
+};
 
 let selected = null, logOpen = false;
 const sellPick = new Set(); // ô đã đánh dấu để bán khi đang nợ (bán 1 lần)
@@ -292,8 +298,13 @@ setInterval(() => {
     const left = Math.max(0, Number(e.dataset.end) - hostNow());
     e.textContent = `⏱ ${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`;
   }
-  // Đang lăn: đổi mặt ngẫu nhiên cho có cảm giác xúc xắc quay.
-  document.querySelectorAll('.die.rolling').forEach((d) => d.replaceChildren(...die(1 + Math.floor(Math.random() * 6)).children));
+  // Đang lăn: đổi mặt ngẫu nhiên cho có cảm giác quay, càng gần lúc dừng càng đổi thưa; 300ms cuối (lúc xúc xắc nảy rồi nằm yên) hiện luôn số thật.
+  const now = performance.now();
+  document.querySelectorAll('.die.rolling').forEach((d) => {
+    const left = Number(d.dataset.end) - now, n = Number(d.dataset.n);
+    if (left < 300) { if (d.dataset.face !== String(n)) { d.dataset.face = n; d.replaceChildren(...die(n).children); } return; }
+    if (Math.random() < Math.min(1, left / 500)) { const f = 1 + Math.floor(Math.random() * 6); d.dataset.face = f; d.replaceChildren(...die(f).children); }
+  });
 }, 90);
 
 function renderTable(v, api) {
@@ -392,7 +403,7 @@ function renderTable(v, api) {
   const center = el('div', { class: 'center' },
     spinning
       ? el('div', { class: 'spinner', 'aria-label': 'Đang quay Cơ hội' }, el('span', { class: 'wheel big', style: `animation-delay:${seg.start - t}ms` }), el('span', { class: 'pointer' }))
-      : el('div', { class: 'dice' }, v.dice ? v.dice.map((d) => die(d, rolling, rolling ? seg.start - t : 0)) : [die(6), die(6)]),
+      : el('div', { class: 'dice' }, v.dice ? v.dice.map((d, k) => die(d, rolling, rolling ? seg.start - t : 0, k ? 700 : ANIM.roll)) /* xúc xắc 2 lăn .7s (CSS) */ : [die(6), die(6)]),
     v.dice && !rolling && !spinning ? el('span', { class: 'who-rolled' }, `${who(v.diceBy)} gieo ${v.dice[0]}-${v.dice[1]}`) : null,
     el('b', { class: 'whose' }, myTurn ? 'Lượt của bạn' : `Lượt của ${nameOf(v.turn)}`),
     v.lastEvent && !rolling && !spinning ? el('div', { class: 'bubble' }, `🎡 ${who(v.lastEvent.by)}: ${v.lastEvent.text}`) : null);
