@@ -35,20 +35,31 @@ let lastRound = null; // đổi ván thì che thẻ vai lại
 let tip = null, tipTimer = null;
 function showTip(t, hideAfter = null) {
   clearTimeout(tipTimer); tip?.remove();
-  tip = el('div', { class: 'ac-tip', role: 'status' }, art(t), el('div', {}, el('b', {}, CARD[t]?.[0] || '?'), el('small', {}, CARD[t]?.[1] || '')));
+  // chạm vào khung là tắt: lỡ kẹt (vd nhả tay ở chỗ khác) vẫn đóng được
+  tip = el('div', { class: 'ac-tip', role: 'status', onclick: () => { clearTimeout(tipTimer); tip?.remove(); tip = null; } }, art(t), el('div', {}, el('b', {}, CARD[t]?.[0] || '?'), el('small', {}, CARD[t]?.[1] || '')));
   document.body.append(tip);
   if (hideAfter) tipTimer = setTimeout(() => { tip?.remove(); tip = null; }, hideAfter);
 }
 const hideTipSoon = () => { clearTimeout(tipTimer); tipTimer = setTimeout(() => { tip?.remove(); tip = null; }, 900); };
 
 // Chạm giữ ~0,45 giây: hiện nghĩa lá; nhả tay thì ẩn, và cú bấm đi kèm không tính.
+// Nhả tay nghe trên cả window: bàn vẽ lại lúc đang giữ (bot đánh, bị bắn) thì lá cũ bị thay, pointerup không còn tới lá
+// → trước đây khung nghĩa lá kẹt mãi ở đáy màn hình, che chỗ bấm (lỗi ANam gặp).
 function holdToExplain(t) {
   let timer = null, shown = false;
-  const stop = () => { clearTimeout(timer); if (shown) hideTipSoon(); };
+  const stop = () => {
+    clearTimeout(timer);
+    ['pointerup', 'pointercancel'].forEach((ev) => window.removeEventListener(ev, stop));
+    if (shown) hideTipSoon();
+  };
   return {
     shown: () => shown,
-    onpointerdown: () => { shown = false; timer = setTimeout(() => { shown = true; showTip(t); }, 450); },
-    onpointerup: stop, onpointerleave: stop, onpointercancel: stop,
+    onpointerdown: () => {
+      shown = false;
+      timer = setTimeout(() => { shown = true; showTip(t); }, 450);
+      ['pointerup', 'pointercancel'].forEach((ev) => window.addEventListener(ev, stop));
+    },
+    onpointerleave: stop,
     oncontextmenu: (e) => e.preventDefault(),
   };
 }
