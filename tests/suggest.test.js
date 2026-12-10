@@ -18,6 +18,9 @@ test('đi trước: chạm 1 lá thì rút cả nhóm cùng số', () => {
   assert.equal(bac('5♠ 9♠ 9♥ K♣', '9♥'), '9♠ 9♥');
   assert.equal(bac('5♠ 9♠ 9♣ 9♥ K♣', '9♠'), '9♠ 9♣ 9♥');
   assert.equal(bac('5♠ 9♠ K♣', '9♠'), '9♠');
+  assert.equal(bac('5♠ 6♠ 7♠ 8♥ 9♠ K♣', '6♠'), '5♠ 6♠ 7♠'); // miền Bắc: sảnh đồng chất, 8♥ khác chất nên dừng
+  assert.equal(bac('5♠ 5♣ 6♠ 7♠', '5♠'), '5♠ 5♣'); // lá có đôi thì vẫn rút đôi
+  assert.equal(bac('5♠ 5♣ 6♠ 7♠', '6♠'), '5♠ 6♠ 7♠'); // lá lẻ trong sảnh thì rút sảnh
   assert.equal(bac('2♠ 2♥', '2♠'), '2♠'); // cả đôi heo là về bằng heo: không gợi ý cả nhóm
 });
 
@@ -42,4 +45,12 @@ test('Sâm Lốc: không xét chất, chặn đôi bằng đôi lớn hơn', () 
   const t = [S.card('6', '♠'), S.card('6', '♥')];
   const got = suggest(h, S.card('9', '♦'), t, (cards) => S.playError(h, cards, S.classify(t)), S.classify);
   assert.deepEqual(got, [S.card('9', '♣'), S.card('9', '♦')]);
+});
+
+test('đi trước, lá lẻ: rút sảnh dài nhất có lá đó (miền Nam trộn chất, Sâm Lốc có A-2-3)', () => {
+  const ok = (cards) => (N.classify(cards) ? null : 'x');
+  assert.deepEqual(suggest([4, 9, 14, 19, 40], 9, null, ok, N.classify), [4, 9, 14, 19]); // 4♠ 5♣ 6♦ 7♥
+  const h = [S.card('A', '♠'), S.card('2', '♥'), S.card('3', '♦'), S.card('9', '♣')].sort((a, b) => a - b);
+  const got = suggest(h, S.card('2', '♥'), null, (cards) => S.playError(h, cards, null), S.classify);
+  assert.deepEqual(got, [S.card('3', '♦'), S.card('A', '♠'), S.card('2', '♥')].sort((a, b) => a - b));
 });

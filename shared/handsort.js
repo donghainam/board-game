@@ -94,3 +94,58 @@ export function dragAttrs(c, rerender) {
     },
   };
 }
+
+// ---------- Nút xếp bài (ANam chốt): bấm lần lượt đổi kiểu theo số → theo chất → theo bộ ----------
+// Lá bài = rank * 4 + suit ở mọi game bài tây (rank theo thứ tự to nhỏ của từng game), nên "theo số" = sắp số tăng dần.
+// opts.trump: chất chủ (Tấn) xếp cuối khi xếp theo chất. opts.groups(hand) → các bộ ([[lá]]) để xếp theo bộ;
+// hoặc opts.classify của engine: tự gom đôi / sám / tứ quý trước, rồi sảnh dài nhất trong các lá còn lại.
+const bySuit = (trump) => (a, b) => ((a & 3) === trump ? 4 : a & 3) - ((b & 3) === trump ? 4 : b & 3) || a - b;
+
+export function comboGroups(hand, classify) {
+  const groups = [];
+  let rest = [...hand].sort((a, b) => a - b);
+  for (let r = 0; r < 13; r++) {
+    const g = rest.filter((c) => c >> 2 === r);
+    if (g.length > 1 && classify(g)) { groups.push(g); rest = rest.filter((c) => !g.includes(c)); }
+  }
+  for (;;) { // sảnh dài nhất trong các lá còn lại: thử từng chất (sảnh đồng chất) và trộn chất (lá nhỏ nhất mỗi số)
+    let best = null;
+    for (const pool of [0, 1, 2, 3].map((s) => rest.filter((c) => (c & 3) === s)).concat([rest])) {
+      const one = [...new Map(pool.map((c) => [c >> 2, c])).values()].sort((a, b) => a - b); // 1 lá mỗi số
+      for (let i = 0; i < one.length; i++) for (let j = i + 3; j <= one.length; j++) {
+        const run = one.slice(i, j);
+        if ((!best || run.length > best.length) && classify(run)?.type === 'straight') best = run;
+      }
+    }
+    if (!best) break;
+    groups.push(best);
+    rest = rest.filter((c) => !best.includes(c));
+  }
+  return groups;
+}
+
+export function sortHand(hand, kind, opts = {}) {
+  if (kind === 'so') return [...hand].sort((a, b) => a - b);
+  if (kind === 'chat') return [...hand].sort(bySuit(opts.trump));
+  const groups = (opts.groups ? opts.groups(hand) : comboGroups(hand, opts.classify)).map((g) => [...g].sort((a, b) => a - b))
+    .sort((a, b) => a[0] - b[0]);
+  const used = groups.flat();
+  return [...used, ...hand.filter((c) => !used.includes(c)).sort((a, b) => a - b)]; // bộ trước, lá rác sau
+}
+
+const NAME = { so: 'số', chat: 'chất', bo: 'bộ' };
+let mode = -1;
+export function sortButton(hand, rerender, opts = {}) {
+  const kinds = opts.groups || opts.classify ? ['so', 'chat', 'bo'] : ['so', 'chat'];
+  const next = kinds[(mode + 1) % kinds.length];
+  const b = document.createElement('button'); // không dùng el() của lobby.js: lobby.js import thư viện qua CDN, test Node không chạy được
+  b.className = 'btn btn-small';
+  b.title = 'Xếp bài trên tay';
+  b.textContent = `⇅ Xếp theo ${NAME[next]}`;
+  b.addEventListener('click', () => {
+    mode = kinds.indexOf(next);
+    order = sortHand(hand, next, opts);
+    rerender();
+  });
+  return b;
+}

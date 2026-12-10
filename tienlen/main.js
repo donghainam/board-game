@@ -2,6 +2,8 @@ import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
+import * as handsort from '../shared/handsort.js'; // nút Xếp lấy kiểu namespace: handsort.js bản cũ trong cache chưa có thì chỉ ẩn nút
+const sortButton = handsort.sortButton || (() => null);
 import { suggest } from '../shared/suggest.js'; // chạm lá đầu tiên thì tự rút cả bộ đánh được
 import { newGame, applyAction, forceSkip, viewFor, classify, canBeat, RANKS, SUITS } from './engine.js';
 import { botAction } from './bot.js';
@@ -65,7 +67,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
 
   const left = { icon: '📖', title: 'Luật', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
   const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
-  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: [status, hand, actions] })] })];
+  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { classify })), hand, actions] })] })];
 }
 
 runTable({
