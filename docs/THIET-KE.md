@@ -769,10 +769,11 @@ Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên mi
 - **Sám chặn bằng sám lớn hơn cùng bộ chất** (ANam chốt, sửa lại): vd 5♠ 5♣ 5♦ chỉ chặn được bằng X♠ X♣ X♦ lớn hơn. *(em tự quyết: sám heo đè mọi sám, như đôi heo)*
 - Sảnh phải **đồng chất**, từ 3 lá, không có heo; chặn bằng sảnh cùng chất, cùng số lá, lớn hơn.
 - Không có đôi thông. Chỉ **tứ quý** chặt heo, đôi heo, và tứ quý nhỏ hơn.
-- **Không được về bằng heo** (bộ đánh cuối có heo). Không có tới trắng. Ai hết bài trước thắng.
+- **Không được về bằng heo** (bộ đánh cuối có heo). Không có tới trắng. Ai hết bài trước về Nhất (xem "Chơi tiếp xếp hạng" bên dưới).
 
 **Em tự quyết:**
 - Ván đầu: người có lá nhỏ nhất đi trước và phải đánh lá đó (như miền Nam); ván sau người thắng đi trước.
+- **Chơi tiếp xếp hạng + cháy (ANam chốt):** ai hết bài trước về Nhất (được cộng 1 ván thắng), cả bàn đánh tiếp để xếp Nhì, Ba…; người cuối còn bài xếp sau cùng. Lúc người đầu tiên về, ai chưa đánh được lá nào thì **cháy**: úp bài, về bét, thôi chơi. Thối 2 và cháy đều xếp bét. Khung Kết quả xếp theo hạng kèm bài còn lại. *(em tự quyết: người đã về mà cả bàn bỏ lượt thì người kế tiếp còn chơi mở vòng mới; bảng điểm chỉ cộng cho người Nhất)*
 - **Thối 2 (ANam chốt, thay luật "nhường đi trước" cũ):** đánh xong mà trên tay chỉ còn heo (một hay nhiều lá 2) thì không bao giờ về được, máy báo ngay "thối 2", người đó về bét và thôi chơi (mọi lượt bỏ qua, ghế mờ đi). *(em tự quyết:)* ván tiếp tục với những người còn lại; người thối đánh lá cuối thường mà cả bàn bỏ thì người kế tiếp còn chơi mở vòng mới; chỉ còn 1 người chưa thối thì người đó thắng luôn.
 - Kết quả ghi ai thối heo.
 - **Bot:** liệt kê mọi bộ lấy được, giữ bộ hợp luật; đi trước thì xả lá nhỏ nhất kèm bộ dài nhất của nó; chặn thì bộ nhỏ nhất, tứ quý để sau cùng.

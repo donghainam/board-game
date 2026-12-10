@@ -10,8 +10,12 @@ import { suggest } from '../shared/suggest.js'; // chạm lá đầu tiên thì 
 import { newGame, applyAction, forceSkip, viewFor, classify, playError, RANKS, SUITS } from './engine.js';
 import { botAction } from './bot.js';
 
-const REASON = { 'het-bai': 'đánh hết bài', 'con-lai': 'những người khác đều thối 2' };
-const thoiOf = (v) => v.thoi || []; // engine bản cũ trong cache chưa có thoi
+const REASON = { 'het-bai': 'về Nhất, cả bàn chơi tiếp tới khi xếp xong hạng', 'con-lai': 'những người khác đều thối 2 / cháy' };
+const thoiOf = (v) => v.thoi || []; // engine bản cũ trong cache chưa có thoi / chay / done
+const chayOf = (v) => v.chay || [];
+const PLACE = ['Nhất', 'Nhì', 'Ba', 'Tư'];
+// Ghi chú ghế: về hạng mấy, thối 2, cháy (bét)
+const fate = (v, id) => ((v.done || []).includes(id) ? `về ${PLACE[v.done.indexOf(id)]}` : thoiOf(v).includes(id) ? 'thối 2 · bét' : chayOf(v).includes(id) ? 'cháy · bét' : '');
 
 let selected = new Set(); // chạm lá để chọn (lá rút lên), bấm Đánh mới đánh
 
@@ -24,7 +28,8 @@ const RULES = [
   ['Sám', '3 lá cùng số. Chặn bằng sám lớn hơn cùng bộ chất (vd 5♠5♣5♦ chỉ chặn bằng 8♠8♣8♦…); sám heo đè mọi sám.'],
   ['Sảnh', 'Từ 3 lá liên tiếp đồng chất, không có heo. Chặn bằng sảnh cùng chất, cùng số lá, lớn hơn.'],
   ['Tứ quý', '4 lá cùng số: chặt heo, đôi heo và tứ quý nhỏ hơn. Không có đôi thông.'],
-  ['Về', 'Ai hết bài trước thắng. Không được về bằng heo: đánh xong mà trên tay chỉ còn heo là thối 2, về bét ngay và thôi chơi.'],
+  ['Về', 'Ai hết bài trước về Nhất, cả bàn đánh tiếp để xếp Nhì, Ba… Không được về bằng heo: đánh xong mà chỉ còn heo là thối 2, về bét.'],
+  ['Cháy', 'Có người về mà mình chưa đánh được lá nào: cháy, úp bài, về bét.'],
   ['Thứ tự', '3 < 4 < … < A < 2 · ♠ < ♣ < ♦ < ♥.'],
 ];
 
@@ -39,9 +44,9 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   const seat = (id) => [
     seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${count[id]}`)),
     el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
-    el('div', { class: 'rt-sub' }, `${count[id]} lá`, thoiOf(v).includes(id) ? ' · thối 2 · bét' : v.passed.includes(id) ? ' · bỏ lượt' : ''),
+    el('div', { class: 'rt-sub' }, `${count[id]} lá`, fate(v, id) ? ' · ' + fate(v, id) : v.passed.includes(id) ? ' · bỏ lượt' : ''),
   ];
-  const seatAttrs = (id) => ({ cls: thoiOf(v).includes(id) ? 'dead' : v.turn === id ? 'turn' : '' });
+  const seatAttrs = (id) => ({ cls: thoiOf(v).includes(id) || chayOf(v).includes(id) ? 'dead' : v.turn === id ? 'turn' : '' });
   const center = v.trick
     ? [el('div', { class: 'cards' }, v.trick.cards.map((c) => pc(c, { tabindex: -1 }))), el('div', { class: 'msg' }, `${who(v.trick.by)} vừa đánh`)]
     : [el('div', { class: 'msg' }, `Vòng mới · ${myTurn ? 'bạn' : nameOf(v.turn)} được đi trước`)];
@@ -50,6 +55,8 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   if (myTurn && v.mustInclude !== null) statusText += ` (phải có lá ${RANKS[v.mustInclude >> 2]}${SUITS[v.mustInclude & 3]})`;
   if (v.passed.includes(me)) statusText = 'Bạn đã bỏ lượt vòng này';
   if (thoiOf(v).includes(me)) statusText = 'Bạn thối 2 (chỉ còn heo): về bét. Ngồi xem tiếp nhé.';
+  if (chayOf(v).includes(me)) statusText = 'Bạn bị cháy (chưa đánh được lá nào khi có người về): úp bài, về bét.';
+  if ((v.done || []).includes(me)) statusText = `Bạn ${fate(v, me)}! Ngồi xem cả bàn đánh tiếp nhé.`;
   const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText);
 
   const hand = fanHand(handOrder(v.me.hand).map((c) => pc(c, { ...dragAttrs(c, rerender),
@@ -83,14 +90,16 @@ runTable({
     apply: applyAction, viewFor, forceSkip,
   },
   renderTable,
-  reveal: (v, nameOf) => handRows((v.left || []).map((p) => ({ name: nameOf(p.id), note: p.id === v.winner ? 'thắng' : thoiOf(v).includes(p.id) ? 'thối 2 · bét' : `còn ${p.hand.length} lá`, cards: p.hand.map((c) => pc(c, { tabindex: -1 })) }))),
+  // Kết quả xếp theo hạng: Nhất, Nhì… rồi thối 2 / cháy (bét); kèm bài còn lại
+  reveal: (v, nameOf) => handRows((v.ranking || (v.left || []).map((p) => ({ id: p.id }))).map((r, i) => {
+    const hand = (v.left || []).find((p) => p.id === r.id)?.hand || [];
+    const heo = hand.filter((c) => c >> 2 === 12).length;
+    const note = r.bet ? `bét · ${r.bet}` : `${PLACE[i] || ''}${hand.length ? ` · còn ${hand.length} lá` : ''}${heo ? ` · thối heo ${heo} lá` : ''}`;
+    return { name: nameOf(r.id), note, cards: hand.map((c) => pc(c, { tabindex: -1 })) };
+  })),
   bot: botAction,
   resultOf: (v, nameOf) => ({
     reason: REASON[v.endReason] || '',
-    lines: [
-      ...thoiOf(v).map((id) => `${nameOf(id)} thối 2: về bét`),
-      ...(v.left || []).filter((p) => p.id !== v.winner && !thoiOf(v).includes(p.id) && p.hand.some((c) => c >> 2 === 12))
-        .map((p) => `${nameOf(p.id)} thối heo (${p.hand.filter((c) => c >> 2 === 12).length} lá)`),
-    ],
+    lines: [], // xếp hạng, thối, cháy đã hiện trong khung bài (reveal)
   }),
 });

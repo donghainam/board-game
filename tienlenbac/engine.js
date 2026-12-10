@@ -67,14 +67,27 @@ export const stuck = () => false;
 export function newGame(ids, opts = {}) {
   const deck = opts.deck || shuffle(Array.from({ length: 52 }, (_, i) => i), opts.rng);
   const players = ids.map((id, i) => ({ id, hand: deck.slice(i * 13, i * 13 + 13).sort((a, b) => a - b) }));
-  const s = { players, turn: 0, trick: null, passed: [], thoi: [], mustInclude: null, winner: null, endReason: null, logs: [] };
+  const s = { players, turn: 0, trick: null, passed: [], thoi: [], chay: [], done: [], played: [], mustInclude: null, winner: null, endReason: null, ranking: null, logs: [] };
   const lead = players.findIndex((p) => p.id === opts.leader);
   if (lead >= 0) return { ...s, turn: lead };
   const min = Math.min(...players.flatMap((p) => p.hand));
   return { ...s, turn: players.findIndex((p) => p.hand.includes(min)), mustInclude: min };
 }
 
-const isOut = (s, j) => (s.thoi || []).includes(s.players[j].id); // đã thối 2: bỏ qua mọi lượt
+// Thôi chơi (bỏ qua mọi lượt): đã về (done, theo thứ tự Nhất, Nhì…), thối 2 hoặc cháy (cả hai xếp bét).
+const outIds = (s) => [...(s.done || []), ...(s.thoi || []), ...(s.chay || [])];
+const isOut = (s, j) => outIds(s).includes(s.players[j].id);
+const PLACE = ['Nhất', 'Nhì', 'Ba', 'Tư'];
+
+// Còn ≤ 1 người đang chơi thì hết ván: xếp hạng = người về theo thứ tự, rồi người cuối còn bài, rồi thối 2 / cháy (bét).
+// Bảng điểm (shared/table.js) cộng 1 ván thắng cho winner = người Nhất.
+function settle(s) {
+  const left = s.players.map((p) => p.id).filter((id) => !outIds(s).includes(id));
+  if (left.length > 1) return advance(s);
+  const order = [...s.done, ...left];
+  const ranking = [...order.map((id) => ({ id })), ...s.thoi.map((id) => ({ id, bet: 'thối 2' })), ...s.chay.map((id) => ({ id, bet: 'cháy' }))];
+  return { ...s, winner: order[0], endReason: s.done.length ? 'het-bai' : 'con-lai', ranking };
+}
 const nextIn = (s, j) => { let t = j; while (isOut(s, t)) t = (t + 1) % s.players.length; return t; };
 
 function advance(s) {
@@ -91,6 +104,7 @@ function advance(s) {
 const addLog = (s, t) => ({ ...s, logs: [...(s.logs || []).slice(-11), t] });
 
 export function applyAction(s, id, action) {
+  s = { thoi: [], chay: [], done: [], played: [], ...s }; // ván lưu từ bản cũ (chủ bàn tải lại trang) chưa có các trường này
   if (s.winner) return fail('Ván đã kết thúc.');
   const me = s.players[s.turn];
   if (!me || me.id !== id) return fail('Chưa tới lượt bạn.');
@@ -105,19 +119,19 @@ export function applyAction(s, id, action) {
   const combo = classify(action.cards);
   const hand = me.hand.filter((c) => !action.cards.includes(c));
   const players = s.players.map((p, i) => (i === s.turn ? { ...p, hand } : p));
-  const next = {
+  let next = {
     ...addLog(s, `${id} đánh ${combo.cards.map(label).join(' ')}`), players, mustInclude: null,
-    trick: { combo, cards: combo.cards, by: s.turn },
+    trick: { combo, cards: combo.cards, by: s.turn }, played: s.played.includes(id) ? s.played : [...s.played, id],
   };
-  if (!hand.length) return { ok: true, state: { ...next, winner: id, endReason: 'het-bai' } };
-  if (heoOnly(hand)) {
-    const thoi = [...(s.thoi || []), id];
-    const left = s.players.filter((p) => !thoi.includes(p.id));
-    const out = addLog({ ...next, thoi }, `${id} thối 2 (chỉ còn heo): về bét`);
-    if (left.length === 1) return { ok: true, state: { ...out, winner: left[0].id, endReason: 'con-lai' } };
-    return { ok: true, state: advance(out) };
-  }
-  return { ok: true, state: advance(next) };
+  if (!hand.length) { // về: chơi tiếp để xếp hạng (ANam chốt)
+    next = addLog({ ...next, done: [...next.done, id] }, `${id} về ${PLACE[next.done.length] || 'tiếp'}`);
+    if (next.done.length === 1) { // người đầu tiên về: ai chưa đánh được lá nào thì cháy, úp bài, về bét
+      for (const p of next.players) {
+        if (!isOut(next, next.players.indexOf(p)) && !next.played.includes(p.id)) next = addLog({ ...next, chay: [...next.chay, p.id] }, `${p.id} cháy (chưa đánh được lá nào): về bét`);
+      }
+    }
+  } else if (heoOnly(hand)) next = addLog({ ...next, thoi: [...next.thoi, id] }, `${id} thối 2 (chỉ còn heo): về bét`);
+  return { ok: true, state: settle(next) };
 }
 
 export function forceSkip(s) {
@@ -130,13 +144,13 @@ export function viewFor(s, id) {
   const me = s.players.find((p) => p.id === id);
   if (!me) return null;
   return {
-    me: { id, hand: me.hand },
+    me: { id, hand: (s.chay || []).includes(id) ? [] : me.hand }, // cháy: úp bài, không đánh nữa
     others: s.players.filter((p) => p.id !== id).map((p) => ({ id: p.id, count: p.hand.length })),
     order: s.players.map((p) => p.id),
     turn: s.players[s.turn].id,
     trick: s.trick && { cards: s.trick.cards, by: s.players[s.trick.by].id },
-    passed: s.passed, thoi: s.thoi || [], mustInclude: s.mustInclude, logs: s.logs || [],
-    winner: s.winner, endReason: s.endReason,
+    passed: s.passed, thoi: s.thoi || [], chay: s.chay || [], done: s.done || [], mustInclude: s.mustInclude, logs: s.logs || [],
+    winner: s.winner, endReason: s.endReason, ranking: s.ranking || null,
     // Hết ván: lộ bài còn lại để ghi kết quả (thối heo).
     left: s.winner ? s.players.map((p) => ({ id: p.id, hand: p.hand })) : null,
   };

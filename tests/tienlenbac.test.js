@@ -96,3 +96,20 @@ test('toàn bot: mọi hành động hợp lệ và ván luôn kết thúc', () 
     assert.ok(s.logs.length <= 12);
   }
 });
+
+test('có người về: ai chưa đánh lá nào thì cháy (úp bài, bét); còn lại chơi tiếp xếp hạng', () => {
+  // A về Nhất ngay lượt đầu; B chưa đánh → cháy; C, D đã đánh → chơi tiếp
+  let s = mk(['3♠', '4♠ 9♣', '5♠ 9♦', '6♠ 9♥'], { played: ['C', 'D'] });
+  s = applyAction(s, 'A', { type: 'play', cards: c('3♠') }).state;
+  assert.deepEqual(s.done, ['A']);
+  assert.deepEqual(s.chay, ['B']);
+  assert.equal(s.winner, null);
+  assert.deepEqual(viewFor(s, 'B').me.hand, []); // úp bài
+  assert.equal(s.players[s.turn].id, 'C'); // bỏ qua B
+  s = applyAction(s, 'C', { type: 'play', cards: c('5♠') }).state;
+  s = applyAction(s, 'D', { type: 'play', cards: c('6♠') }).state;
+  s = applyAction(s, 'C', { type: 'pass' }).state; // vòng mới: D đi trước
+  s = applyAction(s, 'D', { type: 'play', cards: c('9♥') }).state; // D về Nhì, chỉ còn C → hết ván
+  assert.equal(s.winner, 'A');
+  assert.deepEqual(s.ranking.map((r) => r.id + (r.bet ? ':' + r.bet : '')), ['A', 'D', 'C', 'B:cháy']);
+});
