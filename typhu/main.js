@@ -2,7 +2,7 @@ import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf } from './engine.js?v=12'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
-import { DEFS, SCENES, DRUM, THEMES, slab as slabSvg } from './scenes.js?v=11';
+import { DEFS, SCENES, THEMES, slab as slabSvg } from './scenes.js?v=12';
 import { SPRITE_DEFS, buildingSvg, resortSvg, ICONS } from './sprites.js?v=1';
 
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
@@ -21,13 +21,9 @@ const CSS = `
   .slab svg { display:block; width:100%; height:100%; overflow:visible; }
   .board3d { position:absolute; left:50%; top:var(--bt); width:66cqw; aspect-ratio:1; display:grid; grid-template:repeat(9,1fr)/repeat(9,1fr); gap:.3cqw; padding:.4cqw;
              background:#d9cbb4; border-radius:.3cqw; transform:translate(-50%,-50%) rotateX(55deg) rotateZ(45deg); transform-style:preserve-3d; }
-  .field svg { display:block; width:92%; height:92%; margin:4%; }
-  .field { grid-row:2/9; grid-column:2/9; border-radius:.6cqw; background:radial-gradient(circle at 50% 45%, #c8372a, #9a1f17 60%, #6e130e);
-           box-shadow:inset 0 0 0 .3cqw #e0ad4a, inset 0 0 0 .55cqw #7a1611, inset 0 0 0 .7cqw #f0cf7a, inset 0 0 2.5cqw rgb(0 0 0 / .4); }
-  /* Màu giữa bàn theo bộ nền (mặc định ở trên = Biển đảo: sơn mài đỏ son). */
-  .th-pho .field { background:radial-gradient(circle at 50% 45%, #3a2f28, #1c1612 60%, #0b0806); }
-  .th-ruong .field { background:radial-gradient(circle at 50% 45%, #7cb35a, #4d8a34 60%, #2f6224); }
-  .th-tet .field { background:radial-gradient(circle, rgb(255 214 102 / .5) 0 .12cqw, transparent .16cqw) 0 0 / 2.2cqw 2.2cqw, radial-gradient(circle, rgb(255 214 102 / .35) 0 .1cqw, transparent .14cqw) 1.1cqw 1.3cqw / 2.6cqw 2.6cqw, radial-gradient(circle at 50% 45%, #d01f2a, #a3121b 60%, #700a10); }
+  .field svg { display:block; width:100%; height:100%; }
+  /* Nền giữa bàn là tranh nối tiếp cảnh của bộ nền (scenes.js CENTER): phá nước / sông đêm / ruộng nước / chiếu hoa. */
+  .field { grid-row:2/9; grid-column:2/9; border-radius:.6cqw; overflow:hidden; }
   /* Ô là khối đất: thành ô vẽ bằng box-shadow xếp lớp lệch về (+x,+y) — sau khi xoay 45° và nghiêng 55° chính là hướng xuống màn hình.
      Trên là lớp cỏ, dưới là đất nâu sẫm dần, cuối là bóng đổ. Ô được vẽ từ xa đến gần (renderTable sắp theo r+c) để ô gần che thành ô xa. */
   .sq { box-shadow:.2cqw .2cqw 0 #86c84e, .4cqw .4cqw 0 #6fae3a, .6cqw .6cqw 0 #5a9230, .8cqw .8cqw 0 #9a6c3e, 1cqw 1cqw 0 #8a6038, 1.2cqw 1.2cqw 0 #7d552f,
@@ -139,6 +135,8 @@ const CSS = `
   @keyframes tumble { 0% { transform:translateY(-120%) rotate(0); } 45% { transform:translateY(0) rotate(300deg); } 70% { transform:translateY(-25%) rotate(420deg); } 100% { transform:none; } }
   .who-rolled { font-size:clamp(10px,1.7cqw,14px); font-weight:700; color:#fff4d6; text-shadow:0 1px 2px rgb(60 8 4 / .9); }
   .whose { font-size:clamp(11px,2.2cqw,18px); color:#fff4d6; text-shadow:0 1px 2px rgb(60 8 4 / .9), 0 0 6px rgb(60 8 4 / .6); }
+  /* Nền giữa sáng (phá nước, ruộng nước, chiếu): chữ nâu đậm viền sáng cho dễ đọc; Phố cổ (sông đêm) giữ chữ kem. */
+  .th-bien .whose, .th-ruong .whose, .th-tet .whose, .th-bien .who-rolled, .th-ruong .who-rolled, .th-tet .who-rolled { color:#2b2118; text-shadow:0 1px 0 rgb(255 255 255 / .8), 0 0 6px rgb(255 255 255 / .9); }
   .bubble { background:#fff; color:#2a2118; border-radius:2cqw; padding:.6cqw 1.4cqw; font-size:clamp(10px,1.7cqw,14px); box-shadow:var(--shadow); }
   /* Nhật ký: nút ở giữa cạnh trên sân khấu, bấm xổ danh sách (cùng kiểu Loạn Đả) */
   .logbox { position:absolute; top:1.5cqw; left:50%; transform:translateX(-50%); z-index:3; width:min(36cqw, 300px); display:flex; flex-direction:column; align-items:center;
@@ -392,7 +390,7 @@ function renderTable(v, api) {
   const field = el('div', { class: 'field' });
   const theme = THEMES[v.theme] ? v.theme : 'bien'; // ván lưu từ trước khi có bộ nền: dùng Biển đảo
   const [sea, slab] = backdrop(theme);
-  field.innerHTML = DRUM; // mặt trống đồng Đông Sơn (chuỗi cố định)
+  field.innerHTML = THEMES[theme].center; // tranh giữa bàn theo bộ nền, có trống đồng in hoà vào (chuỗi cố định)
   const board = el('div', { class: 'board3d' }, field, tiles.sort((a, b) => a[0] - b[0]).map(([, e]) => e)); // nền giữa vẽ trước để thành ô hiện lên trên
   // Vẽ từ xa tới gần (r + c tăng dần) để nhà phía trước che nhà phía sau.
   const standLayer = el('div', { class: 'standing' }, standing.sort((a, b) => a[0] - b[0]).map(([, e]) => e));

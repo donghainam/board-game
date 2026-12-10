@@ -197,26 +197,21 @@ SCENES[30] = `<rect width="100" height="100" fill="#eef1f4"/>`
   + `<g transform="rotate(-14 62 34)"><rect x="40" y="22" width="44" height="22" rx="4" fill="none" stroke="#d9302c" stroke-width="2.4"/>`
   + `<text x="62" y="38" font-size="12" font-weight="800" text-anchor="middle" fill="#d9302c" font-family="system-ui, sans-serif">THUẾ</text></g>`;
 
-// ---------- Mặt trống đồng Đông Sơn: nền giữa bàn (tâm 50,50) ----------
-// Ngôi sao 14 cánh ở giữa, vòng tròn chấm, vòng chim Lạc bay, vòng vạch, vòng chấm ngoài. Vàng đồng trên nền sơn mài đỏ son.
+// ---------- Mặt trống đồng Đông Sơn ở giữa bàn (tâm 50,50, bán kính r) ----------
+// Ngôi sao 14 cánh ở giữa, vòng tròn chấm, vòng chim Lạc bay, vòng vạch, vòng chấm ngoài.
+// Vẽ bằng 1 màu `ink` (độ đậm `op`) để in hoà vào chất liệu từng nền: khắc trên cát, ánh vàng dưới nước, cấy bằng mạ, in trên chiếu (ANam chốt).
 const ring = (n, f) => Array.from({ length: n }, (_, k) => f((k * 360) / n)).join('');
-const at = (r, a) => [50 + r * Math.cos((a * Math.PI) / 180), 50 + r * Math.sin((a * Math.PI) / 180)].map((x) => x.toFixed(2));
-const star = Array.from({ length: 28 }, (_, k) => at(k % 2 ? 5 : 15, (k * 360) / 28 - 90).join(',')).join(' ');
-export const DRUM = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="tp-drum" cx=".5" cy=".5" r=".5">`
-  + `<stop offset="0" stop-color="#f1cf7a"/><stop offset=".7" stop-color="#d4a04a"/><stop offset="1" stop-color="#a8742a"/></radialGradient></defs>`
-  + `<g opacity=".85"><circle cx="50" cy="50" r="48" fill="url(#tp-drum)"/>`
-  + `<g fill="none" stroke="#6b4a16" stroke-width=".6">${[47, 44.5, 38, 36.5, 27.5, 26, 17.5, 16].map((r) => `<circle cx="50" cy="50" r="${r}"/>`).join('')}</g>`
-  + `<polygon points="${star}" fill="#6b4a16"/>`
-  // vòng tròn có chấm giữa (16 → 26)
-  + ring(18, (a) => { const [x, y] = at(21.8, a); return `<circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="#6b4a16" stroke-width=".5"/><circle cx="${x}" cy="${y}" r=".8" fill="#6b4a16"/>`; })
-  // chim Lạc bay ngược chiều kim đồng hồ (27.5 → 36.5): mỏ dài, thân thon, đuôi xoè
-  + ring(10, (a) => { const [x, y] = at(32, a); return `<g transform="translate(${x} ${y}) rotate(${(a - 90).toFixed(1)})" fill="#6b4a16">`
-    + `<path d="M-6 0 Q-2 -1.6 3 -.6 L7 -.2 L3 .4 Q-2 1.4 -6 0Z"/><path d="M-1 -.8 L1.5 -3.4 L2 -.8Z M-1 .8 L1.5 3.4 L2 .8Z"/><path d="M-6 0 L-8.5 -1.8 L-7.6 0 L-8.5 1.8Z"/></g>`; })
-  // vòng vạch chéo (38 → 44.5)
-  + ring(56, (a) => { const [x1, y1] = at(38.6, a), [x2, y2] = at(44, a + 3); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#6b4a16" stroke-width=".5"/>`; })
-  // vòng chấm ngoài (44.5 → 47)
-  + ring(40, (a) => { const [x, y] = at(45.8, a); return `<circle cx="${x}" cy="${y}" r=".7" fill="#6b4a16"/>`; })
-  + `</g></svg>`;
+const drum = (ink, op, r = 44) => { const k = r / 48, at = (rr, a) => [50 + rr * k * Math.cos((a * Math.PI) / 180), 50 + rr * k * Math.sin((a * Math.PI) / 180)].map((x) => x.toFixed(2));
+  const star = Array.from({ length: 28 }, (_, i) => at(i % 2 ? 5 : 15, (i * 360) / 28 - 90).join(',')).join(' ');
+  return `<g opacity="${op}" fill="${ink}" stroke="${ink}">`
+    + `<g fill="none" stroke-width="${(.6 * k).toFixed(2)}">${[47, 44.5, 38, 36.5, 27.5, 26, 17.5, 16].map((rr) => `<circle cx="50" cy="50" r="${(rr * k).toFixed(2)}"/>`).join('')}</g>`
+    + `<polygon points="${star}" stroke="none"/>`
+    + ring(18, (a) => { const [x, y] = at(21.8, a); return `<circle cx="${x}" cy="${y}" r="${(2.6 * k).toFixed(2)}" fill="none" stroke-width="${(.5 * k).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${(.8 * k).toFixed(2)}" stroke="none"/>`; })
+    + ring(10, (a) => { const [x, y] = at(32, a); return `<g transform="translate(${x} ${y}) rotate(${(a - 90).toFixed(1)}) scale(${k.toFixed(3)})" stroke="none">`
+      + `<path d="M-6 0 Q-2 -1.6 3 -.6 L7 -.2 L3 .4 Q-2 1.4 -6 0Z"/><path d="M-1 -.8 L1.5 -3.4 L2 -.8Z M-1 .8 L1.5 3.4 L2 .8Z"/><path d="M-6 0 L-8.5 -1.8 L-7.6 0 L-8.5 1.8Z"/></g>`; })
+    + ring(56, (a) => { const [x1, y1] = at(38.6, a), [x2, y2] = at(44, a + 3); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${(.5 * k).toFixed(2)}"/>`; })
+    + ring(40, (a) => { const [x, y] = at(45.8, a); return `<circle cx="${x}" cy="${y}" r="${(.7 * k).toFixed(2)}" stroke="none"/>`; })
+    + `</g>`; };
 
 // ---------- Cảnh biển quanh bàn cờ (khung 140×100) ----------
 // Nhìn từ trên cao xuống cùng góc với bàn cờ, nên chân trời nằm sát mép trên (y=13): một dải trời mỏng, còn lại là mặt biển.
@@ -446,12 +441,51 @@ const matFront = () => { const ML = [-(BX + 4.6), BC + 1.4], MB = [0, BC + 1.4 +
   return `<g stroke="#c9a55a" stroke-width=".22" stroke-linecap="round">${fringe(ML, MB)}${fringe(MB, MR)}</g>`
     + [ML, MB, MR].map(([x, y], k) => flower(x + [3.6, 0, -3.6][k], y + [0, -2.4, 0][k], 1.1, '#c62828', '#8e1b1b', '#f2c94c')).join(''); };
 
+// ---------- Nền giữa bàn: nối tiếp cảnh của từng bộ nền (ANam chốt), trống đồng in hoà vào chất liệu ----------
+// Khung 100×100 nằm phẳng trên mặt bàn (xoay / nghiêng cùng bàn). Pattern / gradient tp-rw, tp-mat, tp-glow lấy từ tranh cảnh / chân bàn cùng nền đang hiện.
+const CV = (body) => `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${body}</svg>`;
+const fish = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})" fill="#0b5a6e" opacity=".28"><ellipse rx="2.6" ry="1"/><path d="M2.4 0 L4.2 -1.2 L4.2 1.2Z"/></g>`;
+const starfish = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})">${ring(5, (a) => `<ellipse cx="0" cy="-1.3" rx=".55" ry="1.4" fill="${c}" transform="rotate(${a})"/>`)}<circle r=".6" fill="${c}"/></g>`;
+const CENTER = {
+  // Phá nước xanh ngọc giữa bãi cát: viền cát, bọt sóng, vệt nắng loang dưới nước, cá bơi; trống đồng như hoa văn khắc trên cát dưới đáy.
+  bien: CV(`<defs><radialGradient id="tp-lagoon" cx=".5" cy=".48" r=".6"><stop offset="0" stop-color="#a8f2ec"/><stop offset=".55" stop-color="#4cc9d3"/><stop offset="1" stop-color="#1f9bb5"/></radialGradient></defs>`
+    + `<rect width="100" height="100" fill="#f2dca6"/><g fill="#e2c486" opacity=".7">${[[8, 12], [90, 20], [14, 88], [86, 90], [50, 4], [4, 50], [96, 56], [52, 96]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".7"/>`).join('')}</g>`
+    + `<rect x="6" y="6" width="88" height="88" rx="16" fill="#cfeee6"/><rect x="8" y="8" width="84" height="84" rx="14" fill="url(#tp-lagoon)"/>`
+    + `<rect x="7" y="7" width="86" height="86" rx="15" fill="none" stroke="#fff" stroke-width="1.1" stroke-dasharray="3 2" opacity=".85"/>`
+    + drum('#effffb', .42)
+    + `<g fill="none" stroke="#fff" stroke-width=".5" opacity=".35">${[[18, 22], [62, 16], [78, 40], [20, 64], [70, 78], [40, 84], [84, 66], [30, 40]].map(([x, y]) => `<path d="M${x} ${y} q3 -2 6 0 t6 0 q-2 3 -6 2"/>`).join('')}</g>`
+    + fish(26, 30, 20) + fish(72, 30, 160) + fish(68, 72, -30)
+    + starfish(4, 4, 1.4, '#ff8c42') + starfish(96, 95, 1.2, '#ff6b6b') + `<g fill="#fff4e0" stroke="#d9a45a" stroke-width=".25"><path d="M95 4 q2 3 0 5 q-2 -2 0 -5Z"/><path d="M3 95 q3 1 2 3 q-3 0 -2 -3Z"/></g>`),
+  // Mặt sông đêm giữa kè đá: ánh đèn vàng in xuống nước, hoa đăng trôi; trống đồng là ánh vàng phản chiếu.
+  pho: CV(`<defs><radialGradient id="tp-nightwater" cx=".5" cy=".5" r=".65"><stop offset="0" stop-color="#245d80"/><stop offset="1" stop-color="#071c32"/></radialGradient></defs>`
+    + `<rect width="100" height="100" fill="#6b7580"/><g stroke="#4b545d" stroke-width=".4">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => `<line x1="${k * 11}" y1="0" x2="${k * 11}" y2="5"/><line x1="${k * 11 + 5}" y1="95" x2="${k * 11 + 5}" y2="100"/><line x1="0" y1="${k * 11 + 3}" x2="5" y2="${k * 11 + 3}"/><line x1="95" y1="${k * 11 + 7}" x2="100" y2="${k * 11 + 7}"/>`).join('')}</g>`
+    + `<rect x="5" y="5" width="90" height="90" rx="3" fill="url(#tp-nightwater)"/><rect x="5" y="5" width="90" height="90" rx="3" fill="none" stroke="#3a4148" stroke-width="1"/>`
+    + drum('#ffd27a', .3)
+    + `<g stroke="#ffd27a" stroke-linecap="round" opacity=".35">${[[14, 20, 8], [70, 14, 10], [82, 50, 7], [12, 70, 9], [60, 86, 8], [36, 30, 6]].map(([x, y, w]) => `<line x1="${x}" y1="${y}" x2="${x + w}" y2="${y}" stroke-width=".7"/><line x1="${x + 1.5}" y1="${y + 1.8}" x2="${x + w - 2}" y2="${y + 1.8}" stroke-width=".5"/>`).join('')}</g>`
+    + [[20, 14, 1.3], [80, 24, 1.1], [88, 70, 1.2], [16, 84, 1.2], [56, 90, 1], [12, 46, 1], [70, 60, .9], [34, 66, .9]].map((p) => hoaDang(...p)).join('')),
+  // Thửa ruộng nước vừa cấy: mặt nước in trời mây, mạ cấy thành hàng, bờ đất cỏ quanh; trống đồng như được cấy bằng mạ đậm.
+  ruong: CV(`<defs><linearGradient id="tp-skyref" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`
+    + `<rect width="100" height="100" fill="#8a6538"/><rect x="1.2" y="1.2" width="97.6" height="97.6" fill="#7aa83f"/>`
+    + `<rect x="4" y="4" width="92" height="92" rx="4" fill="#9a7446"/><rect x="5.5" y="5.5" width="89" height="89" rx="3" fill="url(#tp-rw)"/><rect x="5.5" y="5.5" width="89" height="89" rx="3" fill="url(#tp-skyref)"/>`
+    + `<g fill="#fff" opacity=".45"><ellipse cx="30" cy="24" rx="12" ry="3.4"/><ellipse cx="38" cy="22" rx="7" ry="2.6"/><ellipse cx="72" cy="66" rx="11" ry="3"/><ellipse cx="64" cy="64" rx="6" ry="2.2"/></g>`
+    + drum('#2f6b22', .5)
+    + egret(18, 80, 1.6) + egret(84, 18, 1.4) + farmer(80, 82) + farmer(86, 78)
+    + `<g stroke="#5f8a2a" stroke-width=".35" stroke-linecap="round">${[[6, 30], [6, 62], [94, 40], [94, 76], [40, 6], [70, 94]].map(([x, y]) => `<path d="M${x - .8} ${y} l-.3 -1.4 M${x} ${y} l0 -1.8 M${x + .8} ${y} l.3 -1.4"/>`).join('')}</g>`),
+  // Chiếu cói hoa trải giữa sân: mặt chiếu đan, viền đỏ / xanh / vàng, trống đồng in đỏ như hoa văn chiếu, cánh đào mai rơi, phong lì xì.
+  tet: CV(`<rect width="100" height="100" fill="url(#tp-mat)"/>`
+    + `<g fill="none"><rect x="2" y="2" width="96" height="96" stroke="#c62828" stroke-width="2.4"/><rect x="5" y="5" width="90" height="90" stroke="#2f9e44" stroke-width="1"/><rect x="6.8" y="6.8" width="86.4" height="86.4" stroke="#f2c94c" stroke-width=".8"/></g>`
+    + [[3.5, 3.5], [96.5, 3.5], [3.5, 96.5], [96.5, 96.5]].map(([x, y]) => flower(x, y, 2.2, '#c62828', '#8e1b1b', '#f2c94c')).join('')
+    + drum('#c62828', .55)
+    + `<g>${[[18, 22, '#f9b6cf'], [80, 16, '#ffd43b'], [86, 64, '#f9b6cf'], [14, 74, '#ffd43b'], [60, 88, '#f9b6cf'], [30, 52, '#f9b6cf'], [72, 40, '#ffd43b'], [44, 14, '#ffd43b'], [24, 90, '#f9b6cf']].map(([x, y, c]) => `<ellipse cx="${x}" cy="${y}" rx="1.4" ry=".8" fill="${c}" transform="rotate(${x * 9} ${x} ${y})"/>`).join('')}</g>`
+    + peach(84, 84, 2.6, 20) + apricot(16, 14, 2.4, 10) + lixi(88, 30, -18) + lixi(12, 60, 14)),
+};
+
 // Bộ nền chủ phòng chọn ở sảnh chờ: cảnh quanh bàn + nền chân bàn (cát / bến gỗ / bờ ruộng / chiếu hoa); base / front: phần vẽ thêm dưới và trước thành bàn. Màu giữa bàn đặt trong CSS main.js (.th-<id> .field).
 export const THEMES = {
-  bien: { name: 'Biển đảo', scene: SEA, ground: { fill: '#f2dca6', stroke: '#fff', ring: '#fff' } },
-  pho: { name: 'Phố cổ đêm đèn lồng', scene: pho, ground: { fill: '#98a1a8', stroke: '#454c53', ring: '#ffd27a', base: () => dockBase, front: () => dockFront } },
-  ruong: { name: 'Ruộng bậc thang', scene: ruong, ground: { fill: '#a7d3d3', stroke: '#5f8a2a', ring: '#e8f5c8', base: terraceBase, front: terraceFront } },
-  tet: { name: 'Tết hoa đào', scene: tet, ground: { fill: 'none', stroke: 'none', ring: '#c62828', base: matBase, front: matFront } },
+  bien: { name: 'Biển đảo', center: CENTER.bien, scene: SEA, ground: { fill: '#f2dca6', stroke: '#fff', ring: '#fff' } },
+  pho: { name: 'Phố cổ đêm đèn lồng', center: CENTER.pho, scene: pho, ground: { fill: '#98a1a8', stroke: '#454c53', ring: '#ffd27a', base: () => dockBase, front: () => dockFront } },
+  ruong: { name: 'Ruộng bậc thang', center: CENTER.ruong, scene: ruong, ground: { fill: '#a7d3d3', stroke: '#5f8a2a', ring: '#e8f5c8', base: terraceBase, front: terraceFront } },
+  tet: { name: 'Tết hoa đào', center: CENTER.tet, scene: tet, ground: { fill: 'none', stroke: 'none', ring: '#c62828', base: matBase, front: matFront } },
 };
 
 // ---------- Khối bàn cờ: thành gỗ 2 mặt, nền chân bàn theo bộ nền, bóng đổ ----------
