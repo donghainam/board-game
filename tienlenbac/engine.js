@@ -57,26 +57,32 @@ export function playError(hand, cards, trick, mustInclude = null) {
   return null;
 }
 
-// Chỉ còn đúng 1 lá heo: không bao giờ đánh được (cấm về bằng heo) → được nhường quyền đi trước.
-export const stuck = (hand) => hand.length === 1 && rankOf(hand[0]) === HEO;
+// Trên tay chỉ còn heo: không bao giờ về được (cấm về bằng heo) → thối 2, về bét ngay, thôi chơi (ANam chốt).
+const heoOnly = (hand) => hand.length > 0 && hand.every((c) => rankOf(c) === HEO);
+// Luật cũ (nhường đi trước khi chỉ còn 1 heo) đã thay bằng thối 2; giữ export cho main.js bản cũ trong cache khỏi trắng trang.
+export const stuck = () => false;
 
 // opts.deck chỉ dùng cho test: bộ bài đã xếp sẵn.
 export function newGame(ids, opts = {}) {
   const deck = opts.deck || shuffle(Array.from({ length: 52 }, (_, i) => i), opts.rng);
   const players = ids.map((id, i) => ({ id, hand: deck.slice(i * 13, i * 13 + 13).sort((a, b) => a - b) }));
-  const s = { players, turn: 0, trick: null, passed: [], mustInclude: null, winner: null, endReason: null, logs: [] };
+  const s = { players, turn: 0, trick: null, passed: [], thoi: [], mustInclude: null, winner: null, endReason: null, logs: [] };
   const lead = players.findIndex((p) => p.id === opts.leader);
   if (lead >= 0) return { ...s, turn: lead };
   const min = Math.min(...players.flatMap((p) => p.hand));
   return { ...s, turn: players.findIndex((p) => p.hand.includes(min)), mustInclude: min };
 }
 
+const isOut = (s, j) => (s.thoi || []).includes(s.players[j].id); // đã thối 2: bỏ qua mọi lượt
+const nextIn = (s, j) => { let t = j; while (isOut(s, t)) t = (t + 1) % s.players.length; return t; };
+
 function advance(s) {
   const n = s.players.length;
   for (let k = 1; k <= n; k++) {
     const j = (s.turn + k) % n;
-    if (s.trick && j === s.trick.by) return { ...s, turn: j, trick: null, passed: [] };
-    if (!s.passed.includes(s.players[j].id)) return { ...s, turn: j };
+    // ai cũng bỏ: người đánh cuối mở vòng mới; người đó đã thối 2 thì người kế tiếp còn chơi
+    if (s.trick && j === s.trick.by) return { ...s, turn: nextIn(s, j), trick: null, passed: [] };
+    if (!isOut(s, j) && !s.passed.includes(s.players[j].id)) return { ...s, turn: j };
   }
   return s;
 }
@@ -88,16 +94,7 @@ export function applyAction(s, id, action) {
   const me = s.players[s.turn];
   if (!me || me.id !== id) return fail('Chưa tới lượt bạn.');
   if (action?.type === 'pass') {
-    if (!s.trick) {
-      if (!stuck(me.hand)) return fail('Bạn đang được đi trước, không bỏ lượt được.');
-      // Ai cũng chỉ còn 1 heo: hết đường đi, heo to nhất thắng.
-      if (s.players.every((p) => stuck(p.hand))) {
-        const best = s.players.reduce((a, b) => (b.hand[0] > a.hand[0] ? b : a));
-        return { ok: true, state: addLog({ ...s, winner: best.id, endReason: 'het-duong' }, `Hết đường đi: ${best.id} cầm heo to nhất`) };
-      }
-      const next = addLog({ ...s, turn: (s.turn + 1) % s.players.length, mustInclude: null }, `${id} chỉ còn heo, nhường đi trước`);
-      return { ok: true, state: next };
-    }
+    if (!s.trick) return fail('Bạn đang được đi trước, không bỏ lượt được.');
     const next = advance(addLog({ ...s, passed: [...s.passed, id] }, `${id} bỏ lượt`));
     return { ok: true, state: next.trick ? next : addLog(next, `Vòng mới: ${next.players[next.turn].id} đi trước`) };
   }
@@ -112,13 +109,20 @@ export function applyAction(s, id, action) {
     trick: { combo, cards: combo.cards, by: s.turn },
   };
   if (!hand.length) return { ok: true, state: { ...next, winner: id, endReason: 'het-bai' } };
+  if (heoOnly(hand)) {
+    const thoi = [...(s.thoi || []), id];
+    const left = s.players.filter((p) => !thoi.includes(p.id));
+    const out = addLog({ ...next, thoi }, `${id} thối 2 (chỉ còn heo): về bét`);
+    if (left.length === 1) return { ok: true, state: { ...out, winner: left[0].id, endReason: 'con-lai' } };
+    return { ok: true, state: advance(out) };
+  }
   return { ok: true, state: advance(next) };
 }
 
 export function forceSkip(s) {
   if (s.winner) return s;
-  if (s.trick || stuck(s.players[s.turn].hand)) return applyAction(s, s.players[s.turn].id, { type: 'pass' }).state;
-  return { ...s, turn: (s.turn + 1) % s.players.length, mustInclude: null };
+  if (s.trick) return applyAction(s, s.players[s.turn].id, { type: 'pass' }).state;
+  return { ...s, turn: nextIn(s, (s.turn + 1) % s.players.length), mustInclude: null };
 }
 
 export function viewFor(s, id) {
@@ -130,7 +134,7 @@ export function viewFor(s, id) {
     order: s.players.map((p) => p.id),
     turn: s.players[s.turn].id,
     trick: s.trick && { cards: s.trick.cards, by: s.players[s.trick.by].id },
-    passed: s.passed, mustInclude: s.mustInclude, logs: s.logs || [],
+    passed: s.passed, thoi: s.thoi || [], mustInclude: s.mustInclude, logs: s.logs || [],
     winner: s.winner, endReason: s.endReason,
     // Hết ván: lộ bài còn lại để ghi kết quả (thối heo).
     left: s.winner ? s.players.map((p) => ({ id: p.id, hand: p.hand })) : null,

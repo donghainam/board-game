@@ -773,7 +773,7 @@ Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên mi
 
 **Em tự quyết:**
 - Ván đầu: người có lá nhỏ nhất đi trước và phải đánh lá đó (như miền Nam); ván sau người thắng đi trước.
-- Chỉ còn đúng 1 lá heo thì không bao giờ đánh được: khi tới lượt đi trước, người đó có nút **Nhường đi trước**. Nếu cả bàn ai cũng chỉ còn 1 heo thì hết đường đi, người cầm heo to nhất thắng.
+- **Thối 2 (ANam chốt, thay luật "nhường đi trước" cũ):** đánh xong mà trên tay chỉ còn heo (một hay nhiều lá 2) thì không bao giờ về được, máy báo ngay "thối 2", người đó về bét và thôi chơi (mọi lượt bỏ qua, ghế mờ đi). *(em tự quyết:)* ván tiếp tục với những người còn lại; người thối đánh lá cuối thường mà cả bàn bỏ thì người kế tiếp còn chơi mở vòng mới; chỉ còn 1 người chưa thối thì người đó thắng luôn.
 - Kết quả ghi ai thối heo.
 - **Bot:** liệt kê mọi bộ lấy được, giữ bộ hợp luật; đi trước thì xả lá nhỏ nhất kèm bộ dài nhất của nó; chặn thì bộ nhỏ nhất, tứ quý để sau cùng.
 

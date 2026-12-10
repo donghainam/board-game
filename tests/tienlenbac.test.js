@@ -39,18 +39,30 @@ test('chỉ tứ quý chặt heo / đôi heo', () => {
   assert.match(err('5♠ 5♣ 5♦ 5♥ 3♠', '5♠ 5♣ 5♦ 5♥', 'A♥'), /chặn/);
 });
 
-test('không được về bằng heo; chỉ còn 1 heo thì nhường đi trước', () => {
+test('không được về bằng heo; đánh xong chỉ còn heo thì thối 2, về bét, bị bỏ qua', () => {
   assert.match(err('2♠', '2♠'), /heo/);
   assert.match(err('2♠ 2♣', '2♠ 2♣'), /heo/);
-  let s = mk(['2♠', '4♠ 9♣']);
-  assert.equal(applyAction(s, 'A', { type: 'play', cards: c('2♠') }).ok, false);
-  s = applyAction(s, 'A', { type: 'pass' }).state;
-  assert.equal(s.players[s.turn].id, 'B');
-  assert.equal(applyAction(mk(['3♠', '4♠']), 'A', { type: 'pass' }).ok, false);
-  // ai cũng chỉ còn 1 heo: heo to nhất thắng
-  s = applyAction(mk(['2♠', '2♥']), 'A', { type: 'pass' }).state;
-  assert.equal(s.winner, 'B');
-  assert.equal(s.endReason, 'het-duong');
+  assert.equal(applyAction(mk(['3♠', '4♠']), 'A', { type: 'pass' }).ok, false); // đi trước không bỏ lượt được
+  // 3 người: A đánh 5♠, còn lại 2♠ 2♥ → thối 2; ván tiếp với B, C và A bị bỏ qua
+  let s = mk(['5♠ 2♠ 2♥', '6♠ 9♣', '7♠ 9♦']);
+  s = applyAction(s, 'A', { type: 'play', cards: c('5♠') }).state;
+  assert.deepEqual(s.thoi, ['A']);
+  assert.equal(s.winner, null);
+  s = applyAction(s, 'B', { type: 'play', cards: c('6♠') }).state;
+  s = applyAction(s, 'C', { type: 'play', cards: c('7♠') }).state;
+  assert.equal(s.players[s.turn].id, 'B'); // bỏ qua A
+  s = applyAction(s, 'B', { type: 'pass' }).state;
+  assert.equal(s.players[s.turn].id, 'C'); // vòng mới: C đi trước
+  // người thối đánh lá cuối thường rồi cả bàn bỏ: vòng mới về người kế tiếp còn chơi
+  let t = mk(['5♠ 2♠', '6♥ 9♣', '7♥ 9♦']);
+  t = applyAction(t, 'A', { type: 'play', cards: c('5♠') }).state;
+  t = applyAction(t, 'B', { type: 'pass' }).state;
+  t = applyAction(t, 'C', { type: 'pass' }).state;
+  assert.equal(t.players[t.turn].id, 'B');
+  // 2 người: một người thối 2 thì người kia thắng luôn
+  const u = applyAction(mk(['5♠ 2♠', '6♥ 9♣']), 'A', { type: 'play', cards: c('5♠') }).state;
+  assert.equal(u.winner, 'B');
+  assert.equal(u.endReason, 'con-lai');
 });
 
 test('ván đầu người có lá nhỏ nhất đi trước, phải đánh lá đó; hết bài thì thắng', () => {

@@ -23,7 +23,7 @@ export function botAction(v) {
   const hand = v.me.hand;
   const cur = v.trick && classify(v.trick.cards);
   const ok = combos(hand).filter((cards) => !playError(hand, cards, cur, v.mustInclude)).map((cards) => classify(cards));
-  if (!ok.length) return { type: 'pass' }; // không chặn được, hoặc đi trước mà chỉ còn 1 heo (stuck)
+  if (!ok.length) return { type: 'pass' }; // không chặn được
   ok.sort(cur
     ? (a, b) => (a.type === 'quad') - (b.type === 'quad') || a.top - b.top
     : (a, b) => rankOf(a.cards[0]) - rankOf(b.cards[0]) || b.len - a.len); // đi trước: xả lá nhỏ nhất kèm cả bộ dài nhất của nó
