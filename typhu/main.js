@@ -27,6 +27,10 @@ const CSS = `
   .th-pho .field { background:radial-gradient(circle at 50% 45%, #3a2f28, #1c1612 60%, #0b0806); }
   .th-ruong .field { background:radial-gradient(circle at 50% 45%, #7cb35a, #4d8a34 60%, #2f6224); }
   .th-tet .field { background:radial-gradient(circle, rgb(255 214 102 / .5) 0 .12cqw, transparent .16cqw) 0 0 / 2.2cqw 2.2cqw, radial-gradient(circle, rgb(255 214 102 / .35) 0 .1cqw, transparent .14cqw) 1.1cqw 1.3cqw / 2.6cqw 2.6cqw, radial-gradient(circle at 50% 45%, #d01f2a, #a3121b 60%, #700a10); }
+  /* Ô là khối đất: thành ô vẽ bằng box-shadow xếp lớp lệch về (+x,+y) — sau khi xoay 45° và nghiêng 55° chính là hướng xuống màn hình.
+     Trên là lớp cỏ, dưới là đất nâu sẫm dần, cuối là bóng đổ. Ô được vẽ từ xa đến gần (renderTable sắp theo r+c) để ô gần che thành ô xa. */
+  .sq { box-shadow:.2cqw .2cqw 0 #86c84e, .4cqw .4cqw 0 #6fae3a, .6cqw .6cqw 0 #5a9230, .8cqw .8cqw 0 #9a6c3e, 1cqw 1cqw 0 #8a6038, 1.2cqw 1.2cqw 0 #7d552f,
+        1.4cqw 1.4cqw 0 #734d2b, 1.6cqw 1.6cqw 0 #694627, 1.8cqw 1.8cqw 0 #5f3f22, 2cqw 2cqw 0 #55381e, 2.4cqw 2.4cqw 1cqw rgb(0 0 0 / .35); }
   .sq { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1cqw; min-width:0; min-height:0; overflow:hidden;
         padding:.2cqw; border:0; border-radius:.4cqw; background:var(--tile); color:var(--tile-ink); font:600 clamp(5px,1.15cqw,11px)/1.05 system-ui, sans-serif; text-align:center; cursor:pointer; }
   /* Tranh nền (scenes.js) che nền ô, nên viền chủ / tăng giá / sọc thế chấp vẽ trên lớp ::after phủ lên trên tranh. */
@@ -422,7 +426,7 @@ function renderTable(v, api) {
     const corner = i % 8 === 0;
     const side = 1 + Math.floor(i / 8); // 1..4; cạnh 2 và 4 xoay chữ dọc theo cạnh bàn
     const hot = v.hot?.includes(i);
-    tiles.push(el('button', {
+    tiles.push([r + c, el('button', {
       class: `sq ${corner ? `corner k-${b.t}` : `s${side}`}${o?.level || (o && b.t === 'beach') ? ' built' : ''}${b.t === 'beach' ? ' beach' : ''}${SCENES[i] ? ' scened' : ''}${mono[i] ? ' mono' : ''}${o?.mort ? ' mort' : ''}${hot ? ' hot' : ''}${selected === i ? ' sel' : ''}`,
       style: at + (o ? `;--own:${color(o.owner)}` : ''), 'aria-label': b.name + (hot ? ', tiền thuê ×1.5' : '') + (o ? `, chủ ${who(o.owner)}` : ''),
       onclick: () => { selected = selected === i ? null : i; rerender(); },
@@ -432,7 +436,7 @@ function renderTable(v, api) {
     el('span', { class: 'in' },
       SCENES[i] ? null : b.t === 'event' ? el('span', { class: 'wheel' }) : ICON[b.t] ? el('span', { class: 'ic' }, ICON[b.t]) : null,
       b.t === 'start' ? null : el('span', { class: 'nm' }, shortName(b)),
-      o && !o.mort ? el('span', { class: 'rent' }, fmt(rentOf(v, i))) : null)));
+      o && !o.mort ? el('span', { class: 'rent' }, fmt(rentOf(v, i))) : null))]);
     const toks = v.players.filter((p) => !p.out && shownPos(v, p, t) === i);
     const beachN = b.t === 'beach' && o ? BEACHES.filter((k) => v.own[k]?.owner === o.owner).length : 0;
     const bld = o?.level ? building(o.level) : beachN ? resort(beachN) : b.t === 'start' ? startSign() : null;
@@ -453,7 +457,7 @@ function renderTable(v, api) {
   const theme = THEMES[v.theme] ? v.theme : 'bien'; // ván lưu từ trước khi có bộ nền: dùng Biển đảo
   const [sea, slab] = backdrop(theme);
   field.innerHTML = DRUM; // mặt trống đồng Đông Sơn (chuỗi cố định)
-  const board = el('div', { class: 'board3d' }, tiles, field);
+  const board = el('div', { class: 'board3d' }, field, tiles.sort((a, b) => a[0] - b[0]).map(([, e]) => e)); // nền giữa vẽ trước để thành ô hiện lên trên
   // Vẽ từ xa tới gần (r + c tăng dần) để nhà phía trước che nhà phía sau.
   const standLayer = el('div', { class: 'standing' }, standing.sort((a, b) => a[0] - b[0]).map(([, e]) => e));
   // Ô đã xây / bãi biển có chủ: công trình (của ô này hoặc ô bên cạnh) che chữ in trên ô → vẽ nhãn tên + tiền thuê nổi trên lớp nhà, ở phần dưới ô.
