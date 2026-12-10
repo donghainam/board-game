@@ -22,8 +22,10 @@ const MEAN = {
   chan: 'Huỷ lá Soi/Né vừa được đánh (ai cũng đánh được, trong 3 giây). Chặn chồng Chặn thì phục hồi.',
 };
 const art = (t) => { const s = document.createElement('span'); s.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${ART[t] || ''}</svg>`; return s.firstChild; };
+let sel = null; // lá đang chọn trên tay: chạm để xem, bấm Đánh mới đánh (ANam chốt)
+
 const ac = (t, attrs = {}) => el(attrs.onclick ? 'button' : 'div', {
-  class: 'ac' + (t ? '' : ' back') + (attrs.big ? ' big' : ''), onclick: attrs.onclick, title: MEAN[t] || '', 'aria-label': NAME[t] || 'Lá úp',
+  class: 'ac' + (t ? '' : ' back') + (attrs.big ? ' big' : '') + (attrs.sel ? ' sel' : ''), 'aria-pressed': attrs.onclick ? String(!!attrs.sel) : null, onclick: attrs.onclick, title: MEAN[t] || '', 'aria-label': NAME[t] || 'Lá úp',
 }, t ? [art(t), el('span', { class: 't' }, NAME[t])] : []);
 
 function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender }) {
@@ -66,10 +68,15 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   else statusText = `Đang chờ ${nameOf(v.turn)}…`;
 
   const canPlay = myTurn && !pd && !pending;
-  const hand = fanHand(v.me.hand.map((c) => ac(c.t, (c.t === 'soi' || c.t === 'ne') && canPlay
-    ? { onclick: () => send({ type: 'play', card: c.id }) } : {})), 66);
+  if (!v.me.hand.some((c) => c.id === sel)) sel = null;
+  const picked = v.me.hand.find((c) => c.id === sel);
+  const hand = fanHand(v.me.hand.map((c) => ac(c.t, { sel: c.id === sel, onclick: () => { sel = sel === c.id ? null : c.id; rerender(); } })), 66);
+  const playable = picked && (picked.t === 'soi' || picked.t === 'ne') && canPlay;
   const actions = el('div', { class: 'actions' },
-    el('button', { class: 'btn btn-primary', disabled: !canPlay, onclick: () => send({ type: 'draw' }) }, 'Bốc 1 lá'));
+    picked ? el('button', { class: 'btn btn-primary', disabled: !playable, onclick: () => { const id = sel; sel = null; send({ type: 'play', card: id }); } },
+      playable ? `Đánh ${NAME[picked.t]}` : picked.t === 'chan' ? 'Chặn chỉ đánh khi có người vừa đánh Soi / Né' : `${NAME[picked.t]} không đánh ra được`) : null,
+    el('button', { class: 'btn' + (picked ? '' : ' btn-primary'), disabled: !canPlay, onclick: () => { sel = null; send({ type: 'draw' }); } }, 'Bốc 1 lá'));
+  const info = picked ? el('small', { class: 'muted', style: 'text-align:center' }, `${NAME[picked.t]}: ${MEAN[picked.t]}`) : null;
 
   const left = { icon: '📖', title: 'Lá bài', body: Object.keys(NAME).map((t) => el('div', { class: 'gl' }, art(t), el('div', {}, el('b', {}, NAME[t]), el('small', {}, MEAN[t])))) };
   const ids = v.players.map((p) => p.id);
@@ -77,7 +84,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   // Nút Chặn (3 giây) là khung nổi (như Loạn Đả): bàn không co lại khi nó hiện ra; lúc đó chưa được bốc nên che nút Bốc không sao
   const pops = [chanBtn && el('div', { class: 'card-tile stack', style: 'align-items:center;border-color:var(--danger)' }, chanBtn)].filter(Boolean);
   const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText);
-  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, ids, who, rerender)], ctrl: [status, hand, actions], pops })] })];
+  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, ids, who, rerender)], ctrl: [status, hand, info, actions].filter(Boolean), pops })] })];
 }
 
 runTable({

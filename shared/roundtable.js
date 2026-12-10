@@ -90,7 +90,8 @@ export function fanHand(cards, cw = 66) {
   const drop = (a) => FAN_R * (1 - Math.cos((a * Math.PI) / 180));
   cards.forEach((c, i) => {
     const a = (i - mid) * step;
-    c.style.transform = `translateY(${drop(a).toFixed(1)}px) rotate(${a.toFixed(2)}deg) translateY(${c.classList.contains('sel') ? -22 : 0}px)`;
+    // important: thắng luật .ac.sel { transform … !important } ở cards.css, để lá chọn vẫn nằm đúng trên cung
+    c.style.setProperty('transform', `translateY(${drop(a).toFixed(1)}px) rotate(${a.toFixed(2)}deg) translateY(${c.classList.contains('sel') ? -22 : 0}px)`, 'important');
     c.style.zIndex = i + 1; // lá bên phải đè lá bên trái như cầm bài
   });
   return el('div', { class: 'fan', style: `--n:${n};--cw:${cw}px;--fan-pad:${Math.round(40 + cw * 0.9)}px;padding-top:26px;padding-bottom:${(drop(spread / 2) + 10).toFixed(0)}px` }, cards);

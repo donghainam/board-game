@@ -29,7 +29,7 @@ export function start(ids, { lastWinner } = {}, rng = Math.random) {
   };
 }
 
-function canPlay(s, card) {
+export function canPlay(s, card) { // main.js dùng để khoá nút Đánh: s chỉ cần { penalty, color, discard: [lá trên cùng] }
   if (s.penalty) return card.v === '+4' || (s.penalty.kind === '+2' && card.v === '+2');
   return card.c === 'k' || card.c === s.color || card.v === s.discard.at(-1).v;
 }

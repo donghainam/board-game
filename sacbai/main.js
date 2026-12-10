@@ -2,6 +2,8 @@ import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { start, apply, viewFor, forceSkip, COLORS } from './engine.js';
+import * as engineNs from './engine.js'; // canPlay lấy kiểu namespace: engine.js bản cũ trong cache chưa có thì không vỡ trang
+const canPlay = engineNs.canPlay || (() => true);
 import { botAction } from './bot.js';
 
 const COLOR_NAME = { r: 'Đỏ', y: 'Vàng', g: 'Lục', b: 'Lam' };
@@ -9,6 +11,7 @@ const LABEL = { '+2': '+2', '+4': '+4', chan: '⛔', doi: '🎨' };
 const NAME = { '+2': 'Phạt +2', '+4': 'Phạt +4', chan: 'Chặn', doi: 'Đổi màu' };
 
 let picking = null; // lá đen đang chờ chọn màu
+let sel = null; // lá đang chọn trên tay: chạm để xem, bấm Đánh mới đánh (ANam chốt)
 
 const card = (c, attrs = {}, big = false) => el(attrs.onclick ? 'button' : 'span', {
   class: `gc c-${COLORS.includes(c.c) || c.c === 'k' ? c.c : 'k'}${big ? ' big' : ''}`,
@@ -53,22 +56,30 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const bao = v.unannounced === me
     ? el('button', { class: 'btn btn-primary', style: 'font-size:20px', onclick: () => send({ type: 'bao' }) }, '📣 BÁO!')
     : null;
+  if (!v.me.hand.some((c) => c.id === sel)) sel = null;
+  const picked = v.me.hand.find((c) => c.id === sel);
   const play = (c) => {
-    if (c.c === 'k') { picking = c.id; rerender(); return; }
+    if (c.c === 'k') { picking = c.id; rerender(); return; } // lá đen: chọn màu xong mới đánh
+    sel = null;
     send({ type: 'play', card: c.id });
   };
   const hand = fanHand(v.me.hand.map((c) => card(c, {
-    class: `gc c-${c.c}${picking === c.id ? ' sel' : ''}${v.drew && c.id !== v.drawnId ? ' dim' : ''}`,
-    disabled: !myTurn || pending, onclick: () => play(c),
+    class: `gc c-${c.c}${sel === c.id ? ' sel' : ''}${v.drew && c.id !== v.drawnId ? ' dim' : ''}`, 'aria-pressed': String(sel === c.id),
+    onclick: () => { sel = sel === c.id ? null : c.id; picking = null; rerender(); },
   })), 58);
+  const blocked = picked && v.drew && picked.id !== v.drawnId; // đã bốc thì chỉ được đánh lá vừa bốc
+  const fits = picked && canPlay({ penalty: v.penalty, color: v.color, discard: [v.top] }, picked); // cùng luật với engine
+  const info = picked ? el('small', { class: 'muted', style: 'text-align:center' },
+    `${NAME[picked.v] || 'Lá số ' + picked.v} ${COLOR_NAME[picked.c] || 'đen'}${blocked ? ' · đã bốc thì chỉ được đánh lá vừa bốc' : !fits ? (v.penalty ? ' · đang bị phạt: chỉ chặn bằng +2 / +4' : ' · không hợp màu / số với lá trên bàn') : ''}`) : null;
   const swatches = picking !== null
     ? el('div', { class: 'stack' }, el('div', { class: 'status' }, 'Chọn màu:'), el('div', { class: 'swatches' }, COLORS.map((col) => el('button', {
       class: 'swatch', style: `background:var(--sw-${col})`, 'aria-label': COLOR_NAME[col],
-      onclick: () => { const id = picking; picking = null; send({ type: 'play', card: id, color: col }); },
-    }))))
+      onclick: () => { const id = picking; picking = sel = null; send({ type: 'play', card: id, color: col }); },
+    })), el('button', { class: 'btn btn-small', onclick: () => { picking = null; rerender(); } }, 'Huỷ')))
     : null;
   const actions = el('div', { class: 'actions' },
-    el('button', { class: 'btn', disabled: !myTurn || v.drew || pending, onclick: () => send({ type: 'draw' }) },
+    picked ? el('button', { class: 'btn btn-primary', disabled: !myTurn || pending || blocked || !fits, onclick: () => play(picked) }, `Đánh ${LABEL[picked.v] || picked.v}`) : null,
+    el('button', { class: 'btn', disabled: !myTurn || v.drew || pending, onclick: () => { sel = null; send({ type: 'draw' }); } },
       v.penalty ? `Bốc phạt ${v.penalty.n}` : 'Bốc'),
     el('button', { class: 'btn', disabled: !myTurn || !v.drew || pending, onclick: () => send({ type: 'pass' }) }, 'Qua'));
 
@@ -76,7 +87,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
   // BÁO và chọn màu là khung nổi (như Loạn Đả): bàn không co lại khi chúng hiện ra
   const pops = [bao && el('div', { class: 'card-tile stack', style: 'align-items:center' }, bao), swatches && el('div', { class: 'card-tile' }, swatches)].filter(Boolean);
-  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: [status, hand, actions], pops })] })];
+  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: [status, hand, info, actions].filter(Boolean), pops })] })];
 }
 
 document.documentElement.style.cssText += ';--sw-r:#e03131;--sw-y:#f2b200;--sw-g:#2f9e44;--sw-b:#1c7ed6';
