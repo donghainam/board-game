@@ -112,13 +112,17 @@ function endNotes(s) {
   return notes;
 }
 
+// Nhật ký nước đi (12 dòng gần nhất) cho ô 📜 trên bàn; id người chơi được giao diện thay bằng tên.
+const addLog = (s, t) => ({ ...s, logs: [...(s.logs || []).slice(-11), t] });
+
 export function applyAction(s, id, action) {
   if (s.winner) return fail('Ván đã kết thúc.');
   const me = s.players[s.turn];
   if (!me || me.id !== id) return fail('Chưa tới lượt bạn.');
   if (action?.type === 'pass') {
     if (!s.trick) return fail('Bạn đang được đi trước, không bỏ lượt được.');
-    return { ok: true, state: advance({ ...s, passed: [...s.passed, id] }) };
+    const next = advance(addLog({ ...s, passed: [...s.passed, id] }, `${id} bỏ lượt`));
+    return { ok: true, state: next.trick ? next : addLog(next, `Vòng mới: ${next.players[next.turn].id} đi trước`) };
   }
   if (action?.type !== 'play' || !Array.isArray(action.cards)) return fail('Thao tác không hợp lệ.');
   const cards = action.cards;
@@ -134,7 +138,7 @@ export function applyAction(s, id, action) {
   const hand = me.hand.filter((c) => !cards.includes(c));
   const players = s.players.map((p, i) => (i === s.turn ? { ...p, hand } : p));
   let next = {
-    ...s, players, mustInclude: null,
+    ...addLog(s, `${id} đánh ${[...cards].sort((a, b) => a - b).map(label).join(' ')}`), players, mustInclude: null,
     trick: { combo, cards: [...cards].sort((a, b) => a - b), by: s.turn },
     played: s.played.includes(id) ? s.played : [...s.played, id],
   };
@@ -160,7 +164,7 @@ export function viewFor(s, id) {
     order: s.players.map((p) => p.id),
     turn: s.players[s.turn].id,
     trick: s.trick && { cards: s.trick.cards, type: s.trick.combo.type, by: s.players[s.trick.by].id },
-    passed: s.passed, mustInclude: s.mustInclude,
+    passed: s.passed, mustInclude: s.mustInclude, logs: s.logs || [],
     winner: s.winner, endReason: s.endReason, notes: s.notes,
   };
 }

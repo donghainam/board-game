@@ -7,6 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
 <link rel="stylesheet" href="../shared/ui.css">
 <link rel="stylesheet" href="../shared/cards.css">
+<link rel="stylesheet" href="../shared/fit.css">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
   .rt-center .cards { display:flex; flex-wrap:wrap; justify-content:center; gap:3px; max-width:100%; }
@@ -17,9 +18,8 @@
         font: 700 17px/1.05 system-ui, sans-serif; padding:0; box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
   .pc.red { color: var(--red-suit); }
   .pc .s { font-size: 19px; }
-  .hand { display:grid; grid-template-columns: repeat(7, 1fr); gap:6px; padding-top:14px; }
-  .hand .pc { width:100%; height:auto; aspect-ratio: 46/66; cursor:pointer; transition: transform .12s; }
-  .hand .pc.sel { transform: translateY(-12px); border-color: var(--accent); box-shadow: 0 4px 10px rgb(232 89 12 / .45); }
+  .fan .pc { cursor:pointer; }
+  .fan .pc.sel { border-color: var(--accent); box-shadow: 0 4px 10px rgb(232 89 12 / .45); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pc { background:#f6efe4; } }
 </style>
 </head>

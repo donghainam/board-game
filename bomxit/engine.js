@@ -13,6 +13,10 @@ export function start(ids, { lastWinner } = {}, rng = Math.random) {
   return { players, deck, discard: [], turn: Math.max(0, ids.indexOf(lastWinner)), pending: null, peek: null, log: null, winner: null };
 }
 
+const CARD_VN = { soi: 'Soi', ne: 'Né', chan: 'Chặn', keo: 'Kéo', bom: 'Bom' };
+// Nhật ký nước đi (12 dòng gần nhất) cho ô 📜 trên bàn; id người chơi được giao diện thay bằng tên.
+const addLog = (s, t) => { s.logs = [...(s.logs || []).slice(-11), t]; };
+
 function advance(s) {
   const n = s.players.length;
   for (let k = 1; k <= n; k++) {
@@ -32,16 +36,18 @@ function draw(state, rng) {
   s.peek = null;
   const card = s.deck.pop();
   if (!card) { advance(s); return s; } // shortcut: chồng hết bài (không xảy ra vì luôn còn Bom), chỉ chuyển lượt
-  if (card.t !== 'bom') { me.hand.push(card); s.log = null; advance(s); return s; }
+  if (card.t !== 'bom') { me.hand.push(card); s.log = null; addLog(s, `${me.id} bốc 1 lá`); advance(s); return s; }
   const keo = me.hand.findIndex((c) => c.t === 'keo');
   if (keo >= 0) {
     s.discard.push(...me.hand.splice(keo, 1));
     s.deck.splice(Math.floor(rng() * (s.deck.length + 1)), 0, card);
     s.log = { kind: 'go-bom', id: me.id };
+    addLog(s, `${me.id} bốc trúng Bom, dùng Kéo gỡ bom`);
   } else {
     me.alive = false;
     s.discard.push(card, ...me.hand.splice(0));
     s.log = { kind: 'no', id: me.id };
+    addLog(s, `${me.id} bốc trúng Bom: nổ, bị loại`);
     const alive = s.players.filter((p) => p.alive);
     if (alive.length === 1) { s.winner = alive[0].id; return s; }
   }
@@ -62,6 +68,7 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
     const card = take(s.players[pi].hand, action.card, 'chan');
     if (!card) return fail('Bạn không có lá Chặn này.');
     s.discard.push(card);
+    addLog(s, `${id} đánh Chặn`);
     s.pending.chans++;
     s.pending.until = now + WINDOW;
     return { ok: true, state: s };
@@ -75,6 +82,7 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
   const card = take(hand, action.card, 'soi') || take(hand, action.card, 'ne');
   if (!card) return fail('Bạn không có lá này.');
   s.discard.push(card);
+  addLog(s, `${id} đánh ${CARD_VN[card.t]}`);
   s.pending = { card, by: id, chans: 0, until: now + WINDOW };
   return { ok: true, state: s };
 }
@@ -86,7 +94,7 @@ export function onTimer(state, now) {
   const s = structuredClone(state);
   const { card, by, chans } = s.pending;
   s.pending = null;
-  if (chans % 2) return s; // bị Chặn
+  if (chans % 2) { addLog(s, `Lá ${CARD_VN[card.t]} của ${by} bị Chặn`); return s; } // bị Chặn
   if (card.t === 'soi') s.peek = { id: by, cards: s.deck.slice(-3).reverse() };
   if (card.t === 'ne') { s.peek = null; advance(s); }
   return s;
@@ -106,7 +114,7 @@ export function viewFor(s, id) {
     turn: s.players[s.turn].id, deckCount: s.deck.length,
     pending: s.pending && { card: { t: s.pending.card.t }, by: s.pending.by, chans: s.pending.chans },
     peek: s.peek?.id === id ? s.peek.cards.map((c) => ({ t: c.t })) : null,
-    log: s.log, winner: s.winner,
+    log: s.log, logs: s.logs || [], winner: s.winner,
     busyUntil: s.pending?.until, // bot (shared/table.js) chờ hết cửa sổ Chặn rồi mới đi tiếp
   };
 }

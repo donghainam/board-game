@@ -50,6 +50,11 @@ function drawCards(s, pi, n, rng) {
   return got;
 }
 
+const CN = { r: 'đỏ', y: 'vàng', g: 'lục', b: 'lam', k: 'đen' }, VN = { '+2': '+2', '+4': '+4', chan: 'Chặn', doi: 'Đổi màu' };
+const cardText = (c) => `${VN[c.v] || c.v} ${CN[c.c]}`;
+// Nhật ký nước đi (12 dòng gần nhất) cho ô 📜 trên bàn; id người chơi được giao diện thay bằng tên.
+const log = (s, t) => { s.logs = [...(s.logs || []).slice(-11), t]; };
+
 function advance(s, step = 1) {
   s.turn = (s.turn + step) % s.players.length;
   s.drew = false;
@@ -66,6 +71,7 @@ export function apply(state, id, action, rng = Math.random) {
   if (type === 'bao') {
     if (s.unannounced !== id) return fail('Không cần báo lúc này.');
     s.unannounced = null;
+    log(s, `${id} báo còn 1 lá`);
     return { ok: true, state: s };
   }
   if (type === 'bat') {
@@ -73,6 +79,7 @@ export function apply(state, id, action, rng = Math.random) {
     if (!t || action.target !== t || t === id) return fail('Không bắt được.');
     drawCards(s, s.players.findIndex((p) => p.id === t), 2, rng);
     s.unannounced = null;
+    log(s, `${id} bắt ${t} quên báo: ${t} bốc 2 lá`);
     return { ok: true, state: s };
   }
 
@@ -83,18 +90,21 @@ export function apply(state, id, action, rng = Math.random) {
 
   if (type === 'pass') {
     if (!s.drew) return fail('Phải bốc bài trước khi qua.');
+    log(s, `${id} qua lượt`);
     advance(s);
     return { ok: true, state: s };
   }
   if (type === 'draw') {
     if (s.drew) return fail('Bạn đã bốc rồi.');
     if (s.penalty) {
+      log(s, `${id} bốc phạt ${s.penalty.n} lá`);
       drawCards(s, pi, s.penalty.n, rng);
       s.penalty = null;
       advance(s);
       return { ok: true, state: s };
     }
     const [card] = drawCards(s, pi, 1, rng);
+    log(s, `${id} bốc 1 lá`);
     if (card && canPlay(s, card)) { s.drew = true; s.drawnId = card.id; } else advance(s);
     return { ok: true, state: s };
   }
@@ -107,6 +117,7 @@ export function apply(state, id, action, rng = Math.random) {
   if (card.c === 'k' && !COLORS.includes(action.color)) return fail('Hãy chọn màu.');
   me.hand.splice(idx, 1);
   s.discard.push(card);
+  log(s, `${id} đánh ${cardText(card)}${card.c === 'k' ? `, chọn màu ${CN[action.color]}` : ''}`);
   s.color = card.c === 'k' ? action.color : card.c;
   if (card.v === '+2' || card.v === '+4') s.penalty = { n: (s.penalty?.n || 0) + Number(card.v.slice(1)), kind: card.v };
   if (!me.hand.length) { s.winner = id; return { ok: true, state: s }; }
@@ -125,7 +136,7 @@ export function viewFor(s, id) {
     top: s.discard.at(-1), color: s.color, penalty: s.penalty, turn: s.players[s.turn].id,
     drew: s.drew, drawnId: s.players[s.turn].id === id ? s.drawnId : null, unannounced: s.unannounced,
     waitingOn: s.unannounced ? [s.unannounced] : [], // để bot (shared/table.js) được gọi BÁO dù chưa tới lượt
-    deckCount: s.deck.length, winner: s.winner,
+    deckCount: s.deck.length, winner: s.winner, logs: s.logs || [],
   };
 }
 

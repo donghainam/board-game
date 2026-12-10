@@ -350,6 +350,13 @@ Hai game dùng chung kiểu lá bài vẽ bằng CSS: thẻ bo góc, màu nền,
 - **Bom Xịt:** hiện số lá còn trong chồng bài, người đang tới lượt, người đã bị loại.
   - Khi có lá chức năng vừa được đánh: hiện thanh đếm 3 giây và nút Chặn.
   - Khi mình đánh Soi: hiện 3 lá trên cùng, chỉ máy mình thấy.
+- **Giao diện kiểu Loạn Đả cho Tiến Lên, Sắc Bài, Bom Xịt** (ANam chốt; phần dùng chung `shared/fit.css` + helper trong `shared/roundtable.js`, Loạn Đả dùng chung CSS, nhìn không đổi):
+  - **Khít màn hình**: không cuộn trang, bàn tròn co theo chỗ trống; màn dọc thì bàn trên, bài + nút dưới; màn ngang thì bàn trái, bài + nút phải (`fitTable`). Sảnh chờ vẫn cuộn bình thường.
+  - **Bài trên tay xòe quạt cong** (`fanHand`): lá giữa thẳng, hai bên xoay dần và hạ thấp, nhiều lá thì xếp sát hơn; lá đang chọn nhô lên. Số / chất của lá Tiến Lên, số của lá Sắc Bài đưa lên góc trên trái để vẫn đọc được khi xếp chồng.
+  - **Nhật ký nổi** ở góc trái bàn (`logOverlay`): bấm xổ danh sách nước đi mới nhất ở trên. Engine 3 game ghi `logs` (12 dòng gần nhất) bằng id người chơi, giao diện thay bằng tên.
+  - **Ghế quanh bàn hiện mặt chibi** người chơi đã chọn (`seatFace`), số lá ở góc; Sắc Bài có cờ 📣 khi còn 1 lá chưa báo, Bom Xịt có 💥 khi đã nổ.
+  - Khung bấm gấp (nút BÁO và chọn màu của Sắc Bài, nút Chặn 3 giây và 3 lá Soi của Bom Xịt) là **khung nổi** đè lên vùng điều khiển, bàn không co lại khi chúng hiện ra.
+  - `roundtable.js` tự gắn `fit.css` nếu `index.html` bản cũ trong cache chưa có link.
 
 ### 6. Đã chốt cho phần 2 (Ma Sói), chưa làm ở phần này
 

@@ -1,6 +1,6 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { roundTable, sideLayout } from '../shared/roundtable.js';
+import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { start, apply, viewFor, forceSkip, COLORS } from './engine.js';
 import { botAction } from './bot.js';
 
@@ -25,14 +25,14 @@ const RULES = [
   ['BÁO!', 'Còn 1 lá phải bấm BÁO trước khi người kế đi; bị người khác Bắt trước thì bốc 2 lá.'],
 ];
 
-function renderTable(v, { me, nameOf, online, send, pending, rerender }) {
+function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender }) {
   const myTurn = v.turn === me;
   if (!myTurn) picking = null;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const count = Object.fromEntries(v.others.map((o) => [o.id, o.count]));
   count[me] = v.me.hand.length;
   const seat = (id) => [
-    el('div', { class: 'rt-av' }, v.unannounced === id ? '📣' : '🌈', el('span', { class: 'rt-cnt' }, `🂠${count[id]}`)),
+    seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${count[id]}`), v.unannounced === id ? el('span', { class: 'rt-flag' }, '📣') : null),
     el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
     el('div', { class: 'rt-sub' }, `${count[id]} lá`),
     v.unannounced === id && id !== me ? el('span', { class: 'rt-chip', style: 'background:var(--accent);color:#fff' }, 'Chạm để BẮT!') : null,
@@ -57,10 +57,10 @@ function renderTable(v, { me, nameOf, online, send, pending, rerender }) {
     if (c.c === 'k') { picking = c.id; rerender(); return; }
     send({ type: 'play', card: c.id });
   };
-  const hand = el('div', { class: 'hand' }, v.me.hand.map((c) => card(c, {
+  const hand = fanHand(v.me.hand.map((c) => card(c, {
     class: `gc c-${c.c}${picking === c.id ? ' sel' : ''}${v.drew && c.id !== v.drawnId ? ' dim' : ''}`,
     disabled: !myTurn || pending, onclick: () => play(c),
-  })));
+  })), 58);
   const swatches = picking !== null
     ? el('div', { class: 'stack' }, el('div', { class: 'status' }, 'Chọn màu:'), el('div', { class: 'swatches' }, COLORS.map((col) => el('button', {
       class: 'swatch', style: `background:var(--sw-${col})`, 'aria-label': COLOR_NAME[col],
@@ -73,8 +73,10 @@ function renderTable(v, { me, nameOf, online, send, pending, rerender }) {
     el('button', { class: 'btn', disabled: !myTurn || !v.drew || pending, onclick: () => send({ type: 'pass' }) }, 'Qua'));
 
   const left = { icon: '📖', title: 'Lá bài', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
-  const main = [roundTable({ order: v.order, me, seat, seatAttrs, center }), bao, status, swatches, hand, actions].filter(Boolean);
-  return [sideLayout({ left, main })];
+  const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
+  // BÁO và chọn màu là khung nổi (như Loạn Đả): bàn không co lại khi chúng hiện ra
+  const pops = [bao && el('div', { class: 'card-tile stack', style: 'align-items:center' }, bao), swatches && el('div', { class: 'card-tile' }, swatches)].filter(Boolean);
+  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: [status, hand, actions], pops })] })];
 }
 
 document.documentElement.style.cssText += ';--sw-r:#e03131;--sw-y:#f2b200;--sw-g:#2f9e44;--sw-b:#1c7ed6';

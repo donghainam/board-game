@@ -1,6 +1,12 @@
 // Bố cục bàn tròn dùng chung cho các game bài: người chơi ngồi quanh bàn (mình ở dưới cùng),
 // giữa bàn là chồng bài / lá vừa đánh; 2 bảng thông tin hai bên (điện thoại: thu gọn thành nút).
 import { el } from './lobby.js';
+import { avatarSvg, avatarFor } from './avatars.js';
+
+// index.html bản cũ trong cache (GitHub Pages giữ ~10 phút) có thể chưa có link fit.css: tự gắn nếu thiếu, kẻo bố cục mới vỡ.
+if (![...document.styleSheets].some((x) => x.href?.includes('/shared/fit.css')) && !document.querySelector('link[href*="fit.css"]')) {
+  document.head.append(el('link', { rel: 'stylesheet', href: new URL('./fit.css', import.meta.url).href }));
+}
 
 let openSide = null; // bảng bên nào đang mở trên điện thoại (giữ qua các lần vẽ lại)
 
@@ -64,4 +70,36 @@ export function sideLayout({ left = null, right = null, main }) {
   const wrap = el('div', { class: 'rt-layout' + (left ? ' has-left' : '') + (right ? ' has-right' : '') },
     panel('left', left), el('div', { class: 'rt-main stack' }, toggles, ...main), panel('right', right), scrim);
   return wrap;
+}
+
+// ---------- Giao diện kiểu Loạn Đả dùng chung cho các game bài (CSS ở shared/fit.css) ----------
+// Bàn khít màn hình: bàn tròn + ô nổi trên bàn (over), khu bài trên tay và nút (ctrl), khung hành động nổi (pops).
+export function fitTable({ table, over = [], ctrl = [], pops = [] }) {
+  return el('div', { class: 'lz' }, el('div', { class: 'lz-in' },
+    el('div', { class: 'lz-table' }, table, ...over), el('div', { class: 'lz-ctrl stack' }, ctrl),
+    pops.length ? el('div', { class: 'ov-pop' }, pops) : null));
+}
+
+// Bài trên tay xòe quạt cong như cầm bài thật: lá giữa thẳng, ra hai bên xoay dần và hạ thấp; lá có class "sel" nhô lên.
+// cw: bề rộng 1 lá (px) để CSS xếp chồng sát hơn khi nhiều lá.
+export function fanHand(cards, cw = 66) {
+  const n = cards.length, mid = (n - 1) / 2, step = Math.min(6, 30 / Math.max(1, n));
+  cards.forEach((c, i) => { c.style.transform = `rotate(${((i - mid) * step).toFixed(2)}deg) translateY(${Math.abs(i - mid) * 3 - (c.classList.contains('sel') ? 14 : 0)}px)`; });
+  return el('div', { class: 'fan', style: `--n:${n};--cw:${cw}px` }, cards);
+}
+
+// Nhật ký nổi ở góc trái bàn, bấm để xổ / thu (giữ trạng thái qua các lần vẽ lại). logs: câu engine ghi bằng id người chơi → thay bằng tên.
+let logOpen = false;
+export function logOverlay(logs = [], ids, who, rerender) {
+  const lines = logs.map((t) => ids.reduce((x, id) => x.split(id).join(who(id)), t));
+  return el('div', { class: 'ov ov-l' + (logOpen ? ' open' : '') },
+    el('button', { class: 'ov-btn', 'aria-expanded': String(logOpen), onclick: () => { logOpen = !logOpen; rerender(); } }, `📜 Nhật ký ${logOpen ? '▴' : '▾'}`),
+    logOpen ? el('ul', {}, lines.length ? lines.slice().reverse().map((t) => el('li', {}, t)) : el('li', { class: 'muted' }, 'Chưa có gì.')) : null);
+}
+
+// Mặt nhân vật chibi người chơi đã chọn (shared/avatars.js) đặt trong vòng tròn ghế; badge (vd số lá) nằm ngoài vòng.
+export function seatFace(avatar, seat, ...badges) {
+  const face = el('span', { class: 'rt-face', 'aria-hidden': 'true' });
+  face.innerHTML = avatarSvg(avatarFor(avatar, seat), { head: true });
+  return el('div', { class: 'rt-av' }, face, ...badges);
 }

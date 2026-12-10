@@ -1,6 +1,6 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { roundTable, sideLayout } from '../shared/roundtable.js';
+import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { newGame, applyAction, forceSkip, viewFor, RANKS, SUITS } from './engine.js';
 import { botAction } from './bot.js';
 
@@ -23,7 +23,7 @@ const RULES = [
   ['Bỏ lượt', 'Đã bỏ thì hết quyền trong vòng đó; ai cũng bỏ thì người đánh cuối mở vòng mới.'],
 ];
 
-function renderTable(v, { me, nameOf, online, send, pending, rerender }) {
+function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender }) {
   selected = new Set([...selected].filter((c) => v.me.hand.includes(c)));
   const myTurn = v.turn === me;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
@@ -31,7 +31,7 @@ function renderTable(v, { me, nameOf, online, send, pending, rerender }) {
   count[me] = v.me.hand.length;
 
   const seat = (id) => [
-    el('div', { class: 'rt-av' }, v.passed.includes(id) ? '🙅' : '🃏', el('span', { class: 'rt-cnt' }, `🂠${count[id]}`)),
+    seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${count[id]}`)),
     el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
     el('div', { class: 'rt-sub' }, `${count[id]} lá`, v.passed.includes(id) ? ' · bỏ lượt' : ''),
   ];
@@ -45,11 +45,11 @@ function renderTable(v, { me, nameOf, online, send, pending, rerender }) {
   if (v.passed.includes(me)) statusText = 'Bạn đã bỏ lượt vòng này';
   const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText);
 
-  const hand = el('div', { class: 'hand' }, v.me.hand.map((c) => pc(c, {
+  const hand = fanHand(v.me.hand.map((c) => pc(c, {
     class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (selected.has(c) ? ' sel' : ''),
     'aria-pressed': selected.has(c) ? 'true' : 'false',
     onclick: () => { selected.has(c) ? selected.delete(c) : selected.add(c); rerender(); },
-  })));
+  })), 46);
 
   const actions = el('div', { class: 'actions' },
     el('button', { class: 'btn', disabled: !myTurn || !v.trick || pending, onclick: () => send({ type: 'pass' }) }, 'Bỏ lượt'),
@@ -58,7 +58,8 @@ function renderTable(v, { me, nameOf, online, send, pending, rerender }) {
       onclick: () => send({ type: 'play', cards: [...selected] }) }, 'Đánh'));
 
   const left = { icon: '📖', title: 'Luật', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
-  return [sideLayout({ left, main: [roundTable({ order: v.order, me, seat, seatAttrs, center }), status, hand, actions] })];
+  const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
+  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: [status, hand, actions] })] })];
 }
 
 runTable({

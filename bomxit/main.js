@@ -1,6 +1,6 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { roundTable, sideLayout } from '../shared/roundtable.js';
+import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { start, apply, viewFor, forceSkip, nextTimer, onTimer, WINDOW } from './engine.js';
 import { botAction } from './bot.js';
 
@@ -26,7 +26,7 @@ const ac = (t, attrs = {}) => el(attrs.onclick ? 'button' : 'div', {
   class: 'ac' + (t ? '' : ' back') + (attrs.big ? ' big' : ''), onclick: attrs.onclick, title: MEAN[t] || '', 'aria-label': NAME[t] || 'Lá úp',
 }, t ? [art(t), el('span', { class: 't' }, NAME[t])] : []);
 
-function renderTable(v, { me, nameOf, online, send, pending }) {
+function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender }) {
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const myTurn = v.turn === me && v.me.alive;
   const P = Object.fromEntries(v.players.map((p) => [p.id, p]));
@@ -34,7 +34,7 @@ function renderTable(v, { me, nameOf, online, send, pending }) {
   const seat = (id) => {
     const p = P[id];
     return [
-      el('div', { class: 'rt-av' }, p.alive ? '😬' : '💥', el('span', { class: 'rt-cnt' }, `🂠${p.count}`)),
+      seatFace(avatarOf?.(id), v.players.indexOf(p), el('span', { class: 'rt-cnt' }, `🂠${p.count}`), p.alive ? null : el('span', { class: 'rt-flag' }, '💥')),
       el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
       el('div', { class: 'rt-sub' }, p.alive ? `${p.count} lá` : 'đã nổ'),
     ];
@@ -65,15 +65,18 @@ function renderTable(v, { me, nameOf, online, send, pending }) {
   else statusText = `Đang chờ ${nameOf(v.turn)}…`;
 
   const canPlay = myTurn && !pd && !pending;
-  const hand = el('div', { class: 'fan' }, v.me.hand.map((c) => ac(c.t, (c.t === 'soi' || c.t === 'ne') && canPlay
-    ? { onclick: () => send({ type: 'play', card: c.id }) } : {})));
+  const hand = fanHand(v.me.hand.map((c) => ac(c.t, (c.t === 'soi' || c.t === 'ne') && canPlay
+    ? { onclick: () => send({ type: 'play', card: c.id }) } : {})), 66);
   const actions = el('div', { class: 'actions' },
     el('button', { class: 'btn btn-primary', disabled: !canPlay, onclick: () => send({ type: 'draw' }) }, 'Bốc 1 lá'));
 
   const left = { icon: '📖', title: 'Lá bài', body: Object.keys(NAME).map((t) => el('div', { class: 'gl' }, art(t), el('div', {}, el('b', {}, NAME[t]), el('small', {}, MEAN[t])))) };
-  const main = [roundTable({ order: v.players.map((p) => p.id), me, seat, seatAttrs, center }), chanBtn,
-    el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText), peek, hand, actions].filter(Boolean);
-  return [sideLayout({ left, main })];
+  const ids = v.players.map((p) => p.id);
+  const table = roundTable({ order: ids, me, seat, seatAttrs, center });
+  // Nút Chặn (3 giây) và 3 lá soi được là khung nổi (như Loạn Đả): bàn không co lại khi chúng hiện ra
+  const pops = [chanBtn && el('div', { class: 'card-tile stack', style: 'align-items:center;border-color:var(--danger)' }, chanBtn), peek].filter(Boolean);
+  const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText);
+  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, ids, who, rerender)], ctrl: [status, hand, actions], pops })] })];
 }
 
 runTable({
