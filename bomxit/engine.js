@@ -107,5 +107,6 @@ export function viewFor(s, id) {
     pending: s.pending && { card: { t: s.pending.card.t }, by: s.pending.by, chans: s.pending.chans },
     peek: s.peek?.id === id ? s.peek.cards.map((c) => ({ t: c.t })) : null,
     log: s.log, winner: s.winner,
+    busyUntil: s.pending?.until, // bot (shared/table.js) chờ hết cửa sổ Chặn rồi mới đi tiếp
   };
 }

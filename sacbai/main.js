@@ -2,6 +2,7 @@ import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { roundTable, sideLayout } from '../shared/roundtable.js';
 import { start, apply, viewFor, forceSkip, COLORS } from './engine.js';
+import { botAction } from './bot.js';
 
 const COLOR_NAME = { r: 'Đỏ', y: 'Vàng', g: 'Lục', b: 'Lam' };
 const LABEL = { '+2': '+2', '+4': '+4', chan: '⛔', doi: '🎨' };
@@ -82,5 +83,6 @@ runTable({
   gameCode: 'S', minPlayers: 2, maxPlayers: 10,
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s) },
   renderTable,
+  bot: botAction,
   resultOf: () => ({ reason: 'đánh hết bài trước' }),
 });

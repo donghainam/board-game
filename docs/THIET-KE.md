@@ -105,6 +105,8 @@ tests/tienlen.test.js test engine bằng node:test
 - **Tới trắng** (thắng ngay khi vừa chia bài): sảnh rồng 3 đến A, tứ quý 2, 6 đôi bất kỳ, 5 đôi thông.
 - **Kết thúc ván:** người đầu tiên đánh hết bài là người thắng, ván kết thúc ngay.
 
+**Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `tienlen/bot.js`): được đi trước thì đánh cả nhóm lá nhỏ nhất (rác / đôi / sám / tứ quý cùng số nhỏ nhất, nên luôn có lá bắt buộc của lượt đầu). Phải chặn thì chọn bộ nhỏ nhất chặn được, ưu tiên cùng loại, không có mới chặt bằng tứ quý / đôi thông; không chặn được thì bỏ lượt. Bot không giữ heo hay bom lại để dành.
+
 ### 6. Tính điểm (đã chốt: "tính điểm thắng thôi")
 
 - Mỗi ván, người thắng được **+1 ván thắng**. Không có điểm âm.
@@ -228,6 +230,8 @@ Mỗi `view` có các field chung: `turn` (id người đang tới lượt), `wi
 - **Người đi trước:** ván đầu là chủ bàn, các ván sau là người thắng ván trước. *(em tự quyết)*
 - **Có "Bỏ lượt hộ":** khi người đang tới lượt bị offline.
 
+**Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `cangua/bot.js`): gieo xúc xắc; nếu ra 6 và xuất được ngựa thì xuất, không thì đi con ngựa đã chạy xa nhất trong các con đi được. Bot không tính chuyện đá ngựa hay né bị đá.
+
 ### 6. Trang chủ
 
 Thẻ Cờ tướng và Cờ cá ngựa bấm vào được, bỏ nhãn "Sắp có". Thêm ký tự đầu của mã phòng cho mỗi game: `X` là Cờ tướng, `N` là Cờ cá ngựa.
@@ -306,6 +310,8 @@ Hai game có **tên, hình lá bài và giao diện riêng**, không dùng tên,
 
 **Thắng:** người đầu tiên đánh hết bài.
 
+**Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `sacbai/bot.js`): còn 1 lá thì BÁO (sau khoảng 0,9 giây, người khác vẫn kịp Bắt); đang bị phạt thì chặn bằng +2 / +4 nếu có, không thì bốc phạt; còn lại đánh lá màu trước, lá đen sau (chọn màu có nhiều lá nhất trên tay); không đánh được thì bốc, lá vừa bốc đánh được thì đánh luôn, không thì Qua. Bot không Bắt người khác. Để bot được gọi BÁO khi chưa tới lượt, engine báo `waitingOn` = người đang chờ BÁO.
+
 ### 4. 💣 Bom Xịt (2–5 người), mã phòng bắt đầu bằng `B`
 
 **Bộ bài:**
@@ -331,6 +337,8 @@ Hai game có **tên, hình lá bài và giao diện riêng**, không dùng tên,
 - Không có Kéo: **nổ ngay**, người đó bị loại và bài trên tay bị bỏ đi.
 
 **Thắng:** người cuối cùng còn sống.
+
+**Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `bomxit/bot.js`): hết Kéo thì Soi trước (nếu có); Soi thấy lá trên cùng là Bom, hoặc hết Kéo mà không soi được, thì Né (nếu có); còn lại bốc. Bot không đánh Chặn. Trong cửa sổ Chặn 3 giây, engine báo `busyUntil` để bot chờ hết cửa sổ rồi mới đi tiếp.
 
 **Bỏ lượt hộ** (người đang tới lượt bị offline): tính như người đó bốc 1 lá. *(em tự quyết: nếu chỉ cho bỏ qua mà không bốc thì người offline sẽ không bao giờ bị loại)*
 

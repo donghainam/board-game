@@ -2,6 +2,7 @@ import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { roundTable, sideLayout } from '../shared/roundtable.js';
 import { newGame, applyAction, forceSkip, viewFor, RANKS, SUITS } from './engine.js';
+import { botAction } from './bot.js';
 
 const REASON = {
   'het-bai': 'đánh hết bài', 'sanh-rong': 'tới trắng: sảnh rồng', 'tu-quy-2': 'tới trắng: tứ quý heo',
@@ -67,5 +68,6 @@ runTable({
     apply: applyAction, viewFor, forceSkip,
   },
   renderTable,
+  bot: botAction,
   resultOf: (v, nameOf) => ({ reason: REASON[v.endReason] || '', lines: v.notes.map((n) => `${nameOf(n.id)} ${n.text}`) }),
 });

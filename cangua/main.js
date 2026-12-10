@@ -1,6 +1,7 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { start, apply, viewFor, forceSkip, absSquare, DOOR } from './engine.js';
+import { botAction } from './bot.js';
 
 const COLOR_NAME = ['Đỏ', 'Xanh lá', 'Vàng', 'Xanh dương'];
 const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
@@ -77,5 +78,6 @@ runTable({
   gameCode: 'N', minPlayers: 2, maxPlayers: 4,
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip },
   renderTable,
+  bot: botAction,
   resultOf: () => ({ reason: 'đưa đủ 4 ngựa vào chuồng' }),
 });

@@ -123,7 +123,9 @@ export function viewFor(s, id) {
     others: s.players.filter((p) => p.id !== id).map((p) => ({ id: p.id, count: p.hand.length })),
     order: s.players.map((p) => p.id),
     top: s.discard.at(-1), color: s.color, penalty: s.penalty, turn: s.players[s.turn].id,
-    drew: s.drew, drawnId: s.players[s.turn].id === id ? s.drawnId : null, unannounced: s.unannounced, deckCount: s.deck.length, winner: s.winner,
+    drew: s.drew, drawnId: s.players[s.turn].id === id ? s.drawnId : null, unannounced: s.unannounced,
+    waitingOn: s.unannounced ? [s.unannounced] : [], // để bot (shared/table.js) được gọi BÁO dù chưa tới lượt
+    deckCount: s.deck.length, winner: s.winner,
   };
 }
 

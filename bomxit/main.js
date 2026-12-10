@@ -2,6 +2,7 @@ import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { roundTable, sideLayout } from '../shared/roundtable.js';
 import { start, apply, viewFor, forceSkip, nextTimer, onTimer, WINDOW } from './engine.js';
+import { botAction } from './bot.js';
 
 // Minh hoạ SVG tự vẽ (viewBox 64×64) + ý nghĩa từng lá
 const K = 'stroke="#3b2a17" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"';
@@ -79,5 +80,6 @@ runTable({
   gameCode: 'B', minPlayers: 2, maxPlayers: 5,
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s), nextTimer, onTimer },
   renderTable,
+  bot: botAction,
   resultOf: () => ({ reason: 'người cuối cùng còn sống' }),
 });
