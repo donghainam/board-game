@@ -9,7 +9,7 @@ import { shuffle, fail } from '../shared/util.js';
 
 export const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 export const SUITS = ['♠', '♣', '♦', '♥'];
-const HAND = 8, MAX_BOUT = 8;
+const HAND = 8;
 
 const rankOf = (c) => c >> 2;
 const suitOf = (c) => c & 3;
@@ -61,7 +61,8 @@ export function newGame(ids, opts = {}) {
 // Ai đang được tấn thêm: người còn chơi, không phải người đỡ, còn bài, chưa bấm Xong. Lúc thường thì chờ mọi lá trên bàn
 // được đỡ xong; lúc người đỡ đã chịu bốc (taking) thì cả bàn ném thêm luôn, không cần đỡ (ANam chốt).
 function adders(s) {
-  if (!s.bout.length || s.bout.length >= MAX_BOUT) return [];
+  if (!s.bout.length) return [];
+  // Không giới hạn số lá mỗi lượt (ANam chốt): người đỡ còn bốc bù được thì còn bị tấn tiếp; lượt dừng khi ai cũng Xong.
   if (!s.taking && (s.bout.some((x) => x.d === null) || !s.players[s.def].hand.length)) return [];
   return active(s).filter((i) => i !== s.def && s.players[i].hand.length && !s.done.includes(s.players[i].id));
 }

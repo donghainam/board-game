@@ -17,7 +17,7 @@ const RULES = [
   ['Chia bài', 'Mỗi người 8 lá. Lá cuối chồng bài lật ngửa: chất của nó là chất chủ. Ai cầm lá 2 chủ được đổi lấy lá đó (tự đổi).'],
   ['Tấn', 'Người tấn đánh 1 lá vào người bên cạnh (người đỡ).'],
   ['Đỡ', 'Bằng lá cùng chất lớn hơn, hoặc bằng lá chủ. Lá chủ chỉ đỡ được bằng chủ lớn hơn.'],
-  ['Tấn thêm', 'Đỡ xong, ai (trừ người đỡ) cũng được tấn thêm lá cùng số với lá đã có trên bàn. Tối đa 8 lá tấn mỗi lượt. Mọi người bấm Xong thì hết lượt.'],
+  ['Tấn thêm', 'Đỡ xong, ai (trừ người đỡ) cũng được tấn thêm lá cùng số với lá đã có trên bàn. Không giới hạn số lá: người đỡ hết bài mà chồng bài còn thì bốc ngay đủ 8 lá và đỡ tiếp. Mọi người bấm Xong thì hết lượt.'],
   ['Bốc', 'Không đỡ nổi thì bấm Bốc: cả bàn còn được ném thêm lá cùng số (không phải đỡ), mọi người bấm Xong thì người đỡ bốc hết bài trên bàn và mất lượt tấn.'],
   ['Bốc bù', 'Hết lượt tấn, bốc theo vòng từ người tấn cho đủ 8 lá. Đang tấn mà hết bài thì bốc ngay cho đủ 8.'],
   ['Lượt sau', 'Đỡ được: người đỡ tấn tiếp. Phải bốc: người sau người đỡ tấn.'],

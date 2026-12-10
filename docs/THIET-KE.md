@@ -806,8 +806,8 @@ Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên mi
 - Chồng bài hết, ai hết bài trước thắng (cộng 1 ván thắng); chơi tiếp tới người cầm bài cuối cùng, ghi "thua" trong kết quả. Không có luật cúng.
 
 **Em tự quyết:**
-- Mỗi lần chỉ tấn 1 lá; người đỡ đỡ xong lá đó thì mọi người mới tấn thêm được. Lúc mọi lá đã được đỡ, ai được tấn thêm thì phải bấm **Tấn thêm** hoặc **Xong**; tất cả bấm Xong thì hết lượt tấn. Tối đa 8 lá tấn mỗi lượt.
-- Bấm **Bốc** là **chịu bốc** (ANam chốt, sửa lại quyết định cũ "bấm Bốc là hết lượt tấn ngay"): người đỡ chưa bốc ngay; những người còn lại được ném thêm lá cùng số với bài trên bàn (không phải đỡ), tối đa 8 lá tấn cả lượt; ai cũng bấm Xong thì người đỡ bốc hết bài trên bàn.
+- Mỗi lần chỉ tấn 1 lá; người đỡ đỡ xong lá đó thì mọi người mới tấn thêm được. Lúc mọi lá đã được đỡ, ai được tấn thêm thì phải bấm **Tấn thêm** hoặc **Xong**; tất cả bấm Xong thì hết lượt tấn. **Không giới hạn số lá mỗi lượt** (ANam chốt, bỏ giới hạn 8 lá em đặt lúc đầu): người đỡ hết bài mà chồng bài còn thì bốc ngay đủ 8 lá và vẫn bị tấn tiếp; chỉ khi chồng bài đã hết thì người đỡ hết bài là thoát, lượt kết thúc.
+- Bấm **Bốc** là **chịu bốc** (ANam chốt, sửa lại quyết định cũ "bấm Bốc là hết lượt tấn ngay"): người đỡ chưa bốc ngay; những người còn lại được ném thêm lá cùng số với bài trên bàn (không phải đỡ), không giới hạn số lá; ai cũng bấm Xong thì người đỡ bốc hết bài trên bàn.
 - Đổi 2 chủ làm tự động lúc chia (luôn có lợi).
 - Người offline: đang đỡ thì chịu bốc hộ, đang mở lượt tấn thì tấn hộ lá nhỏ nhất, đang được tấn thêm thì bấm Xong hộ.
 - **Bot:** mở tấn bằng lá thường nhỏ nhất; đỡ bằng lá nhỏ nhất đỡ được (lá thường trước, chủ sau), không có thì bốc; tấn thêm lá thường nhỏ nhất cùng số, không tấn thêm bằng chủ.

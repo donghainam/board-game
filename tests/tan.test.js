@@ -117,3 +117,15 @@ test('chịu bốc: cả bàn ném thêm lá cùng số (không cần đỡ), m�
   assert.ok([card('5', '♠'), card('5', '♥'), card('5', '♦')].every((x) => s.players[1].hand.includes(x)));
   assert.equal(s.att, 2); // bốc bài: người sau người đỡ tấn
 });
+
+test('không giới hạn 8 lá: người đỡ hết bài mà chồng còn thì bốc đủ 8 và vẫn bị tấn tiếp', () => {
+  const pairs = ['5♣/9♣', '3♣/4♣', '3♦/4♦', '3♥/4♥', '6♠/7♠', '6♣/7♣', '6♦/7♦'].map((p) => { const [a, d] = p.split('/'); return { a: c(a)[0], d: c(d)[0] }; });
+  let s = mk(['5♠ 5♦', '9♠', '5♥ K♣'], '8♠ 8♣ 8♦ 10♠ 10♣ 10♦ J♠ J♣ J♦ Q♠', { bout: pairs });
+  s = act(s, 'A', 'attack', '5♠').state;
+  s = act(s, 'B', 'defend', '9♠').state;
+  assert.equal(s.bout.length, 8);
+  assert.equal(s.players[1].hand.length, 8); // bốc ngay đủ 8
+  assert.deepEqual(viewFor(s, 'A').waitingOn, ['A', 'C']); // vẫn chờ mọi người
+  s = act(s, 'C', 'attack', '5♥').state; // lá thứ 9 vẫn tấn được
+  assert.equal(s.bout.length, 9);
+});
