@@ -47,7 +47,7 @@ main.wrap:has(.lz) #app { flex:1; min-height:0; overflow:auto; gap:8px; }
 .lz .fan { padding:14px 4px 10px; overflow-y:hidden; justify-content:safe center; scrollbar-width:none; }
 /* Nhiều bài thì xếp chồng sát hơn cho vừa bề ngang (--n: số lá) */
 .lz-ctrl { container-type:inline-size; }
-.lz .fan > * { margin-left:clamp(calc(var(--cw, 66px) * -.7), calc((100cqw - 40px - var(--n) * var(--cw, 66px)) / max(1, var(--n) - 1)), -14px); }
+.lz .fan > * { margin-left:clamp(calc(var(--cw, 66px) * -.7), calc((100cqw - var(--fan-pad, 40px) - var(--n) * var(--cw, 66px)) / max(1, var(--n) - 1)), -14px); }
 .lz .fan > *:first-child { margin-left:0; }
 /* Ô nổi mờ trên bàn: vai (góc phải, thu gọn được), nhật ký (góc trái, xổ xuống) */
 .lz-table { position:relative; }

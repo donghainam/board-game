@@ -352,7 +352,7 @@ Hai game dùng chung kiểu lá bài vẽ bằng CSS: thẻ bo góc, màu nền,
   - Khi mình đánh Soi: hiện 3 lá trên cùng, chỉ máy mình thấy.
 - **Giao diện kiểu Loạn Đả cho Tiến Lên, Sắc Bài, Bom Xịt** (ANam chốt; phần dùng chung `shared/fit.css` + helper trong `shared/roundtable.js`, Loạn Đả dùng chung CSS, nhìn không đổi):
   - **Khít màn hình**: không cuộn trang, bàn tròn co theo chỗ trống; màn dọc thì bàn trên, bài + nút dưới; màn ngang thì bàn trái, bài + nút phải (`fitTable`). Sảnh chờ vẫn cuộn bình thường.
-  - **Bài trên tay xòe quạt cong** (`fanHand`): lá giữa thẳng, hai bên xoay dần và hạ thấp, nhiều lá thì xếp sát hơn; lá đang chọn nhô lên. Số / chất của lá Tiến Lên, số của lá Sắc Bài đưa lên góc trên trái để vẫn đọc được khi xếp chồng.
+  - **Bài trên tay cầm thành vòng cung** (`fanHand`, ANam chốt): các lá nằm trên một cung tròn (bán kính 260px, tổng góc xòe tối đa 50°), lá giữa cao nhất, lá bên phải đè lá bên trái; nhiều lá thì xếp sát hơn và chừa mép cho cung khỏi bị cắt. Lá đang chọn rút hẳn lên 22px theo chiều của chính lá. Số / chất của lá Tiến Lên, số của lá Sắc Bài đưa lên góc trên trái để vẫn đọc được khi xếp chồng.
   - **Nhật ký nổi** ở góc trái bàn (`logOverlay`): bấm xổ danh sách nước đi mới nhất ở trên. Engine 3 game ghi `logs` (12 dòng gần nhất) bằng id người chơi, giao diện thay bằng tên.
   - **Ghế quanh bàn hiện mặt chibi** người chơi đã chọn (`seatFace`), số lá ở góc; Sắc Bài có cờ 📣 khi còn 1 lá chưa báo, Bom Xịt có 💥 khi đã nổ.
   - Khung bấm gấp (nút BÁO và chọn màu của Sắc Bài, nút Chặn 3 giây và 3 lá Soi của Bom Xịt) là **khung nổi** đè lên vùng điều khiển, bàn không co lại khi chúng hiện ra.

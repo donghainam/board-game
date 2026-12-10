@@ -80,12 +80,20 @@ export function fitTable({ table, over = [], ctrl = [], pops = [] }) {
     pops.length ? el('div', { class: 'ov-pop' }, pops) : null));
 }
 
-// Bài trên tay xòe quạt cong như cầm bài thật: lá giữa thẳng, ra hai bên xoay dần và hạ thấp; lá có class "sel" nhô lên.
+// Bài trên tay cầm thành vòng cung như bài thật (ANam chốt): các lá nằm trên một cung tròn, lá giữa cao nhất và thẳng,
+// ra hai bên xoay dần và hạ theo cung; lá đang chọn (class "sel") rút hẳn lên theo chiều của chính lá đó.
 // cw: bề rộng 1 lá (px) để CSS xếp chồng sát hơn khi nhiều lá.
+const FAN_R = 260; // bán kính cung (px): nhỏ thì cong nhiều
 export function fanHand(cards, cw = 66) {
-  const n = cards.length, mid = (n - 1) / 2, step = Math.min(6, 30 / Math.max(1, n));
-  cards.forEach((c, i) => { c.style.transform = `rotate(${((i - mid) * step).toFixed(2)}deg) translateY(${Math.abs(i - mid) * 3 - (c.classList.contains('sel') ? 14 : 0)}px)`; });
-  return el('div', { class: 'fan', style: `--n:${n};--cw:${cw}px` }, cards);
+  const n = cards.length, mid = (n - 1) / 2;
+  const spread = Math.min(50, 7 * (n - 1)), step = n > 1 ? spread / (n - 1) : 0; // tổng góc xòe, tối đa 50°
+  const drop = (a) => FAN_R * (1 - Math.cos((a * Math.PI) / 180));
+  cards.forEach((c, i) => {
+    const a = (i - mid) * step;
+    c.style.transform = `translateY(${drop(a).toFixed(1)}px) rotate(${a.toFixed(2)}deg) translateY(${c.classList.contains('sel') ? -22 : 0}px)`;
+    c.style.zIndex = i + 1; // lá bên phải đè lá bên trái như cầm bài
+  });
+  return el('div', { class: 'fan', style: `--n:${n};--cw:${cw}px;--fan-pad:${Math.round(40 + cw * 0.9)}px;padding-top:26px;padding-bottom:${(drop(spread / 2) + 10).toFixed(0)}px` }, cards);
 }
 
 // Nhật ký nổi ở góc trái bàn, bấm để xổ / thu (giữ trạng thái qua các lần vẽ lại). logs: câu engine ghi bằng id người chơi → thay bằng tên.
