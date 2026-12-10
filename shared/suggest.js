@@ -1,6 +1,7 @@
 // Gợi ý chọn bài (ANam chốt) cho các game đánh theo bộ (Tiến Lên, Sâm Lốc). Lá bài = số 0..51, rank = c>>2.
 // Chỉ dùng ở lần chạm đầu tiên (chưa chọn lá nào); sau đó chạm từng lá như cũ để người chơi tự sửa.
-// - Đi trước: lá có đôi / sám / tứ quý thì rút cả nhóm cùng số (nếu đánh được); lá lẻ thì rút sảnh dài nhất có lá đó.
+// - Đi trước: rút bộ cùng số lớn nhất có lá vừa chạm mà đánh được (cả nhóm, hoặc đôi cùng màu ở miền Bắc);
+//   không có thì rút sảnh dài nhất có lá đó (miền Bắc: sảnh đồng chất).
 // - Đang chặn: rút bộ nhỏ nhất có lá vừa chạm mà chặn được: cùng số lá với bộ trên bàn trước, không có mới tới bộ chặt (4, 6, 8 lá).
 // Không có gợi ý hợp lệ thì chỉ chọn đúng lá vừa chạm.
 // err(cards): lý do không đánh được (null = được) — dùng đúng hàm kiểm tra của engine. classify(cards).top: to nhỏ của bộ.
@@ -36,8 +37,11 @@ function longestRun(hand, c, err, classify) {
 
 export function suggest(hand, c, trickCards, err, classify) {
   if (!trickCards) {
-    const group = hand.filter((x) => x >> 2 === c >> 2);
-    if (group.length > 1) return !err(group) ? group : [c];
+    const others = hand.filter((x) => x >> 2 === c >> 2 && x !== c);
+    for (let k = others.length; k >= 1; k--) { // nhóm to nhất trước; nhóm không đánh được (vd đôi 1 đỏ 1 đen) thì thử nhóm nhỏ hơn
+      const set = subsets(others, k).map((sub) => [c, ...sub]).find((g) => !err(g));
+      if (set) return set.sort((a, b) => a - b);
+    }
     return longestRun(hand, c, err, classify) || [c];
   }
   const n = trickCards.length;

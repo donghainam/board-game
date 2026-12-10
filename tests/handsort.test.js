@@ -36,7 +36,8 @@ test('xếp theo bộ: đôi / sám trước, rồi sảnh, lá rác cuối', ()
   // miền Nam: sảnh trộn chất được
   assert.equal(lb(sortHand(cB('9♥ 4♣ 3♠ 5♦ K♠ K♥ J♣'), 'bo', { classify: N.classify })), '3♠ 4♣ 5♦ K♠ K♥ 9♥ J♣');
   // miền Bắc: sảnh phải đồng chất → 3♠ 4♣ 5♦ không thành sảnh
-  assert.equal(lb(sortHand(cB('9♥ 4♣ 3♠ 5♦ K♠ K♥ J♣'), 'bo', { classify: B.classify })), 'K♠ K♥ 3♠ 4♣ 5♦ 9♥ J♣');
+  assert.equal(lb(sortHand(cB('9♥ 4♣ 3♠ 5♦ K♠ K♣ J♣'), 'bo', { classify: B.classify })), 'K♠ K♣ 3♠ 4♣ 5♦ 9♥ J♣');
+  assert.equal(lb(sortHand(cB('K♠ K♥ 3♠'), 'bo', { classify: B.classify })), '3♠ K♠ K♥'); // đôi lẫn màu không gom
   assert.equal(comboGroups(cB('6♠ 7♠ 8♠ 9♠ 2♥'), B.classify).length, 1);
 });
 

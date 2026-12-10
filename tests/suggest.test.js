@@ -15,12 +15,16 @@ const bac = (hand, tap, trick) => {
 };
 
 test('đi trước: chạm 1 lá thì rút cả nhóm cùng số', () => {
-  assert.equal(bac('5♠ 9♠ 9♥ K♣', '9♥'), '9♠ 9♥');
+  assert.equal(bac('5♠ 9♦ 9♥ K♣', '9♥'), '9♦ 9♥');
   assert.equal(bac('5♠ 9♠ 9♣ 9♥ K♣', '9♠'), '9♠ 9♣ 9♥');
   assert.equal(bac('5♠ 9♠ K♣', '9♠'), '9♠');
   assert.equal(bac('5♠ 6♠ 7♠ 8♥ 9♠ K♣', '6♠'), '5♠ 6♠ 7♠'); // miền Bắc: sảnh đồng chất, 8♥ khác chất nên dừng
   assert.equal(bac('5♠ 5♣ 6♠ 7♠', '5♠'), '5♠ 5♣'); // lá có đôi thì vẫn rút đôi
   assert.equal(bac('5♠ 5♣ 6♠ 7♠', '6♠'), '5♠ 6♠ 7♠'); // lá lẻ trong sảnh thì rút sảnh
+  assert.equal(bac('5♠ 5♥ 6♠ 7♠ 9♣', '5♠'), '5♠ 6♠ 7♠'); // đôi 1 đỏ 1 đen không đánh được: gợi ý sảnh đồng chất
+  assert.equal(bac('5♠ 5♣ 5♥ 9♣', '5♥'), '5♠ 5♣ 5♥'); // sám thì rút cả sám
+  assert.equal(bac('5♠ 5♥ 5♦ 9♣', '5♦'), '5♠ 5♦ 5♥');
+  assert.equal(bac('5♠ 5♥ 5♦ 9♣ 9♥', '9♥'), '9♥'); // 9♣ 9♥ lẫn màu, không có sảnh: chỉ lá đó
   assert.equal(bac('2♠ 2♥', '2♠'), '2♠'); // cả đôi heo là về bằng heo: không gợi ý cả nhóm
 });
 

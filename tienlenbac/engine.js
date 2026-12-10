@@ -15,7 +15,7 @@ const isRed = (c) => suitOf(c) >= 2;
 export const card = (r, s) => RANKS.indexOf(r) * 4 + SUITS.indexOf(s);
 export const label = (c) => RANKS[rankOf(c)] + SUITS[suitOf(c)];
 
-// Màu của một đôi: 'r' (2 lá đỏ), 'b' (2 lá đen), 'x' (lẫn) — đôi chỉ chặn được đôi cùng kiểu màu.
+// Màu của một đôi: 'r' (2 lá đỏ), 'b' (2 lá đen), 'x' (lẫn). Đôi phải cùng màu (ANam chốt): đôi lẫn không phải bộ hợp lệ.
 const colorKey = (cards) => (cards.every(isRed) ? 'r' : cards.some(isRed) ? 'x' : 'b');
 
 export function classify(cards) {
@@ -25,6 +25,7 @@ export function classify(cards) {
   const r = s.map(rankOf);
   const top = s[n - 1];
   if (n === 1) return { type: 'single', len: 1, top, cards: s };
+  if (n === 2 && r[0] === r[1] && colorKey(s) === 'x') return null; // đôi 1 đỏ 1 đen: không hợp lệ
   if (r.every((x) => x === r[0]) && n <= 4) return { type: ['', '', 'pair', 'triple', 'quad'][n], len: n, top, cards: s };
   if (n >= 3 && s.every((c, i) => rankOf(c) !== HEO && suitOf(c) === suitOf(top) && (i === 0 || r[i] === r[i - 1] + 1))) {
     return { type: 'straight', len: n, top, cards: s };
@@ -49,7 +50,7 @@ export function canBeat(play, cur) {
 export function playError(hand, cards, trick, mustInclude = null) {
   if (!cards.length || !cards.every((c) => hand.includes(c)) || new Set(cards).size !== cards.length) return 'Bạn không có những lá này.';
   const combo = classify(cards);
-  if (!combo) return 'Bộ bài không hợp lệ (sảnh phải đồng chất).';
+  if (!combo) return 'Bộ bài không hợp lệ (đôi phải cùng màu, sảnh phải đồng chất).';
   if (mustInclude !== null && !cards.includes(mustInclude)) return `Lượt đầu phải có lá ${label(mustInclude)}.`;
   if (!canBeat(combo, trick)) return 'Không chặn được bộ trên bàn.';
   if (cards.length === hand.length && cards.some((c) => rankOf(c) === HEO)) return 'Không được về bằng heo.';

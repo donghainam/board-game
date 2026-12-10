@@ -20,8 +20,9 @@ test('rác chặn phải cùng chất, heo đè mọi rác', () => {
 
 test('đôi chặn phải cùng màu; đôi heo đè mọi đôi', () => {
   assert.equal(err('9♦ 9♥ 3♠', '9♦ 9♥', '5♦ 5♥'), null);
-  assert.match(err('9♠ 9♥ 3♠', '9♠ 9♥', '5♦ 5♥'), /chặn/);
-  assert.equal(err('9♠ 9♥ 3♠', '9♠ 9♥', '5♣ 5♦'), null); // lẫn chặn lẫn
+  assert.match(err('9♠ 9♣ 3♠', '9♠ 9♣', '5♦ 5♥'), /chặn/); // đôi đen không chặn được đôi đỏ
+  assert.match(err('9♠ 9♥ 3♠', '9♠ 9♥'), /cùng màu/); // đôi 1 đỏ 1 đen: không phải đôi
+  assert.equal(classify(c('2♠ 2♥')), null);
   assert.equal(err('2♠ 2♣ 3♠', '2♠ 2♣', 'A♦ A♥'), null);
 });
 
