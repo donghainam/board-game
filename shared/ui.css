@@ -73,3 +73,14 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
 .room-code > summary::-webkit-details-marker { display:none; }
 .room-code[open] > summary { background: var(--surface-2); }
 .room-code b { font: 700 14px ui-monospace, Menlo, Consolas, monospace; letter-spacing:2px; }
+
+/* Nhân vật chibi (shared/avatars.js): ảnh đại diện nhỏ và lưới chọn ở màn nhập tên */
+.ava-chibi { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--c, #4dabf7) 22%, var(--surface)); overflow: hidden; }
+.ava-chibi svg { width: 100%; height: 100%; display: block; }
+.ava-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.ava-opt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; min-height: 44px; font: inherit; color: inherit; cursor: pointer;
+           background: var(--surface); border: 2px solid rgb(127 127 127 / .3); border-radius: 12px; }
+.ava-opt .ava-chibi { width: 52px; height: 52px; }
+.ava-opt .ava-name { font-size: 12px; line-height: 1.2; text-align: center; }
+.ava-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.ava-opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }

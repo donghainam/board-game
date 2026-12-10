@@ -86,7 +86,7 @@ export async function hostRoom(code, { hostId = null, secrets = {}, onRetry = ()
         conns.set(pid, conn);
         seen.set(pid, Date.now());
         if (old && old !== conn) old.close();
-        emit('hello', pid, String(d.name || 'Khách').trim().slice(0, 20) || 'Khách');
+        emit('hello', pid, String(d.name || 'Khách').trim().slice(0, 20) || 'Khách', typeof d.avatar === 'string' ? d.avatar.slice(0, 24) : null);
         return;
       }
       if (d.t !== 'hb') emit('message', pid, d);

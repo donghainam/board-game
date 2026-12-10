@@ -4,6 +4,7 @@ import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply,
 import { botAction } from './bot.js';
 import { DEFS, SCENES, THEMES, slab as slabSvg } from './scenes.js?v=12';
 import { SPRITE_DEFS, buildingSvg, resortSvg, ICONS } from './sprites.js?v=1';
+import { avatarSvg, avatarFor } from '../shared/avatars.js'; // file mới, không lấy từ lobby.js: lobby.js bản cũ trong cache chưa có
 
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
 // còn bản cũ mà main.js đã bản mới (hoặc ngược lại) thì nhà / quân cờ bị đặt sai chỗ. Chung một file thì luôn khớp nhau.
@@ -120,7 +121,8 @@ const CSS = `
   .pcard.c4 { right:1.5cqw; top:11cqw; } .pcard.c5 { left:1.5cqw; bottom:11cqw; }
   .pcard.turn { outline:.5cqw solid var(--c); }
   .pcard.out { opacity:.45; filter:grayscale(1); }
-  .pcard .ava { flex:none; display:grid; place-items:center; width:clamp(22px,5.5cqw,48px); aspect-ratio:1; border-radius:22%; background:var(--c); color:#fff; font-weight:800; font-size:1.3em; }
+  .pcard .ava { flex:none; display:grid; place-items:center; width:clamp(22px,5.5cqw,48px); height:auto; aspect-ratio:1; border-radius:22%; background:color-mix(in srgb, var(--c) 30%, #fff); border:.25cqw solid var(--c); overflow:hidden; }
+  .pcard .ava svg { width:100%; height:100%; display:block; }
   .pcard .pinfo { display:flex; flex-direction:column; min-width:0; }
   .pcard .pinfo b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   /* Xúc xắc + thông báo ở giữa sân cỏ */
@@ -201,29 +203,10 @@ const building = (level) => sprite(`bld lv${level}`, buildingSvg(level));
 const resort = (n) => sprite('bld resort', resortSvg(n));
 const icon = (name, cls) => { const e = el('span', { class: cls }); e.innerHTML = ICONS[name]; return e; };
 
-// Quân cờ chibi: đầu to thân nhỏ, áo màu người chơi (--c), mỗi ghế một kiểu tóc / mũ để không cần nhìn màu cũng nhận ra.
-// Chuỗi SVG cố định, không chứa dữ liệu người chơi.
-const INK = 'stroke="#3f2f1f" stroke-width="1.3"';
-const CHIBI_BODY = '<ellipse cx="0" cy="96" rx="22" ry="5" fill="#000" fill-opacity=".18"/>'
-  + '<rect x="-9" y="74" width="7" height="20" rx="3" fill="#3b3b4f"/><rect x="2" y="74" width="7" height="20" rx="3" fill="#3b3b4f"/>'
-  + `<path d="M-18 78Q-18 52 0 52Q18 52 18 78Z" fill="var(--c)" ${INK}/>`
-  + `<circle cx="-19" cy="68" r="5" fill="#ffd8b5" ${INK}/><circle cx="19" cy="68" r="5" fill="#ffd8b5" ${INK}/>`
-  + `<circle cx="0" cy="28" r="27" fill="#ffd8b5" ${INK}/>`
-  + '<ellipse cx="-9" cy="32" rx="3" ry="4" fill="#2b2118"/><ellipse cx="9" cy="32" rx="3" ry="4" fill="#2b2118"/>'
-  + '<circle cx="-8" cy="30.5" r="1.1" fill="#fff"/><circle cx="10" cy="30.5" r="1.1" fill="#fff"/>'
-  + '<ellipse cx="-15" cy="40" rx="4" ry="2.4" fill="#ff8fa3" fill-opacity=".7"/><ellipse cx="15" cy="40" rx="4" ry="2.4" fill="#ff8fa3" fill-opacity=".7"/>'
-  + '<path d="M-4 42Q0 46 4 42" fill="none" stroke="#3f2f1f" stroke-width="1.5" stroke-linecap="round"/>';
-const CHIBI_HAIR = [
-  `<path d="M-27 26Q-26-2 0-2Q26-2 27 26Q18 12 6 14Q-4 6-14 16Q-22 14-27 26Z" fill="#4a2c1a" ${INK}/>`, // tóc ngắn
-  `<path d="M-28 22Q-26-4 0-4Q26-4 28 22Z" fill="var(--c)" ${INK}/><path d="M-6 18H34Q34 24-6 24Z" fill="var(--c)" ${INK}/>`, // mũ lưỡi trai
-  `<path d="M-27 30Q-30-4 0-3Q30-4 27 30Q24 14 20 12Q0 18-20 12Q-24 14-27 30Z" fill="#e8b84a" ${INK}/><circle cx="-26" cy="8" r="7" fill="#e8b84a" ${INK}/><circle cx="26" cy="8" r="7" fill="#e8b84a" ${INK}/>`, // búi hai bên
-  `<path d="M-27 24Q-24-2 0-2Q24-2 27 24Q14 8 0 10Q-14 8-27 24Z" fill="#222" ${INK}/><path d="M-36 8Q0-2 36 8L0-14Z" fill="#f4e2b0" ${INK}/>`, // nón lá
-  `<path d="M-28 46Q-34-4 0-3Q34-4 28 46Q26 20 18 12Q0 4-18 12Q-26 20-28 46Z" fill="#b5462e" ${INK}/><circle cx="14" cy="-2" r="5" fill="#ffd43b" stroke="#3f2f1f"/>`, // tóc dài, kẹp
-  `<path d="M-27 26Q-26-2 0-2Q26-2 27 26Q16 6-2 8Q-20 6-27 26Z" fill="#6b6b6b" ${INK}/><rect x="-18" y="26" width="14" height="10" rx="4" fill="none" stroke="#3f2f1f" stroke-width="1.6"/><rect x="4" y="26" width="14" height="10" rx="4" fill="none" stroke="#3f2f1f" stroke-width="1.6"/><path d="M-4 30H4" stroke="#3f2f1f" stroke-width="1.6"/>`, // kính cận
-];
-function chibi(seat, color, cls) {
+// Quân cờ chibi = nhân vật người chơi chọn ở màn nhập tên (shared/avatars.js); chưa chọn thì lấy theo số ghế như trước. Áo màu người chơi (--c).
+function chibi(avatar, seat, color, cls) {
   const e = el('span', { class: 'pawn' + (cls ? ' ' + cls : ''), style: `--c:${color}` });
-  e.innerHTML = `<svg viewBox="-38 -16 76 118">${CHIBI_BODY}${CHIBI_HAIR[seat % CHIBI_HAIR.length]}</svg>`;
+  e.innerHTML = avatarSvg(avatarFor(avatar, seat));
   return e;
 }
 function scene(i) {
@@ -314,7 +297,7 @@ setInterval(() => {
 }, 90);
 
 function renderTable(v, api) {
-  const { me, nameOf, send, pending, rerender } = api;
+  const { me, nameOf, avatarOf, send, pending, rerender } = api; // avatarOf: table.js bản cũ trong cache có thể chưa có
   hostNow = api.hostNow;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const color = (id) => `var(--p${v.players.findIndex((p) => p.id === id)})`;
@@ -383,7 +366,7 @@ function renderTable(v, api) {
         hot ? icon('hot', 'banners') : null,
         v.festival === i ? el('span', { class: 'flag' }, `🎉×${v.festLv || 2}`) : null,
         mono[i] ? icon('crown', 'crown') : null,
-        toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(v.players.indexOf(p), color(p.id), p.id === walking ? 'walking' : p.id === v.turn && !busy ? 'now' : ''))) : null),
+        toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(avatarOf?.(p.id), v.players.indexOf(p), color(p.id), p.id === walking ? 'walking' : p.id === v.turn && !busy ? 'now' : ''))) : null),
         b.t === 'start' ? bld : null)]); // biển Xuất phát đứng trước quân cờ
     }
   });
@@ -397,7 +380,7 @@ function renderTable(v, api) {
 
   // ----- Thẻ người chơi ở 4 góc -----
   const cards = v.players.map((p, k) => el('div', { class: `pcard c${k}${p.id === v.turn ? ' turn' : ''}${p.out ? ' out' : ''}`, style: `--c:${color(p.id)}` },
-    el('span', { class: 'ava' }, (nameOf(p.id) || '?').trim().charAt(0).toUpperCase()),
+    (() => { const a = el('span', { class: 'ava', 'aria-hidden': 'true' }); a.innerHTML = avatarSvg(avatarFor(avatarOf?.(p.id), k), { head: true }); return a; })(),
     el('span', { class: 'pinfo' }, el('b', {}, who(p.id), p.jail ? ' 🏝️' : '', p.fly ? ' ✈️' : '', p.jailCard ? ' 🛟' : ''), el('span', {}, money(p.cash)))));
 
   // ----- Nhật ký: nút giữa cạnh trên, bấm xổ xuống (giống Loạn Đả) -----

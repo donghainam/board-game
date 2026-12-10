@@ -12,6 +12,7 @@ export async function runTable({
   const me = session.me.id;
   const isHost = session.role === 'host';
   const nameOf = (id) => session.seats.find((s) => s.id === id)?.name || 'Người chơi';
+  const avatarOf = (id) => session.seats.find((s) => s.id === id)?.avatar; // id nhân vật chibi (shared/avatars.js), có thể chưa có
   const online = (id) => !!session.seats.find((s) => s.id === id)?.online;
 
   // Menu ⚙️ của chủ phòng ở góc phải thanh tiêu đề (tạo 1 lần, chỉ ẩn/hiện, để vẽ lại không làm đóng menu)
@@ -167,7 +168,7 @@ export async function runTable({
   }
 
   const api = {
-    me, isHost, nameOf, online, send,
+    me, isHost, nameOf, avatarOf, online, send,
     get pending() { return pending; },
     hostNow: () => Date.now() + offset,
     rerender: () => render(),

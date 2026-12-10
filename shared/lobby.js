@@ -1,6 +1,7 @@
 // Phòng chờ dùng chung: biệt danh, tạo/vào phòng, danh sách ghế, QR. Không biết luật game.
 import { qrcode } from 'https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.mjs';
 import { makeCode, getPlayerId, getSecret, hostRoom, joinRoom } from './net.js';
+import { AVATARS, isAvatar, avatarFor, avatarSvg } from './avatars.js';
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -33,19 +34,32 @@ function keepAwake() {
 
 const roomLink = (code) => location.origin + location.pathname + '?phong=' + code;
 
+// Ảnh đại diện nhỏ (phần đầu nhân vật chibi) dùng chung cho danh sách ghế và các game.
+export const avatarEl = (id, seat = 0, cls = 'ava-chibi') => { const e = el('span', { class: cls, 'aria-hidden': 'true' }); e.innerHTML = avatarSvg(avatarFor(id, seat), { head: true }); return e; };
+
+// Nhập biệt danh + chọn nhân vật chibi (ANam chốt: chọn 1 lần, dùng chung mọi game, cho phép trùng). Lưu trên máy này.
 function askName(root) {
   return new Promise((resolve) => {
     const input = el('input', { class: 'input', maxlength: 20, placeholder: 'Ví dụ: Nam', autocomplete: 'nickname' });
     input.value = store.get('bg.name') || '';
+    let pick = isAvatar(store.get('bg.avatar')) ? store.get('bg.avatar') : AVATARS[0].id;
+    const grid = el('div', { class: 'ava-grid', role: 'radiogroup', 'aria-label': 'Chọn nhân vật' });
+    const draw = () => grid.replaceChildren(...AVATARS.map((a, k) => el('button', {
+      class: 'ava-opt' + (a.id === pick ? ' on' : ''), role: 'radio', 'aria-checked': String(a.id === pick), title: a.name, type: 'button',
+      onclick: () => { pick = a.id; draw(); grid.querySelector('.on')?.focus(); },
+    }, avatarEl(a.id, k), el('span', { class: 'ava-name' }, a.name))));
+    draw();
     const go = () => {
       const n = input.value.trim().slice(0, 20);
       if (!n) return input.focus();
       store.set('bg.name', n);
-      resolve(n);
+      store.set('bg.avatar', pick);
+      resolve({ name: n, avatar: pick });
     };
     input.addEventListener('keydown', (e) => e.key === 'Enter' && go());
     root.replaceChildren(el('div', { class: 'card-tile stack' },
       el('h2', {}, 'Bạn tên gì?'), input,
+      el('h3', { style: 'margin:4px 0 0' }, 'Chọn nhân vật'), grid,
       el('button', { class: 'btn btn-primary', onclick: go }, 'Tiếp tục')));
     input.focus();
   });
@@ -69,15 +83,16 @@ function chooseRoom(root, gameCode, name) {
       el('div', { class: 'card-tile stack' },
         el('h2', {}, 'Vào phòng bạn bè'), input, err,
         el('button', { class: 'btn', onclick: join }, 'Vào phòng')),
-      el('p', { class: 'muted' }, 'Bạn là ', el('b', {}, name), ' · ',
-        el('a', { href: '#', onclick: (e) => { e.preventDefault(); store.set('bg.name', null); location.reload(); } }, 'đổi tên'))));
+      el('p', { class: 'muted row', style: 'justify-content:center;gap:6px' }, avatarEl(store.get('bg.avatar')), 'Bạn là ', el('b', {}, name), ' · ',
+        el('a', { href: '#', onclick: (e) => { e.preventDefault(); store.set('bg.name', null); location.reload(); } }, 'đổi tên / nhân vật'))));
   });
 }
 
 // Trả về Session ngay khi đã mở/vào phòng. Màn chờ và nút "Bắt đầu" do game tự vẽ (dùng roomInfo).
 export async function mountLobby(root, { gameCode, maxPlayers }) {
-  const name = store.get('bg.name') || await askName(root);
-  const me = { id: getPlayerId(), name };
+  // Máy đã có tên nhưng chưa chọn nhân vật (bản cũ) cũng hỏi lại 1 lần, tên điền sẵn.
+  const { name, avatar } = store.get('bg.name') && isAvatar(store.get('bg.avatar')) ? { name: store.get('bg.name'), avatar: store.get('bg.avatar') } : await askName(root);
+  const me = { id: getPlayerId(), name, avatar };
   const url = new URL(location.href);
   const fromUrl = (url.searchParams.get('phong') || '').toUpperCase();
   const hosting = store.get('bg.hosting.' + gameCode);
@@ -114,22 +129,23 @@ export async function mountLobby(root, { gameCode, maxPlayers }) {
     history.replaceState(null, '', location.pathname);
     let saved = null;
     try { saved = JSON.parse(store.get('bg.seats.' + pick.code)); } catch {}
-    session.seats = (saved || [{ id: me.id, name }]).map((s) => ({ ...s, online: s.id === me.id || !!s.bot }));
+    session.seats = (saved || [{ id: me.id, name }]).map((s) => ({ ...s, ...(s.id === me.id ? { name, avatar } : {}), online: s.id === me.id || !!s.bot }));
     const h = session.host;
     const publish = () => {
-      store.set('bg.seats.' + pick.code, JSON.stringify(session.seats.map(({ id, name, bot }) => ({ id, name, bot }))));
+      store.set('bg.seats.' + pick.code, JSON.stringify(session.seats.map(({ id, name, bot, avatar }) => ({ id, name, bot, avatar }))));
       h.broadcast({ t: 'seats', seats: session.seats });
       changed();
     };
-    h.onHello((pid, n) => {
+    h.onHello((pid, n, av) => {
       store.set('bg.secrets.' + pick.code, JSON.stringify(secrets));
+      const avatar = isAvatar(av) ? av : undefined; // chỉ nhận id có trong danh sách (dữ liệu từ máy khác)
       const seat = session.seats.find((s) => s.id === pid);
-      if (seat) Object.assign(seat, { name: n, online: true });
+      if (seat) Object.assign(seat, { name: n, avatar, online: true });
       else if (session.seats.length >= maxPlayers) {
         h.send(pid, { t: 'full' });
         setTimeout(() => h.drop(pid), 500);
         return;
-      } else session.seats.push({ id: pid, name: n, online: true });
+      } else session.seats.push({ id: pid, name: n, avatar, online: true });
       publish();
     });
     h.onLeave((pid) => {
@@ -146,7 +162,8 @@ export async function mountLobby(root, { gameCode, maxPlayers }) {
     session.addBot = () => {
       if (session.seats.length >= maxPlayers) return;
       const n = session.seats.filter((s) => s.bot).length + 1;
-      session.seats.push({ id: 'bot-' + makeCode('x').slice(1) + n, name: `🤖 Bot ${n}`, online: true, bot: true });
+      const used = new Set(session.seats.map((s) => s.avatar)), free = AVATARS.filter((a) => !used.has(a.id));
+      session.seats.push({ id: 'bot-' + makeCode('x').slice(1) + n, name: `🤖 Bot ${n}`, online: true, bot: true, avatar: (free.length ? free : AVATARS)[Math.floor(Math.random() * (free.length || AVATARS.length))].id });
       publish();
     };
     session.closeRoom = () => {
@@ -158,7 +175,7 @@ export async function mountLobby(root, { gameCode, maxPlayers }) {
     };
     publish();
   } else {
-    const c = joinRoom(pick.code, { playerId: me.id, secret: getSecret(), name });
+    const c = joinRoom(pick.code, { playerId: me.id, secret: getSecret(), name, avatar });
     session.client = c;
     const stop = (msg) => {
       c.close();
@@ -187,7 +204,7 @@ export function roomInfo(session, { canKick = false } = {}) {
   qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); // SVG do thư viện sinh từ link của mình
   const list = el('ul', { class: 'seats stack', style: 'list-style:none;padding:0;margin:0' });
   const draw = () => list.replaceChildren(...session.seats.map((s) => el('li', { class: 'row' },
-    el('span', { class: 'dot' + (s.online ? ' on' : '') }), el('span', {}, s.name),
+    el('span', { class: 'dot' + (s.online ? ' on' : '') }), avatarEl(s.avatar, session.seats.indexOf(s)), el('span', {}, s.name),
     s.id === session.me.id ? el('span', { class: 'badge' }, 'bạn') : null,
     canKick && session.role === 'host' && s.id !== session.me.id
       ? el('button', { class: 'btn btn-small', onclick: () => session.kick(s.id) }, 'Mời ra') : null)));
