@@ -83,3 +83,6 @@ button.ov, .ov button, .ov ul { pointer-events:auto; } /* nút "🎭 Vai ▾" (t
 .lz .fan > .gc { font-size:17px; }
 /* Lá trên tay có z-index riêng (lá phải đè lá trái): gói vùng điều khiển thành lớp riêng để lá không đè lên khung nổi (.ov-pop) */
 .lz-ctrl { isolation:isolate; }
+/* Bom Xịt: 3 lá Soi giữa bàn nhỏ hơn lá thường cho vừa mặt bàn */
+.lz .rt-center .peek .ac { width:clamp(26px, 8.5cqw, 52px); }
+.lz .rt-center .peek .ac .t { font-size:clamp(5px, 1.3cqw, 8px); }

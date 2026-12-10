@@ -50,14 +50,15 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
       : `Chồng bài: ${v.deckCount} lá`),
     pd ? el('div', { class: 'bar' }, el('i', { style: `animation-duration:${WINDOW}ms` })) : null,
     v.log ? el('div', { class: 'msg' }, v.log.kind === 'go-bom' ? `✂️ ${who(v.log.id)} gỡ bom!` : `💥 ${who(v.log.id)} nổ bom!`) : null,
+    // Soi: 3 lá trên cùng hiện ngay giữa bàn cạnh chồng bài (chỉ máy mình thấy); không làm khung nổi để khỏi che nút Bốc trên điện thoại
+    v.peek ? el('div', { class: 'msg' }, '👀 3 lá trên cùng (trái là lá sẽ bốc trước)') : null,
+    v.peek ? el('div', { class: 'row peek', style: 'gap:4px;justify-content:center' }, v.peek.map((c) => ac(c.t))) : null,
   ];
 
   const myChan = v.me.hand.find((c) => c.t === 'chan');
   const chanBtn = pd && v.me.alive
     ? el('button', { class: 'btn btn-primary', disabled: !myChan || pending, onclick: () => send({ type: 'chan', card: myChan.id }) }, myChan ? '✋ Chặn!' : 'Không có lá Chặn')
     : null;
-  const peek = v.peek ? el('div', { class: 'card-tile stack' }, el('b', {}, '👀 3 lá trên cùng (trái là lá sẽ bốc trước):'),
-    el('div', { class: 'row', style: 'justify-content:center;gap:8px' }, v.peek.map((c) => ac(c.t)))) : null;
 
   let statusText;
   if (!v.me.alive) statusText = 'Bạn đã nổ 💥 – ngồi xem tiếp nhé.';
@@ -73,8 +74,8 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const left = { icon: '📖', title: 'Lá bài', body: Object.keys(NAME).map((t) => el('div', { class: 'gl' }, art(t), el('div', {}, el('b', {}, NAME[t]), el('small', {}, MEAN[t])))) };
   const ids = v.players.map((p) => p.id);
   const table = roundTable({ order: ids, me, seat, seatAttrs, center });
-  // Nút Chặn (3 giây) và 3 lá soi được là khung nổi (như Loạn Đả): bàn không co lại khi chúng hiện ra
-  const pops = [chanBtn && el('div', { class: 'card-tile stack', style: 'align-items:center;border-color:var(--danger)' }, chanBtn), peek].filter(Boolean);
+  // Nút Chặn (3 giây) là khung nổi (như Loạn Đả): bàn không co lại khi nó hiện ra; lúc đó chưa được bốc nên che nút Bốc không sao
+  const pops = [chanBtn && el('div', { class: 'card-tile stack', style: 'align-items:center;border-color:var(--danger)' }, chanBtn)].filter(Boolean);
   const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText);
   return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, ids, who, rerender)], ctrl: [status, hand, actions], pops })] })];
 }
