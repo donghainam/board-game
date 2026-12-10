@@ -2,6 +2,7 @@ import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
+import { suggest } from '../shared/suggest.js'; // chạm lá đầu tiên thì tự rút cả bộ đánh được
 import { newGame, applyAction, forceSkip, viewFor, classify, playError, RANKS, SUITS } from './engine.js';
 import { botAction } from './bot.js';
 
@@ -50,7 +51,11 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const hand = fanHand(handOrder(v.me.hand).map((c) => pc(c, { ...dragAttrs(c, rerender),
     class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (selected.has(c) ? ' sel' : ''),
     'aria-pressed': selected.has(c) ? 'true' : 'false',
-    onclick: () => { selected.has(c) ? selected.delete(c) : selected.add(c); rerender(); },
+    onclick: () => {
+      if (!selected.size) suggest(v.me.hand, c, v.trick?.cards || null, (cards) => playError(v.me.hand, cards, v.trick && classify(v.trick.cards)), classify).forEach((x) => selected.add(x));
+      else selected.has(c) ? selected.delete(c) : selected.add(c);
+      rerender();
+    },
   })), 46);
 
   const err = selected.size ? playError(v.me.hand, [...selected], v.trick && classify(v.trick.cards)) : null;
