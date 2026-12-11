@@ -86,7 +86,7 @@ export function newGame(ids, opts = {}) {
   // Nhiều người tới trắng: ghế gần chủ bàn nhất (index nhỏ nhất) thắng.
   for (const p of players) {
     const w = instantWin(p.hand);
-    if (w) return { ...s, winner: p.id, endReason: w, mustInclude: null };
+    if (w) return settle({ ...s, winner: p.id, endReason: w, mustInclude: null });
   }
   return s;
 }
@@ -101,15 +101,31 @@ function advance(s) {
   return s;
 }
 
-function endNotes(s) {
-  const notes = [];
-  for (const p of s.players) {
-    if (p.id === s.winner) continue;
-    if (!s.played.includes(p.id)) notes.push({ id: p.id, text: 'bị cóng' });
-    const heo = p.hand.filter((c) => rankOf(c) === HEO).length;
-    if (heo) notes.push({ id: p.id, text: `thối heo (${heo} lá)` });
+// Điểm hết ván (ANam chốt). Đánh hết bài: Nhất +4; người còn lại xếp theo số lá còn (ít lá xếp trên; bằng lá thì ai ngồi
+// gần người Nhất theo chiều đánh hơn xếp trên) được 3, 2, 1; thối heo đen −1, heo đỏ −2, thối 3♠ −1 mỗi lá.
+// Cóng: xếp bét, không có điểm hạng, −6 (nặng hơn mọi kiểu thối). Tới trắng: người tới +8, người khác 0. Phạt không cộng cho ai.
+const PLACE = [['Nhất', 4], ['Nhì', 3], ['Ba', 2], ['Bét', 1]];
+function settle(s) {
+  if (s.endReason !== 'het-bai') {
+    return { ...s, points: Object.fromEntries(s.players.map((p) => [p.id, p.id === s.winner ? 8 : 0])), notes: [{ id: s.winner, text: '+8 điểm' }] };
   }
-  return notes;
+  const n = s.players.length, w = s.players.findIndex((p) => p.id === s.winner);
+  const seat = (p) => (s.players.indexOf(p) - w + n) % n; // 0 = người Nhất, tăng dần theo chiều đánh
+  const ranked = s.players.filter((p) => s.played.includes(p.id)).sort((a, b) => a.hand.length - b.hand.length || seat(a) - seat(b));
+  const points = {}, notes = [];
+  ranked.forEach((p, r) => {
+    const [place, pts] = PLACE[r];
+    const den = p.hand.filter((c) => rankOf(c) === HEO && (c & 3) < 2).length, red = p.hand.filter((c) => rankOf(c) === HEO && (c & 3) >= 2).length;
+    const ba = p.hand.includes(0) ? 1 : 0; // 3♠
+    points[p.id] = pts - den - 2 * red - ba;
+    const parts = [`${place} +${pts}`];
+    if (den) parts.push(`thối heo đen ×${den} −${den}`);
+    if (red) parts.push(`thối heo đỏ ×${red} −${2 * red}`);
+    if (ba) parts.push('thối 3♠ −1');
+    notes.push({ id: p.id, text: parts.length > 1 ? `${parts.join(', ')} → ${points[p.id] < 0 ? '−' : ''}${Math.abs(points[p.id])} điểm` : `${parts[0]} điểm` });
+  });
+  for (const p of s.players) if (!(p.id in points)) { points[p.id] = -6; notes.push({ id: p.id, text: 'bị cóng −6 điểm' }); }
+  return { ...s, points, notes };
 }
 
 // Nhật ký nước đi (12 dòng gần nhất) cho ô 📜 trên bàn; id người chơi được giao diện thay bằng tên.
@@ -143,8 +159,7 @@ export function applyAction(s, id, action) {
     played: s.played.includes(id) ? s.played : [...s.played, id],
   };
   if (!hand.length) {
-    next = { ...next, winner: id, endReason: 'het-bai' };
-    return { ok: true, state: { ...next, notes: endNotes(next) } };
+    return { ok: true, state: settle({ ...next, winner: id, endReason: 'het-bai' }) };
   }
   return { ok: true, state: advance(next) };
 }
@@ -165,7 +180,7 @@ export function viewFor(s, id) {
     turn: s.players[s.turn].id,
     trick: s.trick && { cards: s.trick.cards, type: s.trick.combo.type, by: s.players[s.trick.by].id },
     passed: s.passed, mustInclude: s.mustInclude, logs: s.logs || [],
-    winner: s.winner, endReason: s.endReason, notes: s.notes,
+    winner: s.winner, endReason: s.endReason, notes: s.notes, points: s.points || null,
     left: s.winner ? s.players.map((p) => ({ id: p.id, hand: p.hand })) : null, // hết ván: lộ bài còn lại của mọi người
   };
 }

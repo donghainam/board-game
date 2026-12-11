@@ -7,6 +7,8 @@ export async function runTable({
   engine, pickPlayers = (ids) => ids, renderTable, resultOf, setup = null, bot = null,
   // reveal(v, nameOf): game bài truyền vào thì hết ván vẫn ở lại bàn, khung Kết quả lộ bài mọi người (ANam chốt).
   reveal = null,
+  // scoreTitle: game tự tính điểm (state.points khi hết ván, vd Tiến Lên miền Nam) thì bảng cộng điểm đó thay vì +1 ván thắng.
+  scoreTitle = 'Số ván thắng',
 }) {
   const root = document.getElementById('app');
   const net = document.getElementById('net');
@@ -51,7 +53,8 @@ export async function runTable({
   function setState(next) {
     if (next.winner && !state?.winner) {
       const ws = [].concat(next.winner); // một người, hoặc cả một phe
-      ws.forEach((w) => { scores[w] = (scores[w] || 0) + 1; });
+      if (next.points) Object.entries(next.points).forEach(([id, n]) => { scores[id] = (scores[id] || 0) + n; });
+      else ws.forEach((w) => { scores[w] = (scores[w] || 0) + 1; });
       lastWinner = ws[0];
     }
     state = next;
@@ -139,7 +142,7 @@ export async function runTable({
   // ---------------- Vẽ ----------------
   function scoreBoard(sc) {
     const rows = session.seats.map((s) => [s, sc[s.id] || 0]).sort((a, b) => b[1] - a[1]);
-    return el('div', { class: 'card-tile' }, el('h3', {}, 'Số ván thắng'),
+    return el('div', { class: 'card-tile' }, el('h3', {}, scoreTitle),
       el('ul', { class: 'scores', style: 'list-style:none;padding:0;margin:0' },
         rows.map(([s, n]) => el('li', {}, el('span', {}, s.name), el('b', {}, String(n))))));
   }

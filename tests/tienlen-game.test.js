@@ -78,16 +78,30 @@ test('đánh 2 lần cùng nước: lần 2 bị từ chối', () => {
   assert.equal(play(r1.state, 'A', '3♠').ok, false);
 });
 
-test('hết bài thì thắng, ghi cóng và thối heo, sau đó khoá', () => {
+test('hết bài thì thắng, cóng −6, sau đó khoá', () => {
   let s = mk(['3♠', '4♠ 2♥', '5♠ 6♠']);
   s = play(s, 'A', '3♠').state;
   assert.equal(s.winner, 'A');
   assert.equal(s.endReason, 'het-bai');
-  const txt = (id) => s.notes.filter((n) => n.id === id).map((n) => n.text).join(' ');
-  assert.match(txt('B'), /cóng/);
-  assert.match(txt('B'), /thối heo/);
-  assert.match(txt('C'), /cóng/);
+  assert.deepEqual(s.points, { A: 4, B: -6, C: -6 });
+  assert.match(s.notes.find((n) => n.id === 'B').text, /cóng/);
   assert.equal(play(s, 'B', '4♠').ok, false);
+});
+
+test('điểm: xếp hạng theo số lá còn, bằng lá thì gần người Nhất xếp trên; thối heo đen −1, đỏ −2, 3♠ −1', () => {
+  // D đánh hết bài. A còn 2 lá (có 2♥), B còn 2 lá (3♠ 2♠), C còn 3 lá; ai cũng đã đánh.
+  let s = mk(['5♦ 2♥', '3♠ 2♠', '7♠ 8♣ 9♦', 'K♠'], { turn: 3, played: ['A', 'B', 'C'] });
+  s = play(s, 'D', 'K♠').state;
+  // chiều đánh sau D: A (gần nhất) rồi B → A Nhì, B Ba, C Bét
+  assert.deepEqual(s.points, { D: 4, A: 3 - 2, B: 2 - 1 - 1, C: 1 });
+  assert.match(s.notes.find((n) => n.id === 'A').text, /Nhì \+3, thối heo đỏ ×1 −2 → 1 điểm/);
+  assert.equal(viewFor(s, 'A').points.B, 0);
+});
+
+test('điểm: tới trắng +8, người khác 0', () => {
+  const g = newGame(['A', 'B'], { deck: [48, 49, 50, 51, ...Array.from({ length: 48 }, (_, i) => i)] }); // A có tứ quý heo
+  assert.equal(g.endReason, 'tu-quy-2');
+  assert.deepEqual(g.points, { A: 8, B: 0 });
 });
 
 test('instantWin nhận đủ 4 loại', () => {

@@ -83,7 +83,7 @@ runTable({
     apply: applyAction, viewFor, forceSkip,
   },
   renderTable,
-  reveal: (v, nameOf) => handRows((v.left || []).map((p) => ({ name: nameOf(p.id), note: p.id === v.winner ? 'thắng' : `còn ${p.hand.length} lá`, cards: p.hand.map((c) => pc(c, { tabindex: -1 })) }))),
-  bot: botAction,
+  reveal: (v, nameOf) => handRows((v.left || []).map((p) => ({ name: nameOf(p.id), note: `${p.id === v.winner ? 'thắng' : `còn ${p.hand.length} lá`}${v.points ? ` · ${v.points[p.id] > 0 ? '+' : v.points[p.id] < 0 ? '−' : ''}${Math.abs(v.points[p.id])} điểm` : ''}`, cards: p.hand.map((c) => pc(c, { tabindex: -1 })) }))),
+  bot: botAction, scoreTitle: 'Tổng điểm',
   resultOf: (v, nameOf) => ({ reason: REASON[v.endReason] || '', lines: v.notes.map((n) => `${nameOf(n.id)} ${n.text}`) }),
 });

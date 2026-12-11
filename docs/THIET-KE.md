@@ -28,13 +28,13 @@ Mục tiêu của đợt 1: hội bạn chơi trọn một buổi Tiến Lên m�
 **Mục tiêu**
 - Một người tạo phòng, những người khác vào bằng mã 5 ký tự, quét QR hoặc mở link.
 - Chơi Tiến Lên 2–4 người, đúng luật miền Nam phổ biến (mục 5).
-- Đếm số ván thắng của từng người trong suốt buổi chơi.
+- Đếm số ván thắng của từng người trong suốt buổi chơi. *(Tiến Lên miền Nam đổi sang cộng điểm, xem mục 5 "Tính điểm".)*
 - Ai rớt mạng thì mở lại trang là vào đúng chỗ cũ.
 
 **Không làm (đã chốt với ANam)**
 - Bot.
 - Đăng nhập, tài khoản, lưu lịch sử lên server.
-- Chip ảo, tiền cược, tính điểm phạt.
+- Chip ảo, tiền cược. *(Tính điểm phạt: ANam chốt lại sau, Tiến Lên miền Nam có điểm theo hạng và phạt thối/cóng.)*
 - Màn hình chung (TV/laptop).
 - Code lấy từ repo gốc `mangomint1805/bgvn`. Toàn bộ viết lại từ đầu.
 - Các game ở đợt 2–4 (trang chủ chỉ hiện chúng ở dạng "Sắp có").
@@ -112,7 +112,7 @@ tests/tienlen.test.js test engine bằng node:test
 
 - Mỗi ván, người thắng được **+1 ván thắng**. Không có điểm âm.
 - Bảng điểm hiện suốt buổi, xếp theo số ván thắng. Bảng thuộc về phòng: đóng phòng thì mất.
-- Cóng và thối heo **chỉ hiện thông báo vui** ở cuối ván, không trừ điểm. *(Em tự quyết: vì ANam chỉ đếm ván thắng.)*
+- **Tính điểm (ANam chốt, thay luật cũ "chỉ đếm ván thắng"):** ván vẫn dừng khi người đầu tiên hết bài. Nhất +4; người còn lại xếp theo số lá còn trên tay (ít lá xếp trên) được Nhì +3, Ba +2, Bét +1 (bàn 2–3 người lấy từ 4 trở xuống). Bằng số lá thì ai ngồi gần người Nhất hơn theo chiều đánh xếp trên. Thối heo đen (♠♣) −1, heo đỏ (♦♥) −2 mỗi lá; thối 3♠ −1. Cóng: xếp bét, không có điểm hạng, −6. Tới trắng: người tới +8, người khác 0. Phạt bị trừ đi, không cộng cho ai. Bảng cả buổi hiện **Tổng điểm** (`state.points` khi hết ván, `runTable({ scoreTitle })`); các game khác vẫn đếm ván thắng.
 
 ### 7. Trang chủ
 
@@ -130,7 +130,7 @@ tests/tienlen.test.js test engine bằng node:test
 - **Nhiều người cùng tới trắng:** người ngồi gần chủ bàn nhất, tính theo chiều đánh, được thắng.
 - **Vào phòng giữa ván:** người mới chỉ được ngồi vào từ ván sau. Phòng đủ 4 người thì từ chối người thứ 5.
 - **Rời phòng hẳn:** chủ bàn có nút "Mời ra" giữa hai ván để giải phóng ghế.
-- Cóng và thối heo chỉ hiện thông báo, không ảnh hưởng điểm.
+- Cóng, thối heo, thối 3♠ bị trừ điểm (xem mục "Tính điểm").
 - Engine Tiến Lên có bộ test bằng `node:test`, không cần cài gì thêm.
 
 ### 9. Để builder tự quyết
