@@ -139,7 +139,7 @@ export async function mountLobby(root, { gameCode, maxPlayers }) {
     session.seats = (saved || [{ id: me.id, name }]).map((s) => ({ ...s, ...(s.id === me.id ? { name, avatar } : {}), online: s.id === me.id || !!s.bot }));
     const h = session.host;
     const publish = () => {
-      store.set('bg.seats.' + pick.code, JSON.stringify(session.seats.map(({ id, name, bot, avatar }) => ({ id, name, bot, avatar }))));
+      store.set('bg.seats.' + pick.code, JSON.stringify(session.seats.map(({ id, name, bot, avatar, level }) => ({ id, name, bot, avatar, level }))));
       h.broadcast({ t: 'seats', seats: session.seats });
       changed();
     };
@@ -166,11 +166,12 @@ export async function mountLobby(root, { gameCode, maxPlayers }) {
       publish();
     };
     // Ghế bot: máy chủ bàn tự đánh thay (game nào có bot mới dùng).
-    session.addBot = () => {
+    // level: mức bot (Dễ / Vừa / Khó) với game có chọn mức (cờ vua, cờ tướng); bot đọc ở ghế của nó.
+    session.addBot = (level) => {
       if (session.seats.length >= maxPlayers) return;
       const n = session.seats.filter((s) => s.bot).length + 1;
       const used = new Set(session.seats.map((s) => s.avatar)), free = AVATARS.filter((a) => !used.has(a.id));
-      session.seats.push({ id: 'bot-' + makeCode('x').slice(1) + n, name: `🤖 Bot ${n}`, online: true, bot: true, avatar: (free.length ? free : AVATARS)[Math.floor(Math.random() * (free.length || AVATARS.length))].id });
+      session.seats.push({ id: 'bot-' + makeCode('x').slice(1) + n, name: `🤖 Bot ${n}${level ? ` (${level})` : ''}`, online: true, bot: true, level, avatar: (free.length ? free : AVATARS)[Math.floor(Math.random() * (free.length || AVATARS.length))].id });
       publish();
     };
     // Đổi nhân vật ngay ở sảnh chờ: chủ bàn sửa ghế mình; người khác gửi tin 'avatar', chủ bàn kiểm tra rồi sửa ghế người đó.

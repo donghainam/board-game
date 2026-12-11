@@ -17,8 +17,8 @@ export function initialBoard() {
   return b;
 }
 
-// Nước đi theo hình dạng quân, chưa xét bị chiếu.
-function pseudo(b, from) {
+// Nước đi theo hình dạng quân, chưa xét bị chiếu. Bot dùng để tìm nước cho nhanh.
+export function pseudo(b, from) {
   const p = b[from];
   const color = p[0], t = p[1];
   const r = Math.floor(from / 9), c = from % 9;
@@ -64,7 +64,7 @@ function pseudo(b, from) {
 
 const kingAt = (b, color) => b.indexOf(color + 'K');
 
-function kingsFacing(b) {
+export function kingsFacing(b) {
   const rk = kingAt(b, 'r'), bk = kingAt(b, 'b');
   if (rk < 0 || bk < 0 || rk % 9 !== bk % 9) return false;
   for (let i = bk + 9; i < rk; i += 9) if (b[i]) return false;

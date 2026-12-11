@@ -40,8 +40,8 @@ export function attacked(b, sq, by) {
 
 export const inCheck = (b, color) => attacked(b, b.indexOf(color + 'K'), other(color));
 
-// Nước đi theo hình dạng quân (kể cả bắt tốt qua đường), chưa xét bị chiếu, chưa có nhập thành.
-function pseudo(b, from, ep) {
+// Nước đi theo hình dạng quân (kể cả bắt tốt qua đường), chưa xét bị chiếu, chưa có nhập thành. Bot dùng để tìm nước cho nhanh.
+export function pseudo(b, from, ep) {
   const p = b[from];
   const color = p[0], t = p[1];
   const r = Math.floor(from / 8), c = from % 8;

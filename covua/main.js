@@ -2,6 +2,7 @@ import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { start, apply, viewFor, legalMoves } from './engine.js';
 import { botAction } from './bot.js';
+import { workerBot } from '../shared/botworker.js';
 
 const S = 50, M = 18, W = 8 * S + 2 * M; // cạnh ô, bề rộng khung gỗ (chứa toạ độ), cạnh cả bàn
 const NAME = { Q: 'Hậu', R: 'Xe', B: 'Tượng', N: 'Mã' };
@@ -144,7 +145,7 @@ runTable({
   gameCode: 'V', minPlayers: 2, maxPlayers: 2, maxSeats: 10, queue: true,
   engine: { start, apply, viewFor },
   renderTable,
-  bot: botAction,
+  bot: workerBot(new URL('./ai-worker.js', import.meta.url), botAction), botLevels: ['Dễ', 'Vừa', 'Khó'],
   resultOf: (v) => (DRAW[v.endReason]
     ? { title: '🤝 Hoà!', reason: DRAW[v.endReason] }
     : { reason: v.endReason === 'chieu-het' ? 'chiếu hết' : 'đối thủ đầu hàng' }),

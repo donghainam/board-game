@@ -208,7 +208,7 @@ Mỗi `view` có các field chung: `turn` (id người đang tới lượt), `wi
   - Bàn cờ vẽ bằng SVG, có sông và cung. Mỗi người thấy quân của mình ở phía dưới; người xem thấy quân Đỏ ở dưới.
   - Đánh dấu nước vừa đi. Chạm quân thì hiện các ô đi được.
   - Báo "Chiếu!" khi tướng đang bị chiếu.
-- **Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `cotuong/bot.js`; bot ngồi 1 trong 2 ghế đầu thì mới được đánh): nhìn trước 1 nước. Có nước thắng ngay (chiếu bí / đối thủ hết nước) thì đi; còn lại chọn nước lời nhất = giá quân ăn được trừ giá quân đắt nhất của mình mà đối thủ ăn được ngay sau đó (Xe 9, Pháo 4,5, Mã 4, Tượng/Sĩ 2, Tốt 1, tốt qua sông 2; không tính chuyện ăn lại). Thích chiếu và đẩy tốt một chút; các nước ngang điểm thì chọn theo một số băm từ thế cờ để không đi đi lại lại. Người chơi xin đi lại thì bot luôn đồng ý. Luật không có hoà nên ván 2 bot có thể kéo dài mãi.
+- **Bot** (`cotuong/bot.js`): xem mục "Bot cờ vua, cờ tướng 3 mức" (ANam chốt, thay bot nhìn 1 nước cũ). Người chơi xin đi lại thì bot luôn đồng ý.
 
 ### 5. Cờ cá ngựa
 
@@ -749,7 +749,9 @@ Mã phòng bắt đầu bằng `V`, thư mục `covua/`. Khung giống Cờ tư�
   - Hoà thoả thuận: một bên xin, bên kia đồng ý.
   - Ván hoà lưu là `winner: []`: `shared/table.js` vẫn coi là hết ván, và không cộng điểm cho ai. *(em tự quyết)*
 - **Xin đi lại / Xin hoà:** Xin đi lại giống Cờ tướng. Xin hoà gửi được bất cứ lúc nào. Mỗi lúc chỉ có một lời xin, và chưa trả lời thì chưa ai đi tiếp được.
-- **Bot** (`covua/bot.js`): chiếu hết được thì chiếu, không thì ăn quân giá trị cao nhất, không thì đi ngẫu nhiên; phong cấp luôn lên Hậu. Luôn cho đi lại, luôn từ chối hoà. *(em tự quyết phần trả lời lời xin)*
+- **Bot** (`covua/bot.js`): xem mục "Bot cờ vua, cờ tướng 3 mức" bên dưới; phong cấp luôn lên Hậu. Luôn cho đi lại, luôn từ chối hoà. *(em tự quyết phần trả lời lời xin, ANam chốt giữ)*
+
+**Bot cờ vua, cờ tướng 3 mức (ANam chốt, đợt 1 của "thế cờ cho bot"):** phòng chờ có 3 nút **🤖 Thêm bot Dễ / Vừa / Khó**, tên bot ghi kèm mức. Bot đi theo **sổ khai cuộc** khi thế cờ còn trong sổ (mỗi ván chọn ngẫu nhiên một nhánh; cờ vua: Ý, Tây Ban Nha, Scotch, Sicilian, Pháp, Caro-Kann, Gambit Hậu chấp nhận / từ chối, Ấn Độ của Vua, Anh; cờ tướng: Pháo đầu đối Bình phong mã / Thuận pháo / Nghịch pháo, Phi tượng, Tiến tốt, Khởi mã). Hết sổ thì tìm nước (`shared/search.js`): negamax cắt tỉa alpha-beta, đào sâu dần tới khi hết giờ, tìm tiếp nước ăn quân ở lá; chấm điểm theo giá quân + vị trí (quân giữa bàn, tốt qua sông, vua trú ẩn…). **Dễ:** nhìn 1 nước, không theo sổ, 20% đi ngẫu nhiên, chọn ngẫu nhiên trong các nước kém nước tốt nhất ≤ 1,5 tốt. **Vừa:** nghĩ 1 giây, chọn ngẫu nhiên trong các nước gần tốt nhất. **Khó:** nghĩ 2 giây, nước tốt nhất (ANam hỏi mức tối ưu; em đề xuất 0,3 / 1 / 2 giây vì người chơi chờ quá 2–3 giây thấy sốt ruột). Bot nghĩ trong **Web Worker** (`shared/botworker.js`, `<game>/ai-worker.js`) để máy chủ bàn không đứng hình; không tạo được Worker thì nghĩ ngay trên trang. Trong lúc bot nghĩ mà ván đổi (đầu hàng, xin đi lại, huỷ ván) thì bỏ nước đó. *(em tự quyết:)* trong cây tìm nước bỏ qua nhập thành (chỉ xét ở nước gốc), luật lặp thế / 50 nước, luật cấm đuổi dai của cờ tướng. Đợt sau: chơi với máy dùng phòng + bot như hiện nay (ANam chốt), học thế cờ với máy (giải thế cờ + học khai cuộc).
 - **Giao diện:** bàn 8×8 vẽ SVG, có toạ độ a–h, 1–8. Quân là hình SVG tự vẽ, không dùng ký tự ♔♟ vì iPhone hiện ♟ thành emoji. Đánh dấu nước vừa đi, ô vua đang bị chiếu, chấm các ô đi được. Đi tốt tới hàng cuối thì hiện hàng nút chọn quân phong cấp.
 
 ## Thiết kế đợt 6: Tiến Lên miền Bắc, Phỏm, Tấn, Sâm Lốc

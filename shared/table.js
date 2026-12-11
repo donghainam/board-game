@@ -12,6 +12,9 @@ export async function runTable({
   // queue (ANam chốt, cờ vua): vào phòng là người xem; còn ghế thì bấm "Vào chơi", đủ ghế thì "Xếp hàng". Hết ván người thua
   // nhường ghế cho người đầu hàng chờ, người thắng ngồi lại. Người mới ngồi đứng đầu danh sách (cờ vua: cầm Trắng).
   queue = false,
+  // botLevels: game có chọn mức bot (vd ['Dễ', 'Vừa', 'Khó']) thì phòng chờ có 1 nút thêm bot cho mỗi mức; bot(v, level) nhận mức ở ghế,
+  // được trả Promise (bot nghĩ trong Web Worker).
+  botLevels = null,
 }) {
   const root = document.getElementById('app');
   const net = document.getElementById('net');
@@ -81,12 +84,16 @@ export async function runTable({
     if (!due) return;
     // busyUntil: engine báo hiệu ứng (vd quân đang đi từng ô) chạy tới mốc này → bot chờ xong rồi mới đi tiếp.
     const wait = 900 + Math.max(0, (engine.viewFor(state, due).busyUntil || 0) - Date.now());
-    botTimer = setTimeout(() => {
+    botTimer = setTimeout(async () => {
       if (!state || state.winner) return;
-      const v = engine.viewFor(state, due);
+      const snap = state;
+      let action;
+      try { action = await bot(engine.viewFor(state, due), session.seats.find((s) => s.id === due)?.level); } catch {}
+      if (state !== snap) return; // trong lúc bot nghĩ ván đã đổi (đầu hàng, xin đi lại, huỷ ván…): bỏ nước này
       let r;
-      try { r = engine.apply(state, due, bot(v)); } catch { r = { ok: false }; }
-      setState(r.ok ? r.state : engine.forceSkip(state, [due])); // hành động lỗi thì cho bỏ qua lượt bot
+      try { r = engine.apply(state, due, action); } catch { r = { ok: false }; }
+      if (r.ok) setState(r.state);
+      else if (engine.forceSkip) setState(engine.forceSkip(state, [due])); // hành động lỗi thì cho bỏ qua lượt bot
     }, wait);
   }
 
@@ -192,7 +199,7 @@ export async function runTable({
     if (isHost) {
       const n = players().length;
       if (setup) parts.push(setup.render(config, (c) => { config = c; sync(); }, { players: n }));
-      if (bot) parts.push(el('button', { class: 'btn', disabled: session.seats.length >= maxSeats, onclick: () => session.addBot() }, '🤖 Thêm bot'));
+      if (bot) parts.push(...(botLevels || [undefined]).map((lv) => el('button', { class: 'btn', disabled: session.seats.length >= maxSeats, onclick: () => session.addBot(lv) }, lv ? `🤖 Thêm bot ${lv}` : '🤖 Thêm bot')));
       parts.push(el('button', { class: 'btn btn-primary', disabled: !canStart(), onclick: startRound }, result ? 'Ván mới' : 'Bắt đầu'),
         el('p', { class: 'muted' }, minPlayers === maxPlayers
           ? `Cần ${minPlayers} người ${queue ? 'vào chơi' : 'online'} (đang có ${n}).`

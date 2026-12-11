@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { start, apply, viewFor, legalMoves } from '../cotuong/engine.js';
-import { botAction } from '../cotuong/bot.js';
+import { botAction, OPENINGS } from '../cotuong/bot.js';
 
 const seeded = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647);
 const at = (r, c) => r * 9 + c;
@@ -20,7 +20,7 @@ test('toàn bot: mọi nước bot chọn đều hợp lệ', () => {
     }
     for (let steps = 0; !s.winner && steps < 300; steps++) {
       const actor = viewFor(s, 'R').turn;
-      const r = apply(s, actor, botAction(viewFor(s, actor)));
+      const r = apply(s, actor, botAction(viewFor(s, actor), 'Dễ', rng)); // Dễ: nhìn 1 nước, chạy nhanh
       assert.equal(r.ok, true, `ván ${g}, nước ${steps}: ${r.error}`);
       s = r.state;
     }
@@ -39,4 +39,22 @@ test('bot chiếu bí khi có thể, ăn quân không bị ăn lại, đồng ý
   assert.deepEqual(botAction(viewFor(grab, 'R')), { type: 'move', from: at(6, 8), to: at(2, 8) });
   const ask = { ...mkState(board(['bK', 0, 3], ['rK', 9, 4]), 'r'), undoAsk: 'B' };
   assert.deepEqual(botAction(viewFor(ask, 'R')), { type: 'undo-yes' });
+});
+
+test('sổ khai cuộc: mọi nước đều hợp lệ', () => {
+  for (const o of OPENINGS) {
+    let s = start(['R', 'B']);
+    for (const m of o.moves) {
+      const r = apply(s, s.turn === 'r' ? 'R' : 'B', { type: 'move', ...m });
+      assert.equal(r.ok, true, `${o.name}: ${r.error}`);
+      s = r.state;
+    }
+  }
+});
+
+test('Khó: không ăn quân bị ăn lại lỗ (Xe ăn Tốt có Mã giữ)', () => {
+  // Xe đỏ có thể ăn Tốt đen (4,4) nhưng Mã đen (2,3) giữ ô đó → Xe ăn là mất Xe đổi Tốt.
+  const s = mkState(board(['bK', 0, 4], ['bN', 2, 3], ['bP', 4, 4], ['rR', 7, 4], ['rK', 9, 3]));
+  const m = botAction(viewFor(s, 'R'), 'Khó');
+  assert.notEqual(m.to, at(4, 4));
 });
