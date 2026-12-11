@@ -143,3 +143,35 @@ test('viewFor không lộ bài người khác', () => {
   assert.equal((json.match(/"hand"/g) || []).length, 1);
   assert.equal(viewFor(s, 'Z'), null);
 });
+
+test('chặt heo: người bị chặt trả người chặt (đen 2, đỏ 4 mỗi lá); chặt chồng chỉ tính lần sau cùng', () => {
+  // A đánh 2♥, B chặt bằng 3 đôi thông → A −4, B +4
+  let s = mk(['2♥ 9♠', '4♠ 4♣ 5♠ 5♣ 6♠ 6♣ 9♣', 'J♠ J♣ J♦ J♥ 9♦', 'K♠'], { played: ['A', 'B', 'C', 'D'] });
+  s = play(s, 'A', '2♥').state;
+  s = play(s, 'B', '4♠ 4♣ 5♠ 5♣ 6♠ 6♣').state;
+  assert.deepEqual(s.chops, [{ by: 'B', from: 'A', value: 4 }]);
+  // C chặt chồng bằng tứ quý → A thoát, B trả giá 3 đôi thông (4) cho C
+  s = play(s, 'C', 'J♠ J♣ J♦ J♥').state;
+  assert.deepEqual(s.chops, [{ by: 'C', from: 'B', value: 4 }]);
+  // D bỏ, A bỏ, B bỏ → vòng mới C đi, C đánh 9♦ hết bài
+  s = act(s, 'D', { type: 'pass' }).state;
+  s = act(s, 'A', { type: 'pass' }).state;
+  s = act(s, 'B', { type: 'pass' }).state;
+  s = play(s, 'C', '9♦').state;
+  assert.equal(s.winner, 'C');
+  assert.equal(s.points.C, 4 + 4); // Nhất + chặt
+  assert.equal(s.points.A, 2); // A thoát tiền heo; D, A, B đều còn 1 lá, xếp theo chiều đánh sau C: D Nhì, A Ba, B Bét
+  assert.equal(s.points.B, 1 - 4);
+  assert.match(s.notes.find((n) => n.id === 'C').text, /chặt \+4/);
+});
+
+test('đôi heo bị chặt: cộng giá cả 2 lá; đánh tứ quý / đôi thông lúc đi trước không phải chặt', () => {
+  let s = mk(['2♠ 2♦ 9♠', '7♠ 7♣ 7♦ 7♥ 9♣'], { played: ['A', 'B'] });
+  s = play(s, 'A', '2♠ 2♦').state;
+  s = play(s, 'B', '7♠ 7♣ 7♦ 7♥').state;
+  assert.deepEqual(s.chops, [{ by: 'B', from: 'A', value: 6 }]);
+  let t = mk(['7♠ 7♣ 7♦ 7♥ 9♣', '8♠ 8♣ 8♦ 8♥'], { played: ['A', 'B'] });
+  t = play(t, 'A', '7♠ 7♣ 7♦ 7♥').state;
+  t = play(t, 'B', '8♠ 8♣ 8♦ 8♥').state;
+  assert.deepEqual(t.chops, []);
+});

@@ -113,12 +113,16 @@ function settle(s) {
   const seat = (p) => (s.players.indexOf(p) - w + n) % n; // 0 = người Nhất, tăng dần theo chiều đánh
   const ranked = s.players.filter((p) => s.played.includes(p.id)).sort((a, b) => a.hand.length - b.hand.length || seat(a) - seat(b));
   const points = {}, notes = [];
+  const won = (id) => (s.chops || []).filter((c) => c.by === id).reduce((a, c) => a + c.value, 0);
+  const lost = (id) => (s.chops || []).filter((c) => c.from === id).reduce((a, c) => a + c.value, 0);
   ranked.forEach((p, r) => {
     const [place, pts] = PLACE[r];
     const den = p.hand.filter((c) => rankOf(c) === HEO && (c & 3) < 2).length, red = p.hand.filter((c) => rankOf(c) === HEO && (c & 3) >= 2).length;
     const ba = p.hand.includes(0) ? 1 : 0; // 3♠
-    points[p.id] = pts - den - 2 * red - ba;
+    points[p.id] = pts - den - 2 * red - ba + won(p.id) - lost(p.id);
     const parts = [`${place} +${pts}`];
+    if (won(p.id)) parts.push(`chặt +${won(p.id)}`);
+    if (lost(p.id)) parts.push(`bị chặt −${lost(p.id)}`);
     if (den) parts.push(`thối heo đen ×${den} −${den}`);
     if (red) parts.push(`thối heo đỏ ×${red} −${2 * red}`);
     if (ba) parts.push('thối 3♠ −1');
@@ -127,6 +131,12 @@ function settle(s) {
   for (const p of s.players) if (!(p.id in points)) { points[p.id] = -6; notes.push({ id: p.id, text: 'bị cóng −6 điểm' }); }
   return { ...s, points, notes };
 }
+
+// Chặt (ANam chốt): tứ quý / đôi thông đè heo, hoặc đè tiếp bộ vừa chặt (chặt chồng). Người bị chặt trả người chặt giá bộ
+// của mình: heo đen 2, heo đỏ 4 mỗi lá; 3 đôi thông 4 (bằng heo đỏ), tứ quý 5, 4 đôi thông 6. Chặt chồng chỉ tính lần chặt sau cùng: người bị chặt
+// sau cùng trả, người trước đó thoát, không cộng dồn. Cộng vào điểm lúc hết ván.
+const chopValue = (t) => (rankOf(t.combo.top) === HEO ? t.cards.reduce((a, c) => a + ((c & 3) >= 2 ? 4 : 2), 0)
+  : t.combo.type === 'quad' ? 5 : t.combo.len === 3 ? 4 : 6);
 
 // Nhật ký nước đi (12 dòng gần nhất) cho ô 📜 trên bàn; id người chơi được giao diện thay bằng tên.
 const addLog = (s, t) => ({ ...s, logs: [...(s.logs || []).slice(-11), t] });
@@ -151,11 +161,15 @@ export function applyAction(s, id, action) {
     return fail(`Lượt đầu phải có lá ${label(s.mustInclude)}.`);
   }
   if (!canBeat(combo, s.trick?.combo)) return fail('Không chặn được bộ trên bàn.');
+  const bomb = combo.type === 'quad' || combo.type === 'pairseq';
+  const chain = !!(s.trick && bomb && (rankOf(s.trick.combo.top) === HEO || s.trick.chain));
+  let chops = s.chops || [];
+  if (chain) chops = [...(s.trick.chain ? chops.slice(0, -1) : chops), { by: id, from: s.players[s.trick.by].id, value: chopValue(s.trick) }];
   const hand = me.hand.filter((c) => !cards.includes(c));
   const players = s.players.map((p, i) => (i === s.turn ? { ...p, hand } : p));
   let next = {
-    ...addLog(s, `${id} đánh ${[...cards].sort((a, b) => a - b).map(label).join(' ')}`), players, mustInclude: null,
-    trick: { combo, cards: [...cards].sort((a, b) => a - b), by: s.turn },
+    ...addLog(s, `${id} ${chain ? `chặt ${s.players[s.trick.by].id} bằng` : 'đánh'} ${[...cards].sort((a, b) => a - b).map(label).join(' ')}`), players, mustInclude: null,
+    trick: { combo, cards: [...cards].sort((a, b) => a - b), by: s.turn, chain }, chops,
     played: s.played.includes(id) ? s.played : [...s.played, id],
   };
   if (!hand.length) {
