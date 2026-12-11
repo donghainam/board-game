@@ -25,7 +25,7 @@ const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 
 
 // Chế độ chạm: ⛏️ mở ô hoặc 🚩 cắm cờ. Chạm giữ (hoặc chuột phải) luôn là cắm / bỏ cờ.
 let mode = 'open';
-let clock = null, tick = null;
+let clock = null, tick = null, lastType = 'mouse';
 
 function boardNode(v, canPlay, send) {
   const mines = new Set(v.mines || []);
@@ -39,6 +39,13 @@ function boardNode(v, canPlay, send) {
   }).join('');
   const grid = el('div', { class: 'mines', role: 'grid', 'aria-label': 'Bàn dò mìn', style: `grid-template-columns:repeat(${v.w},1fr);--w:${v.w}` });
   grid.innerHTML = html;
+  // Android: chạm giữ còn bắn thêm 'contextmenu' sau khi bàn đã vẽ lại (vì vừa cắm cờ) → chỉ chuột phải mới cắm cờ ở đây,
+  // nên loại con trỏ phải nhớ ngoài bàn (lastType), không theo từng lần vẽ.
+  grid.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const i = Number(e.target.dataset?.i);
+    if (canPlay && lastType === 'mouse' && Number.isInteger(i) && v.cells[i] < 0) send({ type: 'flag', i });
+  });
   if (!canPlay) return grid;
 
   const tap = (i, flag) => {
@@ -48,7 +55,7 @@ function boardNode(v, canPlay, send) {
     if (flag) return send({ type: 'flag', i });
     if (c === -1) send({ type: 'open', i });
   };
-  let press = null, lastType = 'mouse';
+  let press = null;
   grid.addEventListener('pointerdown', (e) => {
     lastType = e.pointerType;
     const i = Number(e.target.dataset?.i);
@@ -63,11 +70,6 @@ function boardNode(v, canPlay, send) {
   const end = () => { if (press) clearTimeout(press.timer); press = null; };
   grid.addEventListener('pointerup', () => { const p = press; end(); if (p && !p.long) tap(p.i, mode === 'flag'); });
   grid.addEventListener('pointercancel', end);
-  grid.addEventListener('contextmenu', (e) => {
-    e.preventDefault(); // điện thoại: chạm giữ đã xử lý ở trên
-    const i = Number(e.target.dataset?.i);
-    if (lastType === 'mouse' && Number.isInteger(i) && v.cells[i] < 0) send({ type: 'flag', i });
-  });
   return grid;
 }
 
