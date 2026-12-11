@@ -736,6 +736,10 @@ Viền xanh dương = trang bị, đặt ra trước mặt rồi mới có tác 
 
 Mã phòng bắt đầu bằng `V`, thư mục `covua/`. Khung giống Cờ tướng: 2 người đánh, những người còn lại xem, phòng tối đa 10 người, mỗi ván hai bên đổi màu, Trắng đi trước. Người xem thấy quân Trắng ở dưới.
 
+**Hàng chờ (ANam chốt, thay cách "2 người online đầu tiên là người đánh"):** vào phòng là người xem; chủ phòng tạo phòng thì ngồi sẵn. Còn ghế và chưa vào ván thì bấm **Vào chơi**; đủ ghế thì bấm **Xếp hàng** (bấm lại để bỏ). Người đang ngồi bấm **Rời ghế** được khi không trong ván. Ghế trống thì người đầu hàng chờ tự vào. Hết ván, người thua nhường ghế cho người đầu hàng chờ, người thắng ngồi lại; hoà hoặc hàng chờ trống thì cả hai ngồi lại. Người mới ngồi cầm Trắng; cặp ngồi lại thì mỗi ván đổi màu như cũ. Bot chủ phòng thêm vào tự xếp hàng / vào ghế trống. Rớt mạng giữa ván vẫn giữ ghế. Code: tuỳ chọn `queue` của `runTable` (`shared/table.js`), máy khách gửi `{ t: 'seat', op: 'sit' | 'line' | 'leave' }`. Cờ tướng chưa bật.
+
+**Hình ảnh (ANam chốt):** quân tự vẽ lại chi tiết hơn (có khối bằng gradient, bóng dưới chân, Mã có bờm, Xe có gờ, Vua có đai); bàn vân gỗ (gradient + `feTurbulence`), khung gỗ sẫm, toạ độ a–h / 1–8 nằm trên khung; ô nước vừa đi tô vàng đậm hơn cho nổi trên nền gỗ. Không dùng bộ quân ngoài nên không vướng license. 3D để sau.
+
 **ANam đã chốt:** không có đồng hồ; có Xin đi lại, Xin hoà, Đầu hàng; phong cấp có bảng chọn 4 quân; có bot đơn giản.
 
 - **Luật:** cờ vua chuẩn, gồm nhập thành (vua không đang bị chiếu, không đi qua hoặc tới ô bị khống chế; mất quyền khi vua hoặc xe đó đã đi, hoặc xe bị ăn ở góc), bắt tốt qua đường (chỉ ngay nước sau), phong cấp thành Hậu, Xe, Tượng hoặc Mã.

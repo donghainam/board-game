@@ -10,15 +10,17 @@
 <style>
   .sides { display:flex; justify-content:space-between; gap:8px; font-weight:600; }
   .sides .on { color: var(--accent); }
-  .board { width:100%; max-width:440px; margin:0 auto; display:block; touch-action:manipulation; user-select:none; border-radius:6px; }
-  .board .lt { fill:#f0dcb4; } .board .dk { fill:#b07d4f; }
-  .board .co { font: 600 10px system-ui, sans-serif; fill:#5a3d1e; opacity:.8; pointer-events:none; }
-  .pc { stroke-width:3.5; stroke-linejoin:round; }
-  .pc.w { fill:#fffaf0; stroke:#2b2118; } .pc.w .dt { fill:#2b2118; stroke:#2b2118; }
-  .pc.b { fill:#2b2118; stroke:#120c07; } .pc.b .dt { fill:#f0dcb4; stroke:#f0dcb4; }
+  .board { width:100%; max-width:460px; margin:0 auto; display:block; touch-action:manipulation; user-select:none; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .35)); }
+  .board .frame { fill:url(#gfr); } .board .bevel { fill:none; stroke:#2a170a; stroke-width:3; }
+  .board .lt { fill:url(#glt); } .board .dk { fill:url(#gdk); }
+  .board .co { font: 700 11px system-ui, sans-serif; fill:#f3dfb8; pointer-events:none; }
+  .pc { stroke-width:3; stroke-linejoin:round; }
+  .pc.w { fill:url(#gw); stroke:#3b2a1a; } .pc.w .dt { fill:#3b2a1a; stroke:#3b2a1a; stroke-width:2.5; }
+  .pc.b { fill:url(#gb); stroke:#0b0704; } .pc.b .dt { fill:#e9d3a8; stroke:#e9d3a8; stroke-width:2.5; }
+  .pc .sh { fill: rgb(0 0 0 / .28); stroke:none; }
   .board .dot { fill: rgb(40 140 70 / .7); pointer-events:none; }
   .board .ring { fill:none; stroke: rgb(40 140 70 / .8); stroke-width:4; pointer-events:none; }
-  .board .last { fill: rgb(232 200 12 / .35); }
+  .board .last { fill: rgb(255 214 30 / .5); stroke: rgb(214 160 0 / .9); stroke-width:2; }
   .board .sel { fill: rgb(40 140 70 / .35); }
   .board .chk { fill: rgb(220 40 40 / .5); }
   .check { color: var(--danger); font-weight:800; text-align:center; font-size:20px; }

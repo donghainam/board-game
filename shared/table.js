@@ -9,6 +9,9 @@ export async function runTable({
   reveal = null,
   // scoreTitle: game tự tính điểm (state.points khi hết ván, vd Tiến Lên miền Nam) thì bảng cộng điểm đó thay vì +1 ván thắng.
   scoreTitle = 'Số ván thắng',
+  // queue (ANam chốt, cờ vua): vào phòng là người xem; còn ghế thì bấm "Vào chơi", đủ ghế thì "Xếp hàng". Hết ván người thua
+  // nhường ghế cho người đầu hàng chờ, người thắng ngồi lại. Người mới ngồi đứng đầu danh sách (cờ vua: cầm Trắng).
+  queue = false,
 }) {
   const root = document.getElementById('app');
   const net = document.getElementById('net');
@@ -39,11 +42,13 @@ export async function runTable({
 
   // ---------------- Host ----------------
   let state = null, scores = {}, lastWinner = null, round = 0, config = setup?.initial ?? null;
+  // queue: seated = người đang ngồi bàn, line = hàng chờ, pairRound = số ván cặp đang ngồi đã chơi (đổi người thì về 0).
+  let seated = [], line = [], pairRound = 0;
   const KEY = 'bg.host.' + session.code;
 
   function payload(id) {
     const now = Date.now();
-    const base = { scores, now, ...(setup?.public ? { config } : {}) }; // setup.public: cả bàn xem được cài đặt ở sảnh chờ
+    const base = { scores, now, ...(setup?.public ? { config } : {}), ...(queue ? { queue: { seated, line } } : {}) }; // setup.public: cả bàn xem được cài đặt ở sảnh chờ
     if (!state) return { t: 'lobby', ...base };
     const v = engine.viewFor(state, id);
     if (v) return { t: 'view', view: v, ...base };
@@ -57,7 +62,9 @@ export async function runTable({
       else ws.forEach((w) => { scores[w] = (scores[w] || 0) + 1; });
       lastWinner = ws[0];
     }
+    const rotate = queue && next.winner && !state?.winner && [].concat(next.winner).length === 1 && line.length;
     state = next;
+    if (rotate) { seated = seated.filter((id) => id === next.winner); fill(); } // người thua nhường ghế
     schedule();
     driveBots(); // hẹn giờ bot trước khi vẽ: nếu vẽ lỗi thì ván vẫn chạy tiếp, không đứng hình
     sync();
@@ -93,7 +100,7 @@ export async function runTable({
   }
 
   function sync() {
-    store.set(KEY, JSON.stringify({ state, scores, lastWinner, round, config }));
+    store.set(KEY, JSON.stringify({ state, scores, lastWinner, round, config, seated, line, pairRound }));
     session.seats.forEach((s) => s.id !== me && session.host.send(s.id, payload(s.id)));
     receive(payload(me));
   }
@@ -109,7 +116,32 @@ export async function runTable({
     setState(r.state);
   }
 
-  const players = () => pickPlayers(session.seats.filter((s) => s.online).map((s) => s.id));
+  const players = () => (queue ? seated.filter(online) : pickPlayers(session.seats.filter((s) => s.online).map((s) => s.id)));
+
+  // ---- Hàng chờ (queue) ----
+  const inGame = () => !!state && !state.winner;
+  function fill() { // ghế trống thì người đầu hàng chờ vào ngồi
+    if (inGame()) return;
+    const before = seated.join();
+    while (seated.length < maxPlayers && line.length) seated.unshift(line.shift());
+    if (seated.join() !== before) pairRound = 0;
+  }
+  function tidy() { // người rời phòng thì bỏ khỏi ghế / hàng; bot mới thêm thì tự xếp hàng rồi vào ghế trống
+    const ids = session.seats.map((s) => s.id);
+    seated = seated.filter((id) => ids.includes(id));
+    line = line.filter((id) => ids.includes(id));
+    session.seats.forEach((s) => { if (s.bot && !seated.includes(s.id) && !line.includes(s.id)) line.push(s.id); });
+    fill();
+  }
+  function seatOp(id, op) {
+    if (!queue || !session.seats.some((s) => s.id === id)) return;
+    if (op === 'sit' && !seated.includes(id) && seated.length < maxPlayers && !inGame()) { line = line.filter((x) => x !== id); seated.unshift(id); pairRound = 0; }
+    else if (op === 'line' && !seated.includes(id)) line = line.includes(id) ? line.filter((x) => x !== id) : [...line, id];
+    else if (op === 'leave' && seated.includes(id) && !inGame()) { seated = seated.filter((x) => x !== id); pairRound = 0; fill(); }
+    else return;
+    sync();
+  }
+  const seatSend = (op) => (isHost ? seatOp(me, op) : session.client.send({ t: 'seat', op }));
   const canStart = () => { const n = players().length; return n >= minPlayers && n <= maxPlayers; };
 
   function startRound() {
@@ -117,7 +149,7 @@ export async function runTable({
     const err = engine.validate?.(players(), config);
     if (err) return toast(err);
     state = null;
-    const s = engine.start(players(), { lastWinner, round, config });
+    const s = engine.start(players(), { lastWinner, round: queue ? pairRound++ : round, config });
     round++;
     setState(s);
   }
@@ -156,14 +188,14 @@ export async function runTable({
         el('p', { class: 'muted' }, reason),
         lines.length ? el('ul', {}, lines.map((t) => el('li', {}, t))) : null));
     }
-    parts.push(roomInfo(session, { canKick: true }), scoreBoard(screen.scores || {}));
+    parts.push(seatPanel(), roomInfo(session, { canKick: true }), scoreBoard(screen.scores || {}));
     if (isHost) {
       const n = players().length;
       if (setup) parts.push(setup.render(config, (c) => { config = c; sync(); }, { players: n }));
       if (bot) parts.push(el('button', { class: 'btn', disabled: session.seats.length >= maxSeats, onclick: () => session.addBot() }, '🤖 Thêm bot'));
       parts.push(el('button', { class: 'btn btn-primary', disabled: !canStart(), onclick: startRound }, result ? 'Ván mới' : 'Bắt đầu'),
         el('p', { class: 'muted' }, minPlayers === maxPlayers
-          ? `Cần ${minPlayers} người online (đang có ${n}).`
+          ? `Cần ${minPlayers} người ${queue ? 'vào chơi' : 'online'} (đang có ${n}).`
           : `Cần ${minPlayers}–${maxPlayers} người online (đang có ${n}).`),
         el('button', { class: 'btn', onclick: () => confirm('Đóng phòng? Bảng điểm sẽ mất.') && session.closeRoom() }, 'Đóng phòng'));
     } else {
@@ -172,6 +204,20 @@ export async function runTable({
       parts.push(el('p', { class: 'muted', style: 'text-align:center' }, 'Chờ chủ bàn bắt đầu ván…'));
     }
     return parts;
+  }
+
+  // Ai đang ngồi bàn, hàng chờ, và nút của máy này: Vào chơi (còn ghế, chưa vào ván) / Xếp hàng / Rời ghế.
+  function seatPanel() {
+    const q = screen.queue;
+    if (!q) return null;
+    const busy = screen.t === 'view' && !screen.view.winner;
+    const [op, label] = q.seated.includes(me) ? (busy ? [] : ['leave', 'Rời ghế'])
+      : !busy && q.seated.length < maxPlayers ? ['sit', 'Vào chơi']
+        : ['line', q.line.includes(me) ? 'Bỏ xếp hàng' : 'Xếp hàng'];
+    return el('div', { class: 'card-tile stack' },
+      el('div', {}, el('b', {}, 'Đang ngồi bàn: '), q.seated.map((id) => (id === me ? 'Bạn' : nameOf(id))).join(', ') || '—'),
+      el('div', {}, el('b', {}, 'Hàng chờ: '), q.line.map((id, i) => `${i + 1}. ${id === me ? 'Bạn' : nameOf(id)}`).join(' · ') || '—'),
+      op ? el('button', { class: 'btn' + (op === 'sit' ? ' btn-primary' : ''), onclick: () => seatSend(op) }, label) : null);
   }
 
   // Khung Kết quả cuối ván ngay trên bàn: ai thắng, bài còn lại của mọi người, số ván thắng, nút Chơi tiếp / Phòng chờ.
@@ -213,7 +259,7 @@ export async function runTable({
         ? el('button', { class: 'btn', onclick: () => { state && setState(engine.forceSkip(state, stuck)); } },
           v.turn ? `Bỏ lượt hộ ${nameOf(v.turn)} (đang offline)` : `Bỏ qua người đang offline (${stuck.map(nameOf).join(', ')})`)
         : null;
-      parts = [...renderTable(v, api), skip];
+      parts = [...renderTable(v, api), skip, seatPanel()];
     } else if (screen.t === 'view' && reveal && !showLobby) {
       parts = renderTable(screen.view, { ...api, endPanel: endPanel(screen.view) }); // hết ván: ở lại bàn, game đặt khung Kết quả vào chỗ bài trên tay
     } else parts = lobbyScreen(screen.t === 'view' ? screen.view : null);
@@ -222,12 +268,15 @@ export async function runTable({
   }
 
   if (isHost) {
-    try { ({ state = null, scores = {}, lastWinner = null, round = 0, config = config } = JSON.parse(store.get(KEY)) || {}); } catch {}
+    try { ({ state = null, scores = {}, lastWinner = null, round = 0, config = config, seated = [], line = [], pairRound = 0 } = JSON.parse(store.get(KEY)) || {}); } catch {}
+    if (queue && !seated.length && !line.length) seated = [me]; // phòng mới: chủ phòng ngồi sẵn
     session.host.onMessage((id, m) => {
       if (m.t === 'act') handle(id, m.action);
       else if (m.t === 'sync') session.host.send(id, payload(id));
+      else if (m.t === 'seat') seatOp(id, m.op);
     });
-    session.onSeats(sync);
+    session.onSeats(() => { if (queue) tidy(); sync(); });
+    if (queue) tidy();
     sync();
     schedule();
     driveBots();

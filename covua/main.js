@@ -3,20 +3,35 @@ import { runTable } from '../shared/table.js';
 import { start, apply, viewFor, legalMoves } from './engine.js';
 import { botAction } from './bot.js';
 
-const S = 50, W = 8 * S; // cạnh ô, cạnh bàn
+const S = 50, M = 18, W = 8 * S + 2 * M; // cạnh ô, bề rộng khung gỗ (chứa toạ độ), cạnh cả bàn
 const NAME = { Q: 'Hậu', R: 'Xe', B: 'Tượng', N: 'Mã' };
-const BASE = '<rect x="22" y="80" width="56" height="10" rx="3"/>';
-// Hình quân tự vẽ trong khung 100×100, dùng chung cho bàn cờ và nút phong cấp.
+// Hình quân tự vẽ trong khung 100×100 (ANam chốt: vẽ lại chi tiết hơn, có khối và bóng), dùng chung cho bàn cờ và nút phong cấp.
+// Màu khối lấy từ gradient #gw / #gb trong <defs> của bàn cờ; .dt là nét chi tiết (mắt, bờm, khía), .sh là bóng dưới chân.
+const BASE = '<ellipse class="sh" cx="50" cy="91" rx="29" ry="5"/><path d="M24 89 Q24 81 31 79 H69 Q76 81 76 89 Z"/><rect x="30" y="74" width="40" height="6" rx="2.5"/>';
 const SHAPE = {
-  P: '<path d="M36 80 Q40 58 44 47 A13 13 0 1 1 56 47 Q60 58 64 80 Z"/>',
-  R: '<path d="M30 80 L33 42 H27 V22 H36 V30 H45 V22 H55 V30 H64 V22 H73 V42 H67 L70 80 Z"/>',
-  N: '<path d="M30 80 Q30 60 44 50 Q36 52 30 56 Q21 52 26 43 Q38 28 46 22 L44 12 L53 20 Q73 26 72 52 Q72 66 70 80 Z"/><circle class="dt" cx="44" cy="33" r="3"/>',
-  B: '<path d="M36 80 Q40 66 44 60 Q30 50 40 34 Q46 26 50 22 Q54 26 60 34 Q70 50 56 60 Q60 66 64 80 Z"/><circle cx="50" cy="15" r="5"/><path class="dt" d="M54 34 L45 47" fill="none"/>',
-  Q: '<path d="M28 80 L21 34 L36 56 L37 27 L46 52 L50 21 L54 52 L63 27 L64 56 L79 34 L72 80 Z"/>'
-    + [[21, 31], [37, 24], [50, 18], [63, 24], [79, 31]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5"/>`).join(''),
-  K: '<path d="M30 80 Q23 56 30 45 Q40 36 50 47 Q60 36 70 45 Q77 56 70 80 Z"/><path d="M46 12 H54 V20 H62 V28 H54 V42 H46 V28 H38 V20 H46 Z"/>',
+  P: '<path d="M38 75 Q40 60 44 47 H56 Q60 60 62 75 Z"/><ellipse cx="50" cy="45" rx="13" ry="4"/><circle cx="50" cy="29" r="11.5"/>',
+  R: '<path d="M33 75 L36 45 H64 L67 75 Z"/><path d="M29 45 V23 H38 V30 H46 V23 H54 V30 H62 V23 H71 V45 Z"/><rect x="31" y="43" width="38" height="5" rx="2"/>'
+    + '<path class="dt" d="M38 58 H62 M37 66 H63" fill="none"/>',
+  N: '<path d="M31 75 Q29 61 41 51 Q33 53 27 59 Q17 56 21 45 Q31 29 43 21 L41 9 L49 16 L54 9 L57 19 Q77 27 74 53 Q73 66 70 75 Z"/>'
+    + '<circle class="dt" cx="43" cy="31" r="3.2"/><circle class="dt" cx="25" cy="49" r="1.8"/><path class="dt" d="M57 21 Q70 33 68 58 M61 26 Q72 40 71 62" fill="none"/>',
+  B: '<path d="M37 75 Q41 64 43 57 Q30 49 36 34 Q42 22 50 17 Q58 22 64 34 Q70 49 57 57 Q59 64 63 75 Z"/><ellipse cx="50" cy="57" rx="12" ry="3.5"/>'
+    + '<circle cx="50" cy="12" r="5.5"/><path class="dt" d="M56 29 L45 42" fill="none"/>',
+  Q: '<path d="M32 75 Q36 64 38 57 L23 30 L38 45 L40 21 L48 43 L50 16 L52 43 L60 21 L62 45 L77 30 L62 57 Q64 64 68 75 Z"/><ellipse cx="50" cy="57" rx="14" ry="3.5"/>'
+    + [[23, 27], [40, 18], [50, 12], [60, 18], [77, 27]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5"/>`).join(''),
+  K: '<path d="M32 75 Q34 65 38 59 Q23 51 27 39 Q33 28 50 39 Q67 28 73 39 Q77 51 62 59 Q66 65 68 75 Z"/><ellipse cx="50" cy="59" rx="14" ry="3.5"/>'
+    + '<path d="M46 7 H54 V15 H62 V22 H54 V34 H46 V22 H38 V15 H46 Z"/><path class="dt" d="M36 45 Q50 51 64 45" fill="none"/>',
 };
-const pieceSvg = (p, x, y, size, cls = '') => `<svg class="pc ${p[0]} ${cls}" x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 100 100">${SHAPE[p[1]]}${BASE}</svg>`;
+const pieceSvg = (p, x, y, size, cls = '') => `<svg class="pc ${p[0]} ${cls}" x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 100 100">${BASE}${SHAPE[p[1]]}</svg>`;
+// Gradient cho quân và ô, vân gỗ (feTurbulence kéo dài theo chiều ngang) phủ mờ lên cả mặt bàn.
+const DEFS = `<defs>
+  <linearGradient id="gw" x1="0" x2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset=".55" stop-color="#f4ead6"/><stop offset="1" stop-color="#d9c7a3"/></linearGradient>
+  <linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#6b5746"/><stop offset=".45" stop-color="#3a2c21"/><stop offset="1" stop-color="#160f0a"/></linearGradient>
+  <linearGradient id="glt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e6c4"/><stop offset="1" stop-color="#e8cf9e"/></linearGradient>
+  <linearGradient id="gdk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bb8857"/><stop offset="1" stop-color="#99683c"/></linearGradient>
+  <linearGradient id="gfr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a4d2a"/><stop offset="1" stop-color="#4a2b15"/></linearGradient>
+  <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.35" numOctaves="2" seed="7"/>
+    <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .2  0 0 0 0 .08  0 0 0 .9 -.25"/></filter>
+</defs>`;
 
 let selected = null;
 let promoAt = null; // { from, to } đang chờ chọn quân phong cấp
@@ -25,7 +40,7 @@ function boardSvg(v, flip, canMove, send, rerender) {
   const pos = (i) => {
     let r = Math.floor(i / 8), c = i % 8;
     if (flip) { r = 7 - r; c = 7 - c; }
-    return [c * S, r * S];
+    return [M + c * S, M + r * S];
   };
   const moves = selected === null ? [] : legalMoves(v.board, v.myColor, v.castling, v.ep).filter((m) => m.from === selected);
   const targets = [...new Set(moves.map((m) => m.to))];
@@ -35,14 +50,15 @@ function boardSvg(v, flip, canMove, send, rerender) {
     const dark = (Math.floor(i / 8) + i) % 2 === 1;
     out.push(`<rect class="${dark ? 'dk' : 'lt'}" x="${x}" y="${y}" width="${S}" height="${S}"/>`);
   }
+  out.push(`<rect x="${M}" y="${M}" width="${8 * S}" height="${8 * S}" filter="url(#grain)" pointer-events="none"/>`);
   if (v.last) for (const i of [v.last.from, v.last.to]) { const [x, y] = pos(i); out.push(`<rect class="last" x="${x}" y="${y}" width="${S}" height="${S}"/>`); }
   if (v.check) { const [x, y] = pos(v.board.indexOf((v.turn === v.white ? 'w' : 'b') + 'K')); out.push(`<rect class="chk" x="${x}" y="${y}" width="${S}" height="${S}"/>`); }
   if (selected !== null) { const [x, y] = pos(selected); out.push(`<rect class="sel" x="${x}" y="${y}" width="${S}" height="${S}"/>`); }
-  // Toạ độ a–h ở hàng dưới cùng, 1–8 ở cột trái, theo góc nhìn đang lật hay không.
+  // Toạ độ a–h dưới bàn, 1–8 bên trái, nằm trên khung gỗ; theo góc nhìn đang lật hay không.
   for (let k = 0; k < 8; k++) {
     const file = String.fromCharCode(97 + (flip ? 7 - k : k)), rank = flip ? k + 1 : 8 - k;
-    out.push(`<text class="co" x="${k * S + S - 3}" y="${W - 3}" text-anchor="end">${file}</text>`,
-      `<text class="co" x="3" y="${k * S + 11}">${rank}</text>`);
+    out.push(`<text class="co" x="${M + k * S + S / 2}" y="${W - 5}" text-anchor="middle">${file}</text>`,
+      `<text class="co" x="${M / 2}" y="${M + k * S + S / 2 + 4}" text-anchor="middle">${rank}</text>`);
   }
   v.board.forEach((p, i) => {
     if (!p || !/^[wb][KQRBNP]$/.test(p)) return; // chỉ vẽ mã quân hợp lệ (dữ liệu từ host)
@@ -54,12 +70,13 @@ function boardSvg(v, flip, canMove, send, rerender) {
     out.push(v.board[i] ? `<circle class="ring" cx="${x + S / 2}" cy="${y + S / 2}" r="${S / 2 - 3}"/>` : `<circle class="dot" cx="${x + S / 2}" cy="${y + S / 2}" r="7"/>`);
   });
   const wrap = el('div');
-  wrap.innerHTML = `<svg class="board" viewBox="0 0 ${W} ${W}" role="img" aria-label="Bàn cờ vua">${out.join('')}</svg>`;
+  const frame = `<rect class="frame" width="${W}" height="${W}" rx="10"/><rect class="bevel" x="${M - 2}" y="${M - 2}" width="${8 * S + 4}" height="${8 * S + 4}" rx="2"/>`;
+  wrap.innerHTML = `<svg class="board" viewBox="0 0 ${W} ${W}" role="img" aria-label="Bàn cờ vua">${DEFS}${frame}${out.join('')}</svg>`;
   const node = wrap.firstElementChild;
   if (canMove) node.addEventListener('click', (e) => {
     const box = node.getBoundingClientRect();
-    let c = Math.floor((e.clientX - box.left) * 8 / box.width);
-    let r = Math.floor((e.clientY - box.top) * 8 / box.height);
+    let c = Math.floor(((e.clientX - box.left) * W / box.width - M) / S);
+    let r = Math.floor(((e.clientY - box.top) * W / box.height - M) / S);
     if (r < 0 || r > 7 || c < 0 || c > 7) return;
     if (flip) { r = 7 - r; c = 7 - c; }
     const i = r * 8 + c;
@@ -124,8 +141,7 @@ const DRAW = {
 };
 
 runTable({
-  gameCode: 'V', minPlayers: 2, maxPlayers: 2, maxSeats: 10,
-  pickPlayers: (ids) => ids.slice(0, 2),
+  gameCode: 'V', minPlayers: 2, maxPlayers: 2, maxSeats: 10, queue: true,
   engine: { start, apply, viewFor },
   renderTable,
   bot: botAction,
