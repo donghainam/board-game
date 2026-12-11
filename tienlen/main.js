@@ -6,7 +6,7 @@ import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from 
 import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
 import * as handsort from '../shared/handsort.js'; // nút Xếp lấy kiểu namespace: handsort.js bản cũ trong cache chưa có thì chỉ ẩn nút
 const sortButton = handsort.sortButton || (() => null);
-import { suggest } from '../shared/suggest.js'; // chạm lá đầu tiên thì tự rút cả bộ đánh được
+import { suggest, suggestRun } from '../shared/suggest.js'; // chạm lá đầu tiên thì tự rút cả bộ đánh được; còn 1 lá thì chạm lá khác số rút sảnh
 import { newGame, applyAction, forceSkip, viewFor, classify, canBeat, RANKS, SUITS } from './engine.js';
 import { botAction } from './bot.js';
 
@@ -56,7 +56,10 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (selected.has(c) ? ' sel' : ''),
     'aria-pressed': selected.has(c) ? 'true' : 'false',
     onclick: () => {
-      if (!selected.size) suggest(v.me.hand, c, v.trick?.cards || null, (cards) => { const cb = classify(cards); return cb && canBeat(cb, v.trick && classify(v.trick.cards)) && (v.mustInclude === null || cards.includes(v.mustInclude)) ? null : 'sai'; }, classify).forEach((x) => selected.add(x));
+      const err = (cards) => { const cb = classify(cards); return cb && canBeat(cb, v.trick && classify(v.trick.cards)) && (v.mustInclude === null || cards.includes(v.mustInclude)) ? null : 'sai'; };
+      const run = selected.size === 1 && !selected.has(c) && suggestRun(v.me.hand, [...selected][0], c, err, classify);
+      if (!selected.size) suggest(v.me.hand, c, v.trick?.cards || null, err, classify).forEach((x) => selected.add(x));
+      else if (run) run.forEach((x) => selected.add(x));
       else selected.has(c) ? selected.delete(c) : selected.add(c);
       rerender();
     },

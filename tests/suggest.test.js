@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { suggest } from '../shared/suggest.js';
+import { suggest, suggestRun } from '../shared/suggest.js';
 import * as B from '../tienlenbac/engine.js';
 import * as N from '../tienlen/engine.js';
 import * as S from '../samloc/engine.js';
@@ -57,4 +57,26 @@ test('đi trước, lá lẻ: rút sảnh dài nhất có lá đó (miền Nam t
   const h = [S.card('A', '♠'), S.card('2', '♥'), S.card('3', '♦'), S.card('9', '♣')].sort((a, b) => a - b);
   const got = suggest(h, S.card('2', '♥'), null, (cards) => S.playError(h, cards, null), S.classify);
   assert.deepEqual(got, [S.card('3', '♦'), S.card('A', '♠'), S.card('2', '♥')].sort((a, b) => a - b));
+});
+
+test('miền Nam: còn 1 lá được chọn, chạm lá khác số thì rút sảnh dài nhất có cả 2 lá', () => {
+  const ok = (cards) => (N.classify(cards) ? null : 'x');
+  const h = [4, 5, 9, 14, 19, 40]; // 4♠ 4♣ 5♣ 6♦ 7♥ K♠
+  assert.deepEqual(suggest(h, 4, null, ok, N.classify), [4, 5]); // chạm 4♠: gợi ý đôi
+  assert.deepEqual(suggestRun(h, 4, 14, ok, N.classify), [4, 9, 14, 19]); // bỏ 4♣, chạm 6♦: sảnh 4-7 giữ 4♠
+  assert.equal(suggestRun(h, 4, 40, ok, N.classify), null); // K không nối được sảnh với 4
+  assert.equal(suggestRun(h, 4, 5, ok, N.classify), null); // cùng số: để chọn tay như cũ
+  const t = [N.card('3', '♠'), N.card('4', '♠'), N.card('5', '♠')]; // đang chặn sảnh 3 lá: đúng 3 lá nhỏ nhất
+  const beat = (cards) => { const cb = N.classify(cards); return cb && N.canBeat(cb, N.classify(t)) ? null : 'x'; };
+  assert.deepEqual(suggestRun(h, 4, 14, beat, N.classify), [4, 9, 14]);
+});
+
+test('miền Bắc + Sâm Lốc: còn 1 lá được chọn, chạm lá khác số thì rút sảnh có cả 2 lá', () => {
+  const h = cB('5♠ 5♣ 6♠ 7♠ 8♥');
+  const run = (picked, tap) => { const r = suggestRun(h, cB(picked)[0], cB(tap)[0], (cards) => B.playError(h, cards, null), B.classify); return r && lb(r); };
+  assert.equal(run('5♠', '7♠'), '5♠ 6♠ 7♠'); // đồng chất, 8♥ khác chất nên dừng
+  assert.equal(run('5♣', '7♠'), null); // 5♣ khác chất: không có sảnh đồng chất
+  const hs = [S.card('A', '♠'), S.card('2', '♥'), S.card('3', '♦'), S.card('3', '♣')].sort((a, b) => a - b);
+  const got = suggestRun(hs, S.card('A', '♠'), S.card('3', '♦'), (cards) => S.playError(hs, cards, null), S.classify);
+  assert.deepEqual(got, [S.card('3', '♦'), S.card('A', '♠'), S.card('2', '♥')].sort((a, b) => a - b)); // A-2-3
 });

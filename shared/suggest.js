@@ -15,16 +15,17 @@ const less = (a, b) => { const i = a.findIndex((v, j) => v !== b[j]); return i >
 // Tiến Lên miền Bắc) và lá nhỏ nhất mỗi số (sảnh trộn chất); thứ tự số thường 3…2 và thứ tự A 2 3 … K (Sâm Lốc: A-2-3).
 // classify của từng game quyết định sảnh nào hợp lệ. Bằng số lá thì lấy sảnh nhỏ hơn.
 const ORDERS = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [11, 12, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]];
-function longestRun(hand, c, err, classify) {
+// must: lá thứ hai bắt buộc có trong sảnh (mặc định chỉ cần c).
+function longestRun(hand, c, err, classify, must = c) {
   let best = null;
   for (const pick of [(r) => hand.find((x) => x >> 2 === r && (x & 3) === (c & 3)), (r) => hand.find((x) => x >> 2 === r)]) {
-    const at = (r) => (r === c >> 2 ? c : pick(r));
+    const at = (r) => (r === c >> 2 ? c : r === must >> 2 ? must : pick(r));
     for (const order of ORDERS) {
-      const i = order.indexOf(c >> 2);
+      const i = order.indexOf(c >> 2), j = order.indexOf(must >> 2);
       let a = i, b = i; // đoạn liên tiếp lớn nhất quanh c mà số nào cũng có lá
       while (a > 0 && at(order[a - 1]) !== undefined) a--;
       while (b < order.length - 1 && at(order[b + 1]) !== undefined) b++;
-      for (let x = a; x <= i; x++) for (let y = Math.max(i, x + 2); y <= b; y++) {
+      for (let x = a; x <= Math.min(i, j); x++) for (let y = Math.max(i, j, x + 2); y <= b; y++) {
         const run = order.slice(x, y + 1).map(at);
         if (err(run) || classify(run)?.type !== 'straight') continue;
         const key = [-run.length, run.reduce((u, v) => u + v, 0)];
@@ -34,6 +35,9 @@ function longestRun(hand, c, err, classify) {
   }
   return best && best.run.sort((u, v) => u - v);
 }
+
+// Đang chọn đúng 1 lá (vd bỏ bớt 1 lá của đôi vừa gợi ý) rồi chạm lá khác số: rút sảnh dài nhất có cả 2 lá. null = không có.
+export const suggestRun = (hand, picked, c, err, classify) => (picked >> 2 === c >> 2 ? null : longestRun(hand, c, err, classify, picked));
 
 export function suggest(hand, c, trickCards, err, classify) {
   if (!trickCards) {
