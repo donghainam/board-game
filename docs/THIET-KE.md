@@ -9,6 +9,7 @@ Tài liệu gộp các quyết định thiết kế của dự án, theo thứ t
 3. Thiết kế đợt 3 – phần 1: Sắc Bài + Bom Xịt
 4. Thiết kế đợt 3 – phần 2: Ma Sói
 5. Thiết kế đợt 6: Tiến Lên miền Bắc, Phỏm, Tấn, Sâm Lốc
+6. Thiết kế đợt 7: Ba Cây (Bài cào)
 
 ## Thiết kế đợt 1: Trang chủ + lớp mạng + Tiến Lên
 ### 1. Mục đích
@@ -830,3 +831,24 @@ Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên mi
 - Ván đầu ngẫu nhiên người đi trước, ván sau người thắng đi trước. Không có tới trắng.
 - Người offline: lúc hỏi Sâm thì chọn "Không" hộ; đi trước thì đánh hộ lá nhỏ nhất; đang chặn thì bỏ lượt.
 - **Bot:** không báo Sâm; đánh bộ hợp luật nhỏ nhất như bot Tiến Lên miền Bắc.
+
+## Thiết kế đợt 7: Ba Cây (Bài cào)
+
+### 🎰 Ba Cây (2–8 người), mã phòng `C`, thư mục `bacay/`
+
+Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `runTable` + bàn tròn, `bot.js`, `index.html`; test ở `tests/bacay.test.js` (luật chính + 300 ván toàn bot có seed: ván luôn kết thúc, tổng điểm cả bàn bằng 0). Chỉ tính điểm, không tiền thật.
+
+**ANam đã chốt (theo các gợi ý mặc định):**
+- Mỗi người 3 lá. **Nút:** A = 1, 2–9 theo số, 10/J/Q/K = 0; cộng 3 lá lấy hàng đơn vị (9 to nhất, 0 là "bù").
+- Bộ đặc biệt duy nhất là **ba tây** (3 lá đều J/Q/K), ăn mọi số nút. Không có sáp. Bằng nút thì **hoà**, không so chất.
+- **Có nhà cái**, cái **xoay vòng** mỗi ván. Mỗi người so riêng với cái, cược cố định **1 điểm**: hơn cái +1, kém cái −1 (cái nhận phần ngược lại), bằng cái thì hoà. Ba tây không ăn gấp.
+- **Lật bài:** chia xong bài úp, mỗi người chạm từng lá để lật (hoặc bấm **Lật hết**); cả bàn lật xong, hoặc hết 20 giây máy tự lật hộ, mới so và hiện kết quả.
+- Có **bot**: tự lật hết bài sau ~1 giây, tới lượt thì làm cái.
+- Bảng **Tổng điểm** cộng trừ theo điểm từng ván (có thể âm), như Tiến Lên miền Nam. Hết ván ở lại bàn, lộ bài mọi người kèm nút và điểm.
+
+**Em tự quyết:**
+- Cái ván đầu là ghế đầu tiên (chủ bàn); ván thứ k là ghế `k mod số người` (`round` của `runTable`).
+- Trong ván, người khác chỉ thấy mỗi người đã lật mấy lá (ghế ghi "lật 1/3"); lá chỉ lộ cho cả bàn khi hết ván. Mình chưa lật lá nào thì cũng không thấy lá đó (máy chủ bàn không gửi).
+- Người offline: chủ bàn bấm "Bỏ qua người đang offline" là máy lật hộ ngay; không bấm thì hết 20 giây cũng tự lật.
+- Ván không có "người thắng" thật: `winner` (để `runTable` biết hết ván) là người được nhiều điểm nhất ván, bằng nhau thì là cái. Khung kết quả ghi "🎰 Lật bài!" và tên cái thay cho "X thắng".
+- 2–8 người cho vừa bàn tròn trên điện thoại (bộ bài đủ cho 17 người).
