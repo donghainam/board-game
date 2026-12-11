@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dò mìn</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💣</text></svg>">
+<link rel="stylesheet" href="../shared/ui.css">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<style>
+  .sides { display:flex; justify-content:space-between; gap:8px; font-weight:600; flex-wrap:wrap; }
+  .tools { display:flex; gap:8px; justify-content:center; }
+  .mines-wrap { width:100%; max-width:520px; margin:0 auto; }
+  .mines { display:grid; gap:2px; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:manipulation;
+    font-size: calc(min(100vw - 32px, 520px) / var(--w) * .55); font-weight:800; }
+  .mines .c { aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:3px; line-height:1; cursor:pointer; }
+  .mines .h { background:#b9c4d0; box-shadow: inset -2px -2px 0 rgb(0 0 0 / .18), inset 2px 2px 0 rgb(255 255 255 / .5); }
+  .mines .o { background:#eef1f4; cursor:default; }
+  .mines .boom { background:#ff6b6b; }
+  .mines .n1 { color:#1c64d8; } .mines .n2 { color:#2f9e44; } .mines .n3 { color:#d6336c; } .mines .n4 { color:#5f3dc4; }
+  .mines .n5 { color:#a61e1e; } .mines .n6 { color:#0c8599; } .mines .n7 { color:#222; } .mines .n8 { color:#868e96; }
+</style>
+</head>
+<body>
+<main class="wrap stack">
+  <div class="top"><a href="../">← Trang chủ</a><b>Dò mìn</b><span class="net muted" id="net"></span></div>
+  <div id="app" class="stack"></div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+import { el, store } from '../shared/lobby.js';
+import { runTable } from '../shared/table.js';
+import { start, apply, viewFor, LEVELS, LOST } from './engine.js';
+
+// Tiến độ (màn đang tới + kỷ lục từng màn) lưu trên máy chủ bàn, theo id người chơi. Vài chục byte mỗi người.
+const progKey = (id) => 'bg.domin.' + id;
+const load = (id) => { try { return JSON.parse(store.get(progKey(id))) || { level: 0, best: {} }; } catch { return { level: 0, best: {} }; } };
+
+const engine = {
+  start: (ids) => { const p = load(ids[0]); return start(ids, { level: p.level, best: p.best[p.level] ?? null }); },
+  apply: (s, id, action) => {
+    const r = apply(s, id, action);
+    if (r.ok && r.state.winner && r.state.winner !== LOST) { // qua màn: mở khoá màn sau, lưu kỷ lục
+      const p = load(id), t = r.state.endAt - r.state.startAt;
+      p.level = Math.max(p.level, Math.min(s.level + 1, LEVELS.length - 1));
+      p.best[s.level] = Math.min(p.best[s.level] ?? Infinity, t);
+      store.set(progKey(id), JSON.stringify(p));
+    }
+    return r;
+  },
+  viewFor,
+};
+
+const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+// Chế độ chạm: ⛏️ mở ô hoặc 🚩 cắm cờ. Chạm giữ (hoặc chuột phải) luôn là cắm / bỏ cờ.
+let mode = 'open';
+let clock = null, tick = null;
+
+function boardNode(v, canPlay, send) {
+  const mines = new Set(v.mines || []);
+  const html = v.cells.map((c, i) => {
+    let cls = 'c', txt = '';
+    if (c >= 0) { cls += ' o n' + c; txt = c || ''; }
+    else if (mines.has(i)) { cls += i === v.hit ? ' o boom' : ' o'; txt = c === -2 ? '🚩' : '💣'; }
+    else if (c === -2) { cls += ' h'; txt = v.mines ? '❌' : '🚩'; } // hết ván: cờ cắm sai hiện ❌
+    else cls += ' h';
+    return `<div class="${cls}" data-i="${i}">${txt}</div>`;
+  }).join('');
+  const grid = el('div', { class: 'mines', role: 'grid', 'aria-label': 'Bàn dò mìn', style: `grid-template-columns:repeat(${v.w},1fr);--w:${v.w}` });
+  grid.innerHTML = html;
+  if (!canPlay) return grid;
+
+  const tap = (i, flag) => {
+    const c = v.cells[i];
+    if (c === 0) return;
+    if (c > 0) return send({ type: 'open', i }); // mở nhanh quanh ô số
+    if (flag) return send({ type: 'flag', i });
+    if (c === -1) send({ type: 'open', i });
+  };
+  let press = null, lastType = 'mouse';
+  grid.addEventListener('pointerdown', (e) => {
+    lastType = e.pointerType;
+    const i = Number(e.target.dataset?.i);
+    if (!Number.isInteger(i) || e.button > 0) return;
+    press = { i, x: e.clientX, y: e.clientY, long: false };
+    const p = press;
+    p.timer = setTimeout(() => { p.long = true; if (v.cells[i] < 0) { navigator.vibrate?.(30); send({ type: 'flag', i }); } }, 400);
+  });
+  grid.addEventListener('pointermove', (e) => {
+    if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) { clearTimeout(press.timer); press = null; } // đang cuộn bàn
+  });
+  const end = () => { if (press) clearTimeout(press.timer); press = null; };
+  grid.addEventListener('pointerup', () => { const p = press; end(); if (p && !p.long) tap(p.i, mode === 'flag'); });
+  grid.addEventListener('pointercancel', end);
+  grid.addEventListener('contextmenu', (e) => {
+    e.preventDefault(); // điện thoại: chạm giữ đã xử lý ở trên
+    const i = Number(e.target.dataset?.i);
+    if (lastType === 'mouse' && Number.isInteger(i) && v.cells[i] < 0) send({ type: 'flag', i });
+  });
+  return grid;
+}
+
+function renderTable(v, { me, nameOf, send, pending, rerender, hostNow, endPanel }) {
+  const canPlay = v.me && !v.winner && !pending;
+  const elapsed = () => (v.startAt == null ? 0 : (v.endAt ?? hostNow()) - v.startAt);
+  clock = el('b', {}, '⏱ ' + fmt(elapsed()));
+  clearInterval(tick);
+  if (v.startAt != null && !v.winner) tick = setInterval(() => { clock.textContent = '⏱ ' + fmt(elapsed()); }, 500);
+  const info = el('div', { class: 'sides' },
+    el('span', {}, `Màn ${v.level + 1}/${LEVELS.length}`), el('span', {}, `💣 ${v.n - v.flags}`), clock,
+    el('span', { class: 'muted' }, v.best != null ? `Kỷ lục ${fmt(v.best)}` : 'Chưa có kỷ lục'));
+  const tools = v.me && !v.winner ? el('div', { class: 'tools' },
+    [['open', '⛏️ Mở ô'], ['flag', '🚩 Cắm cờ']].map(([m, label]) => el('button', {
+      class: 'btn btn-small' + (mode === m ? ' btn-primary' : ''), 'aria-pressed': String(mode === m), onclick: () => { mode = m; rerender(); },
+    }, label))) : null;
+  const who = v.player === me ? 'Bạn' : nameOf(v.player);
+  const status = !v.me ? `Bạn đang xem ${who} chơi`
+    : v.startAt == null ? 'Chạm 1 ô bất kỳ để bắt đầu (ô đầu luôn an toàn).' : mode === 'flag' ? 'Chạm để cắm / bỏ cờ.' : 'Chạm để mở · chạm giữ để cắm cờ · chạm ô số đủ cờ để mở nhanh.';
+  return [info, tools, el('div', { class: 'mines-wrap' }, boardNode(v, canPlay, send)),
+    endPanel || el('div', { class: 'status' + (v.me ? ' me' : ''), role: 'status' }, status)];
+}
+
+runTable({
+  gameCode: 'E', minPlayers: 1, maxPlayers: 1, maxSeats: 10, queue: true,
+  engine, renderTable,
+  scoreTitle: 'Số màn đã qua',
+  reveal: () => null, // hết ván ở lại bàn để xem mìn nằm đâu
+  resultOf: (v, nameOf) => {
+    const who = v.me ? 'Bạn' : nameOf(v.player), t = fmt(v.endAt - v.startAt);
+    if (v.winner === LOST) return { title: `💥 ${who} trúng mìn ở màn ${v.level + 1}`, reason: 'Chơi tiếp: chơi lại màn này với bàn mới.' };
+    const last = v.level === LEVELS.length - 1;
+    return { title: last ? `🏆 ${who} phá đảo cả ${LEVELS.length} màn!` : `🏆 ${who} qua màn ${v.level + 1}`,
+      reason: `Thời gian ${t}${v.best == null || v.endAt - v.startAt < v.best ? ' · kỷ lục mới!' : ''}${last ? '' : ` · Chơi tiếp: màn ${v.level + 2}`}` };
+  },
+});

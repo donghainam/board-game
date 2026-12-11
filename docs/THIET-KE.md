@@ -870,3 +870,12 @@ Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `run
 - **Người chơi:** 2 người + người xem, hàng chờ "Vào chơi / Xếp hàng" như Cờ vua (`runTable({ queue: true })`); mỗi ván đổi bên đi trước.
 - **Bot (chỉ mức Khó):** `caro/bot.js` chấm các ô trống gần quân theo hàng quân tạo ra (tấn công) và chặn được (phòng thủ), giữ 10 ô tốt nhất rồi tìm sâu dần bằng `shared/search.js` trong 2 giây, nghĩ trong Web Worker. Thắng ngay được thì đi, đối thủ có ô thắng thì buộc chặn. *(em tự quyết: chỉ đếm hàng quân liền nhau, chưa hiểu thế có ô trống ở giữa như X X _ X X.)*
 
+## Dò mìn (ANam chốt), mã phòng `E`, thư mục `domin/`
+
+- **Người chơi:** tạm thời **1 người**, vẫn đi qua phòng như các game khác. Người khác vào xem và xếp hàng (`runTable({ queue: true })`, 1 ghế). Thua thì nhường ghế cho người đầu hàng chờ, qua màn thì ngồi lại chơi màn sau.
+- **Màn chơi:** 10 màn khó dần. Qua màn thì chơi màn sau, thua thì chơi lại đúng màn đó với bàn mới. *(em tự quyết: kích thước, cột × hàng / mìn: 8×8/8, 9×9/10, 9×12/15, 10×14/22, 10×16/28, 12×16/34, 12×18/40, 14×20/52, 16×22/66, 16×30/99. Bàn dọc cho vừa điện thoại, mật độ mìn tăng từ 12% lên 21%. Qua màn 10 thì vẫn chơi lại màn 10.)*
+- **Luật:** mở ô, số trên ô là số mìn ở 8 ô quanh nó, ô 0 tự loang. Mở hết ô không có mìn là qua màn. **Ô mở đầu tiên và 8 ô quanh nó luôn không có mìn:** mìn chỉ được rải sau lần mở đầu tiên. **Mở nhanh:** chạm ô số đã cắm đủ cờ quanh nó thì mở hết các ô còn lại quanh nó. Cờ cắm sai thì có thể trúng mìn.
+- **Cắm cờ:** có cả hai cách. Một là **chạm giữ** (0,4 giây, máy rung nhẹ); trên máy tính thì dùng chuột phải. Hai là nút chuyển chế độ **⛏️ Mở ô / 🚩 Cắm cờ**.
+- **Đồng hồ và kỷ lục:** đồng hồ chạy từ lần mở đầu tiên. Kỷ lục từng màn và màn đang tới được lưu trong `localStorage` của **máy chủ bàn**, theo id người chơi (khoá `bg.domin.<id>`, vài chục byte). Bảng điểm là "Số màn đã qua"; trúng mìn không cộng điểm cho ai.
+- **Bảo mật:** vị trí mìn chỉ nằm trong state ở máy chủ bàn. `viewFor` chỉ gửi ô đã mở và cờ, hết ván mới gửi vị trí mìn để cả bàn xem.
+- **Không làm:** bot, chế độ nhiều người cùng chơi, chọn lại màn đã qua.

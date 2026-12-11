@@ -10,6 +10,7 @@ Board game tiếng Việt để cả hội **ngồi chung một phòng, mỗi ng
 | 🎰 Ba Cây (Bài cào) | 2–8 | `C` |
 | ♟️ Cờ tướng (có người xem, xin đi lại) | 2 + người xem | `X` |
 | ⭕ Cờ ca rô (bàn tự mở rộng, có bot) | 2 + người xem | `O` |
+| 💣 Dò mìn (10 màn, có đồng hồ) | 1 + người xem | `E` |
 | 🐴 Cờ cá ngựa | 2–4 | `N` |
 | 🌈 Sắc Bài | 2–10 | `S` |
 | 💣 Bom Xịt | 2–5 | `B` |
