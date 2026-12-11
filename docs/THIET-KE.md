@@ -862,3 +862,11 @@ Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `run
 - Người offline: chủ bàn bấm "Bỏ qua người đang offline" là máy lật hộ ngay; không bấm thì hết 20 giây cũng tự lật.
 - Ván không có "người thắng" thật: `winner` (để `runTable` biết hết ván) là người được nhiều điểm nhất ván, bằng nhau thì là cái. Khung kết quả ghi "🎰 Lật bài!" và tên cái thay cho "X thắng".
 - 2–8 người cho vừa bàn tròn trên điện thoại (bộ bài đủ cho 17 người).
+
+## Cờ ca rô (ANam chốt), mã phòng `O`, thư mục `caro/`
+
+- **Luật:** X đi trước, hai bên lần lượt đặt quân vào ô trống. **5 quân liền nhau** (ngang, dọc, chéo) là thắng, nhưng **bị quân đối phương chặn cả 2 đầu thì không tính**. *(em tự quyết: 6 quân trở lên vẫn thắng; không có hoà — bàn không giới hạn, muốn dừng thì chủ phòng Huỷ ván.)* Không có xin đi lại, xin hoà, đầu hàng.
+- **Bàn tự mở rộng:** quân lưu theo toạ độ `"x,y"` (giới hạn ±1000 để dữ liệu lạ không làm phình bàn). Màn hình vẽ một khung nhìn: kéo để xem chỗ khác, ➕ ➖ hoặc lăn chuột để phóng to / thu nhỏ (9–31 ô), nút **⌖ Nước vừa đi**; nước mới nằm ngoài khung thì khung tự về đó. *(em tự quyết:)* chạm 1 ô thì hiện quân mờ, chạm lại đúng ô đó mới đi, tránh bấm nhầm trên điện thoại. Hết ván ở lại bàn, hàng thắng tô xanh.
+- **Người chơi:** 2 người + người xem, hàng chờ "Vào chơi / Xếp hàng" như Cờ vua (`runTable({ queue: true })`); mỗi ván đổi bên đi trước.
+- **Bot (chỉ mức Khó):** `caro/bot.js` chấm các ô trống gần quân theo hàng quân tạo ra (tấn công) và chặn được (phòng thủ), giữ 10 ô tốt nhất rồi tìm sâu dần bằng `shared/search.js` trong 2 giây, nghĩ trong Web Worker. Thắng ngay được thì đi, đối thủ có ô thắng thì buộc chặn. *(em tự quyết: chỉ đếm hàng quân liền nhau, chưa hiểu thế có ô trống ở giữa như X X _ X X.)*
+

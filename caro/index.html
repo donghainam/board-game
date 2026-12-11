@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cờ ca rô</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭕</text></svg>">
+<link rel="stylesheet" href="../shared/ui.css">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<style>
+  .sides { display:flex; justify-content:space-between; gap:8px; font-weight:600; }
+  .sides .on { color: var(--accent); }
+  .caro { width:100%; max-width:520px; aspect-ratio:1; margin:0 auto; display:block; touch-action:none; user-select:none; border-radius:8px; background:#fbf6ea; cursor:pointer; }
+  .caro .grid { stroke:#c9bfa6; stroke-width:.03; }
+  .caro .xx { stroke:#d23a2a; stroke-width:.14; stroke-linecap:round; }
+  .caro .oo { stroke:#1f5fbf; stroke-width:.13; fill:none; }
+  .caro .last { fill: rgb(255 214 30 / .45); }
+  .caro .win { fill: rgb(40 170 80 / .4); }
+  .caro .ghost { opacity:.4; }
+  .caro .origin { fill:#c9bfa6; }
+  .tools { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<main class="wrap stack">
+  <div class="top"><a href="../">← Trang chủ</a><b>Cờ ca rô</b><span class="net muted" id="net"></span></div>
+  <div id="app" class="stack"></div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

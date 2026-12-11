@@ -4,7 +4,8 @@
 // Trong cây dùng nước giả (chưa xét tự chiếu) cho nhanh: nếu bên đang đi ăn được tướng / vua đối phương thì nước trước sai luật.
 //
 // g = { moves(p): nước giả của bên đang đi, play(p, m): thế mới, illegal(p): bên đang đi ăn được vua đối phương,
-//       noMoves(p, ply): điểm khi bên đang đi hết nước hợp lệ, evaluate(p): điểm theo bên đang đi, gain(p, m): giá quân bị ăn (0 = không ăn) }
+//       noMoves(p, ply): điểm khi bên đang đi hết nước hợp lệ, evaluate(p): điểm theo bên đang đi, gain(p, m): giá quân bị ăn (0 = không ăn),
+//       captures(p) (tuỳ chọn): các nước tìm tiếp ở lá, thay cho lọc moves theo gain (vd ca rô: không có, trả []) }
 
 export const MATE = 1e6;
 
@@ -21,7 +22,7 @@ export function search(g, root, rootMoves, { ms = 1000, maxDepth = 64, margin = 
     const stand = g.evaluate(p);
     if (stand >= b) return stand;
     if (stand > a) a = stand;
-    for (const m of ordered(p, g.moves(p).filter((x) => g.gain(p, x) > 0))) {
+    for (const m of ordered(p, g.captures ? g.captures(p) : g.moves(p).filter((x) => g.gain(p, x) > 0))) {
       const s = -quiesce(g.play(p, m), -b, -a);
       if (s >= b) return s;
       if (s > a) a = s;
