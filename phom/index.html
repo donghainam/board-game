@@ -6,7 +6,7 @@
 <title>Phỏm</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
 <link rel="stylesheet" href="../shared/ui.css">
-<link rel="stylesheet" href="../shared/cards.css">
+<link rel="stylesheet" href="../shared/cards.css?v=2">
 <link rel="stylesheet" href="../shared/fit.css">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
@@ -24,6 +24,7 @@
   <div class="top"><a href="../">← Trang chủ</a><b>Phỏm</b><span class="net muted" id="net"></span></div>
   <div id="app" class="stack"></div>
 </main>
-<script type="module" src="main.js"></script>
+<!-- ?v=: đổi số khi đổi cách index.html / cards.css và main.js phối hợp, để trình duyệt không ghép file mới với main.js cũ trong cache (lá bài trắng) -->
+<script type="module" src="main.js?v=2"></script>
 </body>
 </html>
