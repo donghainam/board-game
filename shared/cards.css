@@ -1,4 +1,4 @@
-/* Bàn chơi + lá bài vẽ bằng CSS, dùng chung cho các game bài (Tiến Lên, Sắc Bài, Bom Xịt) và Ma Sói. */
+/* Bàn chơi + lá bài vẽ bằng CSS, dùng chung cho các game bài (bài tây, Sắc Bài, Bom Xịt) và Ma Sói. */
 .players { display:grid; grid-template-columns: repeat(auto-fit, minmax(110px,1fr)); gap:8px; }
 .pl { background: var(--surface); border:2px solid var(--line); border-radius:12px; padding:8px 10px; }
 .pl.turn { border-color: var(--accent); }
@@ -97,3 +97,14 @@ button.ac { cursor:pointer; }
 .chr b { font-size:13.5px; } .chr small { display:block; color: var(--muted); font-size:12.5px; }
 /* Trang có bàn tròn thì nới rộng khung để đủ chỗ 2 bảng bên trên máy tính */
 .wrap:has(.rt-layout) { max-width: 1240px; }
+/* Lá bài tây (Tiến Lên, Sâm Lốc, Phỏm, Tấn): hình SVG-cards (shared/playingcard.js) phủ kín nút */
+.pc { position:relative; width:46px; height:66px; padding:0; border:0; border-radius:5px; background:#fff; display:inline-block; vertical-align:middle;
+      overflow:hidden; box-shadow:0 1px 3px rgb(0 0 0 / .35); }
+.pc svg { display:block; width:100%; height:100%; pointer-events:none; }
+.rt-center .pc { width:36px; height:52px; }
+.fan .pc { cursor:pointer; }
+.fan .pc.sel { outline:3px solid var(--accent); outline-offset:-3px; box-shadow:0 4px 10px rgb(232 89 12 / .45); }
+.pc .ix { position:absolute; left:1px; top:2px; min-width:12px; padding:1px 1px 2px; background:#fff; border-radius:3px; color:#1d1d1d;
+          font:800 13px/.95 system-ui, sans-serif; text-align:center; letter-spacing:-1px; }
+.pc .ix.red { color:#d12b2b; }
+.rt-center .pc .ix { font-size:11px; min-width:10px; }

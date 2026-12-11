@@ -1,3 +1,4 @@
+import { cardArt } from '../shared/playingcard.js'; // mặt lá bài tây (SVG dùng chung)
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
@@ -15,7 +16,7 @@ const REASON = { 'het-bai': 'đánh hết bài', sam: 'báo Sâm thành công', 
 let selected = new Set(); // chạm lá để chọn (lá rút lên), bấm Đánh mới đánh
 
 const pc = (c, attrs = {}) => el('button', { class: 'pc' + ((c & 3) >= 2 ? ' red' : ''), 'aria-label': RANKS[c >> 2] + ' ' + SUITS[c & 3], ...attrs },
-  el('span', {}, RANKS[c >> 2]), el('span', { class: 's' }, SUITS[c & 3]));
+  cardArt(RANKS[c >> 2], c & 3));
 
 const RULES = [
   ['Rác / Đôi / Sám', '1 / 2 / 3 lá cùng số. Không xét chất: chặn bằng bộ cùng loại, số lớn hơn.'],

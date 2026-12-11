@@ -78,8 +78,8 @@ button.ov, .ov button, .ov ul { pointer-events:auto; } /* nút "🎭 Vai ▾" (t
 .rt-face svg { width:100%; height:100%; display:block; }
 .rt-av .rt-cnt { z-index:1; }
 .rt-flag { position:absolute; top:-6px; left:-8px; z-index:1; font-size:clamp(12px, 3.6cqw, 18px); line-height:1; filter:drop-shadow(0 1px 1px #0008); }
-/* Bài xòe chồng sát chỉ thấy mép trái mỗi lá: đưa số / chất lên góc trên trái như bài thật (Tiến Lên .pc, Sắc Bài .gc) */
-.lz .fan > .pc, .lz .fan > .gc { flex-direction:column; justify-content:flex-start; align-items:flex-start; padding:4px 5px; }
+/* Bài xòe chồng sát chỉ thấy mép trái mỗi lá: đưa số / chất lên góc trên trái như bài thật (Sắc Bài .gc; lá bài tây .pc đã có sẵn góc) */
+.lz .fan > .gc { flex-direction:column; justify-content:flex-start; align-items:flex-start; padding:4px 5px; }
 .lz .fan > .gc { font-size:17px; }
 /* Lá trên tay có z-index riêng (lá phải đè lá trái): gói vùng điều khiển thành lớp riêng để lá không đè lên khung nổi (.ov-pop) */
 .lz-ctrl { isolation:isolate; }

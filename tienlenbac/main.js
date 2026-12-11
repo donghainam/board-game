@@ -1,3 +1,4 @@
+import { cardArt } from '../shared/playingcard.js'; // mặt lá bài tây (SVG dùng chung)
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
@@ -20,7 +21,7 @@ const fate = (v, id) => ((v.done || []).includes(id) ? `về ${PLACE[v.done.inde
 let selected = new Set(); // chạm lá để chọn (lá rút lên), bấm Đánh mới đánh
 
 const pc = (c, attrs = {}) => el('button', { class: 'pc' + ((c & 3) >= 2 ? ' red' : ''), 'aria-label': RANKS[c >> 2] + ' ' + SUITS[c & 3], ...attrs },
-  el('span', {}, RANKS[c >> 2]), el('span', { class: 's' }, SUITS[c & 3]));
+  cardArt(RANKS[c >> 2], c & 3));
 
 const RULES = [
   ['Rác', '1 lá. Chặn bằng lá cùng chất lớn hơn; heo (2) đè được mọi rác.'],

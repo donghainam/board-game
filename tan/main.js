@@ -1,3 +1,4 @@
+import { cardArt } from '../shared/playingcard.js'; // mặt lá bài tây (SVG dùng chung)
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
@@ -12,7 +13,7 @@ import { botAction } from './bot.js';
 let sel = null; // lá đang chọn: chạm để chọn (lá rút lên), bấm nút mới đánh
 
 const pc = (c, attrs = {}) => el(attrs.onclick ? 'button' : 'span', { class: 'pc' + ((c & 3) >= 2 ? ' red' : ''), 'aria-label': RANKS[c >> 2] + ' ' + SUITS[c & 3], ...attrs },
-  el('span', {}, RANKS[c >> 2]), el('span', { class: 's' }, SUITS[c & 3]));
+  cardArt(RANKS[c >> 2], c & 3));
 
 const RULES = [
   ['Chia bài', 'Mỗi người 8 lá. Lá cuối chồng bài lật ngửa: chất của nó là chất chủ. Ai cầm lá 2 chủ được đổi lấy lá đó (tự đổi).'],
