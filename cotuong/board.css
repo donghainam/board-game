@@ -1,0 +1,17 @@
+/* Bàn cờ + nút của trang chơi và trang Học thế cờ (hoc.html). */
+.sides { display:flex; justify-content:space-between; gap:8px; font-weight:600; }
+  .sides .on { color: var(--accent); }
+  .board { width:100%; max-width:440px; margin:0 auto; display:block; touch-action:manipulation; user-select:none; }
+  .board .bg { fill:#e9c98f; }
+  .board line, .board .grid { stroke:#6b4a1f; stroke-width:1.2; fill:none; }
+  .board .river { font: 600 18px serif; fill:#6b4a1f; }
+  .board .pc circle { fill:#fdf3dc; stroke-width:2; }
+  .board .pc text { font: 700 20px "Noto Serif SC","Songti SC","SimSun",serif; text-anchor:middle; dominant-baseline:central; }
+  .board .r circle { stroke:#c0392b; } .board .r text { fill:#c0392b; }
+  .board .b circle { stroke:#222; } .board .b text { fill:#222; }
+  .board .sel circle { fill:#ffe08a; stroke-width:3; }
+  .board .dot { fill: rgb(40 140 70 / .7); }
+  .board .last { fill: rgb(232 89 12 / .25); }
+  .check { color: var(--danger); font-weight:800; text-align:center; font-size:20px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .board .hint { fill: rgb(40 120 220 / .45); }

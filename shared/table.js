@@ -15,10 +15,12 @@ export async function runTable({
   // botLevels: game có chọn mức bot (vd ['Dễ', 'Vừa', 'Khó']) thì phòng chờ có 1 nút thêm bot cho mỗi mức; bot(v, level) nhận mức ở ghế,
   // được trả Promise (bot nghĩ trong Web Worker).
   botLevels = null,
+  // lobbyExtra: { href, title, text } — thẻ thêm ở màn chọn phòng (xem chooseRoom trong lobby.js).
+  lobbyExtra = null,
 }) {
   const root = document.getElementById('app');
   const net = document.getElementById('net');
-  const session = await mountLobby(root, { gameCode, minPlayers, maxPlayers: maxSeats });
+  const session = await mountLobby(root, { gameCode, minPlayers, maxPlayers: maxSeats, extra: lobbyExtra });
   const me = session.me.id;
   const isHost = session.role === 'host';
   const nameOf = (id) => session.seats.find((s) => s.id === id)?.name || 'Người chơi';

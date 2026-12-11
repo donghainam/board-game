@@ -72,7 +72,8 @@ function askName(root) {
   });
 }
 
-function chooseRoom(root, gameCode, name) {
+// extra: { href, title, text } — thẻ thêm ở màn chọn phòng (vd cờ vua, cờ tướng: trang Học thế cờ chơi một mình).
+function chooseRoom(root, gameCode, name, extra) {
   return new Promise((resolve) => {
     const input = el('input', { class: 'input code-input', maxlength: 5, placeholder: 'Mã phòng', autocapitalize: 'characters' });
     const err = el('div', { class: 'muted', role: 'alert' });
@@ -90,13 +91,15 @@ function chooseRoom(root, gameCode, name) {
       el('div', { class: 'card-tile stack' },
         el('h2', {}, 'Vào phòng bạn bè'), input, err,
         el('button', { class: 'btn', onclick: join }, 'Vào phòng')),
+      extra ? el('a', { class: 'card-tile stack', href: extra.href, style: 'text-decoration:none;color:inherit' },
+        el('h2', {}, extra.title), el('p', { class: 'muted', style: 'margin:0' }, extra.text)) : null,
       el('p', { class: 'muted row', style: 'justify-content:center;gap:6px' }, avatarEl(store.get('bg.avatar')), 'Bạn là ', el('b', {}, name), ' · ',
         el('a', { href: '#', onclick: (e) => { e.preventDefault(); store.set('bg.name', null); location.reload(); } }, 'đổi tên / nhân vật'))));
   });
 }
 
 // Trả về Session ngay khi đã mở/vào phòng. Màn chờ và nút "Bắt đầu" do game tự vẽ (dùng roomInfo).
-export async function mountLobby(root, { gameCode, maxPlayers }) {
+export async function mountLobby(root, { gameCode, maxPlayers, extra }) {
   // Máy đã có tên nhưng chưa chọn nhân vật (bản cũ) cũng hỏi lại 1 lần, tên điền sẵn.
   const { name, avatar } = store.get('bg.name') && isAvatar(store.get('bg.avatar')) ? { name: store.get('bg.name'), avatar: store.get('bg.avatar') } : await askName(root);
   const me = { id: getPlayerId(), name, avatar };
@@ -106,7 +109,7 @@ export async function mountLobby(root, { gameCode, maxPlayers }) {
   let pick;
   if (/^[A-Z0-9]{5}$/.test(fromUrl) && fromUrl !== hosting) pick = { role: 'client', code: fromUrl };
   else if (hosting) pick = { role: 'host', code: hosting, resumed: true };
-  else pick = await chooseRoom(root, gameCode, name);
+  else pick = await chooseRoom(root, gameCode, name, extra);
 
   const listeners = [];
   const session = {
