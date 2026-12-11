@@ -97,7 +97,7 @@ button.ac { cursor:pointer; }
 .chr b { font-size:13.5px; } .chr small { display:block; color: var(--muted); font-size:12.5px; }
 /* Trang có bàn tròn thì nới rộng khung để đủ chỗ 2 bảng bên trên máy tính */
 .wrap:has(.rt-layout) { max-width: 1240px; }
-/* Lá bài tây (Tiến Lên, Sâm Lốc, Phỏm, Tấn): hình SVG-cards (shared/playingcard.js) phủ kín nút */
+/* Lá bài tây (Tiến Lên, Sâm Lốc, Phỏm, Tấn, Ba Cây): hình SVG-cards (shared/playingcard.js) phủ kín nút */
 .pc { position:relative; width:46px; height:66px; padding:0; border:0; border-radius:5px; background:#fff; display:inline-block; vertical-align:middle;
       overflow:hidden; box-shadow:0 1px 3px rgb(0 0 0 / .35); }
 .pc svg { display:block; width:100%; height:100%; pointer-events:none; }
@@ -108,3 +108,4 @@ button.ac { cursor:pointer; }
           font:800 13px/.95 system-ui, sans-serif; text-align:center; letter-spacing:-1px; }
 .pc .ix.red { color:#d12b2b; }
 .rt-center .pc .ix { font-size:11px; min-width:10px; }
+.pc.back { background: repeating-linear-gradient(45deg,#6b4a1f 0 6px,#8a6431 6px 12px); border:2px solid #fff; cursor:pointer; } /* lá úp: sọc nâu như chồng bài */

@@ -1,3 +1,4 @@
+import { cardArt } from '../shared/playingcard.js'; // mặt lá bài tây (SVG dùng chung)
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { dealFx } from '../shared/deal.js'; // hiệu ứng chia bài từ giữa bàn
@@ -9,7 +10,7 @@ import { botAction } from './bot.js';
 const pc = (c, attrs = {}) => (c === null
   ? el('button', { class: 'pc back', 'aria-label': 'Lá úp, chạm để lật', ...attrs })
   : el('button', { class: 'pc' + ((c & 3) >= 2 ? ' red' : ''), 'aria-label': RANKS[c >> 2] + ' ' + SUITS[c & 3], ...attrs },
-    el('span', {}, RANKS[c >> 2]), el('span', { class: 's' }, SUITS[c & 3])));
+    cardArt(RANKS[c >> 2], c & 3)));
 
 const RULES = [
   ['Nút', 'A = 1, 2–9 theo số, 10/J/Q/K = 0. Cộng 3 lá, lấy hàng đơn vị: 9 nút to nhất, 0 là bù.'],

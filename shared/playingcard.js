@@ -1,4 +1,4 @@
-// Mặt lá bài tây dùng chung (Tiến Lên, Tiến Lên miền Bắc, Sâm Lốc, Phỏm, Tấn).
+// Mặt lá bài tây dùng chung (Tiến Lên, Tiến Lên miền Bắc, Sâm Lốc, Phỏm, Tấn, Ba Cây).
 // Hình lấy từ bộ SVG-cards 4.0.2 (LGPL-2.1, xem shared/svg-cards.NOTICE.md): một file, mỗi lá là một <g id="heart_1">…
 const SUIT_ID = ['spade', 'club', 'diamond', 'heart']; // theo thứ tự ♠♣♦♥ của c & 3
 const RANK_ID = { A: '1', J: 'jack', Q: 'queen', K: 'king' };
