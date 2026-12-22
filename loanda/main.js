@@ -2,7 +2,7 @@ import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { validate, start, apply, viewFor, forceSkip, nextTimer, onTimer, CHARS, ONESHOT, DODGE_EQ, defaultRoles, MAX_PLAYERS } from './engine.js';
 import { botAction } from './bot.js';
-import { art, CARD, EQUIP } from './art.js';
+import { art, CARD, EQUIP } from './art.js?v=2';
 import { roundTable, sideLayout, seatFace } from '../shared/roundtable.js';
 
 const ROLE = { cst: ['⭐', 'Cảnh sát trưởng'], pho: ['🎖️', 'Phó cảnh sát'], cuop: ['🦹', 'Băng cướp'], phanboi: ['🐍', 'Kẻ phản bội'] };

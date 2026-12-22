@@ -9,14 +9,16 @@
 const CSS = `
 .deck-pile { position:relative; isolation:isolate; width:clamp(30px, 9cqw, 46px); aspect-ratio:5/7; flex:none; }
 .deck-pile .db { position:absolute; inset:0; border-radius:6px; border:2px solid #fff; box-shadow:0 1px 2px #0006;
-  background:repeating-linear-gradient(45deg,#6b4a1f 0 5px,#8a6431 5px 10px); }
+  background:var(--card-back, repeating-linear-gradient(45deg,#6b4a1f 0 5px,#8a6431 5px 10px)) center / 100% 100%; }
 .deck-pile .dn { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:9;
-  font:800 clamp(11px, 3.4cqw, 16px)/1 system-ui, sans-serif; color:#fff; text-shadow:0 1px 3px #000; }
+  font:800 clamp(11px, 3.4cqw, 16px)/1 system-ui, sans-serif; color:#fff; text-shadow:0 1px 3px #000;
+  background:radial-gradient(circle, rgb(90 12 20 / .88) 0 11px, transparent 12px); }
+.deck-pile.empty .dn { background:none; }
 .deck-pile.empty .db { background:none; border:2px dashed rgb(255 255 255 / .35); box-shadow:none; }
 .deck-pile .under { position:absolute; left:38%; top:14%; z-index:-1; transform:rotate(90deg); }
 .deck-pile:has(.under) { margin-right:clamp(16px, 6cqw, 30px); } /* chừa chỗ cho lá nằm ngang ló ra bên phải */
 .fly-card { position:fixed; z-index:900; pointer-events:none; width:30px; aspect-ratio:5/7; border-radius:5px; border:2px solid #fff;
-  background:repeating-linear-gradient(45deg,#6b4a1f 0 5px,#8a6431 5px 10px); box-shadow:0 4px 10px #0008; }
+  background:var(--card-back, repeating-linear-gradient(45deg,#6b4a1f 0 5px,#8a6431 5px 10px)) center / 100% 100%; box-shadow:0 4px 10px #0008; }
 `;
 if (typeof document !== 'undefined' && !document.getElementById('deal-css')) {
   const st = document.createElement('style');

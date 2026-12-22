@@ -896,3 +896,12 @@ Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `run
 - **Cờ tướng:** bàn vân gỗ có khung, quân có khối và bóng, cùng chất liệu với cờ vua; thêm viền đôi và dấu hoa ở chỗ pháo, tốt. Vẫn dùng chữ Hán. Trang Học thế cờ dùng chung nên đổi theo.
 - **Nhân vật đã chọn** hiện ở ghế Loạn Đả (thay mặt 🤠 giống nhau) và trong danh sách người của Ma Sói. Loạn Đả: vai đã công khai hiện thành huy hiệu nhỏ ở góc mặt, người gục chưa lộ vai hiện 💀; vai chưa lộ thì không hiện gì, như trước.
 - **Mục Luật:** `runTable({ rules: [[tên mục, nội dung], …] })` thêm nút 📖 trên thanh tiêu đề, mở được từ phòng chờ và giữa ván. Có ở Cờ tướng, Cờ vua, Ca rô, Dò mìn, Cá ngựa, Tỷ Phú, Ma Sói. Các game bài tây giữ bảng Luật sẵn có trên bàn; Sắc Bài, Bom Xịt, Loạn Đả giữ bảng Lá bài.
+
+## Vẽ lại các bộ bài (ANam yêu cầu "vẽ lại các lá bài cho đẹp hơn")
+
+Tất cả là SVG tự vẽ, hướng chibi. *(em tự quyết phần hình)*
+- **Bài tây** (`shared/playingcard.js`, thay bộ SVG-cards): số và chất to ở góc trái để đọc được khi bài xòe chồng sát, một chất lớn ở giữa thay cho xếp nhiều chấm; J là lính nón dấu, Q hoàng hậu đội mấn, K vua; áo đỏ cho ♥♦, chàm cho ♠♣; A có vòng nguyệt quế. File `shared/svg-cards.svg` (~960KB) không còn nơi nào dùng.
+- **Mặt sau** dùng chung mọi bộ: đỏ son, viền vàng, sao trống đồng (`--card-back` trong `shared/cards.css`).
+- **Sắc Bài** (`sacbai/art.js`): nền một màu có sóng, số trong hình tròn trắng, 6 và 9 có gạch chân; ký hiệu riêng cho +2, +4, Chặn, Đổi màu. `tests/cardart.test.js` kiểm mọi lá trong bộ đều có hình.
+- **Bom Xịt:** 5 hình mới, mỗi lá một màu nền.
+- **Loạn Đả** (`loanda/art.js`): vẽ mới 24 trong 46 hình, các hình còn lại giữ nét cũ; nền theo công dụng: đỏ cam đánh, xanh dương né / che chắn, xanh lá hồi máu, vàng lấy / bốc bài, tím hại người, xám súng và ống nhòm. Viền nâu / xanh dương (đánh ngay / trang bị) giữ như cũ.

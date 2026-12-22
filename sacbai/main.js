@@ -7,18 +7,19 @@ import { start, apply, viewFor, forceSkip, COLORS } from './engine.js';
 import * as engineNs from './engine.js'; // canPlay lấy kiểu namespace: engine.js bản cũ trong cache chưa có thì không vỡ trang
 const canPlay = engineNs.canPlay || (() => true);
 import { botAction } from './bot.js';
+import { cardSvg } from './art.js';
 
 const COLOR_NAME = { r: 'Đỏ', y: 'Vàng', g: 'Lục', b: 'Lam' };
-const LABEL = { '+2': '+2', '+4': '+4', chan: '⛔', doi: '🎨' };
 const NAME = { '+2': 'Phạt +2', '+4': 'Phạt +4', chan: 'Chặn', doi: 'Đổi màu' };
 
 let picking = null; // lá đen đang chờ chọn màu
 let sel = null; // lá đang chọn trên tay: chạm để xem, bấm Đánh mới đánh (ANam chốt)
 
-const card = (c, attrs = {}, big = false) => el(attrs.onclick ? 'button' : 'span', {
-  class: `gc c-${COLORS.includes(c.c) || c.c === 'k' ? c.c : 'k'}${big ? ' big' : ''}`,
-  'aria-label': `${NAME[c.v] || c.v} ${COLOR_NAME[c.c] || 'đen'}`, ...attrs,
-}, LABEL[c.v] || c.v);
+const card = (c, attrs = {}, big = false) => {
+  const e = el(attrs.onclick ? 'button' : 'span', { class: `gc${big ? ' big' : ''}`, 'aria-label': `${NAME[c.v] || c.v} ${COLOR_NAME[c.c] || 'đen'}`, ...attrs });
+  e.innerHTML = cardSvg(COLORS.includes(c.c) ? c.c : 'k', c.v); // chỉ vẽ màu / lá có trong bảng hình
+  return e;
+};
 
 const RULES = [
   ['Đánh bài', 'Lá cùng màu hoặc cùng số / cùng loại với lá trên cùng. Lá đen đánh lúc nào cũng được (trừ khi đang bị phạt).'],
@@ -67,7 +68,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     send({ type: 'play', card: c.id });
   };
   const hand = fanHand(v.me.hand.map((c) => card(c, {
-    class: `gc c-${c.c}${sel === c.id ? ' sel' : ''}${v.drew && c.id !== v.drawnId ? ' dim' : ''}`, 'aria-pressed': String(sel === c.id),
+    class: `gc${sel === c.id ? ' sel' : ''}${v.drew && c.id !== v.drawnId ? ' dim' : ''}`, 'aria-pressed': String(sel === c.id),
     onclick: () => { sel = sel === c.id ? null : c.id; picking = null; rerender(); },
   })), 58);
   const blocked = picked && v.drew && picked.id !== v.drawnId; // đã bốc thì chỉ được đánh lá vừa bốc
@@ -81,7 +82,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     })), el('button', { class: 'btn btn-small', onclick: () => { picking = null; rerender(); } }, 'Huỷ')))
     : null;
   const actions = el('div', { class: 'actions' },
-    picked ? el('button', { class: 'btn btn-primary', disabled: !myTurn || pending || blocked || !fits, onclick: () => play(picked) }, `Đánh ${LABEL[picked.v] || picked.v}`) : null,
+    picked ? el('button', { class: 'btn btn-primary', disabled: !myTurn || pending || blocked || !fits, onclick: () => play(picked) }, `Đánh ${NAME[picked.v] || picked.v}`) : null,
     el('button', { class: 'btn', disabled: !myTurn || v.drew || pending, onclick: () => { sel = null; send({ type: 'draw' }); } },
       v.penalty ? `Bốc phạt ${v.penalty.n}` : 'Bốc'),
     el('button', { class: 'btn', disabled: !myTurn || !v.drew || pending, onclick: () => send({ type: 'pass' }) }, 'Qua'));
