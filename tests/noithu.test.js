@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { LEVELS, THU, start, apply, viewFor, deal, mix, fall, link, hint } from '../noithu/engine.js';
+import { LEVELS, THU, NONE, start, apply, viewFor, forceSkip, deal, mix, fall, link, hint } from '../noithu/engine.js';
 
 const NOW = 1_000_000;
 // Bàn vẽ bằng chữ, đã kể cả viền trống: '.' là ô trống
@@ -10,8 +10,9 @@ const at = (b, x, y) => y * b.W + x;
 const count = (cells) => cells.reduce((m, c) => (c && (m[c] = (m[c] || 0) + 1), m), {});
 
 test('các mức đúng cỡ đã chốt, mỗi loại chẵn con, đủ 24 hình; cài đặt lạ không làm hỏng ván', () => {
-  assert.deepEqual(LEVELS.map(({ w, h }) => [w, h]), [[6, 8], [8, 10], [9, 16], [8, 10]]);
+  assert.deepEqual(LEVELS.map(({ w, h }) => [w, h]), [[6, 8], [8, 10], [9, 16], [9, 16]]);
   assert.deepEqual(LEVELS.map((l) => l.falls), [[''], [''], [''], ['', 'xuống', 'lên', 'trái', 'phải']]);
+  for (const l of LEVELS) assert.ok(!l.secs || l.secs.length === l.falls.length);
   for (const [i, { w, h, kinds }] of LEVELS.entries()) {
     const n = Object.values(count(deal(i, 1)));
     assert.equal(n.length, kinds);
@@ -111,4 +112,33 @@ test('ván đua: xong trước thắng, người còn lại vẫn chơi tiếp',
   assert.deepEqual([s.winner, viewFor(s, 'A').waitingOn], [null, ['A']]);
   s = apply(s, 'A', { type: 'quit' }, NOW + 9500).state;
   assert.equal(s.winner, 'B');
+});
+
+test('hết giờ: giữ điểm; có người qua hết màn thì người đó thắng, không thì ai nhiều điểm nhất thắng', () => {
+  const classic = (ids) => start(ids, { config: { level: 3 } }, NOW), out = (score, stage = 1) => ({ type: 'out', score, stage });
+  const run = (s, ...steps) => steps.reduce((t, [id, a]) => apply(t, id, a, NOW + 5000).state, s);
+  let s = run(classic(['A', 'B', 'C']), ['A', out(300)], ['B', out(520, 2)]);
+  assert.deepEqual([s.winner, viewFor(s, 'C').waitingOn, s.out.B], [null, ['C'], { score: 520, stage: 2 }]);
+  assert.equal(apply(s, 'A', { type: 'done' }, NOW + 6000).ok, false); // đã hết giờ thì không báo xong được nữa
+  const won = run(s, ['C', { type: 'done' }]);
+  assert.equal(won.winner, 'C');
+  const byScore = run(s, ['C', { type: 'quit' }]);
+  assert.deepEqual([byScore.winner, byScore.points], ['B', undefined]);
+  assert.equal(forceSkip(s, ['C']).winner, 'B');
+  assert.deepEqual(run(s, ['C', out(520)]).winner, ['B', 'C']);
+  assert.equal(run(classic(['A']), ['A', out(900)]).winner, NONE);
+  assert.equal(run(classic(['A', 'B']), ['A', out(0, 0)], ['B', { type: 'quit' }]).winner, NONE);
+});
+
+test('ván lưu từ bản cũ chưa có out vẫn xem và chơi tiếp được', () => {
+  const { out, ...old } = start(['A', 'B'], { config: { level: 3 } }, NOW);
+  assert.deepEqual(viewFor(old, 'A').out, {});
+  const s = apply(old, 'A', { type: 'quit' }, NOW).state;
+  assert.equal(apply(s, 'B', { type: 'out', score: 5, stage: 0 }, NOW).state.winner, 'B');
+});
+
+test('báo hết giờ lạ bị từ chối; mức không có thanh giờ thì không hết giờ được', () => {
+  const s = start(['A', 'B'], { config: { level: 3 } }, NOW);
+  for (const a of [{ score: -1, stage: 0 }, { score: 1.5, stage: 0 }, { score: '9', stage: 0 }, { score: 9, stage: 5 }, { score: 9 }]) assert.equal(apply(s, 'A', { type: 'out', ...a }, NOW).ok, false);
+  assert.equal(apply(start(['A'], { config: { level: 0 } }, NOW), 'A', { type: 'out', score: 9, stage: 0 }, NOW).ok, false);
 });

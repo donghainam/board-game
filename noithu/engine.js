@@ -2,16 +2,19 @@
 // hai con giống nhau nối được bằng đường tối đa 3 đoạn thẳng, được vòng ra ngoài mép bàn; hết nước đi thì tự xáo lại.
 // Phần ván (xong, bỏ cuộc, xếp hạng) ở shared/race.js.
 
-import { rng, shuffle } from '../shared/util.js';
-import { startRace } from '../shared/race.js';
-export { NONE, apply, forceSkip, viewFor } from '../shared/race.js';
+import { fail, rng, shuffle } from '../shared/util.js';
+import { NONE, startRace, apply as raceApply, forceSkip as raceSkip, viewFor as raceView } from '../shared/race.js';
+export { NONE } from '../shared/race.js';
 
 // Bàn dọc cho vừa điện thoại. kinds: số loại thú (mỗi loại chẵn con nên bàn nào cũng dọn hết được).
-// falls: các màn phải qua, mỗi màn là hướng các con dồn sau mỗi lần nối ('' là đứng yên). ANam chốt Cổ điển: 5 màn liền, không giới hạn giờ.
+// falls: các màn phải qua, mỗi màn là hướng các con dồn sau mỗi lần nối ('' là đứng yên). secs: số giây của thanh giờ từng màn, không có là không giới hạn giờ.
+// ANam chốt Cổ điển: 5 màn liền, có thanh giờ, 144 con mỗi màn (máy tính hiện thành bàn ngang 16×9, xem main.js).
 export const LEVELS = [
   { name: 'Dễ', w: 6, h: 8, kinds: 12, falls: [''] }, { name: 'Vừa', w: 8, h: 10, kinds: 20, falls: [''] }, { name: 'Khó', w: 9, h: 16, kinds: 24, falls: [''] },
-  { name: 'Cổ điển', w: 8, h: 10, kinds: 20, falls: ['', 'xuống', 'lên', 'trái', 'phải'] },
+  { name: 'Cổ điển', w: 9, h: 16, kinds: 24, falls: ['', 'xuống', 'lên', 'trái', 'phải'], secs: [300, 280, 260, 240, 220] },
 ];
+export const BONUS = 2; // số giây được cộng khi nối đúng một cặp, thanh giờ không vượt mức đầy của màn
+export const POINTS = 10; // điểm mỗi cặp; qua màn thì cộng thêm số giây còn lại
 // file trong noithu/hinh/, nguồn vẽ ở ve.js, xuất bằng typhu/ve/xuat.mjs
 export const THU = [
   { file: 'meo', name: 'Mèo' }, { file: 'cho', name: 'Chó' }, { file: 'heo', name: 'Heo' }, { file: 'trau', name: 'Trâu' }, { file: 'bo', name: 'Bò' }, { file: 'ga', name: 'Gà' },
@@ -20,7 +23,27 @@ export const THU = [
   { file: 'ca', name: 'Cá' }, { file: 'cua', name: 'Cua' }, { file: 'buom', name: 'Bướm' }, { file: 'ong', name: 'Ong' }, { file: 'cu', name: 'Cú' }, { file: 'canhcut', name: 'Chim cánh cụt' },
 ];
 
-export const start = (ids, { config } = {}, now = Date.now()) => startRace(ids, now, { level: LEVELS[config?.level] ? config.level : 0 });
+// out: người hết giờ → { score, stage }. Họ cũng nằm trong quit nên phần ván đua coi như đã dừng chơi.
+export const start = (ids, { config } = {}, now = Date.now()) => startRace(ids, now, { level: LEVELS[config?.level] ? config.level : 0, out: {} });
+
+// Không ai qua hết các màn thì người hết giờ nhiều điểm nhất thắng (bằng điểm thì cùng thắng). Chơi một mình mà hết giờ là thua.
+function crown(s) {
+  const out = s.out || {}, best = Math.max(0, ...Object.values(out).map((o) => o.score));
+  if (s.winner !== NONE || s.ids.length < 2 || !best) return s;
+  const { points, ...rest } = s, ws = s.ids.filter((id) => out[id]?.score === best);
+  return { ...rest, winner: ws.length > 1 ? ws : ws[0] };
+}
+
+const whole = (n, max) => Number.isInteger(n) && n >= 0 && n < max;
+export function apply(s, id, action, now = Date.now()) {
+  const out = action?.type === 'out', { falls, secs } = LEVELS[s.level];
+  if (out && !(secs && whole(action.score, 1e5) && whole(action.stage, falls.length))) return fail('Thao tác không hợp lệ.');
+  const r = raceApply(s, id, out ? { type: 'quit' } : action, now);
+  if (!r.ok || r.state === s) return r;
+  return { ok: true, state: crown(out ? { ...r.state, out: { ...s.out, [id]: { score: action.score, stage: action.stage } } } : r.state) };
+}
+export const forceSkip = (s, ids) => crown(raceSkip(s, ids));
+export const viewFor = (s, id) => raceView({ out: {}, ...s }, id); // ván lưu từ bản cũ chưa có out
 
 // ---------------- Bàn (chạy ở máy từng người) ----------------
 // Mảng (w + 2) × (h + 2) kể cả viền trống quanh bàn để đường nối vòng ra ngoài. 0: ô trống, còn lại: số loại thú + 1.

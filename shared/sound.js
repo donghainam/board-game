@@ -45,6 +45,7 @@ const knock = (t, vol = 0.5) => { noise(t, 1400, 0.05, vol); tone(t, 260, 0.08, 
 // t: giờ bắt đầu. Quân cờ trượt ~0,24 giây (shared/motion.js) nên tiếng gõ kêu lúc quân tới nơi.
 const SOUNDS = {
   tap: (t) => noise(t, 2200, 0.03, 0.25),
+  wrong: (t) => tone(t, 190, 0.16, 0.2, { to: 130, type: 'triangle' }),
   move: (t) => knock(t + 0.18),
   capture: (t) => { knock(t + 0.18, 0.7); knock(t + 0.27, 0.45); },
   check: (t) => { knock(t + 0.18); tone(t + 0.26, 740, 0.14, 0.18, { type: 'triangle' }); tone(t + 0.4, 740, 0.22, 0.18, { type: 'triangle' }); },

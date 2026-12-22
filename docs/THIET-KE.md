@@ -1134,9 +1134,11 @@ Bot, chat, ghép chung một bàn, bảng kỷ lục, tải ảnh lên, gợi ý
 - **Kiểu chơi:** nối hai con giống nhau bằng đường gấp khúc tối đa 2 lần rẽ, không xuyên qua ô còn con vật.
 - **Người chơi:** 1–8 người, 1 người là tự luyện.
 - **Cỡ bàn (ngang × dọc):** Dễ 6×8, Vừa 8×10, Khó 9×16.
-- **Cổ điển** (ANam muốn giống Pikachu cổ điển): 5 màn 8×10 liên tiếp, lần lượt đứng yên, dồn xuống, dồn lên, dồn trái, dồn phải. Cả phòng nhận cùng 5 bàn, ai qua hết trước thì thắng. Không có thanh thời gian.
+- **Cổ điển** (ANam muốn gần với kiểu Pikachu xưa): 5 màn 144 con liên tiếp, lần lượt đứng yên, dồn xuống, dồn lên, dồn trái, dồn phải. Cả phòng nhận cùng 5 bàn, ai qua hết trước thì thắng. **Có thanh thời gian**, hết giờ là dừng. Máy tính hiện **bàn ngang 16×9**, điện thoại là 9×16.
+- **Đỡ rối mắt:** mọi ô chung một nền kem phẳng, không viền nổi, hở nhau 1,5px; chỉ con vật có màu. Trước đó mỗi con một màu nền, ANam thấy rối.
+- **Giao diện:** nền tối, đường nối mảnh, có điểm và tiếng đúng, sai. Thiết kế riêng kiểu sơn mài đỏ đen viền vàng, không chép giao diện, hình hay tiếng của game khác.
 - **Hình:** vẽ riêng 24 con vật, không dùng emoji, không dùng hình Pokémon.
-- **Không giới hạn giờ**, chỉ bấm giờ để xếp hạng.
+- **Dễ, Vừa, Khó không giới hạn giờ**, chỉ bấm giờ để xếp hạng.
 - **Không có nút gợi ý hay nút xáo.** Bàn bí thì máy tự xáo.
 - **Không hiện tiến độ của người khác.**
 
@@ -1147,10 +1149,14 @@ Bot, chat, ghép chung một bàn, bảng kỷ lục, tải ảnh lên, gợi ý
 - **Khi bí:** không còn cặp nào nối được thì máy xáo con vật giữa các ô còn lại, xáo tới khi có ít nhất một cặp, rồi báo "Hết cặp nối được, đã xáo lại". Bàn chia lúc đầu cũng kiểm tra như vậy.
 - **Dễ, Vừa, Khó:** ô trống giữ nguyên, các con không trôi. **Cổ điển:** nối xong một cặp thì mọi con dồn hết về hướng của màn đó, giữ nguyên thứ tự trong hàng hoặc cột, trượt trong 0,16 giây. Dồn rồi mới xét bàn có bí không.
 - **Xong** khi bàn trống (Cổ điển: khi màn cuối trống). Qua màn thì sang màn sau ngay và báo hướng dồn trên bàn. Xếp hạng, Bỏ cuộc, bỏ qua người offline, điểm và người vào giữa ván: giống Ghép ảnh.
+- **Thanh giờ (Cổ điển):** 300, 280, 260, 240, 220 giây cho màn 1 tới 5. Nối đúng được cộng 2 giây, không vượt mức đầy của màn. Đồng hồ chạy theo giờ máy chủ bàn, tải lại trang hay đóng trang thì vẫn chạy.
+- **Điểm (Cổ điển):** mỗi cặp 10 điểm, qua màn cộng 1 điểm cho mỗi giây còn lại.
+- **Hết giờ:** người đó dừng, giữ điểm. Có người qua hết 5 màn thì người qua trước thắng. Không ai qua hết thì người hết giờ nhiều điểm nhất thắng, bằng điểm thì cùng thắng. Bỏ cuộc thì không được tính điểm. Chơi một mình mà hết giờ là thua.
+- **Bàn ngang** là bàn dọc đổi hàng thành cột, nên người dùng máy tính và người dùng điện thoại vẫn đua cùng một bàn; "dồn xuống" trên điện thoại là "dồn phải" trên máy tính. Xoay máy giữa ván thì bàn đổi theo.
 - **Bắt đầu ngay** khi chủ bàn bấm Bắt đầu, không có giờ xem trước.
 
 ### Giao diện *(em tự quyết)*
-- Trên cùng: mức chơi (Cổ điển: màn mấy, dồn hướng nào), số ô còn lại **của mình**, đồng hồ. Dưới bàn: nút Bỏ cuộc.
+- Trên cùng: mức chơi (Cổ điển: màn mấy, dồn hướng nào, điểm), số ô còn lại **của mình**, đồng hồ. Cổ điển thay đồng hồ và câu hướng dẫn bằng thanh giờ, còn dưới 1/5 thì đổi đỏ. Dưới bàn: nút Bỏ cuộc.
 - Nối đúng thì đường nối hiện khoảng 0,3 giây rồi mất. Hai ô mất ngay lúc chạm, không phải chờ đường nối tắt mới chạm tiếp được. Khi máy xáo lại thì báo ngay trên bàn, vì đầu trang có thể đã cuộn khuất.
 - **Cỡ ô** = `min(vừa bề ngang, max(vừa bề dọc, 40px))`, bàn được rộng hơn khung trang như bàn Ghép ảnh. Quanh bàn chừa 0,35 ô cho đường nối vòng ra ngoài. Mức Khó trên điện thoại rộng 360px: ô khoảng 36px, bàn cao khoảng 605px, vừa trọn màn cao 740px; máy thấp hơn thì phải cuộn.
 - Mỗi ô là một nút có tên con vật cho trình đọc màn hình, bấm được bằng bàn phím.
@@ -1163,9 +1169,10 @@ Bot, chat, ghép chung một bàn, bảng kỷ lục, tải ảnh lên, gợi ý
   - `fall(cells, W, dir)`: dồn mọi con về một hướng. `LEVELS[].falls` là danh sách màn, thêm màn thì thêm hướng vào đó.
   - `link(cells, W, a, b)`: các điểm gấp của đường nối, `null` nếu không nối được. Tìm theo từng đoạn thẳng, tối đa 3 đoạn, nên luôn ra đường ít gấp nhất.
   - `hint(cells, W)`: một cặp đang nối được, `null` là bàn bí.
-- **Hình** (ANam chọn bộ A trong hai bộ đã vẽ): nguồn SVG ở `noithu/ve.js`, xuất bằng `node typhu/ve/xuat.mjs noithu` (hoặc `noithu/meo` cho 1 con) ra `noithu/hinh/<tên>.webp`, 160×160, tổng khoảng 100KB. Tải trước từ phòng chờ. Danh sách tên ở `THU` trong `engine.js`. Bìa `H` ghép từ các ảnh này nên xuất sau khi đổi hình.
+- **Hình** (ANam chọn bộ A trong hai bộ đã vẽ): nguồn SVG ở `noithu/ve.js`, xuất bằng `node typhu/ve/xuat.mjs noithu` (hoặc `noithu/meo` cho 1 con) rồi tăng `?v=` của hình trong `main.js`, ra `noithu/hinh/<tên>.webp`, 160×160, tổng khoảng 100KB. Tải trước từ phòng chờ. Danh sách tên ở `THU` trong `engine.js`. Bìa `H` ghép từ các ảnh này nên xuất sau khi đổi hình.
 - **`noithu/main.js`:** ô là lưới nút HTML, đường nối là một SVG phủ lên. Giữ nguyên bàn giữa các lần `runTable` vẽ lại.
 - **Lưu chỗ đang chơi** trên máy từng người (`localStorage`, khoá `bg.noithu`), ghi sau mỗi cặp. Dữ liệu hỏng hoặc khác ván thì bỏ, chia lại từ hạt giống.
+- **Báo hết giờ:** máy người chơi gửi `out` kèm điểm và màn. Người hết giờ cũng nằm trong `quit` của `shared/race.js`, phần điểm nằm ở `out` trong `noithu/engine.js`.
 - **Báo xong:** gửi lại nếu chủ bàn chưa ghi nhận, như Ghép ảnh.
 - **Nối vào dự án:** thẻ ở nhóm "Cờ và trí tuệ" trong `index.html`, bìa `H` trong `shared/ve/bia.js`, bảng game trong `README.md`, số game trong `tests/covers.test.js` từ 17 lên 18. Không sửa `shared/table.js`.
 
@@ -1183,7 +1190,8 @@ Mỗi lần bí chỉ cần xáo thử tối đa 3 lượt là có cặp. Cả 9
 ### Rủi ro
 - **May rủi:** hai người nối theo thứ tự khác nhau thì có người bị bí, có người không, nên sau lần xáo hai bàn không còn giống nhau.
 - **Mức Khó trên điện thoại nhỏ:** ô 36px hơi nhỏ so với ngón tay, chưa thử trên máy thật.
-- **Gian lận:** máy chủ bàn tin luôn tin báo xong từ máy người chơi, như Ghép ảnh.
+- **Gian lận:** máy chủ bàn tin luôn tin báo xong và điểm từ máy người chơi, như Ghép ảnh.
+- **Độ dài thanh giờ** mới chọn theo ước tính, chưa đo với người chơi thật. Sửa ở `secs` và `BONUS` trong `engine.js`.
 
 ### Không làm
-Bot, chat, gợi ý, nút xáo, giới hạn giờ, bảng kỷ lục.
+Bot, chat, gợi ý, nút xáo, bảng kỷ lục.
