@@ -900,7 +900,7 @@ Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `run
 ## Vẽ lại các bộ bài (ANam yêu cầu "vẽ lại các lá bài cho đẹp hơn")
 
 Tất cả là SVG tự vẽ, hướng chibi. *(em tự quyết phần hình)*
-- **Bài tây** (`shared/playingcard.js`, thay bộ SVG-cards): số và chất to ở góc trái để đọc được khi bài xòe chồng sát, một chất lớn ở giữa thay cho xếp nhiều chấm; J là lính nón dấu, Q hoàng hậu đội mấn, K vua; áo đỏ cho ♥♦, chàm cho ♠♣; A có vòng nguyệt quế. File `shared/svg-cards.svg` (~960KB) không còn nơi nào dùng.
+- **Bài tây** (`shared/playingcard.js`, thay bộ SVG-cards): số và chất to ở góc trái để đọc được khi bài xòe chồng sát, một chất lớn ở giữa thay cho xếp nhiều chấm; J là lính nón dấu, Q hoàng hậu đội mấn, K vua; áo đỏ cho ♥♦, chàm cho ♠♣; A có vòng nguyệt quế. Đã xoá file hình cũ `shared/svg-cards.svg` (~960KB) và file bản quyền đi kèm.
 - **Mặt sau** dùng chung mọi bộ: đỏ son, viền vàng, sao trống đồng (`--card-back` trong `shared/cards.css`).
 - **Sắc Bài** (`sacbai/art.js`): nền một màu có sóng, số trong hình tròn trắng, 6 và 9 có gạch chân; ký hiệu riêng cho +2, +4, Chặn, Đổi màu. `tests/cardart.test.js` kiểm mọi lá trong bộ đều có hình.
 - **Bom Xịt:** 5 hình mới, mỗi lá một màu nền.
