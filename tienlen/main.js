@@ -7,6 +7,7 @@ import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from 
 import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
 import * as handsort from '../shared/handsort.js'; // nút Xếp lấy kiểu namespace: handsort.js bản cũ trong cache chưa có thì chỉ ẩn nút
 const sortButton = handsort.sortButton || (() => null);
+import { turnText } from '../shared/turntext.js'; // dòng trạng thái: đi trước hay đang chặn bộ gì
 import { suggest, suggestRun } from '../shared/suggest.js'; // chạm lá đầu tiên thì tự rút cả bộ đánh được; còn 1 lá thì chạm lá khác số rút sảnh
 import { newGame, applyAction, forceSkip, viewFor, classify, canBeat, RANKS, SUITS } from './engine.js';
 import { botAction } from './bot.js';
@@ -48,16 +49,23 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     ? [el('div', { class: 'cards' }, v.trick.cards.map((c) => pc(c, { tabindex: -1 }))), el('div', { class: 'msg' }, `${who(v.trick.by)} vừa đánh`)]
     : [el('div', { class: 'msg' }, `Vòng mới · ${myTurn ? 'bạn' : nameOf(v.turn)} được đi trước`)];
 
-  let statusText = myTurn ? 'Tới lượt bạn!' : `Đang chờ ${nameOf(v.turn)}…`;
+  const name = (c) => RANKS[c >> 2] + SUITS[c & 3];
+  let statusText = myTurn ? turnText(v.trick, v.trick && classify(v.trick.cards)?.type, name) : `Đang chờ ${nameOf(v.turn)}…`;
   if (myTurn && v.mustInclude !== null) statusText += ` (phải có lá ${RANKS[v.mustInclude >> 2]}${SUITS[v.mustInclude & 3]})`;
   if (v.passed.includes(me)) statusText = 'Bạn đã bỏ lượt vòng này';
   const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText);
 
+  // Lý do bộ đang chọn không đánh được (null = được); dùng cho gợi ý chọn bài, dòng báo dưới tay bài và khoá nút Đánh (như miền Bắc).
+  const err = (cards) => {
+    const cb = classify(cards);
+    if (!cb) return 'Bộ bài không hợp lệ.';
+    if (v.mustInclude !== null && !cards.includes(v.mustInclude)) return `Lượt đầu phải có lá ${name(v.mustInclude)}.`;
+    return canBeat(cb, v.trick && classify(v.trick.cards)) ? null : 'Không chặn được bộ trên bàn.';
+  };
   const hand = fanHand(handOrder(v.me.hand).map((c) => pc(c, { ...dragAttrs(c, rerender),
     class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (selected.has(c) ? ' sel' : ''),
     'aria-pressed': selected.has(c) ? 'true' : 'false',
     onclick: () => {
-      const err = (cards) => { const cb = classify(cards); return cb && canBeat(cb, v.trick && classify(v.trick.cards)) && (v.mustInclude === null || cards.includes(v.mustInclude)) ? null : 'sai'; };
       const run = selected.size === 1 && !selected.has(c) && suggestRun(v.me.hand, [...selected][0], c, err, classify);
       if (!selected.size) suggest(v.me.hand, c, v.trick?.cards || null, err, classify).forEach((x) => selected.add(x));
       else if (run) run.forEach((x) => selected.add(x));
@@ -66,15 +74,17 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     },
   })), 46);
 
+  const bad = selected.size ? err([...selected]) : null;
+  const info = bad ? el('small', { class: 'muted', style: 'text-align:center' }, bad) : null;
   const actions = el('div', { class: 'actions' },
     el('button', { class: 'btn', disabled: !myTurn || !v.trick || pending, onclick: () => send({ type: 'pass' }) }, 'Bỏ lượt'),
     el('button', { class: 'btn', disabled: !selected.size, onclick: () => { selected.clear(); rerender(); } }, 'Bỏ chọn'),
-    el('button', { class: 'btn btn-primary', disabled: !myTurn || !selected.size || pending,
-      onclick: () => send({ type: 'play', cards: [...selected] }) }, 'Đánh'));
+    el('button', { class: 'btn btn-primary', disabled: !myTurn || !selected.size || !!bad || pending,
+      onclick: () => { const cards = [...selected]; selected.clear(); send({ type: 'play', cards }); } }, 'Đánh'));
 
   const left = { icon: '📖', title: 'Luật', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
   const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
-  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: endPanel ? [endPanel] : [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { classify })), hand, actions] })] })];
+  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: endPanel ? [endPanel] : [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { classify })), hand, info, actions].filter(Boolean) })] })];
 }
 
 runTable({

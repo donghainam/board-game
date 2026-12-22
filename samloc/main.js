@@ -7,6 +7,7 @@ import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from 
 import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
 import * as handsort from '../shared/handsort.js'; // nút Xếp lấy kiểu namespace: handsort.js bản cũ trong cache chưa có thì chỉ ẩn nút
 const sortButton = handsort.sortButton || (() => null);
+import { turnText } from '../shared/turntext.js'; // dòng trạng thái: đi trước hay đang chặn bộ gì
 import { suggest, suggestRun } from '../shared/suggest.js'; // chạm lá đầu tiên thì tự rút cả bộ đánh được; còn 1 lá thì chạm lá khác số rút sảnh
 import { newGame, applyAction, forceSkip, viewFor, classify, playError, RANKS, SUITS } from './engine.js';
 import { botAction } from './bot.js';
@@ -49,7 +50,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     : [el('div', { class: 'msg' }, v.turn ? `Vòng mới · ${myTurn ? 'bạn' : nameOf(v.turn)} được đi trước` : `Chờ báo Sâm · ${who(v.leader)} đi trước`)];
 
   let statusText = v.turn === null ? (v.asked ? 'Chờ người khác quyết báo Sâm…' : 'Bạn có báo Sâm không?')
-    : myTurn ? 'Tới lượt bạn!' : `Đang chờ ${nameOf(v.turn)}…`;
+    : myTurn ? turnText(v.trick, v.trick && classify(v.trick.cards)?.type, (c) => RANKS[c >> 2] + SUITS[c & 3]) : `Đang chờ ${nameOf(v.turn)}…`;
   if (v.sam) statusText = `${who(v.sam)} báo Sâm · ` + statusText;
   if (v.passed.includes(me)) statusText = 'Bạn đã bỏ lượt vòng này';
   const status = el('div', { class: 'status' + (myTurn || !v.asked ? ' me' : ''), role: 'status' }, statusText);
