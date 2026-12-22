@@ -9,6 +9,7 @@ if (![...document.styleSheets].some((x) => x.href?.includes('/shared/fit.css')) 
 }
 
 let openSide = null; // bảng bên nào đang mở trên điện thoại (giữ qua các lần vẽ lại)
+const sideTop = {}; // vị trí cuộn của từng bảng (giữ qua các lần vẽ lại, đang đọc dở không bị nhảy về đầu)
 
 // Vị trí ghế theo % khung bàn: người thứ i tính từ mình theo chiều ngồi.
 export function seatPos(i, n) {
@@ -60,7 +61,7 @@ export function roundTable({ order, me, seat, seatAttrs = () => ({}), center = [
 export function sideLayout({ left = null, right = null, main }) {
   const close = () => { openSide = null; wrap.querySelectorAll('.rt-side').forEach((x) => x.classList.remove('open')); scrim.classList.remove('on'); };
   const open = (which) => { openSide = which; wrap.querySelector('.rt-side.' + which)?.classList.add('open'); scrim.classList.add('on'); };
-  const panel = (which, p) => p && el('aside', { class: `rt-side ${which}${openSide === which ? ' open' : ''}` },
+  const panel = (which, p) => p && el('aside', { class: `rt-side ${which}${openSide === which ? ' open' : ''}`, onscroll: (e) => { sideTop[which] = e.target.scrollTop; } },
     el('div', { class: 'rt-side-head' }, el('h3', {}, `${p.icon} ${p.title}`), el('button', { class: 'btn btn-small rt-close', onclick: close, 'aria-label': 'Đóng' }, '✕')),
     p.body);
   const scrim = el('div', { class: 'rt-scrim' + (openSide ? ' on' : ''), onclick: close });
@@ -69,6 +70,7 @@ export function sideLayout({ left = null, right = null, main }) {
     right ? el('button', { class: 'btn btn-small', onclick: () => open('right') }, `${right.icon} ${right.title}`) : el('span'));
   const wrap = el('div', { class: 'rt-layout' + (left ? ' has-left' : '') + (right ? ' has-right' : '') },
     panel('left', left), el('div', { class: 'rt-main stack' }, toggles, ...main), panel('right', right), scrim);
+  queueMicrotask(() => wrap.querySelectorAll('.rt-side').forEach((x) => { x.scrollTop = sideTop[x.classList.contains('left') ? 'left' : 'right'] || 0; })); // đợi gắn vào trang rồi mới cuộn được
   return wrap;
 }
 

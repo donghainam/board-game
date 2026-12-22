@@ -148,7 +148,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
           el('b', {}, `${CHARS[c].name} · ${'❤️'.repeat(CHARS[c].hp)}`), el('div', {}, CHARS[c].text),
           el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'pick', char: c }) }, 'Chọn chức năng này'))));
     } else main.push(el('div', { class: 'status' }, `✓ Bạn đã chọn ${charsLabel(v.me)}. Đang chờ: ${v.waitingOn.map(who).join(', ')}`));
-    return [sideLayout({ left, right, main })];
+    return [sideLayout({ left, right, main: [el('div', { class: 'lz stack', style: 'overflow:auto;padding-bottom:48px' }, main)] })]; // .lz: khít màn hình như lúc chơi, bảng hai bên tự cuộn; chừa đáy cho 2 nút nổi khi xoay ngang
   }
 
   // ----- Ghế quanh bàn -----
