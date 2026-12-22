@@ -3,7 +3,7 @@ import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
 import { handRows } from '../shared/endview.js'; // hết ván: khung lộ bài mọi người
-import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
+import { roundTable, seatPos, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
 import * as handsort from '../shared/handsort.js'; // nút Xếp lấy kiểu namespace: handsort.js bản cũ trong cache chưa có thì chỉ ẩn nút
 const sortButton = handsort.sortButton || (() => null);
@@ -23,7 +23,7 @@ const RULES = [
   ['Chia bài', 'Mỗi người 9 lá, người đi trước 10 lá và đánh luôn.'],
   ['Lượt', 'Ăn lá người trước vừa đánh (nếu ghép thành phỏm với 2 lá trên tay) hoặc bốc 1 lá, rồi đánh 1 lá.'],
   ['Phỏm', '3+ lá cùng số, hoặc 3+ lá liên tiếp cùng chất. A nhỏ nhất (không có Q-K-A).'],
-  ['Lá đã ăn', 'Có viền vàng; không được đánh, phải nằm trong phỏm; 2 lá ăn không chung 1 phỏm.'],
+  ['Lá đã ăn', 'Nằm ngửa ở chỗ người ăn, 2 lá phỏm úp lên trên; trên tay có viền vàng. Không được đánh, phải nằm trong phỏm; 2 lá ăn không chung 1 phỏm.'],
   ['Hạ', 'Lá đánh thứ 4 xong, máy tự hạ phỏm (cách ít điểm rác nhất) và gửi lá rác vào phỏm người hạ trước.'],
   ['Điểm', 'A = 1 … K = 13. Ít điểm rác nhất thắng; bằng điểm thì ai hạ trước hơn. Không có phỏm: Móm, xếp cuối.'],
   ['Ù', 'Bốc / ăn xong mà 9 lá (trừ 1 lá) đều thành phỏm: thắng ngay. Ăn lá thứ 3 rồi ù thì người bị ăn lá đó đền.'],
@@ -35,8 +35,21 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   const myTurn = v.turn === me;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const info = Object.fromEntries(v.seats.map((x) => [x.id, x]));
-  dealFx({ order: v.order, me, counts: Object.fromEntries(v.seats.map((x) => [x.id, x.count])), deck: v.deckCount, logs: v.logs });
+  dealFx({ order: v.order, me, counts: Object.fromEntries(v.seats.map((x) => [x.id, x.count - x.eaten.length])) /* lá ăn nằm sẵn ở chỗ người ăn, không bay */, deck: v.deckCount, logs: v.logs });
 
+  // Bài trên bàn ở chỗ mỗi người (ANam chốt): phỏm đã hạ lật ngửa, hoặc lá đã ăn bị 2 lá phỏm úp lên (chỉ để nhìn, lá vẫn trên tay,
+  // không theo số lá thật của phỏm kẻo lộ bài); rồi tới các lá người ngồi trước đánh xuống.
+  const n = v.order.length;
+  const spot = (id) => {
+    const x = info[id], i = v.order.indexOf(id), seatNo = (i - v.order.indexOf(me) + n) % n;
+    const [left, top] = seatPos(seatNo, n);
+    const side = Math.abs(left - 50) < 1 ? (top > 50 ? 'up' : 'down') : left < 50 ? 'right' : 'left'; // phía quay vào giữa bàn
+    const open = (c) => pc(c, { class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (x.eaten.includes(c) ? ' eat' : '') + (v.last?.card === c ? ' last' : '') });
+    const groups = x.melds ? x.melds.map((m) => m.map(open))
+      : x.eaten.map((c) => [open(c), ...[1, 2].map(() => el('span', { class: 'pc back', 'aria-label': 'lá úp' }))]);
+    const thrown = info[v.order[(i - 1 + n) % n]].discards.map(open);
+    return el('div', { class: 'spot ' + side }, groups.map((g) => el('span', { class: 'grp' }, g)), thrown.length ? el('span', { class: 'thrown' }, thrown) : null);
+  };
   const seat = (id) => {
     const x = info[id];
     const st = x.melds ? (x.mom ? 'Móm' : `hạ · ${points(x.dead)} điểm`) : `vòng ${Math.min(4, x.turns + 1)}/4`;
@@ -44,14 +57,13 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
       seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${x.count}`), x.eaten.length ? el('span', { class: 'rt-flag' }, '⭐'.repeat(x.eaten.length)) : null),
       el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
       el('div', { class: 'rt-sub' }, st),
-      x.discards.length ? el('div', { class: 'rt-sub disc' }, x.discards.map(lb).join(' ')) : null,
+      spot(id),
     ];
   };
   const seatAttrs = (id) => ({ cls: v.turn === id ? 'turn' : '' });
   const center = [
-    el('div', { class: 'row', style: 'gap:10px;justify-content:center;align-items:center;flex-wrap:nowrap' }, deckPile(v.deckCount),
-      v.last ? pc(v.last.card, { class: 'pc big' + ((v.last.card & 3) >= 2 ? ' red' : '') }) : null),
-    el('div', { class: 'msg' }, v.last ? `${who(v.last.by)} vừa đánh · Nọc: ${v.deckCount}` : `Nọc: ${v.deckCount}`),
+    deckPile(v.deckCount),
+    el('div', { class: 'msg' }, v.last ? `${who(v.last.by)} đánh ${lb(v.last.card)} · Nọc: ${v.deckCount}` : `Nọc: ${v.deckCount}`),
   ];
 
   const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' },

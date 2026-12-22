@@ -10,9 +10,22 @@
 <link rel="stylesheet" href="../shared/fit.css">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
-  .rt-center .cards { display:flex; flex-wrap:wrap; justify-content:center; gap:3px; max-width:100%; }
-  .rt-center .pc.big { width:46px; height:66px; }
-  .rt-sub.disc { letter-spacing:-.3px; opacity:.85; }
+  /* Bài trên bàn ở chỗ mỗi người, nằm phía quay vào giữa bàn. --w: bề rộng 1 lá */
+  .spot { --w:7.4cqw; position:absolute; display:flex; flex-wrap:wrap; gap:.8cqw; width:23cqw; pointer-events:none; }
+  .spot.up, .spot.down { width:56cqw; left:50%; transform:translateX(-50%); justify-content:center; }
+  .spot.up { bottom:calc(100% + 1cqw); }
+  .spot.down { top:calc(100% + 1cqw); }
+  .spot.right { left:100%; top:50%; transform:translateY(-50%); }
+  .spot.left { right:100%; top:50%; transform:translateY(-50%); justify-content:flex-end; }
+  .spot .grp, .spot .thrown { display:flex; }
+  .spot .pc { width:var(--w); height:calc(var(--w) * 1.43); border-radius:1cqw; flex:none; }
+  .spot .pc.back { border-width:1px; }
+  .spot .pc + .pc { margin-left:calc(var(--w) * -.5); }
+  .spot .thrown .pc + .pc { margin-left:calc(var(--w) * -.15); }
+  .spot:is(.left, .right) .thrown .pc + .pc { margin-left:calc(var(--w) * -.42); } /* 4 lá vẫn không che chồng nọc */
+  .spot .pc.eat + .pc.back { margin-left:calc(var(--w) * -.35); } /* chừa góc số của lá đã ăn */
+  .spot .pc.eat { outline:2px solid #f2b200; outline-offset:-2px; }
+  .spot .pc.last { outline:2px solid var(--accent); box-shadow:0 0 8px var(--accent); }
   .fan .pc.meld { outline:2px solid #2f9e44; outline-offset:-2px; }
   .fan .pc.eat { outline:3px solid #f2b200; outline-offset:-3px; }
   /* hở ra ở chỗ đổi nhóm (giữa các phỏm, giữa phỏm và rác): khoảng xếp chồng thường (fit.css) + 14px */
@@ -25,6 +38,6 @@
   <div id="app" class="stack"></div>
 </main>
 <!-- ?v=: đổi số khi đổi cách index.html / cards.css và main.js phối hợp, để trình duyệt không ghép file mới với main.js cũ trong cache (lá bài trắng) -->
-<script type="module" src="main.js?v=2"></script>
+<script type="module" src="main.js?v=3"></script>
 </body>
 </html>

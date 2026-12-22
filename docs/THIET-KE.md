@@ -820,6 +820,7 @@ Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên mi
 - Sau 4 vòng đánh thì hạ phỏm, gửi lá vào phỏm người khác, đếm điểm lá rác (A = 1 … K = 13): ít điểm nhất thắng. Không có phỏm là **Móm** (xếp cuối).
 - **Ù:** cả 9 lá đều nằm trong phỏm thì thắng ngay. **Ù khan** (chia ra không có cạ nào) thắng ngay.
 - **Đền** chỉ là dòng ghi chú trong kết quả (trang chỉ đếm số ván thắng).
+- **Bài trên bàn:** lá đánh ra nằm ngay ở chỗ người kế tiếp, giữ đó tới hết ván (không còn hiện giữa bàn). Người đó ăn thì lá ăn nằm ngửa tại chỗ, 2 lá phỏm úp lên trên; chỉ là hiển thị, các lá úp vẫn trên tay và vẫn đổi phỏm được. Hạ bài thì mọi phỏm lật ngửa tại chỗ (kể cả lá được gửi). Luôn vẽ 2 lá úp dù phỏm dài hơn, để không lộ bài.
 
 **Em tự quyết:**
 - Lá đã ăn (viền vàng) không được đánh, phải nằm trong phỏm, 2 lá ăn không chung 1 phỏm; đánh lá nào làm vỡ phỏm chứa lá ăn thì bị từ chối. Ăn thì lá đó rời khỏi hàng bài đã đánh của người kia. Không làm luật chuyển bài.
