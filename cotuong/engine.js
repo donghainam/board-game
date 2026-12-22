@@ -93,10 +93,11 @@ export function legalMoves(b, color) {
 export function start(ids, { round = 0 } = {}) {
   const [a, b] = ids;
   const [red, black] = round % 2 ? [b, a] : [a, b];
-  return { board: initialBoard(), red, black, turn: 'r', last: null, history: [], undoAsk: null, winner: null, endReason: null };
+  return { board: initialBoard(), red, black, turn: 'r', last: null, history: [], undoAsk: null, drawAsk: null, winner: null, endReason: null };
 }
 
 const colorOf = (s, id) => (id === s.red ? 'r' : id === s.black ? 'b' : null);
+const idOf = (s, color) => (color === 'r' ? s.red : s.black);
 const isSquare = (x) => Number.isInteger(x) && x >= 0 && x < 90;
 
 export function apply(s, id, action) {
@@ -104,10 +105,21 @@ export function apply(s, id, action) {
   const color = colorOf(s, id);
   if (!color) return fail('Bạn đang xem, không đi được.');
   const type = action?.type;
+  const asking = s.undoAsk || s.drawAsk; // mỗi lúc chỉ một lời xin
+  if (type === 'resign') return { ok: true, state: { ...s, undoAsk: null, drawAsk: null, winner: idOf(s, other(color)), endReason: 'dau-hang' } };
+  if (type === 'draw-ask') {
+    if (asking) return fail('Đang chờ trả lời một lời xin khác.');
+    return { ok: true, state: { ...s, drawAsk: id } };
+  }
+  if (type === 'draw-yes' || type === 'draw-no') {
+    if (!s.drawAsk || s.drawAsk === id) return fail('Không có lời xin hoà nào cho bạn.');
+    if (type === 'draw-no') return { ok: true, state: { ...s, drawAsk: null } };
+    return { ok: true, state: { ...s, drawAsk: null, winner: [], endReason: 'thoa-thuan' } }; // hoà: winner rỗng → không ai được cộng điểm
+  }
   if (type === 'undo-ask') {
     const lastMover = s.history.length ? other(s.turn) : null;
     if (lastMover !== color) return fail('Chỉ người vừa đi mới được xin đi lại.');
-    if (s.undoAsk) return fail('Đang chờ đối thủ trả lời.');
+    if (asking) return fail('Đang chờ đối thủ trả lời.');
     return { ok: true, state: { ...s, undoAsk: id } };
   }
   if (type === 'undo-yes' || type === 'undo-no') {
@@ -117,7 +129,7 @@ export function apply(s, id, action) {
     return { ok: true, state: { ...s, ...prev, history: s.history.slice(0, -1), undoAsk: null } };
   }
   if (type !== 'move') return fail('Thao tác không hợp lệ.');
-  if (s.undoAsk) return fail('Đang chờ trả lời xin đi lại.');
+  if (asking) return fail('Đang chờ trả lời.');
   if (s.turn !== color) return fail('Chưa tới lượt bạn.');
   const { from, to } = action;
   if (!isSquare(from) || !isSquare(to)) return fail('Nước đi không hợp lệ.');
@@ -135,11 +147,14 @@ export function apply(s, id, action) {
 }
 
 export function viewFor(s, id) {
+  const asker = s.undoAsk || s.drawAsk;
   return {
-    board: s.board, red: s.red, black: s.black,
-    turn: s.turn === 'r' ? s.red : s.black,
+    me: id, board: s.board, red: s.red, black: s.black,
+    turn: idOf(s, s.turn),
     myColor: colorOf(s, id), last: s.last, check: inCheck(s.board, s.turn),
-    undoAsk: s.undoAsk, canUndo: s.history.length > 0,
+    undoAsk: s.undoAsk, drawAsk: s.drawAsk, canUndo: s.history.length > 0,
+    // Người phải trả lời lời xin (để host cho bot trả lời và để table.js biết ai đang bị chờ).
+    waitingOn: asker ? [asker === s.red ? s.black : s.red] : [],
     winner: s.winner, endReason: s.endReason,
   };
 }

@@ -6,7 +6,7 @@ import { botAction, OPENINGS } from '../cotuong/bot.js';
 const seeded = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647);
 const at = (r, c) => r * 9 + c;
 const board = (...ps) => { const b = Array(90).fill(null); ps.forEach(([p, r, c]) => (b[at(r, c)] = p)); return b; };
-const mkState = (b, turn = 'r') => ({ board: b, red: 'R', black: 'B', turn, last: null, history: [], undoAsk: null, winner: null, endReason: null });
+const mkState = (b, turn = 'r') => ({ board: b, red: 'R', black: 'B', turn, last: null, history: [], undoAsk: null, drawAsk: null, winner: null, endReason: null });
 
 // Cờ tướng không có luật hoà, 2 bot có thể đi mãi: chỉ kiểm nước nào cũng hợp lệ; khai cuộc ngẫu nhiên để mỗi ván một khác.
 test('toàn bot: mọi nước bot chọn đều hợp lệ', () => {
@@ -57,4 +57,9 @@ test('Khó: không ăn quân bị ăn lại lỗ (Xe ăn Tốt có Mã giữ)', 
   const s = mkState(board(['bK', 0, 4], ['bN', 2, 3], ['bP', 4, 4], ['rR', 7, 4], ['rK', 9, 3]));
   const m = botAction(viewFor(s, 'R'), 'Khó');
   assert.notEqual(m.to, at(4, 4));
+});
+
+test('bot từ chối xin hoà, dù đang tới lượt ai', () => {
+  const b = board(['bK', 0, 3], ['rK', 9, 4]);
+  for (const turn of ['r', 'b']) assert.deepEqual(botAction(viewFor({ ...mkState(b, turn), drawAsk: 'B' }, 'R')), { type: 'draw-no' });
 });

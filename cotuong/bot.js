@@ -1,5 +1,5 @@
 // Bot Cờ tướng: chỉ nhìn đúng góc nhìn (view) của nó, trả về 1 hành động hợp lệ.
-// Người chơi xin đi lại thì bot luôn đồng ý (ANam chốt giữ như cũ). Đi: theo sổ khai cuộc nếu thế cờ còn trong sổ,
+// Người chơi xin đi lại thì bot luôn đồng ý, xin hoà thì luôn từ chối (như cờ vua). Đi: theo sổ khai cuộc nếu thế cờ còn trong sổ,
 // không thì tìm nước bằng shared/search.js theo mức Dễ / Vừa / Khó.
 // shortcut: không xét luật cấm chiếu dai / đuổi dai (repo chưa có luật này); bot có thể lặp nước khi thế cân bằng.
 import { legalMoves, inCheck, kingsFacing, pseudo, initialBoard } from './engine.js';
@@ -58,7 +58,8 @@ export const OPENINGS = [
 const bookFor = openingBook(OPENINGS, { b: initialBoard(), side: 'r' }, (p, m) => game.play(p, m), ({ b, side }) => b.join() + side);
 
 export function botAction(v, level = 'Vừa', rng = Math.random) {
-  if (v.undoAsk && v.undoAsk !== v.turn) return { type: 'undo-yes' }; // đối thủ (người vừa đi) xin đi lại
+  if (v.undoAsk && v.undoAsk !== v.me) return { type: 'undo-yes' };
+  if (v.drawAsk && v.drawAsk !== v.me) return { type: 'draw-no' };
   const cfg = levelOf(level);
   const moves = legalMoves(v.board, v.myColor);
   const book = bookFor({ b: v.board, side: v.myColor }).filter(({ m }) => moves.some((x) => x.from === m.from && x.to === m.to));

@@ -162,7 +162,7 @@ Thêm 2 game vào trang cho hội bạn (ngồi chung phòng, mỗi người m�
 
 **Không làm (đã chốt)**
 - Bot hoặc AI chơi cùng.
-- Nút xin hòa, đầu hàng, đồng hồ đếm giờ (ANam chỉ chọn "Xin đi lại").
+- Đồng hồ đếm giờ. *(Xin hoà, đầu hàng: ANam chốt thêm sau, xem mục 4.)*
 - Luật chiếu dai hoặc đuổi dai.
 - Bàn 3D, hiệu ứng nặng.
 
@@ -200,15 +200,16 @@ Mỗi `view` có các field chung: `turn` (id người đang tới lượt), `wi
   - Không được để hai tướng đối mặt trên cùng cột mà không có quân nào ở giữa.
   - Không được đi nước khiến tướng mình bị chiếu.
 - **Kết thúc ván:** bên đến lượt mà không còn nước đi hợp lệ thì **thua**, dù đang bị chiếu (chiếu bí) hay không (hết nước).
-- **Ai được đánh:** 2 người đầu tiên đang online trong danh sách phòng là người đánh, những người còn lại là người xem. Phòng tối đa 10 người. *(em tự quyết)*
-- **Màu quân:** ván đầu, người ở ghế đầu (chủ bàn) cầm Đỏ. Sau mỗi ván hai bên đổi màu. Đỏ đi trước. *(em tự quyết)*
+- **Ai được đánh (ANam chốt, thay cách "2 người online đầu tiên"):** hàng chờ Vào chơi / Xếp hàng / Rời ghế như Cờ vua (`runTable({ queue: true })`), hết ván người thua nhường ghế cho người đầu hàng chờ. Phòng tối đa 10 người.
+- **Màu quân:** người mới ngồi cầm Đỏ; cặp ngồi lại thì mỗi ván đổi màu. Đỏ đi trước.
+- **Xin hoà, đầu hàng (ANam chốt thêm, như Cờ vua):** xin hoà lúc nào cũng được, đối thủ đồng ý thì hoà, không ai được điểm; mỗi lúc chỉ có một lời xin và chưa trả lời thì chưa ai đi tiếp được. Đầu hàng thì đối thủ thắng ngay. Hàng nút dùng chung với Cờ vua ở `shared/asks.js`. Không có hoà tự động khi lặp thế cờ, vì cờ tướng xử lặp nước theo luật chiếu dai / đuổi dai, repo chưa có luật này.
 - **Xin đi lại:** chỉ người vừa đi nước cuối mới được xin. Đối thủ chọn đồng ý (bàn cờ trở về như trước nước đó) hoặc từ chối. Xin xong mà đối thủ chưa trả lời thì chưa ai đi tiếp được. Ván đã kết thúc thì không xin được.
 - **Giao diện:**
   - Quân cờ hiện **chữ Hán**: Đỏ 帥 仕 相 傌 俥 炮 兵, Đen 將 士 象 馬 車 砲 卒.
   - Bàn cờ vẽ bằng SVG, có sông và cung. Mỗi người thấy quân của mình ở phía dưới; người xem thấy quân Đỏ ở dưới.
   - Đánh dấu nước vừa đi. Chạm quân thì hiện các ô đi được.
   - Báo "Chiếu!" khi tướng đang bị chiếu.
-- **Bot** (`cotuong/bot.js`): xem mục "Bot cờ vua, cờ tướng 3 mức" (ANam chốt, thay bot nhìn 1 nước cũ). Người chơi xin đi lại thì bot luôn đồng ý.
+- **Bot** (`cotuong/bot.js`): xem mục "Bot cờ vua, cờ tướng 3 mức" (ANam chốt, thay bot nhìn 1 nước cũ). Người chơi xin đi lại thì bot luôn đồng ý, xin hoà thì luôn từ chối.
 
 ### 5. Cờ cá ngựa
 

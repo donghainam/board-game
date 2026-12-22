@@ -6,7 +6,7 @@ const at = (r, c) => r * 9 + c;
 // Dựng bàn từ danh sách [quân, hàng, cột].
 const board = (...ps) => { const b = Array(90).fill(null); ps.forEach(([p, r, c]) => (b[at(r, c)] = p)); return b; };
 const targets = (b, color, r, c) => legalMoves(b, color).filter((m) => m.from === at(r, c)).map((m) => m.to).sort((x, y) => x - y);
-const mkState = (b, turn = 'r') => ({ board: b, red: 'R', black: 'B', turn, last: null, history: [], undoAsk: null, winner: null, endReason: null });
+const mkState = (b, turn = 'r') => ({ board: b, red: 'R', black: 'B', turn, last: null, history: [], undoAsk: null, drawAsk: null, winner: null, endReason: null });
 
 test('thế cờ ban đầu: Đỏ có 44 nước', () => {
   assert.equal(legalMoves(initialBoard(), 'r').length, 44);
@@ -125,4 +125,29 @@ test('viewFor: người xem cũng thấy bàn, myColor null', () => {
   assert.equal(viewFor(s, 'B').myColor, 'b');
   assert.equal(viewFor(s, 'R').turn, 'R');
   assert.equal(viewFor(s, 'R').check, false);
+});
+
+test('xin hoà: chỉ đối thủ trả lời được, đang xin thì chưa ai đi tiếp; đồng ý thì hoà, không ai thắng', () => {
+  let s = start(['R', 'B']);
+  assert.equal(apply(s, 'X', { type: 'draw-ask' }).ok, false); // người xem
+  s = apply(s, 'R', { type: 'draw-ask' }).state;
+  assert.deepEqual(viewFor(s, 'R').waitingOn, ['B']);
+  assert.equal(apply(s, 'R', { type: 'move', from: at(6, 4), to: at(5, 4) }).ok, false);
+  assert.equal(apply(s, 'R', { type: 'draw-yes' }).ok, false);
+  assert.equal(apply(s, 'X', { type: 'draw-yes' }).ok, false);
+  assert.equal(apply(s, 'B', { type: 'draw-ask' }).ok, false); // mỗi lúc một lời xin
+  const no = apply(s, 'B', { type: 'draw-no' }).state;
+  assert.equal(no.drawAsk, null);
+  assert.ok(apply(no, 'R', { type: 'move', from: at(6, 4), to: at(5, 4) }).ok);
+  const yes = apply(s, 'B', { type: 'draw-yes' }).state;
+  assert.deepEqual([yes.winner, yes.endReason], [[], 'thoa-thuan']);
+  assert.equal(apply(yes, 'R', { type: 'resign' }).ok, false); // ván đã xong
+});
+
+test('đầu hàng: đối thủ thắng, kể cả khi chưa tới lượt mình; người xem không đầu hàng thay được', () => {
+  const s = start(['R', 'B']);
+  assert.equal(apply(s, 'X', { type: 'resign' }).ok, false);
+  const b = apply(s, 'B', { type: 'resign' }).state;
+  assert.deepEqual([b.winner, b.endReason], ['R', 'dau-hang']);
+  assert.equal(apply(s, 'R', { type: 'resign' }).state.winner, 'B');
 });

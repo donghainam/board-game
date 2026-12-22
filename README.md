@@ -12,7 +12,7 @@ Board game tiếng Việt để cả hội **ngồi chung một phòng, mỗi ng
 | 🀄 Phỏm (Tá lả) | 2–4 | `F` |
 | 🛡️ Tấn | 2–6 | `D` |
 | 🎰 Ba Cây (Bài cào) | 2–8 | `C` |
-| ♟️ Cờ tướng (có người xem, xin đi lại) | 2 + người xem | `X` |
+| ♟️ Cờ tướng (có người xem, có bot) | 2 + người xem | `X` |
 | ♞ Cờ vua (có người xem, có bot) | 2 + người xem | `V` |
 | ⭕ Cờ ca rô (bàn tự mở rộng, có bot) | 2 + người xem | `O` |
 | 💣 Dò mìn (10 màn, có đồng hồ) | 1 + người xem | `E` |

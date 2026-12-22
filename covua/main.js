@@ -5,6 +5,7 @@ import { botAction } from './bot.js';
 import { workerBot } from '../shared/botworker.js';
 import { boardSound } from '../shared/motion.js';
 import { boardSvg, ui, pieceSvg, NAME } from './board.js';
+import { askActions } from '../shared/asks.js';
 
 function renderTable(v, { me, nameOf, send, pending, rerender }) {
   const myTurn = v.turn === me;
@@ -27,22 +28,8 @@ function renderTable(v, { me, nameOf, send, pending, rerender }) {
     }),
     el('button', { class: 'btn', onclick: () => { ui.promoAt = null; rerender(); } }, 'Huỷ'));
 
-  const actions = el('div', { class: 'actions' });
-  const kind = v.undoAsk ? ['undo', 'xin đi lại'] : ['draw', 'xin hoà'];
-  if (asking) {
-    if (asking === me) actions.append(el('span', { class: 'muted' }, `Đang chờ đối thủ trả lời lời ${kind[1]}…`));
-    else if (v.myColor) actions.append(el('span', {}, `${nameOf(asking)} ${kind[1]}.`),
-      el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: kind[0] + '-yes' }) }, 'Đồng ý'),
-      el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: kind[0] + '-no' }) }, 'Từ chối'));
-    else actions.append(el('span', { class: 'muted' }, `${nameOf(asking)} đang ${kind[1]}.`));
-  } else if (v.myColor) {
-    if (!myTurn && v.canUndo) actions.append(el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'undo-ask' }) }, 'Xin đi lại'));
-    actions.append(el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'draw-ask' }) }, 'Xin hoà'),
-      el('button', { class: 'btn', disabled: pending, onclick: () => confirm('Đầu hàng ván này?') && send({ type: 'resign' }) }, 'Đầu hàng'));
-  }
-
   return [sides, v.check ? el('div', { class: 'check', role: 'alert' }, 'Chiếu!') : null,
-    boardSvg(v, v.myColor === 'b', canMove, send, rerender), promo, status, actions];
+    boardSvg(v, v.myColor === 'b', canMove, send, rerender), promo, status, askActions(v, { me, nameOf, send, pending })];
 }
 
 const DRAW = {
