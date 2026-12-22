@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { hasCover } from '../shared/covers.js';
+import { coverSvg } from '../shared/covers.js';
+import { BIA } from '../shared/ve/bia.js';
 
 test('trang chủ: 16 game, mã không trùng, thư mục có thật và đủ tranh bìa', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -9,8 +10,14 @@ test('trang chủ: 16 game, mã không trùng, thư mục có thật và đủ t
   assert.equal(games.length, 16);
   assert.equal(new Set(games.map((g) => g.code)).size, 16);
   for (const { dir, code } of games) {
-    assert.ok(hasCover(code), code);
+    assert.ok(BIA[code], code);
+    assert.ok(existsSync(new URL(coverSvg(code).match(/src="([^"?]+)/)[1])), `thiếu bìa ${code}, chạy: node typhu/ve/xuat.mjs bia`);
     assert.ok(existsSync(new URL(`../${dir}/index.html`, import.meta.url)), dir);
     assert.match(readFileSync(new URL(`../${dir}/main.js`, import.meta.url), 'utf8'), new RegExp(`gameCode: '${code}'`));
   }
+});
+
+test('mặt bàn đánh bài: ảnh trong cards.css có thật', () => {
+  const css = readFileSync(new URL('../shared/cards.css', import.meta.url), 'utf8');
+  assert.ok(existsSync(new URL('../shared/' + css.match(/\.rt-felt \{[^}]*url\(([^?)]+)/)[1], import.meta.url)));
 });

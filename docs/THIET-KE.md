@@ -913,7 +913,7 @@ Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `run
 
 ## Đồng bộ hình ảnh, đợt 2 (ANam chốt làm tiếp; hướng chibi)
 
-- **Trang chủ:** 16 game chia 3 nhóm (Bài tây / Cờ và trí tuệ / Vui cả hội), mỗi game một tranh bìa chibi vẽ bằng SVG (`shared/covers.js`, khoá là ký tự đầu mã phòng). Điện thoại hiện 2 cột: tranh, tên, số người; máy tính hiện thêm mô tả. Thêm game mới thì thêm vào `GROUPS` trong `index.html` và một tranh trong `covers.js`; `tests/covers.test.js` báo nếu thiếu. *(em tự quyết cách chia nhóm và thứ tự)*
+- **Trang chủ:** 16 game chia 3 nhóm (Bài tây / Cờ và trí tuệ / Vui cả hội), mỗi game một tranh bìa (`shared/covers.js`, khoá là ký tự đầu mã phòng; cách sửa: mục "Tranh bìa và mặt bàn đánh bài" ở cuối tài liệu). Điện thoại hiện 2 cột: tranh, tên, số người; máy tính hiện thêm mô tả. Thêm game mới thì thêm vào `GROUPS` trong `index.html` và một tranh trong `shared/ve/bia.js`; `tests/covers.test.js` báo nếu thiếu. *(em tự quyết cách chia nhóm và thứ tự)*
 - **Cờ tướng:** bàn vân gỗ có khung, quân có khối và bóng, cùng chất liệu với cờ vua; thêm viền đôi và dấu hoa ở chỗ pháo, tốt. Vẫn dùng chữ Hán. Trang Học thế cờ dùng chung nên đổi theo.
 - **Nhân vật đã chọn** hiện ở ghế Loạn Đả (thay mặt 🤠 giống nhau) và trong danh sách người của Ma Sói. Loạn Đả: vai đã công khai hiện thành huy hiệu nhỏ ở góc mặt, người gục chưa lộ vai hiện 💀; vai chưa lộ thì không hiện gì, như trước.
 - **Mục Luật:** `runTable({ rules: [[tên mục, nội dung], …] })` thêm nút 📖 trên thanh tiêu đề, mở được từ phòng chờ và giữa ván. Có ở Cờ tướng, Cờ vua, Ca rô, Dò mìn, Cá ngựa, Tỷ Phú, Ma Sói. Các game bài tây giữ bảng Luật sẵn có trên bàn; Sắc Bài, Bom Xịt, Loạn Đả giữ bảng Lá bài.
@@ -1052,4 +1052,17 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 
 - Mỗi người có ảnh cả người và ảnh mặt (`-dau`), theo màu riêng và theo từng màu người chơi (`-0`..`-6`). Mỗi máy chỉ tải ảnh đang hiện.
 - `avatarSvg()` vẫn trả về thẻ `<svg>` (bọc ảnh bên trong) để đặt được vào bàn cờ SVG và để máy còn cache file cũ không lỗi.
-- Tranh bìa BANG! ở trang chủ giữ khuôn mặt cũ cho tới khi vẽ lại 16 tranh bìa.
+
+## Tranh bìa và mặt bàn đánh bài: vẽ lại (ANam chốt, xong 22/12/2026)
+
+**Vì sao:** bìa cũ phần lớn là nền một màu và vài lá bài, mặt bàn là hình bầu dục xanh trơn, lệch hẳn với Cờ Tỷ Phú và nhân vật đã vẽ lại.
+
+- **16 tranh bìa** 640×400 (`shared/bia/<ký tự đầu mã phòng>.webp`), mỗi game một cảnh riêng. Lá J, Q, K trên bìa dùng nhân vật Áo dài khăn đóng, Áo dài, Ông Địa. Hình UNO, BANG!, Exploding Kittens tự vẽ, không có logo hay nhân vật gốc.
+- **Mặt bàn** (`shared/bia/ban.webp`) cho mọi game dùng `roundTable`: nỉ xanh có hoa văn trống đồng, vành gỗ khảm, nền gạch bông, ấm trà, đĩa hạt dưa, quạt nan. Ảnh đặt ở `.rt-felt`, đúng tỉ lệ 1:1,02 của `.rt-stage`. Tên và dòng phụ của ghế có nhãn nền tối để đọc được ở cả giao diện sáng và tối.
+
+### Sửa hình
+1. Sửa `shared/ve/bia.js`. Thêm game mới thì thêm một mục trong `BIA`.
+2. Chạy `node typhu/ve/xuat.mjs bia` (hoặc `bia/T` cho một bìa), `node typhu/ve/xuat.mjs ban` cho mặt bàn. Bìa Cờ Tỷ Phú ghép từ ảnh trong `typhu/hinh/` nên xuất sau khi đổi ảnh Tỷ Phú.
+3. Tăng `BIA_V` trong `shared/covers.js`; mặt bàn thì tăng `?v=` của `ban.webp` trong `shared/cards.css` và `cards.css?v=` trong các `index.html`.
+
+- **Dung lượng:** 16 bìa khoảng 470KB, mặt bàn khoảng 200KB (tải một lần, các game dùng chung).

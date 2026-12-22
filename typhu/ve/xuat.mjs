@@ -1,5 +1,7 @@
 // Xuất hình SVG viết bằng code (thư mục này) ra ảnh WebP trong ../hinh cho game dùng. Chỉ cần chạy khi sửa hình.
 //   node typhu/ve/xuat.mjs              xuất hết
+//   node typhu/ve/xuat.mjs bia          16 tranh bìa trang chủ, ra shared/bia
+//   node typhu/ve/xuat.mjs ban          mặt bàn đánh bài, ra shared/bia/ban.webp
 //   node typhu/ve/xuat.mjs nguoi        12 nhân vật dùng chung mọi game, ra shared/nhanvat
 //   node typhu/ve/xuat.mjs o/1 nha/3    chỉ xuất tranh ô 1 và nhà 3 tầng (đủ 6 màu); ghi "nghi" thì xuất cả nhóm khu nghỉ
 // Cần Chrome; máy để chỗ khác thì đặt biến môi trường CHROME.
@@ -13,13 +15,14 @@ import { NHA, NGHI } from './nha.js';
 import { DUNG } from './dung.js';
 import { NEN, NEN_SIZE } from './nen.js';
 import { NGUOI, wrap } from '../../shared/ve/nguoi.js';
+import { BIA, banBai } from '../../shared/ve/bia.js';
 import { AVATAR_COLORS } from '../../shared/avatars.js';
 
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const out = fileURLToPath(new URL('../hinh/', import.meta.url));
-const NHANVAT = '../../shared/nhanvat';
+const NHANVAT = '../../shared/nhanvat', TRANGCHU = '../../shared/bia';
 const tmp = mkdtempSync(join(tmpdir(), 'typhu-ve-'));
-for (const g of ['o', 'nha', 'nghi', 'dung', 'nen', NHANVAT]) mkdirSync(join(out, g), { recursive: true });
+for (const g of ['o', 'nha', 'nghi', 'dung', 'nen', NHANVAT, TRANGCHU]) mkdirSync(join(out, g), { recursive: true });
 const COLORS = AVATAR_COLORS.slice(0, 6); // = --p0..--p5 trong main.js
 
 function shot(worker, html, w, h, file) {
@@ -38,6 +41,9 @@ const jobs = [
   ...Object.entries({ nha: NHA, nghi: NGHI }).flatMap(([g, set]) => Object.keys(set).flatMap((id) => COLORS.map((c, k) => ({ key: `${g}/${id}`, svg: () => set[id]().replaceAll('var(--own)', c), w: 520, h: 770, files: [[`${g}/${id}-${k}`, 260, 385]] })))),
   ...Object.entries(DUNG).map(([id, { svg, size: [w, h] }]) => ({ key: `dung/${id}`, svg, w: w * 2, h: h * 2, files: [[`dung/${id}`, w, h]] })),
   ...Object.entries(NEN).flatMap(([id, set]) => Object.keys(set).map((part) => { const [w, h] = NEN_SIZE[part]; return { key: `nen/${id}`, svg: set[part], w, h, files: [[`nen/${id}-${part}`, w, h]] }; })),
+  // Bìa Cờ Tỷ Phú ghép từ ảnh đã xuất trong ../hinh.
+  ...Object.entries(BIA).map(([id, svg]) => ({ key: `bia/${id}`, svg: () => svg((file) => pathToFileURL(join(out, `${file}.webp`)).href), w: 640, h: 400, files: [[`${TRANGCHU}/${id}`, 640, 400]] })),
+  { key: 'ban', svg: banBai, w: 1000, h: 1020, files: [[`${TRANGCHU}/ban`, 1000, 1020]] },
   // Mỗi nhân vật: màu riêng + từng màu người chơi; cả người chỉ cần 6 màu của Tỷ Phú, mặt thêm màu vàng của Cờ cá ngựa.
   ...Object.entries(NGUOI).flatMap(([id, { ve, dau, mau }]) => [mau, ...AVATAR_COLORS].flatMap((c, k) => { const name = (part) => `${NHANVAT}/${id}${part}${k ? `-${k - 1}` : ''}`, key = `nguoi/${id}`; return [
     { key, svg: () => wrap(ve(c), dau), w: 144, h: 144, files: [[name('-dau'), 144, 144]] },

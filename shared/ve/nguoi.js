@@ -335,3 +335,5 @@ export const NGUOI = {
   'toc-tet': { ve: tocTet, dau: '66 20 348 348', mau: '#4263eb' },
   'ong-dia': { ve: ongDia, dau: '70 56 340 340', mau: '#2f9e44' },
 };
+// Đồ nghề cho tranh bìa (bia.js).
+export { vol, soft, line, fold, ball, strands, mat, chom, than, co, chan, giay, tayXuoi, tayOm, sao, TAN, uid };

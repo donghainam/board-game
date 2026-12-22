@@ -48,9 +48,9 @@
 }
 .rt-toggles { display:flex; justify-content:space-between; gap:8px; }
 .rt-main { min-width:0; }
+/* Ảnh mặt bàn: nguồn vẽ ở shared/ve/bia.js, xuất bằng node typhu/ve/xuat.mjs ban rồi tăng ?v= */
 .rt-stage { position:relative; width:100%; max-width:600px; margin:0 auto; aspect-ratio: 1 / 1.02; }
-.rt-felt { position:absolute; inset:15% 12%; border-radius:50%; background: radial-gradient(circle at 50% 40%, #2a7a58, var(--felt) 60%, #164b37);
-           border:9px solid #6b4a1f; box-shadow: inset 0 0 40px #0008, 0 10px 26px #0008; }
+.rt-felt { position:absolute; inset:0; border-radius:18px; background:#23352f url(bia/ban.webp?v=1) center / 100% 100%; }
 .rt-center { position:absolute; inset:15% 12%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; color: var(--felt-text); padding:6%; }
 .rt-center .msg { background:#0006; padding:3px 10px; border-radius:999px; font-size:12.5px; max-width:100%; }
 .rt-seat { position:absolute; transform: translate(-50%,-50%); width: clamp(80px, 23vw, 118px); text-align:center; background:none; border:0; padding:0; color: var(--text); font: inherit; }
@@ -65,8 +65,9 @@ button.rt-seat { cursor:pointer; }
 @keyframes rtpulse { to { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .rt-seat.pick .rt-av { animation:none; } }
 .rt-cnt { position:absolute; bottom:-4px; right:-10px; background:#4a3420; color:#f5ecdc; font-size:11px; border-radius:6px; padding:0 4px; border:1px solid #6b4a1f; }
+.rt-nm, .rt-sub { width:fit-content; max-width:100%; margin-inline:auto; padding:0 7px; border-radius:9px; background:rgb(23 19 15 / .78); color:#f5ecdc; } /* nền gạch bông nhiều hoa văn: chữ cần nhãn tối ở cả giao diện sáng lẫn tối */
 .rt-nm { font-weight:700; font-size:12.5px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.rt-sub { font-size:11px; color: var(--muted); line-height:1.25; }
+.rt-sub { font-size:11px; line-height:1.25; }
 .rt-eq { display:inline-flex; width:22px; height:22px; align-items:center; justify-content:center; margin:1px; background:#f4e6c8; border:1.5px solid #1971c2; border-radius:5px; }
 .rt-eq svg { width:18px; height:18px; }
 .rt-chip { display:inline-block; font-size:10.5px; background: var(--surface-2); border:1px solid var(--line); border-radius:999px; padding:0 6px; margin:1px; color: var(--text); }
