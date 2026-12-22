@@ -1,9 +1,9 @@
 import { el, store } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { play } from '../shared/sound.js';
+import { fmt, rankLines } from '../shared/race.js';
 import { start, apply, viewFor, forceSkip, deal, drop, turn, pieceAt, boardSize, homeOf, outline, LEVELS, IMAGES, NONE } from './engine.js';
 
-const fmt = (ms) => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(s % 60).padStart(2, '0')}`; };
 const urlOf = (img, small = '') => new URL(`./anh/${IMAGES[img].file}${small}.webp`, import.meta.url).href;
 const count = (level) => LEVELS[level].n ** 2;
 
@@ -273,6 +273,6 @@ runTable({
   resultOf: (v, nameOf) => ({
     title: v.winner === NONE ? 'Không ai ghép xong' : `🏆 ${nameOf(v.winner)} ghép xong đầu tiên`,
     reason: `${IMAGES[v.img].name} · ${LEVELS[v.level].name} · ${count(v.level)} mảnh`,
-    lines: [...v.done.map((d, i) => `Hạng ${i + 1}: ${nameOf(d.id)} (${fmt(d.ms)})`), ...v.quit.map((id) => `Bỏ cuộc: ${nameOf(id)}`)],
+    lines: rankLines(v, nameOf),
   }),
 });

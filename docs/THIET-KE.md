@@ -914,7 +914,7 @@ Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `run
 
 ## Đồng bộ hình ảnh, đợt 2 (ANam chốt làm tiếp; hướng chibi)
 
-- **Trang chủ:** 17 game chia 3 nhóm (Bài tây / Cờ và trí tuệ / Vui cả hội), mỗi game một tranh bìa (`shared/covers.js`, khoá là ký tự đầu mã phòng; cách sửa: mục "Tranh bìa và mặt bàn đánh bài" ở cuối tài liệu). Điện thoại hiện 2 cột: tranh, tên, số người; máy tính hiện thêm mô tả. Thêm game mới thì thêm vào `GROUPS` trong `index.html` và một tranh trong `shared/ve/bia.js`; `tests/covers.test.js` báo nếu thiếu. *(em tự quyết cách chia nhóm và thứ tự)*
+- **Trang chủ:** 18 game chia 3 nhóm (Bài tây / Cờ và trí tuệ / Vui cả hội), mỗi game một tranh bìa (`shared/covers.js`, khoá là ký tự đầu mã phòng; cách sửa: mục "Tranh bìa và mặt bàn đánh bài" ở cuối tài liệu). Điện thoại hiện 2 cột: tranh, tên, số người; máy tính hiện thêm mô tả. Thêm game mới thì thêm vào `GROUPS` trong `index.html` và một tranh trong `shared/ve/bia.js`; `tests/covers.test.js` báo nếu thiếu. *(em tự quyết cách chia nhóm và thứ tự)*
 - **Cờ tướng:** bàn vân gỗ có khung, quân có khối và bóng, cùng chất liệu với cờ vua; thêm viền đôi và dấu hoa ở chỗ pháo, tốt. Vẫn dùng chữ Hán. Trang Học thế cờ dùng chung nên đổi theo.
 - **Nhân vật đã chọn** hiện ở ghế Loạn Đả (thay mặt 🤠 giống nhau) và trong danh sách người của Ma Sói. Loạn Đả: vai đã công khai hiện thành huy hiệu nhỏ ở góc mặt, người gục chưa lộ vai hiện 💀; vai chưa lộ thì không hiện gì, như trước.
 - **Mục Luật:** `runTable({ rules: [[tên mục, nội dung], …] })` thêm nút 📖 trên thanh tiêu đề, mở được từ phòng chờ và giữa ván. Có ở Cờ tướng, Cờ vua, Ca rô, Dò mìn, Cá ngựa, Tỷ Phú, Ma Sói. Các game bài tây giữ bảng Luật sẵn có trên bàn; Sắc Bài, Bom Xịt, Loạn Đả giữ bảng Lá bài.
@@ -1058,7 +1058,7 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 
 **Vì sao:** bìa cũ phần lớn là nền một màu và vài lá bài, mặt bàn là hình bầu dục xanh trơn, lệch hẳn với Cờ Tỷ Phú và nhân vật đã vẽ lại.
 
-- **17 tranh bìa** 640×400 (`shared/bia/<ký tự đầu mã phòng>.webp`), mỗi game một cảnh riêng. Lá J, Q, K trên bìa dùng nhân vật Áo dài khăn đóng, Áo dài, Ông Địa. Hình UNO, BANG!, Exploding Kittens tự vẽ, không có logo hay nhân vật gốc.
+- **18 tranh bìa** 640×400 (`shared/bia/<ký tự đầu mã phòng>.webp`), mỗi game một cảnh riêng. Lá J, Q, K trên bìa dùng nhân vật Áo dài khăn đóng, Áo dài, Ông Địa. Hình UNO, BANG!, Exploding Kittens tự vẽ, không có logo hay nhân vật gốc.
 - **Mặt bàn** (`shared/bia/ban.webp`) cho mọi game dùng `roundTable`: nỉ xanh có hoa văn trống đồng, vành gỗ khảm, nền gạch bông, ấm trà, đĩa hạt dưa, quạt nan. Ảnh đặt ở `.rt-felt`, đúng tỉ lệ 1:1,02 của `.rt-stage`. Tên và dòng phụ của ghế có nhãn nền tối để đọc được ở cả giao diện sáng và tối.
 
 ### Sửa hình
@@ -1123,3 +1123,67 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 
 ### Không làm
 Bot, chat, ghép chung một bàn, bảng kỷ lục, tải ảnh lên, gợi ý, lọc mảnh viền.
+
+## Nối thú (ANam chốt, xong 22/12/2026), mã phòng `H`, thư mục `noithu/`
+
+**Mục đích:** thêm một game ghép ô động vật ai cũng biết chơi (kiểu Pikachu / Onet). Cả hội đua dọn cùng một bàn: mọi người nhận bàn giống nhau, mỗi người nối trên máy mình.
+
+**Thất bại nếu:** hai người nhận hai bàn khác nhau; bàn bí mà không đi tiếp được; hai con vật nhìn nhầm nhau ở ô nhỏ; tải lại trang là mất chỗ đang chơi; một người bỏ đi làm cả phòng không kết thúc được ván.
+
+### ANam đã chốt
+- **Kiểu chơi:** nối hai con giống nhau bằng đường gấp khúc tối đa 2 lần rẽ, không xuyên qua ô còn con vật.
+- **Người chơi:** 1–8 người, 1 người là tự luyện.
+- **Cỡ bàn (ngang × dọc):** Dễ 6×8, Vừa 8×10, Khó 9×16.
+- **Cổ điển** (ANam muốn giống Pikachu cổ điển): 5 màn 8×10 liên tiếp, lần lượt đứng yên, dồn xuống, dồn lên, dồn trái, dồn phải. Cả phòng nhận cùng 5 bàn, ai qua hết trước thì thắng. Không có thanh thời gian.
+- **Hình:** vẽ riêng 24 con vật, không dùng emoji, không dùng hình Pokémon.
+- **Không giới hạn giờ**, chỉ bấm giờ để xếp hạng.
+- **Không có nút gợi ý hay nút xáo.** Bàn bí thì máy tự xáo.
+- **Không hiện tiến độ của người khác.**
+
+### Luật chi tiết *(em tự quyết)*
+- **Số con vật:** Dễ 12 loài × 4 ô, Vừa 20 × 4, Khó 24 × 6. Dễ và Vừa thì loài nào có mặt là ngẫu nhiên theo hạt giống. Mỗi loài luôn chẵn ô nên bàn nào cũng dọn hết được.
+- **Đường nối** được vòng ra ngoài mép bàn.
+- **Chọn ô:** chạm con thứ nhất, chạm con thứ hai. Không nối được thì con thứ hai thành con đang chọn, không bị phạt. Chạm lại con đang chọn thì bỏ chọn.
+- **Khi bí:** không còn cặp nào nối được thì máy xáo con vật giữa các ô còn lại, xáo tới khi có ít nhất một cặp, rồi báo "Hết cặp nối được, đã xáo lại". Bàn chia lúc đầu cũng kiểm tra như vậy.
+- **Dễ, Vừa, Khó:** ô trống giữ nguyên, các con không trôi. **Cổ điển:** nối xong một cặp thì mọi con dồn hết về hướng của màn đó, giữ nguyên thứ tự trong hàng hoặc cột, trượt trong 0,16 giây. Dồn rồi mới xét bàn có bí không.
+- **Xong** khi bàn trống (Cổ điển: khi màn cuối trống). Qua màn thì sang màn sau ngay và báo hướng dồn trên bàn. Xếp hạng, Bỏ cuộc, bỏ qua người offline, điểm và người vào giữa ván: giống Ghép ảnh.
+- **Bắt đầu ngay** khi chủ bàn bấm Bắt đầu, không có giờ xem trước.
+
+### Giao diện *(em tự quyết)*
+- Trên cùng: mức chơi (Cổ điển: màn mấy, dồn hướng nào), số ô còn lại **của mình**, đồng hồ. Dưới bàn: nút Bỏ cuộc.
+- Nối đúng thì đường nối hiện khoảng 0,3 giây rồi mất. Hai ô mất ngay lúc chạm, không phải chờ đường nối tắt mới chạm tiếp được. Khi máy xáo lại thì báo ngay trên bàn, vì đầu trang có thể đã cuộn khuất.
+- **Cỡ ô** = `min(vừa bề ngang, max(vừa bề dọc, 40px))`, bàn được rộng hơn khung trang như bàn Ghép ảnh. Quanh bàn chừa 0,35 ô cho đường nối vòng ra ngoài. Mức Khó trên điện thoại rộng 360px: ô khoảng 36px, bàn cao khoảng 605px, vừa trọn màn cao 740px; máy thấp hơn thì phải cuộn.
+- Mỗi ô là một nút có tên con vật cho trình đọc màn hình, bấm được bằng bàn phím.
+- **24 con:** mèo, chó, heo, trâu, bò, gà, vịt, thỏ, hổ, sư tử, voi, khỉ, gấu trúc, cáo, chuột, ếch, rùa, rắn, cá, cua, bướm, ong, cú, chim cánh cụt. Phân biệt bằng **dáng**, không chỉ bằng màu, để người mù màu cũng chơi được. Các cặp dễ nhầm cần vẽ khác hẳn: trâu và bò, hổ và sư tử, cáo và chó.
+
+### Cách làm
+- **`shared/race.js`** (mới): phần ván đua (`startRace`, `apply`, `viewFor`, `forceSkip`, `NONE`, định dạng giờ, các dòng xếp hạng) chuyển từ Ghép ảnh ra đây, hai game dùng chung. `tests/ghepanh.test.js` không phải sửa.
+- **`noithu/engine.js`** (thuần, có test): `LEVELS`, `THU`, `start`, và phần chơi trên máy từng người. Bàn là mảng số kể cả một vòng viền trống, 0 là ô trống.
+  - `deal(level, seed, stage)`: chia bàn từ hạt giống, mỗi màn một bàn. `mix(cells, W, seed)`: xáo các con còn lại tới khi có nước đi; lần xáo thứ k dùng hạt giống + k.
+  - `fall(cells, W, dir)`: dồn mọi con về một hướng. `LEVELS[].falls` là danh sách màn, thêm màn thì thêm hướng vào đó.
+  - `link(cells, W, a, b)`: các điểm gấp của đường nối, `null` nếu không nối được. Tìm theo từng đoạn thẳng, tối đa 3 đoạn, nên luôn ra đường ít gấp nhất.
+  - `hint(cells, W)`: một cặp đang nối được, `null` là bàn bí.
+- **Hình** (ANam chọn bộ A trong hai bộ đã vẽ): nguồn SVG ở `noithu/ve.js`, xuất bằng `node typhu/ve/xuat.mjs noithu` (hoặc `noithu/meo` cho 1 con) ra `noithu/hinh/<tên>.webp`, 160×160, tổng khoảng 100KB. Tải trước từ phòng chờ. Danh sách tên ở `THU` trong `engine.js`. Bìa `H` ghép từ các ảnh này nên xuất sau khi đổi hình.
+- **`noithu/main.js`:** ô là lưới nút HTML, đường nối là một SVG phủ lên. Giữ nguyên bàn giữa các lần `runTable` vẽ lại.
+- **Lưu chỗ đang chơi** trên máy từng người (`localStorage`, khoá `bg.noithu`), ghi sau mỗi cặp. Dữ liệu hỏng hoặc khác ván thì bỏ, chia lại từ hạt giống.
+- **Báo xong:** gửi lại nếu chủ bàn chưa ghi nhận, như Ghép ảnh.
+- **Nối vào dự án:** thẻ ở nhóm "Cờ và trí tuệ" trong `index.html`, bìa `H` trong `shared/ve/bia.js`, bảng game trong `README.md`, số game trong `tests/covers.test.js` từ 17 lên 18. Không sửa `shared/table.js`.
+
+### Đã thử trước
+Mô phỏng 300 ván mỗi mức, nối ngẫu nhiên (chưa phải người chơi thật):
+
+| Mức | Cặp nối được lúc đầu, trung bình (ít nhất) | Ván có ít nhất một lần bí | Dò hết cặp trên máy tính |
+|---|---|---|---|
+| Dễ | 9,2 (2) | 7% | 0,07ms |
+| Vừa | 9,7 (3) | 26% | 0,14ms |
+| Khó | 18,5 (9) | 5% | 0,47ms |
+
+Mỗi lần bí chỉ cần xáo thử tối đa 3 lượt là có cặp. Cả 900 ván đều dọn hết bàn.
+
+### Rủi ro
+- **May rủi:** hai người nối theo thứ tự khác nhau thì có người bị bí, có người không, nên sau lần xáo hai bàn không còn giống nhau.
+- **Mức Khó trên điện thoại nhỏ:** ô 36px hơi nhỏ so với ngón tay, chưa thử trên máy thật.
+- **Gian lận:** máy chủ bàn tin luôn tin báo xong từ máy người chơi, như Ghép ảnh.
+
+### Không làm
+Bot, chat, gợi ý, nút xáo, giới hạn giờ, bảng kỷ lục.

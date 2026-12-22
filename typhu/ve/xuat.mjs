@@ -1,7 +1,8 @@
 // Xuất hình SVG viết bằng code (thư mục này) ra ảnh WebP trong ../hinh cho game dùng. Chỉ cần chạy khi sửa hình.
 //   node typhu/ve/xuat.mjs              xuất hết
 //   node typhu/ve/xuat.mjs ghepanh      6 ảnh vuông 2048 của Ghép ảnh kèm ảnh thu nhỏ, ra ghepanh/anh
-//   node typhu/ve/xuat.mjs bia          17 tranh bìa trang chủ, ra shared/bia
+//   node typhu/ve/xuat.mjs noithu       24 con vật 160×160 của Nối thú, ra noithu/hinh
+//   node typhu/ve/xuat.mjs bia          18 tranh bìa trang chủ, ra shared/bia
 //   node typhu/ve/xuat.mjs ban          mặt bàn đánh bài, ra shared/bia/ban.webp
 //   node typhu/ve/xuat.mjs nguoi        12 nhân vật dùng chung mọi game, ra shared/nhanvat
 //   node typhu/ve/xuat.mjs o/1 nha/3    chỉ xuất tranh ô 1 và nhà 3 tầng (đủ 6 màu); ghi "nghi" thì xuất cả nhóm khu nghỉ
@@ -17,13 +18,14 @@ import { DUNG } from './dung.js';
 import { NEN, NEN_SIZE } from './nen.js';
 import { NGUOI, wrap } from '../../shared/ve/nguoi.js';
 import { BIA, banBai } from '../../shared/ve/bia.js';
+import { THU } from '../../noithu/ve.js';
 import { AVATAR_COLORS } from '../../shared/avatars.js';
 
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const out = fileURLToPath(new URL('../hinh/', import.meta.url));
-const NHANVAT = '../../shared/nhanvat', TRANGCHU = '../../shared/bia', GHEPANH = '../../ghepanh/anh';
+const NHANVAT = '../../shared/nhanvat', TRANGCHU = '../../shared/bia', GHEPANH = '../../ghepanh/anh', NOITHU = '../../noithu/hinh';
 const tmp = mkdtempSync(join(tmpdir(), 'typhu-ve-'));
-for (const g of ['o', 'nha', 'nghi', 'dung', 'nen', NHANVAT, TRANGCHU, GHEPANH]) mkdirSync(join(out, g), { recursive: true });
+for (const g of ['o', 'nha', 'nghi', 'dung', 'nen', NHANVAT, TRANGCHU, GHEPANH, NOITHU]) mkdirSync(join(out, g), { recursive: true });
 const COLORS = AVATAR_COLORS.slice(0, 6); // = --p0..--p5 trong main.js
 
 function shot(worker, html, w, h, file) {
@@ -49,6 +51,7 @@ const jobs = [
   // Bìa Cờ Tỷ Phú ghép từ ảnh đã xuất trong ../hinh.
   ...Object.entries(BIA).map(([id, svg]) => ({ key: `bia/${id}`, svg: () => svg((file) => pathToFileURL(join(out, `${file}.webp`)).href), w: 640, h: 400, files: [[`${TRANGCHU}/${id}`, 640, 400]] })),
   ...Object.entries(ANH).map(([id, svg]) => ({ key: `ghepanh/${id}`, svg, w: 2048, h: 2048, files: [[`${GHEPANH}/${id}`, 2048, 2048], [`${GHEPANH}/${id}-nho`, 200, 200]] })),
+  ...Object.entries(THU).map(([id, svg]) => ({ key: `noithu/${id}`, svg, w: 480, h: 480, files: [[`${NOITHU}/${id}`, 160, 160]] })),
   { key: 'ban', svg: banBai, w: 1000, h: 1020, files: [[`${TRANGCHU}/ban`, 1000, 1020]] },
   // Mỗi nhân vật: màu riêng + từng màu người chơi; cả người chỉ cần 6 màu của Tỷ Phú, mặt thêm màu vàng của Cờ cá ngựa.
   ...Object.entries(NGUOI).flatMap(([id, { ve, dau, mau }]) => [mau, ...AVATAR_COLORS].flatMap((c, k) => { const name = (part) => `${NHANVAT}/${id}${part}${k ? `-${k - 1}` : ''}`, key = `nguoi/${id}`; return [

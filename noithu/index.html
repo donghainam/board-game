@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nối thú</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐼</text></svg>">
+<link rel="stylesheet" href="../shared/ui.css">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<style>
+  .sides { display:flex; justify-content:space-between; gap:8px; font-weight:600; flex-wrap:wrap; }
+  .tools { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  /* --c: cạnh một ô. Vừa bề ngang màn hình; cao quá thì thu nhỏ theo bề dọc nhưng không dưới 40px (khi đó cuộn trang).
+     Quanh bàn chừa 0,35 ô cho đường nối vòng ra ngoài, khớp với MARGIN trong main.js. */
+  .thu-board { --c:min(calc((100vw - 8px) / (var(--w) + .7)), max(40px, calc((100dvh - 210px) / (var(--h) + .7))), 72px);
+    position:relative; left:50%; transform:translateX(-50%); width:max-content; padding:calc(var(--c) * .35); border-radius:var(--radius); background:#2f6b57; }
+  .thu-grid { display:grid; grid-template-columns:repeat(var(--w), var(--c)); grid-auto-rows:var(--c); }
+  .thu { margin:.5px; padding:0; border:0; border-radius:14%; overflow:hidden; background:#fff6e6; color:#2a2118; font:600 11px/1.1 system-ui, sans-serif; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  .thu img { display:block; width:100%; height:100%; pointer-events:none; }
+  .thu.gone { visibility:hidden; }
+  .thu[aria-pressed="true"] { box-shadow:0 0 0 3px #e8590c; transform:scale(1.08); z-index:1; }
+  .thu:focus-visible { outline:3px solid #fff; outline-offset:-1px; z-index:1; }
+  .thu-line { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; }
+  .thu-line path { fill:none; stroke-linecap:round; stroke-linejoin:round; animation:thu-tat .35s ease-in forwards; }
+  .thu-note { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:12px; pointer-events:none; z-index:3; text-align:center; }
+  .thu-note span { padding:10px 16px; border-radius:999px; background:#2b1c12; color:#fff3e2; font-weight:700; animation:thu-tat 2s ease-in forwards; }
+  @keyframes thu-tat { 60% { opacity:1; } to { opacity:0; } }
+</style>
+</head>
+<body>
+<main class="wrap stack">
+  <div class="top"><a href="../">← Trang chủ</a><b>Nối thú</b><span class="net muted" id="net"></span></div>
+  <div id="app" class="stack"></div>
+</main>
+<script type="module" src="main.js?v=1"></script>
+</body>
+</html>

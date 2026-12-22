@@ -1,4 +1,4 @@
-// Nguồn vẽ 17 tranh bìa 640×400 ở trang chủ và mặt bàn đánh bài (chỉ dùng khi xuất ảnh, game không tải). Khoá trong BIA là ký tự đầu mã phòng.
+// Nguồn vẽ 18 tranh bìa 640×400 ở trang chủ và mặt bàn đánh bài (chỉ dùng khi xuất ảnh, game không tải). Khoá trong BIA là ký tự đầu mã phòng.
 // Sửa xong thì chạy: node typhu/ve/xuat.mjs bia (hoặc bia/T cho 1 bìa), rồi tăng BIA_V trong shared/covers.js.
 import { vol, soft, line, fold, ball, strands, mat, chom, than, co, chan, giay, tayXuoi, tayOm, sao, TAN, DEFS as NDEFS, NGUOI, uid } from './nguoi.js';
 import { f, rng, range, FILTERS, lin, lantern, blossomBranch, roof } from '../../typhu/ve/chung.js';
@@ -257,4 +257,12 @@ function ghepAnh(anh) {
   return khung('<filter id="bm" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation=".04"/></filter>', banGo(0, ['#8a5a34', '#7d4f2c', '#94623a', '#845430'], 12)
     + `<g transform="rotate(-4 220 200)">${range(n * n).filter((i) => !xa[i]).map((i) => manh(i, 44 + (i % n) * u, 24 + Math.floor(i / n) * u, 0)).join('')}</g>` + Object.entries(xa).map(([i, [x, y, a]]) => manh(+i, x, y, a)).join(''), .45);
 }
-export const BIA = { G: ghepAnh, T: biaTienLen, K: tienLenBac, L: samLoc, F: phom, D: tan, C: baCay, X: coTuong, V: coVua, O: caro, E: doMin, P: tyPhu, N: caNgua, M: maSoi, W: bang, S: uno, B: meoNo };
+// H. Nối thú: bàn thú đang dọn dở, đường nối sáng vòng qua chỗ trống giữa hai con vịt
+function noiThu(anh) {
+  const S = 104, X = 12, Y = -8, hang = ['cao ech buom tho cua ho', 'gautruc vit - - - heo', 'ca meo voi - vit khi', 'rua sutu ong ga cu bo'].map((h) => h.split(' '));
+  const o = hang.flatMap((h, j) => h.map((id, i) => { if (id === '-') return ''; const x = X + i * S + 4, y = Y + j * S + 3;
+    return `<rect x="${x + 2}" y="${y + 7}" width="96" height="96" rx="14" fill="#0c0403" fill-opacity=".55" filter="url(#q3)"/><rect x="${x}" y="${y + 6}" width="96" height="96" rx="14" fill="#8a5a30"/><image href="${anh(`../../noithu/hinh/${id}`)}" x="${x}" y="${y}" width="96" height="96"/>${id === 'vit' ? `<rect x="${x}" y="${y}" width="96" height="96" rx="14" fill="none" stroke="#ff8a1f" stroke-width="7"/>` : ''}`; })).join('');
+  const at = (i, j) => `${X + i * S + 52} ${Y + j * S + 50}`, d = `M${X + S * 2 + 2} ${Y + S + 50}L${at(4, 1)}L${X + S * 4 + 52} ${Y + S * 2 + 2}`;
+  return khung('', banGo(0, ['#2f6b57', '#2a614f', '#34745f', '#2d6754'], 12) + o + `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#ffb52e" stroke-opacity=".75" stroke-width="34" filter="url(#q9)"/><path d="${d}" stroke="#5a1e00" stroke-width="20"/><path d="${d}" stroke="#ffd43b" stroke-width="12"/><path d="${d}" stroke="#fffbe0" stroke-width="4"/></g>`, .4);
+}
+export const BIA = { G: ghepAnh, H: noiThu, T: biaTienLen, K: tienLenBac, L: samLoc, F: phom, D: tan, C: baCay, X: coTuong, V: coVua, O: caro, E: doMin, P: tyPhu, N: caNgua, M: maSoi, W: bang, S: uno, B: meoNo };

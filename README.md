@@ -17,6 +17,7 @@ Board game tiếng Việt để cả hội **ngồi chung một phòng, mỗi ng
 | ⭕ Cờ ca rô (bàn tự mở rộng, có bot) | 2 + người xem | `O` |
 | 💣 Dò mìn (10 màn, có đồng hồ) | 1 + người xem | `E` |
 | 🧩 Ghép ảnh (đua ghép, 16–1089 mảnh) | 1–8 | `G` |
+| 🐼 Nối thú (đua dọn bàn 48–144 con, hoặc Cổ điển 5 màn) | 1–8 | `H` |
 | 🐴 Cờ cá ngựa | 2–4 | `N` |
 | 🌈 UNO | 2–10 | `S` |
 | 💣 Exploding Kittens | 2–5 | `B` |
@@ -51,6 +52,7 @@ shared/             phần dùng chung
   table.js          vòng lặp chủ bàn: gửi góc nhìn, bảng điểm, hẹn giờ, bỏ lượt hộ
   sound.js          âm thanh tổng hợp + nút tắt tiếng
   motion.js         quân cờ trượt / nhảy
+  race.js           ván đua (Ghép ảnh, Nối thú): ai xong, bỏ cuộc, xếp hạng
   covers.js         tranh bìa các game ở trang chủ; ảnh ở bia/, nguồn vẽ ở ve/bia.js
   avatars.js        12 nhân vật; ảnh ở nhanvat/, nguồn vẽ ở ve/nguoi.js
   ui.css, cards.css giao diện chung
