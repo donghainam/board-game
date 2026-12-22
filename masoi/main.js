@@ -6,10 +6,17 @@ const ROLE = {
   soi: ['🐺', 'Sói', 'Mỗi đêm cùng bầy chọn 1 người để cắn (phải thống nhất).'],
   soinguyen: ['🐺🩸', 'Sói nguyền', 'Là Sói. Một lần cả ván: biến người bị cắn thành Sói thay vì giết.'],
   soigayme: ['🐺💤', 'Sói gây mê', 'Là Sói. Mỗi đêm gây mê 1 người: ngày hôm sau họ không được bỏ phiếu.'],
+  soicon: ['🐺🍼', 'Sói con', 'Là Sói. Khi Sói con chết, đêm kế tiếp cả bầy được cắn 2 người (đêm đó không nguyền được).'],
+  taysai: ['🦊', 'Tay sai', 'Theo phe Sói và biết ai là Sói, nhưng Sói không biết bạn. Bạn không phải Sói: Tiên tri soi không ra.'],
   dan: ['🧑‍🌾', 'Dân làng', 'Không có khả năng đặc biệt. Tìm ra Sói và treo cổ chúng!'],
   tientri: ['🔮', 'Tiên tri', 'Mỗi đêm soi 1 người: biết người đó có phải Sói không.'],
   baove: ['🛡️', 'Bảo vệ', 'Mỗi đêm che 1 người khỏi bị Sói cắn (không che 1 người 2 đêm liền).'],
   phuthuy: ['🧪', 'Phù thuỷ', '1 bình cứu + 1 bình độc, mỗi bình dùng 1 lần cả ván.'],
+  thamtu: ['🕵️', 'Thám tử', 'Mỗi đêm chọn 2 người: biết họ cùng phe hay khác phe.'],
+  truonglao: ['🧓', 'Già làng', 'Bị Sói cắn lần đầu thì vẫn sống. Bình độc, treo cổ, Thợ săn thì chết ngay.'],
+  khongoc: ['🤪', 'Thằng ngốc', 'Bị làng treo lần đầu thì lộ mặt và sống tiếp, nhưng mất quyền bỏ phiếu.'],
+  bansoi: ['🌗', 'Bán Sói', 'Ban đầu theo phe Dân. Bị Sói cắn thì không chết mà thành Sói.'],
+  chandoi: ['🥀', 'Kẻ chán đời', 'Một mình một phe: bị làng treo cổ thì thắng ngay. Chết kiểu khác thì thua.'],
   thosan: ['🏹', 'Thợ săn', 'Khi chết được bắn kéo theo 1 người.'],
   cupid: ['💘', 'Cupid', 'Đêm đầu ghép đôi 2 người: 1 người chết thì người kia chết theo.'],
 };
@@ -35,7 +42,7 @@ function setupPanel(config, set) {
     el('label', { class: 'row' }, 'Số Sói thường: ',
       el('input', { type: 'number', min: 0, max: 5, value: c.wolves ?? 1, class: 'input', style: 'width:90px',
         onchange: (e) => upd({ wolves: Math.max(0, Math.min(5, parseInt(e.target.value, 10) || 0)) }) })),
-    el('div', { class: 'stack', style: 'gap:6px' }, SPECIAL.map((r) => el('label', { class: 'row' },
+    el('div', { class: 'stack', style: 'gap:6px' }, SPECIAL.map((r) => el('label', { class: 'row', title: ROLE[r][2] },
       el('input', { type: 'checkbox', checked: !!c[r], onchange: (e) => upd({ [r]: e.target.checked }) }),
       `${ROLE[r][0]} ${ROLE[r][1]}`))),
     el('label', { class: 'row' }, 'Thời gian thảo luận: ',
@@ -56,8 +63,10 @@ function renderTable(v, api) {
   // Thẻ vai: mặc định che để người ngồi cạnh không nhìn thấy. Hết ván thì khung Kết quả đã ghi vai của mọi người.
   if (!endPanel) out.push(el('div', { class: 'card-tile rolecard stack', style: 'gap:6px' },
     showRole
-      ? [el('div', { class: 'big' }, ROLE[r]?.[0] || ''), el('b', {}, roleName(r) + (v.me.converted ? ' – bạn đã bị nguyền, giờ bạn là Sói!' : '')),
+      ? [el('div', { class: 'big' }, ROLE[r]?.[0] || ''), el('b', {}, roleName(r) + (v.me.converted ? ' – bạn đã bị cắn và hoá Sói!' : '')),
         el('small', { class: 'muted' }, ROLE[r]?.[2] || ''),
+        v.me.scarred ? el('small', {}, '🩹 Bạn đã bị cắn 1 lần, lần sau sẽ chết.') : null,
+        v.masters ? el('small', {}, '🐺 Sói là: ', v.masters.map(who).join(', ')) : null,
         v.wolves ? el('small', {}, '🐺 Bầy Sói: ', v.wolves.ids.map(who).join(', ')) : null,
         v.lover ? el('small', {}, `💘 Người yêu của bạn: ${who(v.lover)}`) : null]
       : el('div', { class: 'muted' }, 'Vai của bạn đang được che.'),
@@ -68,12 +77,13 @@ function renderTable(v, api) {
 
   const night = v.phase === 'night';
   out.push(el('div', { class: 'phase' }, el('h2', {}, night ? `🌙 Đêm ${v.night}` : `☀️ Ngày ${v.day}`),
-    v.elder ? el('small', { class: 'muted' }, `Già làng: ${who(v.elder)}`) : null));
+    v.elder ? el('small', { class: 'muted' }, `Trưởng làng: ${who(v.elder)}`) : null));
 
   if (!night && v.news) {
     const d = v.news.deaths;
     out.push(el('div', { class: 'day-bg stack', style: 'gap:4px' },
       el('div', {}, d.length ? `💀 ${v.news.lynch ? 'Bị treo / chết' : 'Đêm qua đã chết'}: ${d.map(who).join(', ')}` : (v.news.lynch ? 'Không ai bị treo.' : '🌤 Đêm qua bình yên, không ai chết.')),
+      v.news.spared ? el('div', {}, `🤪 ${who(v.news.spared)} là Thằng ngốc: được tha, từ giờ không được bỏ phiếu.`) : null,
       v.drugged ? el('div', {}, `💤 ${who(v.drugged)} bị gây mê, hôm nay không được bỏ phiếu.`) : null));
   }
 
@@ -85,7 +95,7 @@ function renderTable(v, api) {
       class: 'pbtn' + (p.alive ? '' : ' dead') + (opts.sel?.(p.id) ? ' sel' : ''),
       disabled: !p.alive || !opts.onPick || pending || opts.disabled?.(p.id),
       onclick: () => opts.onPick(p.id),
-    }, el('span', { class: 'row', style: 'flex-wrap:nowrap' }, avatarEl(avatarOf(p.id), i), who(p.id)), extra ? el('small', {}, extra) : null);
+    }, el('span', { class: 'row', style: 'flex-wrap:nowrap' }, avatarEl(avatarOf(p.id), i), who(p.id), p.fool ? ' 🤪' : ''), extra ? el('small', {}, extra) : null);
   }));
 
   if (!v.me.alive && v.phase !== 'hunter' && v.phase !== 'successor') {
@@ -95,17 +105,24 @@ function renderTable(v, api) {
   if (night && v.me.alive && showRole) {
     const box = el('div', { class: 'night-bg stack' });
     if (v.me.wolf) {
-      const picks = v.wolves.picks;
-      box.append(el('b', {}, '🐺 Chọn người để cắn (cả bầy phải chọn giống nhau):'),
+      const { picks, picks2, two } = v.wolves;
+      // Đêm sau khi Sói con chết: chọn đủ 2 người mới gửi. bite(): phần "cắn ai" gửi lại kèm khi đổi nguyền / gây mê.
+      const bite = (t) => (two ? { targets: t || [v.myAct?.target, v.myAct?.target2] } : { target: t || v.myAct?.target });
+      const extras = () => ({ ...(draft.curse !== undefined ? { curse: draft.curse } : {}), ...(draft.drug !== undefined ? { drug: draft.drug } : {}) });
+      box.append(el('b', {}, two ? '🐺🍼 Sói con đã chết: đêm nay cắn 2 người (cả bầy phải chọn giống nhau):' : '🐺 Chọn người để cắn (cả bầy phải chọn giống nhau):'),
         list({
-          onPick: (t) => send({ type: 'night', target: t, ...(draft.curse !== undefined ? { curse: draft.curse } : {}), ...(draft.drug !== undefined ? { drug: draft.drug } : {}) }),
-          sel: (id) => v.myAct?.target === id,
+          onPick: (t) => {
+            if (!two) return send({ type: 'night', ...bite(t), ...extras() });
+            draft.bite = (draft.bite || []).includes(t) ? draft.bite.filter((x) => x !== t) : [...(draft.bite || []), t].slice(-2);
+            if (draft.bite.length === 2) send({ type: 'night', ...bite(draft.bite), ...extras() }); else rerender();
+          },
+          sel: (id) => (two ? draft.bite || [v.myAct?.target, v.myAct?.target2] : [v.myAct?.target]).includes(id),
           disabled: (id) => v.wolves.ids.includes(id),
-          extra: (id) => Object.entries(picks).filter(([, t]) => t === id).map(([w]) => '🐺' + who(w)).join(' '),
+          extra: (id) => Object.keys(picks).filter((w) => picks[w] === id || picks2[w] === id).map((w) => '🐺' + who(w)).join(' '),
         }));
-      if (r === 'soinguyen' && !v.wolves.curseUsed) {
+      if (r === 'soinguyen' && !v.wolves.curseUsed && !two) {
         const cur = v.myAct?.curse ?? draft.curse;
-        const setCurse = (val) => { draft.curse = val; if (v.myAct?.target) send({ type: 'night', target: v.myAct.target, curse: val }); else rerender(); };
+        const setCurse = (val) => { draft.curse = val; if (v.myAct?.target) send({ type: 'night', ...bite(), curse: val }); else rerender(); };
         box.append(el('div', { class: 'row' }, '🩸 Đêm nay: ',
           el('button', { class: 'btn btn-small' + (cur === false ? ' btn-primary' : ''), onclick: () => setCurse(false) }, 'Cắn chết'),
           el('button', { class: 'btn btn-small' + (cur === true ? ' btn-primary' : ''), onclick: () => setCurse(true) }, 'Nguyền thành Sói (1 lần)')));
@@ -116,7 +133,7 @@ function renderTable(v, api) {
           onchange: (e) => {
             if (!e.target.value) return;
             draft.drug = e.target.value === 'none' ? null : e.target.value;
-            if (v.myAct?.target) send({ type: 'night', target: v.myAct.target, drug: draft.drug });
+            if (v.myAct?.target) send({ type: 'night', ...bite(), drug: draft.drug });
           } },
         el('option', { value: '', selected: curDrug === undefined }, '— hãy chọn —'),
         el('option', { value: 'none', selected: curDrug === null }, 'Không gây mê ai'),
@@ -126,23 +143,26 @@ function renderTable(v, api) {
       box.append(el('b', {}, '🔮 Soi 1 người:'), list({ onPick: v.myAct ? null : (t) => send({ type: 'night', target: t }), sel: (id) => v.myAct?.target === id, disabled: (id) => id === me }));
     } else if (r === 'baove') {
       box.append(el('b', {}, '🛡️ Che 1 người:'), list({ onPick: v.myAct ? null : (t) => send({ type: 'night', target: t }), sel: (id) => v.myAct?.target === id, disabled: (id) => id === v.guardLast }));
-    } else if (r === 'cupid' && v.night === 1) {
-      box.append(el('b', {}, '💘 Chọn 2 người để ghép đôi:'),
+    } else if (r === 'thamtu' || (r === 'cupid' && v.night === 1)) {
+      box.append(el('b', {}, r === 'cupid' ? '💘 Chọn 2 người để ghép đôi:' : '🕵️ Chọn 2 người để so phe:'),
         list({ onPick: v.myAct ? null : (t) => { draft.cupid = draft.cupid.includes(t) ? draft.cupid.filter((x) => x !== t) : [...draft.cupid, t].slice(-2); rerender(); },
+          disabled: (id) => r === 'thamtu' && id === me,
           sel: (id) => (v.myAct?.targets || draft.cupid).includes(id) }),
-        v.myAct ? null : el('button', { class: 'btn btn-primary', disabled: draft.cupid.length !== 2 || pending, onclick: () => send({ type: 'night', targets: draft.cupid }) }, 'Ghép đôi'));
+        v.myAct ? null : el('button', { class: 'btn btn-primary', disabled: draft.cupid.length !== 2 || pending, onclick: () => send({ type: 'night', targets: draft.cupid }) }, r === 'cupid' ? 'Ghép đôi' : 'So phe'));
     } else if (r === 'phuthuy') {
       const w = v.witch;
       if (!w.victim) box.append(el('div', {}, '🧪 Chờ bầy Sói chọn xong…'));
       else if (!v.myAct) {
-        box.append(el('div', {}, `🧪 Đêm nay Sói cắn: `, el('b', {}, who(w.victim))),
-          w.potions.save ? el('label', { class: 'row' }, el('input', { type: 'checkbox', checked: draft.save, onchange: (e) => { draft.save = e.target.checked; } }), 'Dùng bình cứu') : el('small', {}, 'Bình cứu đã dùng'),
+        box.append(el('div', {}, `🧪 Đêm nay Sói cắn: `, el('b', {}, w.victims.map(who).join(' và '))),
+          w.potions.save ? el('label', { class: 'row' }, el('input', { type: 'checkbox', checked: draft.save, onchange: (e) => { draft.save = e.target.checked; } }), 'Dùng bình cứu',
+            w.victims.length > 1 ? el('select', { class: 'input', style: 'width:auto', 'aria-label': 'Cứu ai', onchange: (e) => { draft.saveWho = e.target.value; } },
+              w.victims.map((id) => el('option', { value: id, selected: draft.saveWho === id }, who(id)))) : null) : el('small', {}, 'Bình cứu đã dùng'),
           w.potions.poison ? el('label', { class: 'row' }, 'Bình độc: ', el('select', { class: 'input', style: 'width:auto', onchange: (e) => { draft.poison = e.target.value || null; } },
             el('option', { value: '' }, '— không dùng —'), alive.map((p) => el('option', { value: p.id, selected: draft.poison === p.id }, who(p.id))))) : el('small', {}, 'Bình độc đã dùng'),
-          el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'night', save: draft.save, poison: draft.poison }) }, 'Xong'));
+          el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'night', save: draft.save && (draft.saveWho || w.victims[0]), poison: draft.poison }) }, 'Xong'));
       }
     }
-    if (!v.me.wolf && !['tientri', 'baove', 'phuthuy'].includes(r) && !(r === 'cupid' && v.night === 1)) {
+    if (!v.me.wolf && !['tientri', 'thamtu', 'baove', 'phuthuy'].includes(r) && !(r === 'cupid' && v.night === 1)) {
       box.append(el('b', {}, '😴 Nhắm mắt chờ trời sáng…'), list({}),
         v.myAct ? null : el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'night', ready: true }) }, 'Tôi đã sẵn sàng'));
     }
@@ -153,9 +173,12 @@ function renderTable(v, api) {
   if (showRole && v.seer?.length) out.push(el('div', { class: 'card-tile' }, el('b', {}, '🔮 Kết quả soi:'),
     el('ul', {}, v.seer.map((x) => el('li', {}, `Đêm ${x.night}: ${who(x.target)} ${x.wolf ? 'LÀ SÓI 🐺' : 'không phải Sói'}`)))));
 
+  if (showRole && v.detective?.length) out.push(el('div', { class: 'card-tile' }, el('b', {}, '🕵️ Kết quả so phe:'),
+    el('ul', {}, v.detective.map((x) => el('li', {}, `Đêm ${x.night}: ${x.targets.map(who).join(' và ')} ${x.same ? 'CÙNG phe' : 'KHÁC phe'}`)))));
+
   if (v.phase === 'elect' || v.phase === 'vote') {
     const canVote = v.waitingOn?.includes(me) || v.myVote !== undefined;
-    out.push(el('b', {}, v.phase === 'elect' ? '🗳 Bầu Già làng:' : '🗳 Bỏ phiếu treo cổ:'),
+    out.push(el('b', {}, v.phase === 'elect' ? '🗳 Bầu Trưởng làng:' : '🗳 Bỏ phiếu treo cổ:'),
       list({ onPick: v.me.alive && canVote ? (t) => send({ type: 'vote', target: t }) : null, sel: (id) => v.myVote === id,
         extra: (id) => (v.votes?.[id] ? `${v.votes[id]} phiếu` : '') }),
       v.phase === 'vote' && v.me.alive && canVote ? el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'vote', target: null }) }, v.myVote === null ? '✓ Không treo ai' : 'Không treo ai') : null,
@@ -170,13 +193,13 @@ function renderTable(v, api) {
   }
 
   if (v.phase === 'tie') {
-    out.push(el('b', {}, `⚖️ Hoà phiếu – Già làng ${who(v.elder)} chọn người bị treo:`),
+    out.push(el('b', {}, `⚖️ Hoà phiếu – Trưởng làng ${who(v.elder)} chọn người bị treo:`),
       list({ onPick: v.elder === me ? (t) => send({ type: 'pick', target: t }) : null, disabled: (id) => !v.tieIds.includes(id) }));
   }
   if (v.phase === 'hunter' || v.phase === 'successor') {
     const mine = v.pick?.id === me;
     const hunter = v.phase === 'hunter';
-    out.push(el('b', {}, hunter ? `🏹 Thợ săn ${who(v.pick.id)} đang ngắm bắn…` : `👴 Già làng ${who(v.pick.id)} chọn người kế nhiệm…`),
+    out.push(el('b', {}, hunter ? `🏹 Thợ săn ${who(v.pick.id)} đang ngắm bắn…` : `👴 Trưởng làng ${who(v.pick.id)} chọn người kế nhiệm…`),
       mine ? list({ onPick: (t) => send({ type: 'pick', target: t }) }) : null,
       mine && hunter ? el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'pick', target: null }) }, 'Không bắn') : null);
   }
@@ -187,10 +210,10 @@ function renderTable(v, api) {
 }
 
 const RULES = [
-  ['Mục tiêu', 'Phe Dân thắng khi hết Sói. Phe Sói thắng khi số Sói bằng hoặc hơn số người còn lại. Cặp đôi khác phe thắng khi chỉ còn 2 người họ.'],
+  ['Mục tiêu', 'Phe Dân thắng khi hết Sói. Phe Sói thắng khi số Sói bằng hoặc hơn số người còn lại. Cặp đôi khác phe thắng khi chỉ còn 2 người họ. Kẻ chán đời thắng ngay khi bị treo cổ.'],
   ['Ban đêm', 'Ai cũng bấm 👁 Xem vai rồi làm việc của mình trên máy; người không có việc bấm "Tôi đã sẵn sàng". Đủ mọi người thì trời sáng.'],
-  ['Ban ngày', 'Máy báo ai chết, không lật vai. Ngày đầu bầu Già làng, sau đó thảo luận rồi bỏ phiếu treo cổ. Hoà phiếu thì Già làng quyết.'],
-  ['Già làng chết', 'Già làng chỉ định người kế nhiệm trong số người còn sống.'],
+  ['Ban ngày', 'Máy báo ai chết, không lật vai. Ngày đầu bầu Trưởng làng, sau đó thảo luận rồi bỏ phiếu treo cổ. Hoà phiếu thì Trưởng làng quyết.'],
+  ['Trưởng làng chết', 'Trưởng làng chỉ định người kế nhiệm trong số người còn sống.'],
   ...Object.values(ROLE).map(([icon, name, text]) => [`${icon} ${name}`, text]),
 ];
 
@@ -202,7 +225,7 @@ runTable({
   renderTable,
   soundOf: (p, v) => (p.phase === v.phase ? null : v.phase === 'night' ? 'night' : 'bell'), // chỉ theo pha chung của cả làng, không lộ vai
   resultOf: (v, nameOf) => ({
-    title: { soi: '🐺 Phe Sói thắng!', dan: '🧑‍🌾 Phe Dân thắng!', doi: '💘 Cặp đôi thắng!' }[v.winTeam],
+    title: { soi: '🐺 Phe Sói thắng!', dan: '🧑‍🌾 Phe Dân thắng!', doi: '💘 Cặp đôi thắng!', chandoi: '🥀 Kẻ chán đời thắng!' }[v.winTeam],
     reason: `Người thắng: ${[].concat(v.winner).map(nameOf).join(', ')}`,
     lines: Object.entries(v.roles || {}).map(([id, r]) => `${nameOf(id)}: ${roleName(r)}`),
   }),

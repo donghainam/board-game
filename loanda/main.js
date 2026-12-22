@@ -2,13 +2,13 @@ import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { validate, start, apply, viewFor, forceSkip, nextTimer, onTimer, CHARS, ONESHOT, DODGE_EQ, defaultRoles, MAX_PLAYERS } from './engine.js';
 import { botAction } from './bot.js';
-import { art, CARD, EQUIP } from './art.js?v=2';
+import { art, CARD, EQUIP } from './art.js?v=5';
 import { roundTable, sideLayout, seatFace } from '../shared/roundtable.js';
 
-const ROLE = { cst: ['⭐', 'Cảnh sát trưởng'], pho: ['🎖️', 'Phó cảnh sát'], cuop: ['🦹', 'Băng cướp'], phanboi: ['🐍', 'Kẻ phản bội'] };
+const ROLE = { cst: ['⭐', 'Sheriff'], pho: ['🎖️', 'Deputy'], cuop: ['🦹', 'Outlaw'], phanboi: ['🐍', 'Renegade'] };
 const GOAL = {
-  cst: 'Diệt hết Băng cướp và Kẻ phản bội.', pho: 'Bảo vệ Cảnh sát trưởng, diệt Băng cướp và Kẻ phản bội.',
-  cuop: 'Hạ gục Cảnh sát trưởng.', phanboi: 'Là người cuối cùng còn sống.',
+  cst: 'Diệt hết Outlaw và Renegade.', pho: 'Bảo vệ Sheriff, diệt Outlaw và Renegade.',
+  cuop: 'Hạ gục Sheriff.', phanboi: 'Là người cuối cùng còn sống.',
 };
 const SUIT = ['♥', '♦', '♣', '♠'];
 const RANK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -18,16 +18,16 @@ const PICK_CARD = ['cuop', 'pha', 'xetho', 'taydai', 'vucong']; // chọn ngư�
 const NEEDS_EXTRA = ['ruoumanh', 'audai', 'bantia', 'taydai', 'ruounong']; // phải bỏ kèm 1 lá trên tay
 
 let sel = null;       // id lá đang chọn (trên tay, hoặc trang bị dùng 1 lần)
-let extra = null;     // lá bỏ kèm cho Rượu mạnh / Ẩu đả
-let target = null;    // người đang chọn cho Cướp/Phá
+let extra = null;     // lá bỏ kèm cho Tequila / Brawl
+let target = null;    // người đang chọn cho Panic!/Cat Balou
 let showRole = false;
 let roleMin = false;   // ô vai trên bàn đang thu gọn
 let logOpen = false;   // nhật ký đang xổ xuống
 let picks = new Set(); // lá chọn để bỏ khi thừa bài
-let healMode = false;  // Ông lang vườn đang chọn 2 lá để hồi máu
-let swapMode = false;  // Tay buôn bài: đang chọn người để đổi lá đang chọn
+let healMode = false;  // Sid Ketchum đang chọn 2 lá để hồi máu
+let swapMode = false;  // Flint Westwood: đang chọn người để đổi lá đang chọn
 const charName = (c) => CHARS[c]?.name || '';
-const charsOf = (p) => (p.chars?.length ? p.chars : p.char ? [p.char] : []); // Kẻ đa tài có 3 chức năng
+const charsOf = (p) => (p.chars?.length ? p.chars : p.char ? [p.char] : []); // Greygory Deck có 3 chức năng
 const charsLabel = (p) => charsOf(p).map(charName).join(' + ');
 let lastRound = null; // đổi ván thì che thẻ vai lại
 
@@ -92,7 +92,7 @@ let wasMine = false; // để rung máy đúng lúc vừa tới lượt mình
 function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
   if (v.winner) { sel = extra = target = null; healMode = swapMode = false; } // hết ván: bỏ mọi lựa chọn dở dang
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
-  // shortcut: nhận biết ván mới qua vai của mình + ghế Cảnh sát trưởng (ngẫu nhiên mỗi ván); trùng cả hai thì thẻ vai giữ nguyên trạng thái
+  // shortcut: nhận biết ván mới qua vai của mình + ghế Sheriff (ngẫu nhiên mỗi ván); trùng cả hai thì thẻ vai giữ nguyên trạng thái
   const round = v.me.role + v.players.findIndex((p) => p.role === 'cst');
   if (round !== lastRound) { lastRound = round; showRole = false; }
   const actor = v.turn === me;
@@ -106,13 +106,13 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   if (!needsExtra || !hand.some((c) => c.id === extra)) extra = null;
   if (v.phase !== 'discard' && !healMode) picks.clear();
   const mine = (ch) => charsOf(v.me).includes(ch);
-  const asType = (c) => (c.t === 'ne' && mine('haisung') ? 'ban' : c.t); // Cô nàng hai súng: Né dùng như Bắn
+  const asType = (c) => (c.t === 'ne' && mine('haisung') ? 'ban' : c.t); // Calamity Janet: Missed! dùng như Bang!
   const swapping = swapMode && !!card && kind === 'play' && myTurn && v.phase === 'play' && mine('taybuon') && !v.swapUsed;
   if (!swapping) swapMode = false;
   const P = Object.fromEntries(v.players.map((p) => [p.id, p]));
   const r = v.me.role;
 
-  // Thẻ vai (che mặc định, trừ Cảnh sát trưởng vốn công khai)
+  // Thẻ vai (che mặc định, trừ Sheriff vốn công khai)
   const roleCard = el('div', { class: 'card-tile rolebar' },
     showRole || r === 'cst'
       ? [el('b', {}, `${ROLE[r][0]} ${ROLE[r][1]}`), el('small', { class: 'muted' }, GOAL[r])]
@@ -142,12 +142,14 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   }
 
   // ----- Ghế quanh bàn -----
-  const needs = card && TARGETED.includes(asType(card)) && myTurn && (!needsExtra || extra != null);
+  // Trang bị 1 lần: lúc đặt từ tay ra trước mặt thì không chọn người, lúc dùng mới chọn.
+  const aimed = !!card && TARGETED.includes(asType(card)) && (kind === 'use' || !ONESHOT.includes(card.t));
+  const needs = aimed && myTurn && (!needsExtra || extra != null);
   const inRange = (p) => {
     if (!card || p.dist == null) return true;
     if (card.t === 'ruoumanh') return p.hp < p.max;
-    if (asType(card) === 'ban' || card.t === 'dao' || card.t === 'oquay') return p.dist <= v.me.range;
-    if (card.t === 'dam' || card.t === 'sunggiau') return p.dist <= 1;
+    if (asType(card) === 'ban' || card.t === 'oquay') return p.dist <= v.me.range;
+    if (card.t === 'dam' || card.t === 'sunggiau' || card.t === 'dao') return p.dist <= 1;
     if (card.t === 'cuop') return p.dist <= 1;
     if (card.t === 'tu') return p.role !== 'cst';
     return true;
@@ -186,7 +188,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   const pd = v.pending;
   const lp = v.lastPlay;
   let msg;
-  if (v.phase === 'react' && pd) msg = { ban: `${who(pd.from)} ${pd.how || 'bắn'} ${who(pd.responder)}!`, loat: `${who(pd.from)} bắn loạt cả làng!`, phuckich: `${who(pd.from)} phục kích cả làng!`, duel: `Đấu tay đôi: ${who(pd.a)} vs ${who(pd.b)}` }[pd.kind];
+  if (v.phase === 'react' && pd) msg = { ban: `${who(pd.from)} ${pd.how || 'bắn'} ${who(pd.responder)}!`, loat: `${who(pd.from)} bắn loạt cả làng!`, phuckich: `${who(pd.from)} phục kích cả làng!`, duel: `Duel: ${who(pd.a)} vs ${who(pd.b)}` }[pd.kind];
   else if (lp) msg = `${who(lp.by)} đánh ${CARD[lp.card.t]?.[0]}${lp.target ? ' → ' + who(lp.target) : ''}`;
   const center = [
     el('div', { class: 'row', style: 'gap:10px;justify-content:center;align-items:flex-end' },
@@ -195,16 +197,16 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     msg ? el('div', { class: 'msg' }, msg) : null,
     // Đang phản ứng mà lá giữa bàn là lá đáp trả: nói rõ ai vừa đánh và tới lượt ai.
     v.phase === 'react' && pd && lp && lp.by !== pd.from
-      ? el('div', { class: 'msg', style: 'background:#e8590ccc' }, `↩ ${who(lp.by)} vừa đánh ${CARD[lp.card.t]?.[0]} · tới lượt ${who(pd.responder)}${pd.kind === 'duel' ? ' đánh Bắn' : ''}`)
+      ? el('div', { class: 'msg', style: 'background:#e8590ccc' }, `↩ ${who(lp.by)} vừa đánh ${CARD[lp.card.t]?.[0]} · tới lượt ${who(pd.responder)}${pd.kind === 'duel' ? ' đánh Bang!' : ''}`)
       : null,
     v.lastFlip ? el('div', { class: 'msg' }, v.lastFlip.alt
-      ? `🃏 ${who(v.lastFlip.by)} (Thầy bói) lật 2 lá (${v.lastFlip.why}): ${face(v.lastFlip.card)}, ${face(v.lastFlip.alt)} → chọn ${face(v.lastFlip.card)}`
+      ? `🃏 ${who(v.lastFlip.by)} (Lucky Duke) lật 2 lá (${v.lastFlip.why}): ${face(v.lastFlip.card)}, ${face(v.lastFlip.alt)} → chọn ${face(v.lastFlip.card)}`
       : `🃏 ${who(v.lastFlip.by)} lật (${v.lastFlip.why}): ${CARD[v.lastFlip.card.t]?.[0]} ${face(v.lastFlip.card)}`) : null,
   ];
   const arrow = lp?.target ? { from: lp.by, to: lp.target } : null; // luôn theo lá vừa đánh (kể cả lá đáp trả)
   const table = roundTable({ order: v.players.map((p) => p.id), me, seat, seatAttrs, center, arrow });
   const main = [];
-  const pops = []; // khung hành động (phản ứng, Chợ phiên, Thám tử…) hiện nổi trên bàn, không làm bàn co lại
+  const pops = []; // khung hành động (phản ứng, General Store, Kit Carlson…) hiện nổi trên bàn, không làm bàn co lại
   // Ô vai nổi mờ ở góc phải bàn (thu gọn được) + nhật ký xổ xuống ở góc trái: vẫn nhìn thấy bàn bên dưới
   const roleBox = roleMin
     ? el('button', { class: 'ov ov-r ov-btn', onclick: () => { roleMin = false; rerender(); } }, '🎭 Vai ▾')
@@ -216,7 +218,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     el('button', { class: 'ov-btn', onclick: () => { logOpen = !logOpen; rerender(); } }, `📜 Nhật ký ${logOpen ? '▴' : '▾'}`),
     logOpen ? el('ul', {}, lines.length ? lines.map((t) => el('li', {}, t)) : el('li', { class: 'muted' }, 'Chưa có gì.')) : null);
 
-  // Chọn lá của mục tiêu cho Cướp/Phá
+  // Chọn lá của mục tiêu cho Panic!/Cat Balou
   if (card && target && PICK_CARD.includes(card.t)) {
     const tp = P[target];
     pops.push(el('div', { class: 'card-tile stack' }, el('b', {}, `${CARD[card.t][0]} lá nào của ${who(target)}?`),
@@ -226,35 +228,43 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
         el('button', { class: 'btn', onclick: () => { target = null; rerender(); } }, 'Huỷ'))));
   }
 
-  // Chợ phiên: lá lật giữa bàn, ai tới lượt thì chạm 1 lá để lấy
+  // General Store: lá lật giữa bàn, ai tới lượt thì chạm 1 lá để lấy
   if (v.store) {
     const myPick = v.store.turn === me;
     pops.push(el('div', { class: 'card-tile stack', style: 'align-items:center' },
-      el('b', {}, myPick ? '🏪 Chợ phiên: chạm 1 lá để lấy' : `🏪 Chợ phiên: đang chờ ${who(v.store.turn)} chọn`),
+      el('b', {}, myPick ? '🏪 General Store: chạm 1 lá để lấy' : `🏪 General Store: đang chờ ${who(v.store.turn)} chọn`),
       el('div', { class: 'row', style: 'gap:6px;justify-content:center;flex-wrap:wrap' },
         myPick ? v.store.cards.map((c) => acard(c, { disabled: pending, onclick: () => send({ type: 'store', card: c.id }) }))
           : Array.from({ length: v.store.count }, () => el('div', { class: 'ac back', 'aria-label': 'Lá úp' })))));
   }
 
-  // Thám tử: 3 lá trên cùng (chỉ mình thấy), chạm 1 lá để trả về đầu chồng bài, 2 lá còn lại vào tay
+  // Kit Carlson: 3 lá trên cùng (chỉ mình thấy), chạm 1 lá để trả về đầu chồng bài, 2 lá còn lại vào tay
   if (v.scout) {
     pops.push(el('div', { class: 'card-tile stack', style: 'align-items:center' },
-      el('b', {}, v.scout.length >= 3 ? '🕵️ Thám tử: chạm 1 lá để trả về đầu chồng bài (2 lá còn lại vào tay)' : '🕵️ Thám tử: lấy các lá này'),
+      el('b', {}, v.scout.length >= 3 ? '🕵️ Kit Carlson: chạm 1 lá để trả về đầu chồng bài (2 lá còn lại vào tay)' : '🕵️ Kit Carlson: lấy các lá này'),
       el('div', { class: 'row', style: 'gap:6px;justify-content:center;flex-wrap:wrap' },
         v.scout.map((c) => acard(c, v.scout.length >= 3 ? { disabled: pending, onclick: () => send({ type: 'scout', back: c.id }) } : {}))),
       v.scout.length < 3 ? el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'scout' }) }, 'Lấy') : null));
   }
 
-  // Bác sĩ làng: người khác vừa hồi máu → chạm 1 lá để bỏ và hồi theo
+  // Lemonade Jim: người khác vừa hồi máu → chạm 1 lá để bỏ và hồi theo
   if (v.docOffer) {
     pops.push(el('div', { class: 'card-tile stack', style: 'border-color:var(--ok)' },
-      el('b', {}, '🩺 Bác sĩ làng: có người vừa hồi máu. Chạm 1 lá để bỏ và hồi 1 máu theo (3 giây).'),
+      el('b', {}, '🩺 Lemonade Jim: có người vừa hồi máu. Chạm 1 lá để bỏ và hồi 1 máu theo (3 giây).'),
       el('div', { class: 'fan', style: `--n:${hand.length}` }, hand.map((c) => acard(c, { disabled: pending, onclick: () => send({ type: 'doc', card: c.id }) }))),
       el('button', { class: 'btn btn-small', disabled: pending, onclick: () => send({ type: 'doc', card: null }) }, 'Bỏ qua')));
   }
 
+  if (v.phase === 'dig' && myTurn) {
+    pops.push(el('div', { class: 'card-tile stack', style: 'align-items:center' }, el('b', {}, '🧤 Pedro Ramirez: lấy lá này từ chồng bỏ thay cho lá đầu tiên?'),
+      acard(v.dig),
+      el('div', { class: 'actions' },
+        el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'dig', take: true }) }, `Lấy ${CARD[v.dig.t][0]}`),
+        el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'dig', take: false }) }, 'Bốc bình thường'))));
+  }
+
   if (v.phase === 'steal' && myTurn) {
-    pops.push(el('div', { class: 'card-tile stack' }, el('b', {}, '🤏 Kẻ móc túi: rút lá đầu tiên từ tay ai?'),
+    pops.push(el('div', { class: 'card-tile stack' }, el('b', {}, '🤏 Jesse Jones: rút lá đầu tiên từ tay ai?'),
       el('div', { class: 'actions' },
         v.players.filter((p) => p.alive && p.id !== me && p.handCount).map((p) => el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'steal', target: p.id }) }, `${who(p.id)} (${p.handCount} lá)`)),
         el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'steal', target: null }) }, 'Bốc bình thường'))));
@@ -263,13 +273,13 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   // Khung phản ứng
   if (v.phase === 'react' && pd && actor) {
     const need = pd.kind === 'duel' ? 'ban' : pd.need;
-    const noNe = need === 'ne' && mine('khonglo'); // Gã khổng lồ không dùng được lá Né
+    const noNe = need === 'ne' && mine('khonglo'); // Big Spencer không dùng được lá Missed!
     const swap = mine('haisung') && !mine('khonglo') ? { ne: 'ban', ban: 'ne' }[need] : null;
     const resp = noNe ? null : hand.find((c) => c.t === need) || (need === 'ne' ? hand.find((c) => c.t === 'lach') : null) || hand.find((c) => c.t === swap);
-    const hat = need === 'ne' ? myEq.find((c) => DODGE_EQ.includes(c.t)) : null; // trang bị né 1 phát (Mũ, Tấm thép, Bùa…)
+    const hat = need === 'ne' ? myEq.find((c) => DODGE_EQ.includes(c.t) && !v.fresh.includes(c.id)) : null; // trang bị né 1 phát (Sombrero, Iron Plate, Bible…)
     pops.push(el('div', { class: 'card-tile stack', style: 'border-color:var(--danger)' }, el('b', {}, `⚠️ ${msg}`),
-      noNe ? el('div', { class: 'muted' }, 'Gã khổng lồ không dùng được lá Né.') : null,
-      pd.left > 1 ? el('div', {}, `Đòn của Tay súng thép: cần ${pd.left} lá Né nữa`) : null,
+      noNe ? el('div', { class: 'muted' }, 'Big Spencer không dùng được lá Missed!') : null,
+      pd.left > 1 ? el('div', {}, `Đòn của Slab the Killer: cần ${pd.left} lá Missed! nữa`) : null,
       el('div', { class: 'actions' },
         el('button', { class: 'btn btn-primary', disabled: !resp || pending, onclick: () => send({ type: 'respond', card: resp.id }) }, resp ? `Đánh ${CARD[resp.t][0]}` : `Không có lá ${CARD[need][0]}`),
         hat ? el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'respond', card: hat.id }) }, `🎩 ${CARD[hat.t][0]}`) : null,
@@ -280,9 +290,10 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   let status = '';
   if (!v.me.alive) status = '💀 Bạn đã gục. Ngồi xem tiếp nhé.';
   else if (v.phase === 'discard' && myTurn) status = `Bài nhiều hơn mức được giữ (${v.me.handLimit} lá): chọn ${hand.length - v.me.handLimit} lá để bỏ.`;
-  else if (v.phase === 'scout' && !myTurn) status = `${nameOf(v.turnPlayer)} (Thám tử) đang xem lá trên cùng…`;
+  else if (v.phase === 'scout' && !myTurn) status = `${nameOf(v.turnPlayer)} (Kit Carlson) đang xem lá trên cùng…`;
+  else if (v.phase === 'dig' && !myTurn) status = `${nameOf(v.turnPlayer)} đang xem chồng bài bỏ…`;
   else if (v.phase === 'steal' && !myTurn) status = `${nameOf(v.turnPlayer)} đang chọn người để móc túi…`;
-  else if (v.phase === 'store') status = v.store.turn === me ? 'Chợ phiên: chọn 1 lá.' : `Chợ phiên: chờ ${who(v.store.turn)} chọn…`;
+  else if (v.phase === 'store') status = v.store.turn === me ? 'General Store: chọn 1 lá.' : `General Store: chờ ${who(v.store.turn)} chọn…`;
   else if (swapping) status = 'Chạm vào người để đưa lá đang chọn và rút 2 lá của họ.';
   else if (myTurn && v.phase === 'play') status = card ? (needsExtra && extra == null ? 'Chạm thêm 1 lá trên tay để bỏ kèm.' : needs ? `Chạm vào người để ${CARD[asType(card)][0]}.` : `Đánh ${CARD[card.t][0]}?`) : `Lượt của bạn · tầm bắn ${v.me.range}${v.bangUsed >= v.me.bangLimit ? ' · đã bắn đủ' : ''}`;
   else if (myTurn) status = 'Lượt của bạn';
@@ -314,16 +325,11 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
         el('button', { class: 'btn', onclick: () => { healMode = false; picks.clear(); rerender(); } }, 'Huỷ'));
       else acts.append(el('button', { class: 'btn', onclick: () => { healMode = true; picks.clear(); sel = null; rerender(); } }, '🩺 Bỏ 2 lá hồi máu'));
     }
-    // Băng bó dùng được cả ngoài lượt mình
-    const bb = hand.find((c) => c.t === 'bangbo');
-    if (bb && P[me].hp < P[me].max && !(myTurn && v.phase === 'play')) acts.append(el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'play', card: bb.id }) }, '❤️ Dùng Băng bó'));
     if (discarding) acts.append(el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'discard', cards: [...picks] }) }, `Bỏ ${picks.size} lá`));
     else if (myTurn && v.phase === 'play') {
       const fire = (more = {}) => { const id = sel, ex = extra; sel = extra = null; send({ type: kind, card: id, ...(ex != null ? { extra: ex } : {}), ...more }); };
-      if (card?.t === 'ruou') acts.append(el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => fire() }, '🍺 Cả bàn hồi 1 máu'),
-        el('button', { class: 'btn btn-primary', disabled: pending || P[me].hp >= P[me].max, onclick: () => fire({ self: true }) }, '🍺 Mình hồi 1 máu'));
-      else if (card && !TARGETED.includes(asType(card))) acts.append(el('button', { class: 'btn btn-primary', disabled: pending || (needsExtra && extra == null), onclick: () => fire() }, `${kind === 'use' ? 'Dùng' : 'Đánh'} ${CARD[card.t][0]}`));
-      myEq.filter((c) => ONESHOT.includes(c.t) && !DODGE_EQ.includes(c.t)).forEach((c) => acts.append(el('button', { class: 'btn' + (sel === c.id ? ' btn-primary' : ''), disabled: pending, onclick: () => { sel = sel === c.id ? null : c.id; target = extra = null; rerender(); } }, `🎒 ${CARD[c.t][0]}`)));
+      if (card && !aimed) acts.append(el('button', { class: 'btn btn-primary', disabled: pending || (needsExtra && extra == null), onclick: () => fire() }, `${kind === 'use' ? 'Dùng' : ONESHOT.includes(card.t) ? 'Đặt' : 'Đánh'} ${CARD[card.t][0]}`));
+      myEq.filter((c) => ONESHOT.includes(c.t) && !DODGE_EQ.includes(c.t) && !v.fresh.includes(c.id)).forEach((c) => acts.append(el('button', { class: 'btn' + (sel === c.id ? ' btn-primary' : ''), disabled: pending, onclick: () => { sel = sel === c.id ? null : c.id; target = extra = null; rerender(); } }, `🎒 ${CARD[c.t][0]}`)));
       if (mine('lieumang') && P[me].hp > 1) acts.append(el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'gamble' }) }, '🎲 Mất 1 máu, bốc 2 lá'));
       if (mine('taybuon') && !v.swapUsed && card && kind === 'play') acts.append(el('button', { class: 'btn' + (swapMode ? ' btn-primary' : ''), disabled: pending, onclick: () => { swapMode = !swapMode; target = extra = null; rerender(); } }, swapMode ? '🔁 Huỷ đổi bài' : '🔁 Đưa lá này, lấy 2 lá'));
       acts.append(el('button', { class: 'btn', disabled: pending, onclick: () => { sel = null; send({ type: 'end' }); } }, 'Kết thúc lượt ➜'));
@@ -361,7 +367,7 @@ function setupPanel(config, set, { players: n }) {
     el('h3', { style: 'margin:0' }, `🎭 Vai trong ván${config?.roles ? ' (chủ phòng chỉnh)' : ' (mặc định)'}`),
     row('cst', 1, true), row('pho', roles.pho), row('cuop', roles.cuop), row('phanboi', roles.phanboi),
     el('div', { style: ok ? 'color:var(--muted)' : 'color:var(--danger);font-weight:700' }, `Tổng ${total} vai · ${n} người${ok ? '' : ' – phải bằng nhau mới bắt đầu được'}`),
-    !roles.cuop && !roles.phanboi ? el('small', { style: 'color:var(--danger)' }, 'Không có Băng cướp / Kẻ phản bội: Phe Luật thắng ngay khi có người gục đầu tiên.') : null,
+    !roles.cuop && !roles.phanboi ? el('small', { style: 'color:var(--danger)' }, 'Không có Outlaw / Renegade: Phe Luật thắng ngay khi có người gục đầu tiên.') : null,
     set && config?.roles ? el('button', { class: 'btn btn-small', style: 'align-self:flex-start', onclick: () => set({ ...config, roles: null }) }, '↺ Về mặc định') : null);
 }
 
@@ -372,7 +378,7 @@ runTable({
   renderTable,
   bot: botAction,
   resultOf: (v, nameOf) => ({
-    title: { luat: '⭐ Phe Luật thắng!', cuop: '🦹 Băng cướp thắng!', phanboi: '🐍 Kẻ phản bội thắng!' }[v.winTeam],
+    title: { luat: '⭐ Phe Luật thắng!', cuop: '🦹 Outlaw thắng!', phanboi: '🐍 Renegade thắng!' }[v.winTeam],
     reason: `Người thắng: ${[].concat(v.winner).map(nameOf).join(', ')}`,
     lines: v.players.map((p) => `${nameOf(p.id)}: ${p.role ? ROLE[p.role][1] : '?'}${p.char ? ` (${charsLabel(p)})` : ''}`),
   }),

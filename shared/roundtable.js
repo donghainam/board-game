@@ -72,7 +72,7 @@ export function sideLayout({ left = null, right = null, main }) {
   return wrap;
 }
 
-// ---------- Giao diện kiểu Loạn Đả dùng chung cho các game bài (CSS ở shared/fit.css) ----------
+// ---------- Giao diện kiểu BANG! dùng chung cho các game bài (CSS ở shared/fit.css) ----------
 // Bàn khít màn hình: bàn tròn + ô nổi trên bàn (over), khu bài trên tay và nút (ctrl), khung hành động nổi (pops).
 export function fitTable({ table, over = [], ctrl = [], pops = [] }) {
   return el('div', { class: 'lz' }, el('div', { class: 'lz-in' },

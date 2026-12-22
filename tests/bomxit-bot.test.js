@@ -14,7 +14,7 @@ test('toàn bot: mọi hành động bot chọn đều hợp lệ và ván luôn
     while (!s.winner && steps++ < 2000) {
       const actor = viewFor(s, ids[0]).turn;
       const v = viewFor(s, actor);
-      if (v.busyUntil) { now = v.busyUntil; s = onTimer(s, now); continue; } // bot chờ hết cửa sổ Chặn như driveBots
+      if (v.busyUntil) { now = v.busyUntil; s = onTimer(s, now, rng); continue; } // bot chờ hết cửa sổ Chặn như driveBots
       const r = apply(s, actor, botAction(v), rng, now);
       assert.equal(r.ok, true, `ván ${g}, bước ${steps}: ${r.error}`);
       s = r.state;

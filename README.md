@@ -17,11 +17,11 @@ Board game tiếng Việt để cả hội **ngồi chung một phòng, mỗi ng
 | ⭕ Cờ ca rô (bàn tự mở rộng, có bot) | 2 + người xem | `O` |
 | 💣 Dò mìn (10 màn, có đồng hồ) | 1 + người xem | `E` |
 | 🐴 Cờ cá ngựa | 2–4 | `N` |
-| 🌈 Sắc Bài | 2–10 | `S` |
-| 💣 Bom Xịt | 2–5 | `B` |
+| 🌈 UNO | 2–10 | `S` |
+| 💣 Exploding Kittens | 2–5 | `B` |
 | 🐺 Ma Sói (máy làm quản trò) | 5–16 | `M` |
 | 🏙️ Cờ Tỷ Phú | 2–6 | `P` |
-| 🤠 Loạn Đả Viễn Tây | 4–8 | `W` |
+| 🤠 BANG! | 4–8 | `W` |
 
 Luật chi tiết và các quyết định thiết kế nằm trong [docs/THIET-KE.md](docs/THIET-KE.md).
 
@@ -87,4 +87,4 @@ Gói GitHub Free miễn phí khi repo để public.
 
 ---
 
-Dự án cá nhân làm cho hội bạn chơi vui, phi thương mại, không cá cược tiền thật. Không liên kết với bất kỳ trang board game hay nhà phát hành game nào khác.
+Dự án cá nhân làm cho hội bạn chơi vui, phi thương mại, không cá cược tiền thật. Không liên kết với bất kỳ trang board game hay nhà phát hành game nào khác. UNO, Exploding Kittens, BANG! là nhãn hiệu của chủ sở hữu tương ứng.

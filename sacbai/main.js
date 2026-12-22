@@ -7,10 +7,10 @@ import { start, apply, viewFor, forceSkip, COLORS } from './engine.js';
 import * as engineNs from './engine.js'; // canPlay lấy kiểu namespace: engine.js bản cũ trong cache chưa có thì không vỡ trang
 const canPlay = engineNs.canPlay || (() => true);
 import { botAction } from './bot.js';
-import { cardSvg } from './art.js';
+import { cardSvg } from './art.js?v=2';
 
 const COLOR_NAME = { r: 'Đỏ', y: 'Vàng', g: 'Lục', b: 'Lam' };
-const NAME = { '+2': 'Phạt +2', '+4': 'Phạt +4', chan: 'Chặn', doi: 'Đổi màu' };
+const NAME = { '+2': 'Draw Two', '+4': 'Wild Draw Four', chan: 'Skip', dao: 'Reverse', doi: 'Wild' };
 
 let picking = null; // lá đen đang chờ chọn màu
 let sel = null; // lá đang chọn trên tay: chạm để xem, bấm Đánh mới đánh (ANam chốt)
@@ -22,13 +22,15 @@ const card = (c, attrs = {}, big = false) => {
 };
 
 const RULES = [
-  ['Đánh bài', 'Lá cùng màu hoặc cùng số / cùng loại với lá trên cùng. Lá đen đánh lúc nào cũng được (trừ khi đang bị phạt).'],
-  ['Phạt +2', 'Người kế bốc 2, hoặc chặn bằng +2 / +4 để dồn phạt cho người sau.'],
-  ['Phạt +4 (đen)', 'Đổi màu + phạt 4; chỉ chặn được bằng một lá +4 khác.'],
-  ['Chặn ⛔', 'Người kế mất lượt (2 người thì bạn đi tiếp).'],
-  ['Đổi màu 🎨', 'Chọn màu mới.'],
+  ['Đánh bài', 'Lá cùng màu hoặc cùng số / cùng loại với lá trên cùng.'],
+  ['Draw Two (+2)', 'Người kế bốc 2 lá và mất lượt.'],
+  ['Wild Draw Four (+4, đen)', 'Chọn màu mới, người kế bốc 4 lá và mất lượt. Chỉ đánh được khi trên tay không còn lá nào đúng màu trên bàn.'],
+  ['Skip ⛔', 'Người kế mất lượt (2 người thì bạn đi tiếp).'],
+  ['Reverse ⇄', 'Vòng đánh quay ngược lại (2 người thì như Skip: bạn đi tiếp).'],
+  ['Wild 🎨', 'Lá đen, đánh lúc nào cũng được, chọn màu mới.'],
   ['Bốc', 'Không đánh được thì bốc 1 lá; lá vừa bốc đánh được thì đánh luôn, không thì Qua.'],
-  ['BÁO!', 'Còn 1 lá phải bấm BÁO trước khi người kế đi; bị người khác Bắt trước thì bốc 2 lá.'],
+  ['Cộng dồn (tuỳ chọn)', 'Chủ bàn bật ở phòng chờ: bị +2 thì đánh +2, bị +4 thì đánh +4 để dồn phạt cho người sau.'],
+  ['UNO!', 'Còn 1 lá phải bấm UNO trước khi người kế đi; bị người khác Bắt trước thì bốc 2 lá.'],
 ];
 
 function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
@@ -51,14 +53,14 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   });
   const center = [
     el('div', { class: 'row', style: 'gap:10px;justify-content:center;align-items:center;flex-wrap:nowrap' }, deckPile(v.deckCount), card(v.top, {}, true)),
-    el('div', { class: 'msg' }, `Màu: ${COLOR_NAME[v.color]}`),
+    el('div', { class: 'msg' }, `Màu: ${COLOR_NAME[v.color]}${v.others.length > 1 ? ` · ${v.dir < 0 ? '↺ ngược chiều' : '↻ thuận chiều'}` : ''}`),
     v.penalty ? el('div', { class: 'alert-big' }, `Phạt dồn +${v.penalty.n}`) : null,
   ];
 
   const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' },
     myTurn ? (v.drew ? 'Đánh lá vừa bốc hoặc bấm Qua.' : 'Tới lượt bạn!') : `Đang chờ ${nameOf(v.turn)}…`);
   const bao = v.unannounced === me
-    ? el('button', { class: 'btn btn-primary', style: 'font-size:20px', onclick: () => send({ type: 'bao' }) }, '📣 BÁO!')
+    ? el('button', { class: 'btn btn-primary', style: 'font-size:20px', onclick: () => send({ type: 'bao' }) }, '📣 UNO!')
     : null;
   if (!v.me.hand.some((c) => c.id === sel)) sel = null;
   const picked = v.me.hand.find((c) => c.id === sel);
@@ -72,9 +74,9 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     onclick: () => { sel = sel === c.id ? null : c.id; picking = null; rerender(); },
   })), 58);
   const blocked = picked && v.drew && picked.id !== v.drawnId; // đã bốc thì chỉ được đánh lá vừa bốc
-  const fits = picked && canPlay({ penalty: v.penalty, color: v.color, discard: [v.top] }, picked); // cùng luật với engine
+  const fits = picked && canPlay({ penalty: v.penalty, color: v.color, discard: [v.top] }, picked, v.me.hand); // cùng luật với engine
   const info = picked ? el('small', { class: 'muted', style: 'text-align:center' },
-    `${NAME[picked.v] || 'Lá số ' + picked.v} ${COLOR_NAME[picked.c] || 'đen'}${blocked ? ' · đã bốc thì chỉ được đánh lá vừa bốc' : !fits ? (v.penalty ? ' · đang bị phạt: chỉ chặn bằng +2 / +4' : ' · không hợp màu / số với lá trên bàn') : ''}`) : null;
+    `${NAME[picked.v] || 'Lá số ' + picked.v} ${COLOR_NAME[picked.c] || 'đen'}${blocked ? ' · đã bốc thì chỉ được đánh lá vừa bốc' : !fits ? (v.penalty ? ` · đang bị phạt: chỉ chặn bằng ${v.penalty.kind}` : picked.v === '+4' ? ' · còn lá đúng màu thì chưa được đánh' : ' · không hợp màu / số với lá trên bàn') : ''}`) : null;
   const swatches = picking !== null
     ? el('div', { class: 'stack' }, el('div', { class: 'status' }, 'Chọn màu:'), el('div', { class: 'swatches' }, COLORS.map((col) => el('button', {
       class: 'swatch', style: `background:var(--sw-${col})`, 'aria-label': COLOR_NAME[col],
@@ -89,14 +91,19 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
 
   const left = { icon: '📖', title: 'Lá bài', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
   const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
-  // BÁO và chọn màu là khung nổi (như Loạn Đả): bàn không co lại khi chúng hiện ra
+  // Nút UNO! và chọn màu là khung nổi (như BANG!): bàn không co lại khi chúng hiện ra
   const pops = [bao && el('div', { class: 'card-tile stack', style: 'align-items:center' }, bao), swatches && el('div', { class: 'card-tile' }, swatches)].filter(Boolean);
   return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: endPanel ? [endPanel] : [status, hand, info, actions].filter(Boolean), pops: endPanel ? [] : pops })] })];
 }
 
 document.documentElement.style.cssText += ';--sw-r:#e03131;--sw-y:#f2b200;--sw-g:#2f9e44;--sw-b:#1c7ed6';
 
+// Sảnh chờ: cả bàn thấy, chủ bàn mới chỉnh được (set = null với người khác).
+const setupPanel = (config, set) => el('div', { class: 'card-tile' }, el('label', { class: 'row' },
+  el('input', { type: 'checkbox', checked: !!config?.stack, disabled: !set, onchange: (e) => set({ stack: e.target.checked }) }), 'Cộng dồn +2 / +4 (luật nhà Progressive Uno)'));
+
 runTable({
+  setup: { initial: { stack: false }, render: setupPanel, public: true },
   gameCode: 'S', minPlayers: 2, maxPlayers: 10,
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s) },
   renderTable,

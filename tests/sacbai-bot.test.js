@@ -10,7 +10,7 @@ test('toàn bot: mọi hành động bot chọn đều hợp lệ và ván luôn
   for (let g = 0; g < 200; g++) {
     const rng = seeded(g + 1);
     const ids = Array.from({ length: 2 + (g % 9) }, (_, i) => 'bot' + i);
-    let s = start(ids, {}, rng);
+    let s = start(ids, { config: { stack: g % 2 === 1 } }, rng);
     let steps = 0;
     while (!s.winner && steps++ < 5000) {
       // Chọn bot như shared/table.js driveBots: tới lượt, hoặc đang được chờ (BÁO).

@@ -258,7 +258,7 @@ Thẻ Cờ tướng và Cờ cá ngựa bấm vào được, bỏ nhãn "Sắp c
 
 Thêm 2 game bài cho hội bạn (ngồi chung phòng, mỗi người một điện thoại). Mọi luật đều do máy chủ bàn xử lý. Không có bot. Bảng điểm chỉ đếm số ván thắng.
 
-Hai game có **tên, hình lá bài và giao diện riêng**, không dùng tên, nhân vật hay hình ảnh của game thương mại nào. Luật chơi thuộc thể loại game bài phổ biến.
+Hai game có **hình lá bài và giao diện riêng**, không dùng hình ảnh của game thương mại nào. *(Ban đầu tên cũng đặt riêng; sau ANam chốt đổi về tên gốc, xem mục "Đổi tên về bản gốc" cuối tài liệu.)* Luật chơi thuộc thể loại game bài phổ biến.
 
 **Không làm:** bot, chip hoặc tiền ảo, hiệu ứng nặng.
 
@@ -279,13 +279,14 @@ Hai game có **tên, hình lá bài và giao diện riêng**, không dùng tên,
   - Host tải lại trang thì đặt lại hẹn giờ từ state đã lưu.
 - Tiến Lên, Cờ tướng, Cờ cá ngựa không bị ảnh hưởng, vì engine của chúng không có `nextTimer`.
 
-### 3. 🌈 Sắc Bài (2–10 người), mã phòng bắt đầu bằng `S`
+### 3. 🌈 UNO (tên cũ: Sắc Bài) (2–10 người), mã phòng bắt đầu bằng `S`
 
-**Bộ bài** (96 lá):
+**Bộ bài** (108 lá; ban đầu 96, ANam yêu cầu bổ sung lá còn thiếu):
 - Mỗi màu (Đỏ, Vàng, Lục, Lam) có:
-  - số 1–9, mỗi số 2 lá;
+  - số 0 một lá, số 1–9 mỗi số 2 lá;
   - **Phạt +2** × 2;
-  - **Chặn** × 2.
+  - **Chặn** × 2;
+  - **Đảo chiều** × 2.
 - Lá đen: **Đổi màu** × 4 và **Phạt +4** × 4. Phạt +4 kèm chọn màu.
 
 **Chia bài:** mỗi người 6 lá. Lật 1 lá làm lá mở đầu. Nếu lá lật ra không phải lá số thì lật lại cho tới khi được lá số. *(em tự quyết)*
@@ -299,6 +300,8 @@ Hai game có **tên, hình lá bài và giao diện riêng**, không dùng tên,
 - Đang bị phạt từ một lá +2: được chặn bằng +2 (bất kỳ màu nào) hoặc +4.
 - Đang bị phạt từ một lá +4: chỉ chặn được bằng +4.
 - Không chặn được thì phải bốc **tổng số lá phạt** đang dồn lại và mất lượt.
+
+**Đảo chiều:** vòng đánh quay ngược lại. Khi chỉ có 2 người thì như Chặn. Giữa bàn ghi chiều đang đi.
 
 **Chặn:** người kế tiếp mất lượt. Khi chỉ có 2 người thì người đánh lá Chặn được đi tiếp.
 
@@ -316,10 +319,10 @@ Hai game có **tên, hình lá bài và giao diện riêng**, không dùng tên,
 
 **Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `sacbai/bot.js`): còn 1 lá thì BÁO (sau khoảng 0,9 giây, người khác vẫn kịp Bắt); đang bị phạt thì chặn bằng +2 / +4 nếu có, không thì bốc phạt; còn lại đánh lá màu trước, lá đen sau (chọn màu có nhiều lá nhất trên tay); không đánh được thì bốc, lá vừa bốc đánh được thì đánh luôn, không thì Qua. Bot không Bắt người khác. Để bot được gọi BÁO khi chưa tới lượt, engine báo `waitingOn` = người đang chờ BÁO.
 
-### 4. 💣 Bom Xịt (2–5 người), mã phòng bắt đầu bằng `B`
+### 4. 💣 Exploding Kittens (tên cũ: Bom Xịt) (2–5 người), mã phòng bắt đầu bằng `B`
 
 **Bộ bài:**
-- Bài chức năng: **Soi** × 8, **Né** × 8, **Chặn** × 8.
+- Bài chức năng 36 lá: **Soi**, **Né**, **Chặn**, **Trộm** × 6; **Dồn**, **Xáo**, **Xin** × 4. Bàn 2–3 người bớt ngẫu nhiên còn 24 lá. *(ban đầu 24 lá Soi / Né / Chặn; ANam yêu cầu bổ sung lá còn thiếu, số lượng em tự quyết)*
 - Chia mỗi người 4 lá bài chức năng và **1 lá Kéo**.
 - Sau khi chia, thêm vào chồng bài **1 lá Kéo** và **(số người − 1) quả Bom**, rồi trộn lại. *(số lượng từng loại: em tự quyết)*
 
@@ -329,7 +332,11 @@ Hai game có **tên, hình lá bài và giao diện riêng**, không dùng tên,
 
 **Lá chức năng:**
 - **Soi:** xem riêng 3 lá trên cùng của chồng bài.
-- **Né:** kết thúc lượt mà không phải bốc.
+- **Né:** kết thúc lượt mà không phải bốc. Đang bị Dồn thì chỉ bớt 1 lượt.
+- **Dồn:** hết lượt mà không bốc, người kế phải đi 2 lượt. Đang bị Dồn mà Dồn tiếp thì người sau đi 2 lượt cộng các lượt mình chưa đi. Nổ thì mất luôn các lượt còn lại.
+- **Xáo:** trộn lại chồng bài, kết quả Soi trước đó bị xoá.
+- **Xin:** chọn 1 người, họ tự chọn 1 lá để đưa; trong lúc chờ không ai đi tiếp. Người đó offline thì "Bỏ lượt hộ" đưa 1 lá ngẫu nhiên.
+- **Trộm:** đánh cả đôi, chọn 1 người, lấy ngẫu nhiên 1 lá trên tay họ. Bị Chặn thì mất cả đôi.
 - **Chặn:** hủy lá chức năng vừa được đánh.
   - Được đánh trong **cửa sổ 3 giây** sau mỗi lá chức năng. Ai cũng đánh được, không cần tới lượt.
   - Chặn một lá Chặn khác thì lá bị hủy được phục hồi tác dụng, và cửa sổ 3 giây được tính lại.
@@ -342,7 +349,7 @@ Hai game có **tên, hình lá bài và giao diện riêng**, không dùng tên,
 
 **Thắng:** người cuối cùng còn sống.
 
-**Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `bomxit/bot.js`): hết Kéo thì Soi trước (nếu có); Soi thấy lá trên cùng là Bom, hoặc hết Kéo mà không soi được, thì Né (nếu có); còn lại bốc. Bot không đánh Chặn. Trong cửa sổ Chặn 3 giây, engine báo `busyUntil` để bot chờ hết cửa sổ rồi mới đi tiếp.
+**Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `bomxit/bot.js`): có đôi Trộm hoặc lá Xin thì lấy bài của người nhiều lá nhất; hết Kéo thì Soi (nếu có); Soi thấy lá trên cùng là Bom, hoặc hết Kéo mà không soi được, thì Dồn, Né hoặc Xáo (nếu có); bị Xin thì đưa lá ít cần nhất; còn lại bốc. Bot không đánh Chặn. Trong cửa sổ Chặn 3 giây, engine báo `busyUntil` để bot chờ hết cửa sổ rồi mới đi tiếp.
 
 **Bỏ lượt hộ** (người đang tới lượt bị offline): tính như người đó bốc 1 lá. *(em tự quyết: nếu chỉ cho bỏ qua mà không bốc thì người offline sẽ không bao giờ bị loại)*
 
@@ -404,6 +411,13 @@ Hội bạn ngồi chung một phòng, mỗi người dùng điện thoại riê
 | Bảo vệ | Dân | Mỗi đêm che 1 người khỏi bị Sói cắn, được che chính mình. Không che cùng một người 2 đêm liền. Không chặn được bình độc. |
 | Phù thủy | Dân | Biết ai bị cắn đêm đó. Có 1 bình cứu và 1 bình độc, mỗi bình dùng 1 lần trong cả ván. **Được tự cứu và được dùng cả 2 bình trong cùng một đêm.** |
 | Thợ săn | Dân | Khi chết vì bất kỳ lý do nào thì được bắn kéo theo 1 người. Có thể chọn không bắn. |
+| Thám tử *(thêm sau)* | Dân | Mỗi đêm chọn 2 người khác mình: biết họ cùng phe hay khác phe (tính theo phe thật, Tay sai là phe Sói). |
+| Trưởng lão *(thêm sau)* | Dân | Bị Sói cắn lần đầu thì vẫn sống, chỉ mình biết. Bình độc, treo cổ, Thợ săn thì chết ngay. |
+| Kẻ ngốc *(thêm sau)* | Dân | Bị làng treo lần đầu thì lộ mặt cho cả làng, sống tiếp nhưng mất quyền bỏ phiếu. |
+| Bán Sói *(thêm sau)* | Dân → Sói | Bị Sói cắn (không được che / cứu) thì hoá Sói thay vì chết. |
+| Kẻ chán đời *(thêm sau)* | Riêng | Bị làng treo cổ thì một mình thắng ngay. Không thắng cùng phe nào khác. |
+| Tay sai *(thêm sau)* | Sói | Biết ai là Sói, Sói không biết mình. Không tính là Sói khi soi và khi đếm số Sói; thắng cùng phe Sói. |
+| Sói con *(thêm sau)* | Sói | Là Sói. Sói con chết thì đêm kế tiếp cả bầy phải thống nhất cắn 2 người; đêm đó không nguyền được, bình cứu chỉ cứu 1 người. |
 | Cupid | Dân | Đêm đầu ghép đôi 2 người (có thể gồm chính mình). Hai người đó biết nhau. Một người chết thì người kia chết theo. Nếu cặp đôi **khác phe** thì họ thành **phe thứ 3**. |
 
 **Chia vai:** chủ bàn chọn số Sói thường và bật/tắt từng vai đặc biệt (một vai bật thì có đúng 1 người). Những người còn lại là Dân làng.
@@ -458,7 +472,7 @@ Hội bạn ngồi chung một phòng, mỗi người dùng điện thoại riê
 
 ### 5. Không làm
 
-Giọng đọc quản trò, chat, các vai ngoài bảng trên.
+Giọng đọc quản trò, chat, các vai ngoài bảng trên (vd Thổi sáo, Ăn trộm, Cô bé).
 
 ---
 
@@ -585,7 +599,7 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 
 ---
 
-## Thiết kế đợt 4 – phần 2: Loạn Đả Viễn Tây
+## Thiết kế đợt 4 – phần 2: BANG! (tên cũ: Loạn Đả Viễn Tây)
 
 Mã phòng bắt đầu bằng `W` · 4–8 người · có vai trò bí mật + chức năng (nhân vật) công khai
 
@@ -599,7 +613,7 @@ Mã phòng bắt đầu bằng `W` · 4–8 người · có vai trò bí mật +
 | 8 | 1 | 2 | 3 | 2 |
 
 - Bảng trên là **mặc định**. Ở sảnh chờ cả bàn thấy số lượng từng vai; **chủ phòng bấm +/− để chỉnh** Phó / Băng cướp / Kẻ phản bội (Cảnh sát trưởng luôn đúng 1). Tổng số vai phải bằng số người mới bắt đầu được; có nút "Về mặc định".
-- Tối đa 8 người (theo bảng vai). Có 23 chức năng: mỗi người được chia 2 để chọn, Kẻ đa tài lấy thêm 2 từ phần chưa chia.
+- Tối đa 8 người (theo bảng vai). Có 27 chức năng: mỗi người được chia 2 để chọn, Kẻ đa tài lấy thêm 2 từ phần chưa chia.
 
 - **Cảnh sát trưởng** lộ mặt ngay từ đầu và đi trước. Các vai khác được giữ bí mật, kể cả khi đã chết (chỉ lật hết khi ván kết thúc).
 - **Máu:** theo chức năng (3 hoặc 4), Cảnh sát trưởng +1. Máu cũng là số lá tối đa được giữ trên tay khi kết thúc lượt.
@@ -639,6 +653,10 @@ Mã phòng bắt đầu bằng `W` · 4–8 người · có vai trò bí mật +
 | Mắt diều hâu | 4 | Mình nhìn người khác gần lại 1 (cộng dồn với Ống nhòm) |
 | Tay buôn bài | 4 | Mỗi lượt 1 lần: đưa 1 lá trên tay cho một người bất kỳ, rút ngẫu nhiên 2 lá trên tay người đó |
 | Gã tích trữ | 4 | Trên tay giữ tối đa 10 lá, không phụ thuộc máu |
+| Kẻ lì đòn *(thêm sau)* | 4 | Mỗi lần mất máu mà còn sống: bốc 1 lá cho mỗi máu vừa mất (kể cả Thuốc nổ, Đầu độc; không tính tự chịu mất máu của Kẻ liều mạng) |
+| Kẻ trả đũa *(thêm sau)* | 3 | Mất máu vì đòn của ai thì rút ngẫu nhiên 1 lá trên tay người đó (tự thách đấu rồi thua thì không tính) |
+| Kẻ nấp giỏi *(thêm sau)* | 4 | Như luôn có sẵn 1 Thùng gỗ; có thêm Thùng gỗ thật thì được lật 2 lần |
+| Kẻ bới bài *(thêm sau)* | 4 | Bốc đầu lượt: lá đầu tiên được lấy lá trên cùng chồng bài bỏ thay vì bốc |
 | Kẻ đa tài | theo chức năng nhiều máu nhất | Chọn xong được thêm 2 chức năng ngẫu nhiên chưa chia cho ai (có 3 chức năng) |
 
 ### Lượt chơi
@@ -906,3 +924,43 @@ Tất cả là SVG tự vẽ, hướng chibi. *(em tự quyết phần hình)*
 - **Sắc Bài** (`sacbai/art.js`): nền một màu có sóng, số trong hình tròn trắng, 6 và 9 có gạch chân; ký hiệu riêng cho +2, +4, Chặn, Đổi màu. `tests/cardart.test.js` kiểm mọi lá trong bộ đều có hình.
 - **Bom Xịt:** 5 hình mới, mỗi lá một màu nền.
 - **Loạn Đả** (`loanda/art.js`): vẽ mới 24 trong 46 hình, các hình còn lại giữ nét cũ; nền theo công dụng: đỏ cam đánh, xanh dương né / che chắn, xanh lá hồi máu, vàng lấy / bốc bài, tím hại người, xám súng và ống nhòm. Viền nâu / xanh dương (đánh ngay / trang bị) giữ như cũ.
+
+## Đổi tên về bản gốc (ANam chốt)
+
+Lá bài, nhân vật, vai và tên 3 game hiện theo bản gốc; phần giải thích vẫn là tiếng Việt. Id trong code, thư mục, link và ký tự đầu mã phòng giữ nguyên. Các mục phía trên của tài liệu còn dùng tên cũ, tra theo bảng này. Hình lá bài vẫn là hình tự vẽ. Chân trang chủ và README ghi rõ dự án không liên kết với nhà phát hành và 3 tên này là nhãn hiệu của chủ sở hữu.
+
+- **Game:** Sắc Bài → UNO; Bom Xịt → Exploding Kittens; Loạn Đả Viễn Tây → BANG!
+- **UNO:** Phạt +2 → Draw Two; Phạt +4 → Wild Draw Four; Chặn → Skip; Đảo chiều → Reverse; Đổi màu → Wild; BÁO! → UNO!
+- **Exploding Kittens:** Soi → See the Future; Né → Skip; Dồn → Attack; Xáo → Shuffle; Xin → Favor; Trộm → Cat Card; Chặn → Nope; Kéo → Defuse; Bom → Exploding Kitten.
+- **BANG!, vai:** Cảnh sát trưởng → Sheriff; Phó cảnh sát → Deputy; Băng cướp → Outlaw; Kẻ phản bội → Renegade.
+- **BANG!, lá bài:** Bắn → Bang!; Né → Missed!; Băng bó → Beer; Rượu mừng → Saloon; Cướp → Panic!; Phá → Cat Balou; Đấu tay đôi → Duel; Bắn loạt → Gatling; Phục kích → Indians!; Tiếp tế → Stagecoach; Tiếp tế lớn → Wells Fargo; Chợ phiên → General Store; Đấm → Punch; Lách người → Dodge; Rượu mạnh → Tequila; Bắn tỉa → Springfield; Tay dài → Rag Time; Rượu nồng → Whisky; Ẩu đả → Brawl; Súng ngắn → Schofield; Súng trường → Remington; Súng săn → Rev. Carabine; Súng xa → Winchester; Liên thanh → Volcanic; Ngựa → Mustang; Ống nhòm → Scope; Thùng gỗ → Barrel; Nhà tù → Jail; Súng giấu → Derringer; Bình nước → Canteen; Mũ rộng vành → Sombrero; Xe thồ → Conestoga; Dao găm → Knife; Kính viễn vọng → Binocular; Chỗ nấp → Hideout; Mũ cao → Ten Gallon Hat; Tấm thép → Iron Plate; Bùa hộ mệnh → Bible; Súng săn bò → Buffalo Rifle; Súng ổ quay → Pepperbox; Đại bác → Howitzer; Vũ công → Can Can; Ngựa trạm → Pony Express; Treo thưởng → Bounty; Đầu độc → Rattlesnake; Thuốc nổ → Dynamite.
+- **BANG!, nhân vật:** Gã gặp thời → Black Jack; Cô nàng hai súng → Calamity Janet; Kẻ móc túi → Jesse Jones; Ông lang vườn → Sid Ketchum; Tay súng thép → Slab the Killer; Kẻ lang thang → Suzy Lafayette; Tay súng lão luyện → Willy the Kid; Kẻ liều mạng → Chuck Wengam; Bác sĩ làng → Lemonade Jim; Thám tử → Kit Carlson; Thầy bói → Lucky Duke; Gã khổng lồ → Big Spencer; Kẻ nhặt rác → Gary Looter; Kẻ nhặt đồ cúng → Vulture Sam; Kẻ lẩn khuất → Paul Regret; Mắt diều hâu → Rose Doolan; Tay buôn bài → Flint Westwood; Gã tích trữ → Sean Mallory; Kẻ lì đòn → Bart Cassidy; Kẻ trả đũa → El Gringo; Kẻ nấp giỏi → Jourdonnais; Kẻ bới bài → Pedro Ramirez; Kẻ đa tài → Greygory Deck. Máu giữ theo bản của mình, có thể khác bản gốc.
+- **Không có trong bản gốc, giữ tên tiếng Việt:** Thợ rèn súng, Người có Trái tim, Cao bồi nhanh tay, Phu xe ngựa.
+- **Ma Sói:** Trưởng lão → Già làng; người được làng bầu trước gọi là Già làng → Trưởng làng; Kẻ ngốc → Thằng ngốc.
+
+## Số lá và tác dụng theo bản gốc (ANam chốt), thay phần tương ứng ở các mục trên
+
+Nguồn: tờ luật UNO của Mattel, tờ luật Exploding Kittens 2023, dữ liệu lá BANG! ở repo `albertoxamin/bang` và ultraboardgames.com. Hình tự vẽ theo chủ đề của tên lá (mục dưới), không chép tranh gốc.
+
+**UNO**
+- Chia 7 lá. Draw Two / Wild Draw Four: người kế bốc ngay và mất lượt, không cộng dồn. Wild Draw Four chỉ đánh được khi trên tay không còn lá nào đúng màu trên bàn. *(em tự quyết: máy chặn luôn nước sai, nên không có bước "thách" như bản gốc; không tính điểm 500.)*
+- **Tuỳ chọn ở phòng chờ:** cộng dồn kiểu Progressive Uno (luật nhà có trong tờ luật): +2 chồng +2, +4 chồng +4, không lẫn nhau. Mặc định tắt.
+
+**Exploding Kittens** (56 lá)
+- Exploding Kitten 4, Defuse 6, Attack 4, Skip 4, Favor 4, Shuffle 4, See the Future 5, Nope 5, năm loại mèo mỗi loại 4. Mỗi người 1 Defuse + 7 lá; chồng thêm (số người − 1) Exploding Kitten và 2 Defuse (5 người thì 1).
+- Gỡ được bom thì tự chọn chỗ đặt lại (`{ type: 'place', pos }`, pos = số lá nằm trên nó); cả bàn biết là đã đặt, không biết ở đâu. Offline thì đặt ngẫu nhiên.
+- **Combo** (`{ type: 'combo', cards, target, want }`): 2 lá cùng tên bất kỳ lấy ngẫu nhiên 1 lá; 3 lá cùng tên thì gọi tên 1 lá, người kia có thì phải đưa. Bị Nope được. Trên máy: chạm lá đầu, chạm thêm lá cùng tên để ghép.
+
+**BANG!** (122 lá: 80 lá cơ bản + 40 lá Dodge City + Bounty, Rattlesnake)
+- Số lá từng loại, chất và số trên lá đúng bản gốc (`DECK` trong `loanda/engine.js`).
+- Beer: chỉ trong lượt mình, hoặc tự dùng khi sắp gục; còn 2 người thì vô dụng. Saloon: cả bàn hồi 1 máu (bỏ kiểu "riêng mình"). Knife: khoảng cách 1. Trang bị dùng 1 lần: đặt ra lượt này, từ lượt sau mới dùng được. Bounty: ai làm người bị treo thưởng mất máu thì bốc 1 lá.
+- Máu: Willy the Kid 4, Paul Regret 3, Sean Mallory 3, Gary Looter 5, El Gringo 3, Big Spencer 9 (chia 5 lá lúc đầu, giữ bài theo máu), còn lại 4.
+- Lucky Duke lật 2 lá ở mọi lần kiểm tra, cả Barrel. Vulture Sam lấy cả trang bị. Lemonade Jim chỉ theo Beer. Greygory Deck rút lại 2 nhân vật cơ bản ở đầu mỗi lượt.
+- **Giữ khác bản gốc:** 4 nhân vật tự thiết kế; không thưởng / phạt khi hạ gục (ANam đã chốt trước); bảng vai 4 người vẫn là Sheriff, Deputy, 2 Outlaw (bản gốc là Renegade thay Deputy, chủ phòng chỉnh được ở phòng chờ).
+
+## Hình lá bài theo chủ đề tên gốc (ANam chốt)
+
+Tự vẽ SVG chibi, chỉ bám chủ đề của tên lá; **không chép, không nhái bố cục hay nhân vật trong tranh gốc** (tranh gốc có bản quyền, trang đang công khai). Thêm lá mới thì giữ nguyên tắc này.
+- **Exploding Kittens:** cả 13 loại lá đều là mèo (`cat(màu lông)` trong `bomxit/main.js` là đầu mèo dùng chung).
+- **BANG!:** vẽ lại 11 lá cho khớp tên: Gatling, Volcanic, Cat Balou, Wells Fargo, Rag Time, Tequila, Whisky, Binocular, Pony Express, Bounty, Sombrero.
+- **UNO:** giữ thiết kế riêng (sóng, vòng tròn trắng), thêm số ở góc dưới bên phải. Tranh bìa Exploding Kittens ở trang chủ có tai và ria mèo.

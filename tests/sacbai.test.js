@@ -15,12 +15,12 @@ function mk(hands, top, extra = {}) {
 const play = (s, id, card, color) => apply(s, id, { type: 'play', card: card.id, color });
 const act = (s, id, type, more = {}) => apply(s, id, { type, ...more });
 
-test('bộ bài 96 lá, chia 6 lá, lá mở đầu là lá số', () => {
-  assert.equal(buildDeck().length, 96);
+test('bộ bài 108 lá, chia 7 lá, lá mở đầu là lá số', () => {
+  assert.equal(buildDeck().length, 108);
   const s = start(['A', 'B', 'C'], {});
-  s.players.forEach((p) => assert.equal(p.hand.length, 6));
-  assert.match(s.discard.at(-1).v, /^[1-9]$/);
-  assert.equal(s.deck.length + s.discard.length + 18, 96);
+  s.players.forEach((p) => assert.equal(p.hand.length, 7));
+  assert.match(s.discard.at(-1).v, /^\d$/);
+  assert.equal(s.deck.length + s.discard.length + 21, 108);
 });
 
 test('đánh theo màu hoặc số; lá đen phải chọn màu', () => {
@@ -36,26 +36,34 @@ test('đánh theo màu hoặc số; lá đen phải chọn màu', () => {
   assert.equal(r.state.color, 'y');
 });
 
-test('phạt cộng dồn +2/+4', () => {
+test('luật gốc: +2 / +4 thì người kế bốc ngay và mất lượt, không cộng dồn', () => {
+  const p2 = C('r', '+2'), p4 = C('k', '+4');
+  const s = play(mk([[p2, C('r', '1')], [C('b', '+2')], [C('y', '9')]], C('r', '4')), 'A', p2).state;
+  assert.deepEqual([s.players[1].hand.length, s.penalty, s.players[s.turn].id], [3, null, 'C']);
+  const f = play(mk([[p4, C('g', '1')], [C('b', '2')]], C('r', '4')), 'A', p4, 'g').state;
+  assert.deepEqual([f.players[1].hand.length, f.color, f.players[f.turn].id], [5, 'g', 'A'], '2 người: người đánh đi tiếp');
+});
+
+test('Wild Draw Four: còn lá đúng màu thì không được đánh; chỉ trùng số thì được', () => {
+  const p4 = C('k', '+4');
+  assert.equal(play(mk([[p4, C('r', '9')], [C('y', '1')]], C('r', '4')), 'A', p4, 'g').ok, false);
+  assert.equal(play(mk([[p4, C('g', '4')], [C('y', '1')]], C('r', '4')), 'A', p4, 'g').ok, true);
+});
+
+test('bật cộng dồn: +2 chồng +2, +4 chồng +4, không lẫn nhau', () => {
+  assert.equal(start(['A', 'B'], { config: { stack: true } }).stack, true);
   const p2a = C('r', '+2'), p2b = C('b', '+2'), p4 = C('k', '+4'), p4b = C('k', '+4'), doi = C('k', 'doi');
-  let s = mk([[p2a, C('r', '1')], [p2b, p4, doi, C('y', '3')], [p4b, C('y', '9')]], C('r', '4'));
+  let s = mk([[p2a, C('r', '1')], [p2b, p4, doi, C('y', '3')], [p4b, C('y', '9')]], C('r', '4'), { stack: true });
   s = play(s, 'A', p2a).state;
   assert.deepEqual(s.penalty, { n: 2, kind: '+2' });
   assert.equal(play(s, 'B', doi, 'r').ok, false, 'đang bị phạt không đánh lá đổi màu');
-  assert.equal(play(s, 'B', C('r', '+2')).ok, false, 'lá không có trên tay');
-  const viaP2 = play(s, 'B', p2b).state;
-  assert.deepEqual(viaP2.penalty, { n: 4, kind: '+2' });
-  s = play(s, 'B', p4, 'g').state;
-  assert.deepEqual(s.penalty, { n: 6, kind: '+4' });
-  const cHand = s.players[2].hand.length;
-  // +2 không chặn được +4
-  const withP2 = { ...s, players: s.players.map((p, i) => (i === 2 ? { ...p, hand: [...p.hand, C('g', '+2')] } : p)) };
-  assert.equal(play(withP2, 'C', withP2.players[2].hand.at(-1)).ok, false);
-  // bốc phạt: đúng 6 lá, mất lượt
+  assert.equal(play(s, 'B', p4, 'g').ok, false, '+4 không chồng lên +2');
+  s = play(s, 'B', p2b).state;
+  assert.deepEqual(s.penalty, { n: 4, kind: '+2' });
   const d = act(s, 'C', 'draw').state;
-  assert.equal(d.players[2].hand.length, cHand + 6);
-  assert.equal(d.penalty, null);
-  assert.equal(d.players[d.turn].id, 'A');
+  assert.deepEqual([d.players[2].hand.length, d.penalty, d.players[d.turn].id], [6, null, 'A']);
+  const four = { ...s, penalty: { n: 4, kind: '+4' }, color: 'y' };
+  assert.deepEqual(play(four, 'C', p4b, 'g').state.penalty, { n: 8, kind: '+4' }, 'chồng +4 thì không xét còn lá đúng màu');
 });
 
 test('Chặn: 3 người thì người kế mất lượt; 2 người thì đi tiếp', () => {
@@ -143,4 +151,22 @@ test('I1: forceSkip – bốc phạt / qua / bốc 1 rồi chuyển lượt', as
   const plain = forceSkip(mk([[C('g', '1')], [C('y', '2')]], C('g', '4'), { deck: [C('g', '9')] }));
   assert.equal(plain.turn, 1, 'kể cả bốc được lá đánh được vẫn chuyển lượt');
   assert.equal(plain.players[0].hand.length, 2);
+});
+
+test('Đảo chiều: vòng đánh quay ngược, Chặn theo chiều mới; 2 người thì như Chặn', () => {
+  const ids = ['A', 'B', 'C', 'D'];
+  const dao = { c: 'r', v: 'dao', id: 901 }, dao2 = { c: 'r', v: 'dao', id: 902 }, chan = { c: 'r', v: 'chan', id: 903 };
+  const base = (n) => ({ ...start(ids.slice(0, n)), color: 'r', turn: 0, discard: [{ c: 'r', v: '5', id: 900 }] });
+  let s = base(4);
+  s.players[0].hand.push(dao); s.players[3].hand.push(chan); s.players[1].hand.push(dao2);
+  s = apply(s, 'A', { type: 'play', card: 901 }).state;
+  assert.equal(viewFor(s, 'B').turn, 'D');
+  assert.equal(viewFor(s, 'B').dir, -1);
+  s = apply(s, 'D', { type: 'play', card: 903 }).state;
+  assert.equal(viewFor(s, 'B').turn, 'B', 'Chặn bỏ qua C (người kế theo chiều ngược)');
+  s = apply(s, 'B', { type: 'play', card: 902 }).state;
+  assert.equal(viewFor(s, 'B').turn, 'C', 'đảo lần nữa thì về chiều cũ');
+  const two = base(2);
+  two.players[0].hand.push(dao);
+  assert.equal(viewFor(apply(two, 'A', { type: 'play', card: 901 }).state, 'A').turn, 'A');
 });

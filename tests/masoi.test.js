@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validate, start, apply, viewFor, forceSkip, nextTimer, onTimer } from '../masoi/engine.js';
+import { validate, start, apply, viewFor, forceSkip, nextTimer, onTimer, SPECIAL } from '../masoi/engine.js';
 
 const CFG = { wolves: 1, tientri: false, baove: false, phuthuy: false, thosan: false, cupid: false, soinguyen: false, soigayme: false, talkMin: 2 };
 const T = 1_000_000;
@@ -9,7 +9,7 @@ const rng0 = () => 0;
 function game(roles) {
   const ids = roles.map((_, i) => 'P' + i);
   const s = start(ids, { config: { ...CFG, wolves: roles.filter((r) => r === 'soi').length } }, rng0);
-  s.players.forEach((p, i) => { p.role = roles[i]; p.wolf = ['soi', 'soinguyen', 'soigayme'].includes(roles[i]); });
+  s.players.forEach((p, i) => { p.role = roles[i]; p.wolf = ['soi', 'soinguyen', 'soigayme', 'soicon'].includes(roles[i]); });
   return s;
 }
 const A = (s, id, action, now = T) => {
@@ -223,4 +223,134 @@ test('review #3: sói chưa thống nhất vẫn nằm trong danh sách chờ c�
   s = A(s, 'P2', { type: 'night', target: 'P4' });
   const w = viewFor(s, 'P0').waitingOn;
   assert.ok(w.includes('P1') && w.includes('P2'));
+});
+
+// ---------- Vai thêm: Già làng, Bán Sói, Thằng ngốc, Kẻ chán đời, Tay sai, Sói con, Thám tử ----------
+const D = 'dan';
+const bite = (s, t, wolf = 'P0') => readyAll(A(s, wolf, { type: 'night', target: t }), s.players.filter((p) => p.wolf).map((p) => p.id)); // chỉ dùng khi không có vai đêm khác
+const toVote = (s) => { let x = s; if (x.phase === 'elect') alive(x).forEach((id) => { x = A(x, id, { type: 'vote', target: 'P1' }); }); return onTimer(x, x.until); };
+const hang = (s, t) => { let x = toVote(s); alive(x).filter((id) => !viewFor(x, id).players.find((p) => p.id === id).fool).forEach((id) => { x = A(x, id, { type: 'vote', target: t }); }); return x; };
+
+test('Già làng: sống sót vết cắn đầu, chết ở vết thứ hai; chỉ mình biết đã bị cắn', () => {
+  let s = bite(game(['soi', D, 'truonglao', D, D, D, D]), 'P2');
+  assert.deepEqual(s.news.deaths, []);
+  assert.equal(viewFor(s, 'P2').me.scarred, true);
+  assert.equal(JSON.stringify(viewFor(s, 'P3')).includes('"scarred":true'), false);
+  s = bite(hang(s, null), 'P2');
+  assert.deepEqual(s.news.deaths, ['P2']);
+});
+
+test('Bán Sói: bị cắn thì hoá Sói; được Bảo vệ che thì vẫn là dân', () => {
+  let s = bite(game(['soi', D, 'bansoi', D, D, D, D]), 'P2');
+  assert.deepEqual(s.news.deaths, []);
+  assert.deepEqual([viewFor(s, 'P2').me.wolf, viewFor(s, 'P2').me.converted], [true, true]);
+  assert.deepEqual(viewFor(s, 'P0').wolves.ids, ['P0', 'P2']);
+  s = A(game(['soi', 'baove', 'bansoi', D, D, D, D]), 'P0', { type: 'night', target: 'P2' });
+  s = readyAll(A(s, 'P1', { type: 'night', target: 'P2' }), ['P0', 'P1']);
+  assert.equal(viewFor(s, 'P2').me.wolf, false);
+});
+
+test('Thằng ngốc: bị treo lần đầu thì lộ mặt, sống, mất phiếu; lần sau thì chết', () => {
+  let s = hang(bite(game(['soi', D, 'khongoc', D, D, D, D, D]), 'P7'), 'P2');
+  assert.equal(s.phase, 'night');
+  assert.ok(alive(s).includes('P2'));
+  assert.equal(s.news.spared, 'P2');
+  assert.equal(viewFor(s, 'P3').players[2].fool, true);
+  s = toVote(bite(s, 'P6'));
+  NO(s, 'P2', { type: 'vote', target: 'P0' });
+  assert.equal(viewFor(s, 'P3').waitingOn.includes('P2'), false);
+  s = hang(s, 'P2');
+  assert.equal(alive(s).includes('P2'), false);
+});
+
+test('Kẻ chán đời: bị treo thì một mình thắng ngay (kể cả qua hoà phiếu); bị cắn chết thì không thắng cùng phe Dân', () => {
+  const s0 = game(['soi', D, 'chandoi', D, D, D, D]);
+  const won = hang(bite(s0, 'P6'), 'P2');
+  assert.deepEqual([won.winTeam, won.winner], ['chandoi', ['P2']]);
+  let t = toVote(bite(s0, 'P6'));
+  for (const [v, x] of [['P0', 'P2'], ['P1', 'P2'], ['P2', 'P3'], ['P3', 'P3'], ['P4', null], ['P5', null]]) t = A(t, v, { type: 'vote', target: x });
+  assert.equal(A(t, 'P1', { type: 'pick', target: 'P2' }).winTeam, 'chandoi');
+  const dan = hang(bite(s0, 'P2'), 'P0');
+  assert.equal(dan.winTeam, 'dan');
+  assert.equal(dan.winner.includes('P2'), false);
+});
+
+test('Tay sai: biết Sói mà Sói không biết; soi ra không phải Sói; thắng theo phe Sói', () => {
+  let s = game(['soi', 'tientri', 'taysai', D, D]);
+  assert.deepEqual(viewFor(s, 'P2').masters, ['P0']);
+  assert.deepEqual(viewFor(s, 'P0').wolves.ids, ['P0']);
+  assert.equal(viewFor(s, 'P3').masters, undefined);
+  s = A(A(s, 'P1', { type: 'night', target: 'P2' }), 'P0', { type: 'night', target: 'P3' });
+  assert.equal(viewFor(s, 'P1').seer[0].wolf, false);
+  s = readyAll(s, ['P0', 'P1']);
+  s = hang(s, 'P4'); // còn P0 Sói, P1, P2 Tay sai
+  s = A(A(s, 'P1', { type: 'night', target: 'P0' }), 'P0', { type: 'night', target: 'P1' });
+  s = A(s, 'P2', { type: 'night', ready: true });
+  s = A(s, 'P1', { type: 'pick', target: 'P2' }); // P1 đang là Trưởng làng
+  assert.deepEqual([s.winTeam, s.winner], ['soi', ['P0', 'P2']]);
+});
+
+test('Sói con chết: đêm sau cả bầy cắn 2 người (thứ tự chọn không quan trọng), rồi trở lại 1 người', () => {
+  let s = game(['soi', 'soicon', 'soi', 'phuthuy', D, D, D, D, D, D, D]);
+  const wolvesBite = (st, ids, a) => ids.reduce((x, id, i) => A(x, id, { type: 'night', ...(Array.isArray(a) ? { targets: i ? [...a].reverse() : a } : { target: a }) }), st);
+  s = wolvesBite(s, ['P0', 'P1', 'P2'], 'P10');
+  s = readyAll(A(s, 'P3', { type: 'night' }), ['P0', 'P1', 'P2', 'P3']);
+  s = toVote(s);
+  alive(s).forEach((id) => { s = A(s, id, { type: 'vote', target: 'P1' }); });
+  if (s.phase === 'successor') s = A(s, 'P1', { type: 'pick', target: 'P4' }); // P1 đang là Trưởng làng
+  assert.equal(viewFor(s, 'P0').wolves.two, true);
+  NO(s, 'P0', { type: 'night', target: 'P4' });
+  NO(s, 'P0', { type: 'night', targets: ['P4', 'P4'] });
+  NO(s, 'P0', { type: 'night', targets: ['P4', 'P2'] });
+  s = wolvesBite(s, ['P0', 'P2'], ['P5', 'P4']);
+  assert.deepEqual(viewFor(s, 'P3').witch.victims, ['P4', 'P5']);
+  NO(s, 'P3', { type: 'night', save: 'P9' });
+  s = readyAll(A(s, 'P3', { type: 'night', save: 'P5' }), ['P0', 'P2', 'P3']);
+  assert.ok(alive(s).includes('P5'));
+  assert.equal(alive(s).includes('P4'), false);
+  if (s.phase === 'successor') s = A(s, 'P4', { type: 'pick', target: 'P5' });
+  s = toVote(s);
+  alive(s).forEach((id) => { s = A(s, id, { type: 'vote', target: null }); });
+  assert.equal(viewFor(s, 'P0').wolves.two, false);
+});
+
+test('Thám tử: so phe 2 người, chỉ mình thấy kết quả; Tay sai cùng phe Sói', () => {
+  let s = game(['soi', 'thamtu', 'taysai', D, D, D]);
+  NO(s, 'P1', { type: 'night', targets: ['P1', 'P0'] });
+  NO(s, 'P1', { type: 'night', targets: ['P0'] });
+  const r = A(s, 'P1', { type: 'night', targets: ['P0', 'P2'] });
+  assert.equal(viewFor(r, 'P1').detective[0].same, true);
+  assert.equal(viewFor(r, 'P3').detective, undefined);
+  s = A(s, 'P1', { type: 'night', targets: ['P0', 'P3'] });
+  assert.equal(viewFor(s, 'P1').detective[0].same, false);
+});
+
+test('mọi vai cùng bật, đánh ngẫu nhiên 200 ván: không lỗi, ván nào cũng kết thúc', () => {
+  const seeded = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647);
+  const cfg = Object.fromEntries(SPECIAL.map((r) => [r, true]));
+  for (let g = 1; g <= 200; g++) {
+    const rng = seeded(g), pick = (a) => a[Math.floor(rng() * a.length)];
+    const ids = Array.from({ length: 16 }, (_, i) => 'P' + i);
+    let s = start(ids, { config: { ...cfg, wolves: 1, talkMin: 2 } }, rng), steps = 0;
+    while (!s.winner && steps++ < 400) {
+      if (s.phase === 'talk') { s = onTimer(s, s.until); continue; }
+      const v0 = viewFor(s, s.hostId), id = pick(v0.waitingOn), v = viewFor(s, id), al = alive(s), non = al.filter((x) => !s.players.find((p) => p.id === x).wolf);
+      const two = (a) => { const x = pick(a); return [x, pick(a.filter((y) => y !== x))]; };
+      let a;
+      if (s.phase === 'night') {
+        const lead = v.wolves && Object.keys(v.wolves.picks).find((w) => v.wolves.picks[w]);
+        a = v.wolves ? { ...(v.wolves.two ? { targets: lead ? [v.wolves.picks[lead], v.wolves.picks2[lead]] : two(non) } : { target: lead ? v.wolves.picks[lead] : pick(non) }), curse: rng() < 0.3 && !v.wolves.curseUsed, drug: pick(al) }
+          : v.me.role === 'thamtu' ? { targets: two(al.filter((x) => x !== id)) } : v.me.role === 'cupid' && s.night === 1 ? { targets: two(al) }
+            : v.me.role === 'tientri' ? { target: pick(al.filter((x) => x !== id)) } : v.me.role === 'baove' ? { target: pick(al.filter((x) => x !== s.guardLast)) }
+              : v.me.role === 'phuthuy' ? { save: v.witch.potions.save && rng() < 0.3, poison: v.witch.potions.poison && rng() < 0.2 ? pick(al) : null } : { ready: true };
+        a.type = 'night';
+        if (v.me.role === 'phuthuy' && !v.witch.victims.length) continue; // chờ Sói
+      } else if (s.phase === 'elect' || s.phase === 'vote') a = { type: 'vote', target: pick(al) };
+      else a = { type: 'pick', target: s.phase === 'tie' ? pick(s.tieIds) : pick(al) };
+      const r = apply(s, id, a, rng, T);
+      assert.equal(r.ok, true, `ván ${g} ${s.phase} ${v.me.role} ${JSON.stringify(a)}: ${r.error}`);
+      s = r.state;
+    }
+    assert.ok(s.winner, `ván ${g} không kết thúc`);
+  }
 });

@@ -140,7 +140,7 @@ const CSS = `
   /* Nền giữa sáng (phá nước, ruộng nước, chiếu): chữ nâu đậm viền sáng cho dễ đọc; Phố cổ (sông đêm) giữ chữ kem. */
   .th-bien .whose, .th-ruong .whose, .th-tet .whose, .th-bien .who-rolled, .th-ruong .who-rolled, .th-tet .who-rolled { color:#2b2118; text-shadow:0 1px 0 rgb(255 255 255 / .8), 0 0 6px rgb(255 255 255 / .9); }
   .bubble { background:#fff; color:#2a2118; border-radius:2cqw; padding:.6cqw 1.4cqw; font-size:clamp(10px,1.7cqw,14px); box-shadow:var(--shadow); }
-  /* Nhật ký: nút ở giữa cạnh trên sân khấu, bấm xổ danh sách (cùng kiểu Loạn Đả) */
+  /* Nhật ký: nút ở giữa cạnh trên sân khấu, bấm xổ danh sách (cùng kiểu BANG!) */
   .logbox { position:absolute; top:1.5cqw; left:50%; transform:translateX(-50%); z-index:3; width:min(36cqw, 300px); display:flex; flex-direction:column; align-items:center;
             font-size:clamp(11px,1.6cqw,13px); line-height:1.35; }
   .log-btn { font:inherit; font-weight:700; color:#fff; background:rgb(28 22 16 / .62); border:1px solid rgb(255 255 255 / .14); border-radius:999px; padding:4px 12px; cursor:pointer; min-height:32px; }
@@ -394,7 +394,7 @@ function renderTable(v, api) {
     (() => { const a = el('span', { class: 'ava', 'aria-hidden': 'true' }); a.innerHTML = avatarSvg(avatarFor(avatarOf?.(p.id), k), { head: true }); return a; })(),
     el('span', { class: 'pinfo' }, el('b', {}, who(p.id), p.jail ? ' 🏝️' : '', p.fly ? ' ✈️' : '', p.jailCard ? ' 🛟' : ''), el('span', {}, money(p.cash)))));
 
-  // ----- Nhật ký: nút giữa cạnh trên, bấm xổ xuống (giống Loạn Đả) -----
+  // ----- Nhật ký: nút giữa cạnh trên, bấm xổ xuống (giống BANG!) -----
   const lines = v.log.map((t) => v.players.reduce((x, p) => x.split(p.id).join(who(p.id)), t));
   const logBox = el('div', { class: 'logbox' + (logOpen ? ' open' : '') },
     el('button', { class: 'log-btn', 'aria-expanded': String(logOpen), onclick: () => { logOpen = !logOpen; rerender(); } }, `📜 Nhật ký ${logOpen ? '▴' : '▾'}`),
