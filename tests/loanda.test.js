@@ -20,7 +20,7 @@ const give = (s, id, ...cards) => { s.players.find((p) => p.id === id).hand.push
 const P = (s, id) => s.players.find((p) => p.id === id);
 
 test('bộ bài, chia vai, chọn chức năng rồi mới chia bài', () => {
-  assert.equal(buildDeck().length, 122, '80 lá cơ bản + 40 Dodge City + Bounty, Rattlesnake');
+  assert.equal(buildDeck().length, 136, '80 lá cơ bản + 40 Dodge City + 16 Valley of Shadows');
   const n = Object.groupBy(buildDeck(), (c) => c.t);
   assert.deepEqual(['ban', 'ne', 'bangbo', 'ruou', 'loat', 'no', 'treo'].map((t) => n[t].length), [29, 13, 8, 1, 1, 2, 1]);
   assert.deepEqual(n.no.map((c) => [c.s, c.r]), [[0, 2], [2, 10]], 'chất và số theo lá gốc');
@@ -40,7 +40,7 @@ test('bộ bài, chia vai, chọn chức năng rồi mới chia bài', () => {
   const cst = s.players.find((p) => p.role === 'cst');
   // Sheriff là Jesse Jones / Kit Carlson (hoặc Greygory Deck rút trúng) thì lượt mở đầu bằng bước chọn
   const first = [cst.char, ...(cst.extra || [])];
-  assert.equal(s.phase, first.includes('moctui') ? 'steal' : first.includes('thamtu') ? 'scout' : 'play');
+  assert.equal(s.phase, cst.char === 'vera' ? 'copy' : first.includes('moctui') ? 'steal' : first.includes('thamtu') ? 'scout' : 'play');
   assert.equal(cst.max, CHARS[cst.char].hp + 1);
   assert.equal(s.players[s.turn].id, cst.id);
   assert.ok(cst.hand.length >= (cst.char === 'khonglo' ? 5 : cst.max));
@@ -351,7 +351,7 @@ test('Kẻ lang thang: hết bài thì bốc 1', () => {
   assert.equal(P(s, 'A').hand.length, 1);
 });
 
-test('Tay súng lão luyện: bắn không giới hạn trong tầm; Kẻ liều mạng: mất 1 máu bốc 2; Thợ rèn tầm +1', () => {
+test('Tay súng lão luyện: bắn không giới hạn trong tầm; Kẻ liều mạng: mất 1 máu bốc 2', () => {
   let s = ch(mk(R4), 'A', 'laoluyen');
   const [b0] = give(s, 'A', C('ban'));
   NO(s, 'A', { type: 'play', card: b0.id, target: 'C' }); // khoảng cách 2, tầm 1: ngoài tầm
@@ -368,12 +368,9 @@ test('Tay súng lão luyện: bắn không giới hạn trong tầm; Kẻ liều
   assert.equal(P(l, 'A').hand.length, 2);
   NO(l, 'A', { type: 'gamble' }); // còn 1 máu thì thôi
   NO(ch(mk(R4), 'B', 'lieumang'), 'B', { type: 'gamble' }); // không phải lượt mình
-  const r = ch(mk(R4), 'A', 'thoren');
-  const [d] = give(r, 'A', C('ban'));
-  assert.equal(A(r, 'A', { type: 'play', card: d.id, target: 'C' }).phase, 'react', 'khoảng cách 2, tầm 1+1');
 });
 
-test('Bác sĩ làng hồi theo khi người khác hồi máu (trong 3 giây); Phu xe +1 lá', () => {
+test('Bác sĩ làng hồi theo khi người khác hồi máu (trong 3 giây)', () => {
   let s = ch(mk(R4), 'C', 'bacsi');
   P(s, 'A').hp = 3; P(s, 'C').hp = 2;
   const [bb] = give(s, 'A', C('bangbo'));
@@ -386,36 +383,6 @@ test('Bác sĩ làng hồi theo khi người khác hồi máu (trong 3 giây); P
   s = A(s, 'C', { type: 'doc', card: x.id });
   assert.equal(P(s, 'C').hp, 3);
   assert.equal(P(s, 'C').hand.length, 0);
-  let f = ch(mk(R4), 'A', 'phuxe');
-  const [tt] = give(f, 'A', C('tiepte'));
-  f = A(f, 'A', { type: 'play', card: tt.id });
-  assert.equal(P(f, 'A').hand.length, 3);
-});
-
-test('Người có Trái tim: lật ♥ khi bị Bắn thì không mất máu; Phục kích thì không cứu', () => {
-  let s = ch(mk(R4), 'B', 'traitim');
-  s.deck.push(C('ne', 0)); // lật ra ♥
-  const [b] = give(s, 'A', C('ban'));
-  s = A(A(s, 'A', { type: 'play', card: b.id, target: 'B' }), 'B', { type: 'respond' });
-  assert.equal(P(s, 'B').hp, 4);
-  let t = ch(mk(R4), 'B', 'traitim');
-  t.deck.push(C('ne', 0));
-  const [pk] = give(t, 'A', C('phuckich'));
-  t = A(A(t, 'A', { type: 'play', card: pk.id }), 'B', { type: 'respond' });
-  assert.equal(P(t, 'B').hp, 3);
-});
-
-test('Cao bồi nhanh tay: bị Phá/Cướp thì bắn trả miễn phí', () => {
-  let s = ch(mk(R4), 'B', 'nhanhtay');
-  const [ph] = give(s, 'A', C('pha'));
-  give(s, 'B', C('ne'));
-  s = A(s, 'A', { type: 'play', card: ph.id, target: 'B', which: 'hand' });
-  assert.equal(s.phase, 'react');
-  assert.equal(viewFor(s, 'A').turn, 'A', 'A phải né phát bắn trả');
-  s = A(s, 'A', { type: 'respond' });
-  assert.equal(P(s, 'A').hp, 4, 'cảnh sát trưởng 5 máu − 1');
-  assert.equal(s.phase, 'play');
-  assert.equal(s.players[s.turn].id, 'A', 'vẫn là lượt A');
 });
 
 test('Thám tử: xem 3 lá trên cùng, giữ 2, trả 1 về đầu chồng bài', () => {
@@ -634,14 +601,14 @@ test('Lá mới: Bắn tỉa, Tay dài, Rượu nồng (bỏ kèm 1 lá)', () =>
   assert.equal(P(r, 'A').hp, 4);
 });
 
-test('Trang bị mới: Kính viễn vọng / Chỗ nấp cùng loại Ống nhòm / Ngựa; né bằng Mũ cao, Tấm thép, Bùa hộ mệnh', () => {
+test('Trang bị mới: Kính viễn vọng / Chỗ nấp cộng dồn với Ống nhòm / Ngựa; né bằng Mũ cao, Tấm thép, Bùa hộ mệnh', () => {
   const s = mk(R4);
   P(s, 'C').eq.push(C('chonap'));
   assert.equal(distance(s, 0, 2), 3, 'Chỗ nấp như Ngựa');
   P(s, 'A').eq.push(C('kinhvien'));
   assert.equal(distance(s, 0, 2), 2, 'Kính viễn vọng như Ống nhòm');
   const [on] = give(s, 'A', C('ongnhom'));
-  NO(s, 'A', { type: 'play', card: on.id }); // đã có trang bị cùng loại
+  assert.equal(distance(A(s, 'A', { type: 'play', card: on.id }), 0, 2), 1, 'khác tên thì đặt cùng lúc được');
   for (const t of ['mucao', 'tamthep', 'bua']) {
     let k = mk(R4);
     const hat = C(t);
@@ -739,7 +706,7 @@ test('Tay buôn bài: mỗi lượt 1 lần đưa 1 lá lấy 2 lá ngẫu nhiê
 test('Greygory Deck: 4 máu, đầu mỗi lượt của mình rút lại 2 nhân vật cơ bản chưa ai cầm', () => {
   let s = start(['a', 'b', 'c', 'd'], {}, Math.random);
   const offers = ['datai', 'thep', 'lidon', 'laoluyen'];
-  s.players.forEach((p, i) => { p.offer = [offers[i], 'phuxe']; });
+  s.players.forEach((p, i) => { p.offer = [offers[i], 'pixie']; });
   for (const [i, id] of ['a', 'b', 'c', 'd'].entries()) s = A(s, id, { type: 'pick', char: offers[i] });
   assert.equal(s.players[0].max, 4 + (s.players[0].role === 'cst' ? 1 : 0));
   const seen = new Set();
@@ -821,4 +788,341 @@ test('Kẻ bới bài: lá đầu lấy từ chồng bỏ hoặc bốc thường
   assert.equal(P(forceSkip(s), 'B').hand.length, 2);
   s = endFrom(ch(mk(R4), 'B', 'boibai'), 'A');
   assert.equal(s.phase, 'play');
+});
+
+// ---------- Nhân vật Dodge City ----------
+const shoot = (s, from, to, c = C('ban')) => { give(s, from, c); return A(s, from, { type: 'play', card: c.id, target: to }); };
+const hand = (s, id) => P(s, id).hand.map((c) => c.t);
+
+test('36 nhân vật: đủ 16 cơ bản + 15 Dodge City, không còn nhân vật tự chế', () => {
+  const names = Object.values(CHARS).map((c) => c.name);
+  assert.equal(names.length, 36);
+  for (const n of ['Apache Kid', 'Belle Star', 'Bill Noface', 'Chuck Wengam', 'Doc Holyday', 'Elena Fuente', 'Greg Digger', 'Herb Hunter', 'José Delgado', 'Molly Stark', 'Pat Brennan', 'Pixie Pete', 'Sean Mallory', 'Tequila Joe', 'Vera Custer']) assert.ok(names.includes(n), n);
+});
+
+test('Apache Kid: lá ♦ của người khác vô hiệu (Indians! bỏ qua), trừ Duel', () => {
+  const s = ch(mk(R4), 'B', 'apache');
+  const [red, black, ind, duel] = give(s, 'A', C('ban', 1), C('ban', 2), C('phuckich', 1), C('duel', 1));
+  NO(s, 'A', { type: 'play', card: red.id, target: 'B' });
+  assert.equal(A(s, 'A', { type: 'play', card: black.id, target: 'B' }).phase, 'react');
+  assert.equal(viewFor(A(s, 'A', { type: 'play', card: ind.id }), 'A').turn, 'C');
+  assert.equal(viewFor(A(s, 'A', { type: 'play', card: duel.id, target: 'B' }), 'A').turn, 'B');
+});
+
+test('Belle Star: trong lượt mình, trang bị của người khác vô hiệu', () => {
+  let s = ch(mk(R4), 'A', 'belle');
+  const hat = C('mu');
+  P(s, 'B').eq.push(C('thung'), hat);
+  P(s, 'C').eq.push(C('ngua'), C('chonap'));
+  assert.equal(distance(s, 0, 2), 2);
+  assert.equal(distance({ ...s, turn: 1 }, 0, 2), 4);
+  s.deck.push(C('ne', 0)); // Barrel mà được lật thì ra ♥
+  s = shoot(s, 'A', 'B');
+  assert.equal(viewFor(s, 'B').eqOff, true);
+  NO(s, 'B', { type: 'respond', card: hat.id });
+  assert.equal(P(A(s, 'B', { type: 'respond' }), 'B').hp, 3);
+});
+
+test('Bill Noface bốc 1 + số máu đang mất; Pixie Pete bốc 3', () => {
+  const s = ch(mk(R4), 'B', 'noface');
+  assert.equal(hand(endFrom(s, 'A'), 'B').length, 1);
+  P(s, 'B').hp = 2;
+  assert.equal(hand(endFrom(s, 'A'), 'B').length, 3);
+  assert.equal(hand(endFrom(ch(mk(R4), 'B', 'pixie'), 'A'), 'B').length, 3);
+});
+
+test('Doc Holyday: bỏ 2 lá bắn trong tầm, 1 lần mỗi lượt, không tính vào lượt Bang!', () => {
+  let s = ch(ch(mk(R4), 'A', 'holyday'), 'B', 'apache');
+  const [r1, r2, b1, b2] = give(s, 'A', C('ne', 1), C('ne', 1), C('ne', 2), C('ne', 2));
+  const go = (cards, target) => ({ type: 'holyday', cards: cards.map((c) => c.id), target });
+  NO(s, 'A', go([b1, b2], 'C')); // khoảng cách 2
+  NO(s, 'A', go([b1, b1], 'B'));
+  NO(s, 'A', go([r1, r2], 'B')); // cả 2 lá ♦ vào Apache Kid
+  NO(ch(s, 'A', 'pixie'), 'A', go([b1, b2], 'B'));
+  ch(s, 'A', 'holyday');
+  s = A(A(s, 'A', go([r1, b1], 'B')), 'B', { type: 'respond' });
+  assert.deepEqual([P(s, 'B').hp, s.bangUsed || 0, hand(s, 'A').length], [3, 0, 2]);
+  NO(s, 'A', go([r2, b2], 'B'));
+});
+
+test('Elena Fuente: lá nào cũng thay được Missed!, không thay được Bang!', () => {
+  let s = ch(mk(R4), 'B', 'elena');
+  const [beer] = give(s, 'B', C('bangbo'));
+  assert.equal(P(A(shoot(s, 'A', 'B'), 'B', { type: 'respond', card: beer.id }), 'B').hp, 4);
+  s = shoot(s, 'A', 'B', C('duel'));
+  NO(s, 'B', { type: 'respond', card: beer.id });
+});
+
+test('có người gục: Greg Digger hồi 2 máu, Herb Hunter bốc 2 lá; Vulture Sam và Vera Custer chia bài', () => {
+  let s = ch(ch(mk(R4), 'C', 'herb'), 'D', 'digger');
+  P(s, 'B').hp = P(s, 'D').hp = 1;
+  s = A(shoot(s, 'A', 'B'), 'B', { type: 'respond' });
+  assert.deepEqual([P(s, 'D').hp, hand(s, 'C').length], [3, 2]);
+  let k = ch(ch(mk(R4), 'C', 'vera'), 'D', 'nhatdo');
+  P(k, 'C').extra = ['nhatdo'];
+  P(k, 'B').hp = 1;
+  give(k, 'B', C('ne'), C('ruou'), C('duel'));
+  k = A(shoot(k, 'A', 'B'), 'B', { type: 'respond' });
+  assert.deepEqual([hand(k, 'C').length, hand(k, 'D').length], [2, 1], 'C ngồi gần hơn nên lấy trước');
+});
+
+test('José Delgado: bỏ trang bị thường bốc 2, tối đa 2 lần mỗi lượt', () => {
+  let s = ch(mk(R4), 'A', 'jose');
+  const [g1, g2, g3, green, bang] = give(s, 'A', C('sung2'), C('ngua'), C('thung'), C('mu'), C('ban'));
+  for (const c of [green, bang]) NO(s, 'A', { type: 'jose', card: c.id });
+  s = A(A(s, 'A', { type: 'jose', card: g1.id }), 'A', { type: 'jose', card: g2.id });
+  assert.equal(hand(s, 'A').length, 5 - 2 + 4);
+  NO(s, 'A', { type: 'jose', card: g3.id });
+});
+
+test('Molly Stark: đánh bài ngoài lượt thì bốc 1; Duel đấu xong mới bốc; Beer cứu mạng cũng tính', () => {
+  let s = ch(mk(R4), 'B', 'molly');
+  const [ne] = give(s, 'B', C('ne'));
+  assert.deepEqual(hand(A(shoot(s, 'A', 'B'), 'B', { type: 'respond', card: ne.id }), 'B'), ['ban']);
+  let d = ch(mk(R4), 'B', 'molly');
+  const [b1, b2] = give(d, 'B', C('ban'), C('ban'));
+  const [a1] = give(d, 'A', C('ban'));
+  d = A(shoot(d, 'A', 'B', C('duel')), 'B', { type: 'respond', card: b1.id });
+  d = A(A(d, 'A', { type: 'respond', card: a1.id }), 'B', { type: 'respond', card: b2.id });
+  assert.equal(hand(d, 'B').length, 0, 'đang đấu thì chưa bốc');
+  assert.equal(hand(A(d, 'A', { type: 'respond' }), 'B').length, 2);
+  let k = ch(mk(R4), 'B', 'molly');
+  P(k, 'B').hp = 1;
+  give(k, 'B', C('bangbo'));
+  k = A(shoot(k, 'A', 'B'), 'B', { type: 'respond' });
+  assert.deepEqual([P(k, 'B').hp, hand(k, 'B')], [1, ['ban']]);
+});
+
+test('Pat Brennan: lấy 1 trang bị trên bàn thay cho bốc bài; bàn trống thì bốc luôn', () => {
+  const s = ch(mk(R4), 'B', 'pat');
+  assert.deepEqual([endFrom(s, 'A').phase, hand(endFrom(s, 'A'), 'B').length], ['play', 2]);
+  const m = C('ngua');
+  P(s, 'D').eq.push(m);
+  const w = endFrom(s, 'A');
+  assert.equal(w.phase, 'pat');
+  NO(w, 'B', { type: 'pat', target: 'C', card: m.id });
+  const got = A(w, 'B', { type: 'pat', target: 'D', card: m.id });
+  assert.deepEqual([hand(got, 'B'), P(got, 'D').eq.length, got.phase], [['ngua'], 0, 'play']);
+  assert.equal(hand(A(w, 'B', { type: 'pat', target: null }), 'B').length, 2);
+  assert.equal(hand(forceSkip(w), 'B').length, 2);
+});
+
+test('Tequila Joe: Beer hồi 2, kể cả khi tự cứu', () => {
+  let s = ch(mk(R4), 'A', 'joe');
+  P(s, 'A').hp = 2;
+  const [beer] = give(s, 'A', C('bangbo'));
+  assert.equal(P(A(s, 'A', { type: 'play', card: beer.id }), 'A').hp, 4);
+  s = ch(mk(R4), 'B', 'joe');
+  P(s, 'B').hp = 1;
+  give(s, 'B', C('bangbo'));
+  assert.equal(P(A(shoot(s, 'A', 'B'), 'B', { type: 'respond' }), 'B').hp, 2);
+});
+
+test('Vera Custer: đầu lượt mượn khả năng 1 người còn sống, giữ tới lượt sau', () => {
+  let s = ch(ch(ch(mk(R4), 'B', 'vera'), 'C', 'pixie'), 'D', 'datai');
+  P(s, 'D').extra = ['lidon', 'thep'];
+  P(s, 'A').char = 'elena';
+  const w = endFrom(s, 'A');
+  assert.equal(w.phase, 'copy');
+  for (const target of ['B', 'Z', undefined]) NO(w, 'B', { type: 'copy', target });
+  s = A(w, 'B', { type: 'copy', target: 'C' });
+  assert.deepEqual([viewFor(s, 'A').players[1].chars, hand(s, 'B').length, s.phase], [['vera', 'pixie'], 3, 'play']);
+  assert.deepEqual(P(A(w, 'B', { type: 'copy', target: 'D' }), 'B').extra, ['lidon', 'thep'], 'mượn của Greygory Deck');
+  P(s, 'B').hand = [];
+  assert.deepEqual(P(A(s, 'B', { type: 'end' }), 'B').extra, ['pixie']);
+  assert.equal(forceSkip(w).phase, 'play');
+});
+
+test('Dynamite chuyền cho người kế chưa có Dynamite; ai cũng có thì nằm lại', () => {
+  const s = mk(R4);
+  P(s, 'B').eq.push(C('no')); P(s, 'C').eq.push(C('no'));
+  assert.deepEqual(endFrom(s, 'A').players.map((p) => p.eq.length), [0, 0, 1, 1]);
+  P(s, 'C').alive = P(s, 'D').alive = false;
+  P(s, 'A').eq.push(C('no'));
+  assert.deepEqual(endFrom(s, 'A').players.slice(0, 2).map((p) => p.eq.length), [1, 1]);
+});
+
+// ---------- Valley of Shadows ----------
+const say = (s, id, more = {}) => A(s, id, { type: 'respond', ...more });
+const hps = (s) => s.players.map((p) => p.hp);
+
+test('Ghost: người gục quay lại với 0 máu, không mất / hồi máu, cuối lượt bỏ hết bài; mất lá Ghost thì ra lại', () => {
+  let s = mk(R4);
+  Object.assign(P(s, 'B'), { alive: false, hp: 0 });
+  const [g, pha, b1] = give(s, 'A', C('ghost'), C('pha'), C('ban'));
+  NO(s, 'A', { type: 'play', card: g.id, target: 'C' }); // còn sống
+  s = A(s, 'A', { type: 'play', card: g.id, target: 'B' });
+  assert.deepEqual([P(s, 'B').alive, P(s, 'B').hp, distance(s, 0, 2)], [true, 0, 2]);
+  assert.equal(A(s, 'A', { type: 'play', card: b1.id, target: 'B' }).phase, 'play', 'bắn hồn ma: không hỏi, không mất máu');
+  let t = endFrom(s, 'A');
+  assert.equal(viewFor(t, 'B').turn, 'B');
+  assert.equal(hand(t, 'B').length, 2);
+  const [beer] = give(t, 'B', C('bangbo'));
+  NO(t, 'B', { type: 'play', card: beer.id });
+  t = A(t, 'B', { type: 'end' });
+  assert.deepEqual([hand(t, 'B').length, viewFor(t, 'B').turn], [0, 'C']);
+  s = A(s, 'A', { type: 'play', card: pha.id, target: 'B', which: g.id });
+  assert.deepEqual([P(s, 'B').alive, s.winner], [false, null]);
+});
+
+test('LeMat: trong lượt mình lá nào cũng dùng như Bang!, vẫn tính lượt; Shotgun: trúng thì bỏ thêm 1 lá tự chọn', () => {
+  let s = mk(R4);
+  const [beer, duel] = give(s, 'A', C('bangbo'), C('duel', 1));
+  NO(s, 'A', { type: 'play', card: beer.id, target: 'B', as: 'ban' }); // chưa có LeMat
+  P(s, 'A').eq.push(C('lemat'));
+  s = say(A(s, 'A', { type: 'play', card: beer.id, target: 'B', as: 'ban' }), 'B');
+  assert.equal(P(s, 'B').hp, 3);
+  NO(s, 'A', { type: 'play', card: duel.id, target: 'B', as: 'ban' });
+  let g = mk(R4);
+  P(g, 'A').eq.push(C('shotgun'));
+  const [x, y] = give(g, 'B', C('duel'), C('ruou'));
+  g = say(shoot(g, 'A', 'B'), 'B');
+  assert.deepEqual([viewFor(g, 'A').turn, viewFor(g, 'A').pending.kind], ['B', 'shotgun']);
+  NO(g, 'B', { type: 'respond', cards: [x.id, y.id] });
+  g = say(g, 'B', { cards: [y.id] });
+  assert.deepEqual([hand(g, 'B'), g.phase], [['duel'], 'play']);
+});
+
+test('Last Call hồi 1 máu cả khi còn 2 người; Tomahawk đánh trong khoảng cách 2', () => {
+  let s = mk(R4);
+  P(s, 'A').hp = 2; P(s, 'C').alive = P(s, 'D').alive = false;
+  assert.equal(P(A(s, 'A', { type: 'play', card: give(s, 'A', C('lastcall'))[0].id }), 'A').hp, 3);
+  s = mk(R4);
+  P(s, 'C').eq.push(C('ngua'));
+  const [tm] = give(s, 'A', C('tomahawk'));
+  NO(s, 'A', { type: 'play', card: tm.id, target: 'C' });
+  s = say(A(s, 'A', { type: 'play', card: tm.id, target: 'B' }), 'B');
+  assert.deepEqual([P(s, 'B').hp, s.bangUsed || 0], [3, 0]);
+});
+
+test('Fanning: bắn thêm người cạnh mục tiêu, kể cả khi phát đầu bị né; tính lượt Bang!', () => {
+  let s = mk(R4);
+  const [f, b2] = give(s, 'A', C('fanning'), C('ban'));
+  const [ne] = give(s, 'B', C('ne'));
+  assert.deepEqual(viewFor(s, 'A').fan.B, ['C']);
+  NO(s, 'A', { type: 'play', card: f.id, target: 'B' });
+  NO(s, 'A', { type: 'play', card: f.id, target: 'B', target2: 'D' });
+  s = A(s, 'A', { type: 'play', card: f.id, target: 'B', target2: 'C' });
+  s = say(say(s, 'B', { card: ne.id }), 'C');
+  assert.deepEqual(hps(s), [5, 4, 3, 4]);
+  NO(s, 'A', { type: 'play', card: b2.id, target: 'B' });
+});
+
+test('Aim: đánh kèm Bang!, chỉ cần 1 Missed! để né, trúng thì mất 2 máu', () => {
+  let s = mk(R4);
+  const [aim, b, beer] = give(s, 'A', C('aim'), C('ban'), C('bangbo'));
+  NO(s, 'A', { type: 'play', card: aim.id });
+  NO(s, 'A', { type: 'play', card: b.id, target: 'B', aim: beer.id });
+  s = A(s, 'A', { type: 'play', card: b.id, target: 'B', aim: aim.id });
+  assert.equal(viewFor(s, 'B').pending.dmg, 2);
+  assert.deepEqual([P(say(s, 'B'), 'B').hp, hand(s, 'A')], [2, ['bangbo']]);
+  const [ne] = give(s, 'B', C('ne'));
+  assert.equal(P(say(s, 'B', { card: ne.id }), 'B').hp, 4);
+});
+
+test('Backfire: né rồi bắn trả; bắn trả xong thì đòn cả bàn đang dở chạy tiếp', () => {
+  let s = mk(R4);
+  const [gat] = give(s, 'A', C('loat'));
+  const [bf] = give(s, 'B', C('backfire'));
+  s = say(A(s, 'A', { type: 'play', card: gat.id }), 'B', { card: bf.id });
+  assert.equal(viewFor(s, 'A').turn, 'A');
+  s = say(s, 'A');
+  assert.equal(viewFor(s, 'A').turn, 'C');
+  assert.deepEqual(hps(say(say(s, 'C'), 'D')), [4, 4, 3, 3]);
+  let k = mk(['cst', 'cuop', 'phanboi', 'cuop'], { turn: 1 }); // người bắn gục vì bị bắn trả: sang lượt người kế
+  P(k, 'B').hp = 1;
+  const [bf2] = give(k, 'C', C('backfire'));
+  k = say(say(shoot(k, 'B', 'C'), 'C', { card: bf2.id }), 'B');
+  assert.deepEqual([P(k, 'B').alive, viewFor(k, 'A').turn], [false, 'C']);
+});
+
+test('Bandidos: bỏ 2 lá (còn 1 thì bỏ 1) hoặc mất 1 máu', () => {
+  let s = mk(R4);
+  const [bd] = give(s, 'A', C('bandidos'));
+  const b = give(s, 'B', C('ne'), C('ban'), C('ruou')), [c1] = give(s, 'C', C('ne'));
+  s = A(s, 'A', { type: 'play', card: bd.id });
+  NO(s, 'B', { type: 'respond', cards: [b[0].id] });
+  s = say(s, 'B', { cards: [b[0].id, b[1].id] });
+  s = say(s, 'C', { cards: [c1.id] });
+  NO(s, 'D', { type: 'respond', cards: [] });
+  s = say(s, 'D');
+  assert.deepEqual([hps(s), hand(s, 'B'), s.phase], [[5, 4, 4, 3], ['ruou'], 'play']);
+});
+
+test('Poker: không ai bỏ lá A thì lấy tối đa 2 lá; có lá A thì mất hết; lá bỏ ra được giấu tới cuối', () => {
+  const deal = (r) => {
+    const s = mk(R4);
+    const [pk] = give(s, 'A', C('poker'));
+    const [x] = give(s, 'B', C('ne', 2, r)), [y] = give(s, 'C', C('duel', 2, 9)); // D hết bài thì được bỏ qua
+    const m = say(A(s, 'A', { type: 'play', card: pk.id }), 'B', { cards: [x.id] });
+    assert.equal(JSON.stringify(viewFor(m, 'A')).includes(`"id":${x.id}`), false);
+    return [say(m, 'C', { cards: [y.id] }), x, y];
+  };
+  const [s, x, y] = deal(5);
+  assert.deepEqual([viewFor(s, 'A').turn, viewFor(s, 'B').pending.pot.length], ['A', 2]);
+  NO(s, 'A', { type: 'respond', cards: [999999] });
+  assert.deepEqual(hand(say(s, 'A', { cards: [y.id] }), 'A'), ['duel']);
+  assert.deepEqual(hand(say(s, 'A', { cards: [x.id, y.id] }), 'A'), ['ne', 'duel']);
+  const [ace] = deal(1);
+  assert.deepEqual([ace.phase, hand(ace, 'A').length], ['play', 0]);
+});
+
+test('Tornado: mọi người kể cả người đánh bỏ 1 rồi bốc 2; hết bài vẫn bốc 2', () => {
+  let s = mk(R4);
+  const [t, x] = give(s, 'A', C('tornado'), C('ne'));
+  const [y] = give(s, 'C', C('ne'));
+  s = A(s, 'A', { type: 'play', card: t.id });
+  s = say(say(s, 'A', { cards: [x.id] }), 'C', { cards: [y.id] });
+  assert.deepEqual([s.players.map((p) => p.hand.length), s.phase], [[2, 2, 2, 2], 'play']);
+});
+
+test('Escape: huỷ lá nâu nhắm vào mình (Cat Balou, Gatling, Duel lúc mới bị thách), không huỷ được Bang!', () => {
+  const setup = (t) => { const s = mk(R4); const [c] = give(s, 'A', C(t)); const [e] = give(s, 'B', C('escape')); give(s, 'B', C('ne')); return [s, c, e]; };
+  let [s, c, e] = setup('pha');
+  s = A(s, 'A', { type: 'play', card: c.id, target: 'B', which: 'hand' });
+  assert.deepEqual([viewFor(s, 'A').turn, viewFor(s, 'A').pending.kind], ['B', 'grab']);
+  assert.deepEqual([hand(say(s, 'B', { card: e.id }), 'B'), hand(say(s, 'B'), 'B').length], [['ne'], 1]);
+  [s, c, e] = setup('loat');
+  assert.equal(viewFor(say(A(s, 'A', { type: 'play', card: c.id }), 'B', { card: e.id }), 'A').turn, 'C');
+  [s, c, e] = setup('duel');
+  assert.deepEqual([say(A(s, 'A', { type: 'play', card: c.id, target: 'B' }), 'B', { card: e.id }).phase], ['play']);
+  [s, c, e] = setup('ban');
+  NO(A(s, 'A', { type: 'play', card: c.id, target: 'B' }), 'B', { type: 'respond', card: e.id });
+});
+
+test('Saved!: người khác ngoài lượt cứu 1 máu; không dùng thì mất máu như thường; Aim thì còn mất 1', () => {
+  const go = (aimed) => {
+    const s = mk(R4);
+    P(s, 'B').hp = 1;
+    const [b, aim] = give(s, 'A', C('ban'), C('aim')), [sv] = give(s, 'C', C('saved'));
+    return [say(A(s, 'A', { type: 'play', card: b.id, target: 'B', ...(aimed ? { aim: aim.id } : {}) }), 'B'), sv];
+  };
+  const [s, sv] = go(false);
+  assert.deepEqual([viewFor(s, 'B').turn, viewFor(s, 'B').pending.kind], ['C', 'save']);
+  const ok = say(s, 'C', { card: sv.id });
+  assert.deepEqual([P(ok, 'B').hp, hand(ok, 'C').length, ok.phase], [1, 0, 'play']);
+  assert.equal(P(say(s, 'C'), 'B').alive, false);
+  assert.equal(P(forceSkip(s), 'B').alive, false);
+  const [s2, sv2] = go(true);
+  assert.equal(P(say(s2, 'C', { card: sv2.id }), 'B').alive, false);
+  const own = mk(R4); // người đang tới lượt cầm Saved! thì không được hỏi
+  give(own, 'A', C('saved'));
+  assert.equal(say(shoot(own, 'A', 'B'), 'B').phase, 'play');
+});
+
+test('Brawl: người đánh chọn bài trên tay hay trang bị của từng người; Rattlesnake kiểm tra sau Jail', () => {
+  let s = mk(R4);
+  const [br, x] = give(s, 'A', C('audai'), C('ne'));
+  const m = C('ngua');
+  P(s, 'B').eq.push(m);
+  give(s, 'C', C('ne'));
+  s = A(s, 'A', { type: 'play', card: br.id, extra: x.id });
+  assert.deepEqual([viewFor(s, 'A').turn, viewFor(s, 'A').pending.victim], ['A', 'B']);
+  NO(s, 'A', { type: 'respond', which: 'hand' }); // B hết bài trên tay
+  s = say(s, 'A', { which: m.id });
+  assert.deepEqual([P(s, 'B').eq.length, hand(s, 'C').length, s.phase], [0, 0, 'play']);
+  const j = mk(R4);
+  P(j, 'B').eq.push(C('tu'), C('daudoc'));
+  j.deck.push(C('ban', 3), C('ban', 3)); // Jail lật ♠: mất lượt, không tới Rattlesnake
+  assert.deepEqual([P(endFrom(j, 'A'), 'B').hp, viewFor(endFrom(j, 'A'), 'A').turn], [4, 'C']);
 });

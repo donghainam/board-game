@@ -2,14 +2,14 @@
 
 import { shuffle, fail } from '../shared/util.js';
 
-export const GUN_RANGE = { sung2: 2, sung3: 3, sung4: 4, sung5: 5, lienthanh: 1 };
+export const GUN_RANGE = { sung2: 2, sung3: 3, sung4: 4, sung5: 5, lienthanh: 1, lemat: 1, shotgun: 1 };
 // Trang bị dùng 1 lần: đặt ra trước mặt, bỏ đi để kích hoạt. DODGE_EQ: chỉ dùng khi bị bắn (né 1 phát).
 export const DODGE_EQ = ['mu', 'mucao', 'tamthep', 'bua'];
 export const ONESHOT = ['sunggiau', 'binhnuoc', 'xetho', 'dao', 'sungbo', 'oquay', 'daibac', 'vucong', 'ngutram', ...DODGE_EQ];
-const EQUIP = ['sung2', 'sung3', 'sung4', 'sung5', 'lienthanh', 'ngua', 'ongnhom', 'thung', 'tu', 'no', 'kinhvien', 'chonap', 'treo', 'daudoc', ...ONESHOT];
+const EQUIP = ['sung2', 'sung3', 'sung4', 'sung5', 'lienthanh', 'ngua', 'ongnhom', 'thung', 'tu', 'no', 'kinhvien', 'chonap', 'treo', 'daudoc', 'lemat', 'shotgun', 'ghost', ...ONESHOT];
 // Lá nâu phải bỏ kèm 1 lá trên tay
 const NEEDS_EXTRA = ['ruoumanh', 'audai', 'bantia', 'taydai', 'ruounong'];
-// Bộ bài theo bản gốc: 80 lá cơ bản + 40 lá Dodge City + Bounty, Rattlesnake (Valley of Shadows). Mỗi lá ghi chất + số thật
+// Bộ bài theo bản gốc: 80 lá cơ bản + 40 lá Dodge City + 16 lá Valley of Shadows. Mỗi lá ghi chất + số thật
 // (H♥ D♦ C♣ S♠, A = 1, J Q K = 11 12 13); "D1-13" là đủ dãy.
 const DECK = {
   ban: 'S1 D1-13 C2-9 H12 H13 H1 S8 C5 C6 C13', ne: 'C10-13 C1 S2-8 D8', bangbo: 'H6-11 H6 S6', ruou: 'H5', cuop: 'H11 H12 H1 D8 H11', pha: 'H13 D9-11 C8',
@@ -18,9 +18,11 @@ const DECK = {
   sung2: 'C11 C12 S13', sung3: 'C13 D6', sung4: 'C1 S5', sung5: 'S8', lienthanh: 'S10 C10', ngua: 'H8 H9 H5', ongnhom: 'S1', thung: 'S12 S13 C1',
   tu: 'S11 H4 S10', no: 'H2 C10', kinhvien: 'D10', chonap: 'D13',
   sunggiau: 'S7', binhnuoc: 'H7', mu: 'C7', xetho: 'D9', dao: 'H8', bua: 'H10', sungbo: 'C12', daibac: 'S9', vucong: 'C11', ngutram: 'D12',
-  mucao: 'D11', tamthep: 'D1 S12', oquay: 'H1', treo: 'C9', daudoc: 'H7',
+  mucao: 'D11', tamthep: 'D1 S12', oquay: 'H1',
+  treo: 'C9', daudoc: 'H7', ghost: 'S9-10', lemat: 'D4', shotgun: 'S13', lastcall: 'D8', tomahawk: 'D1', fanning: 'S2', bandidos: 'D12',
+  aim: 'C6', poker: 'H11', backfire: 'C12', tornado: 'C1', escape: 'H3', saved: 'H5',
 };
-const NAME = { ban: 'Bang!', ne: 'Missed!', lach: 'Dodge', mu: 'Sombrero', mucao: 'Ten Gallon Hat', tamthep: 'Iron Plate', bua: 'Bible' };
+const NAME = { ban: 'Bang!', ne: 'Missed!', lach: 'Dodge', mu: 'Sombrero', mucao: 'Ten Gallon Hat', tamthep: 'Iron Plate', bua: 'Bible', backfire: 'Backfire', escape: 'Escape', saved: 'Saved!' };
 const ROLES = {
   4: ['cst', 'pho', 'cuop', 'cuop'],
   5: ['cst', 'pho', 'phanboi', 'cuop', 'cuop'],
@@ -28,7 +30,7 @@ const ROLES = {
   7: ['cst', 'pho', 'pho', 'phanboi', 'cuop', 'cuop', 'cuop'],
   8: ['cst', 'pho', 'pho', 'phanboi', 'phanboi', 'cuop', 'cuop', 'cuop'],
 };
-export const MAX_PLAYERS = 8; // giới hạn theo bảng vai; 27 chức năng đủ chia mỗi người 2 mà vẫn còn nhân vật cho Greygory Deck rút
+export const MAX_PLAYERS = 8; // giới hạn theo bảng vai; 36 chức năng đủ chia mỗi người 2 mà vẫn còn nhân vật cho Greygory Deck rút
 // Số vai mặc định theo số người (Sheriff luôn 1, không tính ở đây).
 export function defaultRoles(n) {
   const r = ROLES[Math.min(MAX_PLAYERS, Math.max(4, n))];
@@ -42,7 +44,7 @@ function roleList(n, config) {
   if (!c) return ROLES[n];
   return ['cst', ...['pho', 'cuop', 'phanboi'].flatMap((k) => Array(c[k]).fill(k))];
 }
-// 27 chức năng: mỗi người được chia 2, chọn giữ 1, công khai khi cả bàn chọn xong.
+// 36 chức năng: mỗi người được chia 2, chọn giữ 1, công khai khi cả bàn chọn xong.
 export const CHARS = {
   gapthoi: { name: 'Black Jack', hp: 4, text: 'Bốc đầu lượt: lật lá thứ 2 cho cả bàn xem, ra ♥/♦ thì bốc thêm 1 lá.' },
   haisung: { name: 'Calamity Janet', hp: 4, text: 'Dùng Bang! thay Missed! và Missed! thay Bang!' },
@@ -52,12 +54,8 @@ export const CHARS = {
   langthang: { name: 'Suzy Lafayette', hp: 4, text: 'Hết bài trên tay thì bốc ngay 1 lá.' },
   laoluyen: { name: 'Willy the Kid', hp: 4, text: 'Bắn không giới hạn số lần mỗi lượt (vẫn phải trong tầm bắn).' },
   lieumang: { name: 'Chuck Wengam', hp: 4, text: 'Trong lượt mình: chịu mất 1 máu để bốc 2 lá (dùng được tới khi còn 1 máu).' },
-  thoren: { name: 'Thợ rèn súng', hp: 4, text: 'Tầm bắn +1 (cộng với súng).' },
   bacsi: { name: 'Lemonade Jim', hp: 4, text: 'Khi người khác đánh Beer: bỏ 1 lá để hồi 1 máu theo (trong 3 giây).' },
-  traitim: { name: 'Người có Trái tim', hp: 4, text: 'Sắp mất máu vì Bang! / Gatling: lật 1 lá, ra ♥ thì không mất máu.' },
-  nhanhtay: { name: 'Cao bồi nhanh tay', hp: 4, text: 'Bị người khác dùng Cat Balou / Panic! thì được bắn trả ngay 1 phát miễn phí vào người đó.' },
   thamtu: { name: 'Kit Carlson', hp: 4, text: 'Bốc đầu lượt: xem 3 lá trên cùng, giữ 2 lá, trả 1 lá về đầu chồng bài.' },
-  phuxe: { name: 'Phu xe ngựa', hp: 4, text: 'Stagecoach và Wells Fargo bốc thêm 1 lá.' },
   thayboi: { name: 'Lucky Duke', hp: 4, text: 'Mỗi lần phải lật bài kiểm tra (Jail, Dynamite, Rattlesnake, Barrel…): lật 2 lá, chọn lá có lợi.' },
   khonglo: { name: 'Big Spencer', hp: 9, text: '9 máu nhưng chỉ được chia 5 lá lúc đầu và không dùng được lá Missed! (Barrel vẫn được).' },
   nhatrac: { name: 'Gary Looter', hp: 5, text: 'Người khác phải bỏ bài thừa cuối lượt thì mình nhặt hết số bài đó về tay.' },
@@ -70,11 +68,22 @@ export const CHARS = {
   tradua: { name: 'El Gringo', hp: 3, text: 'Mất máu vì đòn của ai thì rút ngẫu nhiên 1 lá trên tay người đó.' },
   napgioi: { name: 'Jourdonnais', hp: 4, text: 'Như luôn có sẵn 1 Barrel: bị bắn thì lật bài, ra ♥ là né được. Có thêm Barrel thật thì được lật 2 lần.' },
   boibai: { name: 'Pedro Ramirez', hp: 4, text: 'Bốc đầu lượt: lá đầu tiên được lấy lá trên cùng của chồng bài bỏ thay vì bốc.' },
+  apache: { name: 'Apache Kid', hp: 3, text: 'Lá chất ♦ của người khác không có tác dụng với bạn (trừ Duel).' },
+  belle: { name: 'Belle Star', hp: 4, text: 'Trong lượt mình, mọi trang bị trước mặt người khác đều vô hiệu (Barrel, Mustang, Sombrero…).' },
+  noface: { name: 'Bill Noface', hp: 4, text: 'Bốc đầu lượt: 1 lá, cộng thêm 1 lá cho mỗi máu đang mất.' },
+  holyday: { name: 'Doc Holyday', hp: 4, text: 'Mỗi lượt 1 lần: bỏ 2 lá trên tay để bắn 1 người trong tầm súng. Không tính vào lượt Bang!' },
+  elena: { name: 'Elena Fuente', hp: 3, text: 'Dùng lá nào trên tay cũng được thay Missed!' },
+  digger: { name: 'Greg Digger', hp: 4, text: 'Mỗi khi có người khác gục thì hồi 2 máu.' },
+  herb: { name: 'Herb Hunter', hp: 4, text: 'Mỗi khi có người khác gục thì bốc 2 lá.' },
+  jose: { name: 'José Delgado', hp: 4, text: 'Mỗi lượt tối đa 2 lần: bỏ 1 lá trang bị trên tay (không tính loại dùng 1 lần) để bốc 2 lá.' },
+  molly: { name: 'Molly Stark', hp: 4, text: 'Mỗi lần đánh 1 lá trên tay ngoài lượt mình (Missed!, Bang!, Beer) thì bốc 1 lá. Trong Duel thì đợi đấu xong mới bốc.' },
+  pat: { name: 'Pat Brennan', hp: 4, text: 'Đầu lượt, thay vì bốc 2 lá, được lấy 1 trang bị đang đặt trước mặt bất kỳ ai về tay.' },
+  pixie: { name: 'Pixie Pete', hp: 3, text: 'Bốc đầu lượt: 3 lá thay vì 2.' },
+  joe: { name: 'Tequila Joe', hp: 4, text: 'Uống Beer hồi 2 máu thay vì 1.' },
+  vera: { name: 'Vera Custer', hp: 3, text: 'Đầu mỗi lượt của mình chọn 1 người còn sống, có khả năng của người đó tới lượt sau.' },
   datai: { name: 'Greygory Deck', hp: 4, text: 'Đầu mỗi lượt của mình rút ngẫu nhiên 2 nhân vật bản cơ bản, có khả năng của cả 2 tới đầu lượt sau.' },
 };
-// Binocular = Scope, Hideout = Mustang: cùng loại, không đặt cả hai để cộng dồn
-const ALIAS = { kinhvien: 'ongnhom', chonap: 'ngua' };
-const kindOf = (t) => (GUN_RANGE[t] ? 'gun' : ALIAS[t] || t);
+const kindOf = (t) => (GUN_RANGE[t] ? 'gun' : t);
 
 export function buildDeck() {
   return Object.entries(DECK).flatMap(([t, list]) => list.split(' ').flatMap((x) => {
@@ -132,6 +141,13 @@ const log = (s, t) => { s.log = [...s.log.slice(-7), t]; };
 const idx = (s, id) => s.players.findIndex((p) => p.id === id);
 const has = (p, kind) => p.eq.find((c) => kindOf(c.t) === kind);
 const is = (p, ch) => p?.char === ch || !!p?.extra?.includes(ch); // tính cả chức năng thêm của Greygory Deck
+// Ghost: người đã gục quay lại chơi, 0 máu, không mất và không hồi máu; mất lá Ghost thì lại ra khỏi ván.
+const ghost = (p) => !!has(p, 'ghost');
+const hurt = (p) => !ghost(p) && p.hp < p.max;
+// Lượt của Belle Star thì trang bị trước mặt người khác vô hiệu.
+const works = (s, p) => s.players[s.turn] === p || !is(s.players[s.turn], 'belle');
+// Apache Kid: lá ♦ của người khác không có tác dụng (Duel không tính).
+const immune = (p, c) => c.s === 1 && is(p, 'apache');
 const aliveIdx = (s) => s.players.map((p, i) => (p.alive ? i : -1)).filter((i) => i >= 0);
 
 function refill(s, rng) {
@@ -164,19 +180,21 @@ export function distance(s, a, b) {
   if (i < 0 || j < 0 || i === j) return 0;
   const n = seats.length;
   let d = Math.min(Math.abs(i - j), n - Math.abs(i - j));
-  if (has(s.players[b], 'ngua')) d++;
-  if (is(s.players[b], 'lankhuat')) d++;
-  if (has(s.players[a], 'ongnhom')) d--;
-  if (is(s.players[a], 'mathieu')) d--;
+  const [pa, pb] = [s.players[a], s.players[b]];
+  if (works(s, pb)) d += ['ngua', 'chonap'].filter((t) => has(pb, t)).length;
+  if (works(s, pa)) d -= ['ongnhom', 'kinhvien'].filter((t) => has(pa, t)).length;
+  if (is(pb, 'lankhuat')) d++;
+  if (is(pa, 'mathieu')) d--;
   return Math.max(1, d);
 }
-const rangeOf = (p) => (GUN_RANGE[has(p, 'gun')?.t] || 1) + (is(p, 'thoren') ? 1 : 0);
+const rangeOf = (p) => (GUN_RANGE[has(p, 'gun')?.t] || 1);
 const bangLimit = (p) => (has(p, 'gun')?.t === 'lienthanh' || is(p, 'laoluyen') ? Infinity : 1);
-const handLimit = (p) => (is(p, 'tichtru') ? 10 : p.hp);
+const handLimit = (p) => (ghost(p) ? 0 : is(p, 'tichtru') ? 10 : p.hp);
 const OFFER_MS = 3000;
+const NO_DIAMOND = 'Apache Kid không bị lá ♦ ảnh hưởng.';
 const isFresh = (s, c) => !!s.fresh?.includes(c.id); // trang bị 1 lần vừa đặt trong lượt này: chưa dùng được
 const isHeart = (p, c) => !!c && c.s === 0;
-// Lật bài kiểm tra (Jail, Dynamite, Rattlesnake, Barrel, Trái tim). Lucky Duke lật 2 lá, lấy lá có lợi (good) — cả bàn thấy cả 2 lá.
+// Lật bài kiểm tra (Jail, Dynamite, Rattlesnake, Barrel). Lucky Duke lật 2 lá, lấy lá có lợi (good) — cả bàn thấy cả 2 lá.
 function check(s, pi, why, good, rng) {
   const a = flip(s, pi, why, rng);
   if (!is(s.players[pi], 'thayboi')) return a;
@@ -191,23 +209,25 @@ function dropExcess(s, pi, cards) {
   const q = s.players.find((x, i) => i !== pi && x.alive && is(x, 'nhatrac'));
   if (q && cards.length) { q.hand.push(...cards); log(s, `${q.id} nhặt ${cards.length} lá bài bỏ`); } else s.discard.push(...cards);
 }
-function heal(s, p, n) { p.hp = Math.min(p.max, p.hp + n); }
+const beer = (p) => (is(p, 'joe') ? 2 : 1); // số máu 1 lá Beer hồi được
+function heal(s, p, n) { if (!ghost(p)) p.hp = Math.min(p.max, p.hp + n); }
 // Có người đánh Beer: Lemonade Jim (nếu đang mất máu và có bài) được mời hồi theo trong 3 giây.
 function inviteJim(s, p) {
-  const doc = s.players.find((x) => x.alive && is(x, 'bacsi') && x !== p && x.hp < x.max && x.hand.length);
+  const doc = s.players.find((x) => x.alive && is(x, 'bacsi') && x !== p && hurt(x) && x.hand.length);
   if (doc) s.docOffer = { id: doc.id, until: (s.clock || 0) + OFFER_MS };
 }
 
 // ---------- Máu, chết, thắng thua ----------
 function damage(s, pi, n, rng) {
   const p = s.players[pi];
-  if (!p.alive) return;
+  if (!p.alive || ghost(p)) return;
   p.hp -= n;
   while (p.hp <= 0 && aliveIdx(s).length > 2) {
     const k = p.hand.findIndex((c) => c.t === 'bangbo');
     if (k < 0) break;
     s.discard.push(...p.hand.splice(k, 1));
-    p.hp++;
+    p.hp += beer(p);
+    if (is(p, 'molly') && s.turn !== pi) draw(s, pi, 1, rng);
     log(s, `${p.id} dùng Beer để sống sót`);
   }
   while (p.hp <= 0 && is(p, 'langvuon') && p.hand.length >= 2) { // Sid Ketchum tự bỏ 2 lá để sống
@@ -219,12 +239,28 @@ function damage(s, pi, n, rng) {
     if (is(p, 'lidon')) draw(s, pi, n, rng);
     return;
   }
+  eliminate(s, pi, rng);
+}
+
+function eliminate(s, pi, rng) {
+  const p = s.players[pi];
   p.alive = false; p.hp = 0;
-  const heir = s.players.find((x) => x.alive && x !== p && is(x, 'nhatdo'));
-  if (heir && p.hand.length + p.eq.length) { log(s, `${heir.id} nhặt ${p.hand.length + p.eq.length} lá của người vừa gục`); heir.hand.push(...p.hand.splice(0), ...p.eq.splice(0)); }
+  const after = othersQueue(s, pi).map((x) => s.players[idx(s, x)]);
+  // Vulture Sam lấy hết bài; Vera Custer đang mượn khả năng này thì hai người chia lần lượt từng lá, người ngồi gần người gục lấy trước.
+  const heirs = after.filter((x) => is(x, 'nhatdo'));
+  const loot = heirs.length ? [...p.eq.splice(0), ...p.hand.splice(0)] : [];
+  loot.forEach((c, k) => heirs[k % heirs.length].hand.push(c));
+  if (loot.length) log(s, `${heirs.map((x) => x.id).join(' và ')} nhặt ${loot.length} lá của người vừa gục`);
   s.discard.push(...p.hand.splice(0), ...p.eq.splice(0));
   log(s, `${p.id} gục ngã`);
+  after.forEach((x) => { if (is(x, 'digger')) heal(s, x, 2); if (is(x, 'herb')) draw(s, idx(s, x.id), 2, rng); });
   checkWin(s);
+}
+
+// Người chơi nhờ Ghost mà vừa bị lấy / phá mất lá đó thì ra khỏi ván ngay.
+function sweep(s, rng) {
+  s.players.forEach((p, i) => { if (p.alive && p.hp <= 0 && !ghost(p) && !s.winner) eliminate(s, i, rng); });
+  if (!s.winner && s.phase === 'play' && !s.players[s.turn].alive) endTurn(s, rng);
 }
 
 function checkWin(s) {
@@ -254,15 +290,10 @@ function startTurn(s, rng) {
         damage(s, pi, 3, rng);
         if (s.winner) return;
         if (!p.alive) { advance(s); continue; }
-      } else s.players[nextAlive(s, pi)].eq.push(no);
-    }
-    if (has(p, 'daudoc')) { // Rattlesnake: lật ra ♠ thì mất 1 máu, lá vẫn nằm đó
-      const c = check(s, pi, 'Rattlesnake', (x) => x.s !== 3, rng);
-      if (c && c.s === 3) {
-        log(s, `☠️ ${p.id} trúng độc, mất 1 máu`);
-        damage(s, pi, 1, rng);
-        if (s.winner) return;
-        if (!p.alive) { advance(s); continue; }
+      } else { // chuyền cho người kế tiếp chưa có Dynamite; ai cũng có rồi thì nằm lại
+        let j = nextAlive(s, pi);
+        while (j !== pi && has(s.players[j], 'no')) j = nextAlive(s, j);
+        s.players[j].eq.push(no);
       }
     }
     const tu = has(p, 'tu');
@@ -273,23 +304,40 @@ function startTurn(s, rng) {
       if (!isHeart(p, c)) { log(s, `${p.id} bị giam, mất lượt`); advance(s); continue; }
       log(s, `${p.id} vượt ngục thành công`);
     }
-    s.bangUsed = 0; s.swapUsed = false;
-    if (is(p, 'moctui') && s.players.some((q, i) => i !== pi && q.alive && q.hand.length)) { s.phase = 'steal'; return; }
-    if (is(p, 'thamtu')) { // Kit Carlson: rút 3 lá trên cùng ra xem (chỉ mình thấy), giữ 2 trả 1
-      s.scoutCards = [];
-      for (let k = 0; k < 3; k++) { refill(s, rng); const c = s.deck.pop(); if (c) s.scoutCards.push(c); }
-      if (s.scoutCards.length) { s.phase = 'scout'; return; }
+    if (!ghost(p) && has(p, 'daudoc')) { // Rattlesnake: lật ra ♠ thì mất 1 máu, lá vẫn nằm đó
+      const c = check(s, pi, 'Rattlesnake', (x) => x.s !== 3, rng);
+      if (c && c.s === 3) {
+        log(s, `☠️ ${p.id} trúng độc, mất 1 máu`);
+        damage(s, pi, 1, rng);
+        if (s.winner) return;
+        if (!p.alive) { advance(s); continue; }
+      }
     }
-    if (is(p, 'boibai') && s.discard.length) { s.phase = 'dig'; return; } // Pedro Ramirez: chọn lấy lá trên cùng chồng bỏ hay bốc thường
-    drawPhase(s, pi, rng, null);
+    s.bangUsed = 0; s.swapUsed = false; s.holyUsed = false; s.joseUsed = 0;
+    if (is(p, 'vera')) { s.phase = 'copy'; return; }
+    drawStep(s, pi, rng);
     return;
   }
 }
 
-// Bốc đầu lượt (2 lá), áp dụng các chức năng liên quan. from: id người bị Jesse Jones rút lá đầu; dug: Pedro Ramirez lấy lá đầu từ chồng bỏ.
+// Bước bốc bài: ai có khả năng phải chọn trước khi bốc thì dừng lại chờ chọn.
+function drawStep(s, pi, rng) {
+  const p = s.players[pi];
+  if (is(p, 'moctui') && s.players.some((q, i) => i !== pi && q.alive && q.hand.length)) { s.phase = 'steal'; return; }
+  if (is(p, 'thamtu')) { // Kit Carlson: rút 3 lá trên cùng ra xem (chỉ mình thấy), giữ 2 trả 1
+    s.scoutCards = [];
+    for (let k = 0; k < 3; k++) { refill(s, rng); const c = s.deck.pop(); if (c) s.scoutCards.push(c); }
+    if (s.scoutCards.length) { s.phase = 'scout'; return; }
+  }
+  if (is(p, 'boibai') && s.discard.length) { s.phase = 'dig'; return; } // Pedro Ramirez: chọn lấy lá trên cùng chồng bỏ hay bốc thường
+  if (is(p, 'pat') && s.players.some((q) => q.alive && q.eq.length)) { s.phase = 'pat'; return; }
+  drawPhase(s, pi, rng, null);
+}
+
+// Bốc đầu lượt (thường là 2 lá), áp dụng các chức năng liên quan. from: id người bị Jesse Jones rút lá đầu; dug: Pedro Ramirez lấy lá đầu từ chồng bỏ.
 function drawPhase(s, pi, rng, from, dug = false) {
   const p = s.players[pi];
-  let n = 2;
+  let n = is(p, 'noface') ? 1 + p.max - p.hp : is(p, 'pixie') ? 3 : 2;
   if (from) {
     const q = s.players[idx(s, from)];
     p.hand.push(q.hand.splice(Math.floor(rng() * q.hand.length), 1)[0]);
@@ -321,7 +369,7 @@ function endTurn(s, rng) { advance(s); startTurn(s, rng); }
 function responder(s) {
   const pd = s.pending;
   if (!pd) return null;
-  return pd.kind === 'duel' ? pd.turnOf : pd.queue[0];
+  return pd.kind === 'duel' ? pd.turnOf : pd.kind === 'brawl' ? pd.from : pd.queue[0];
 }
 // Né được 1 lần (bằng lá hoặc Barrel): đòn của Slab the Killer cần 2 lần.
 function dodged(s, pi, rng) {
@@ -330,23 +378,34 @@ function dodged(s, pi, rng) {
   if (pd.left <= 0) { pd.queue.shift(); delete pd.left; }
 }
 
+// s.pending có thể lồng nhau: việc phải hỏi xen ngang (Backfire, Saved!, Escape, Shotgun…) giữ việc đang dở ở `back`, xong thì quay lại.
+const HURTS = ['ban', 'loat', 'phuckich', 'bandidos']; // đòn gây mất máu: hồn ma được bỏ qua
+const TOSS = ['poker', 'tornado', 'shotgun']; // bắt bỏ 1 lá: ai hết bài thì được bỏ qua
 function settle(s, rng) {
-  const pd = s.pending;
-  if (pd && pd.kind !== 'duel') {
-    while (pd.queue.length) {
-      const pi = idx(s, pd.queue[0]);
-      const p = s.players[pi];
-      if (!p.alive) { pd.queue.shift(); delete pd.left; continue; }
-      const barrels = (has(p, 'thung') ? 1 : 0) + (is(p, 'napgioi') ? 1 : 0); // mỗi Barrel (thật / của Jourdonnais) lật 1 lần
-      if (pd.need === 'ne' && pd.barrel.filter((x) => x === p.id).length < barrels) {
-        pd.barrel.push(p.id);
-        const c = check(s, pi, 'Barrel', (x) => isHeart(p, x), rng);
-        if (isHeart(p, c)) { log(s, `${p.id} núp sau Barrel`); dodged(s, pi, rng); }
-        continue;
+  while (s.pending && s.pending.kind !== 'duel') {
+    const pd = s.pending;
+    if (!pd.queue.length) {
+      s.pending = pd.back || null;
+      if (pd.kind === 'poker' && pd.pot.length) {
+        if (pd.pot.some((c) => c.r === 1)) { s.discard.push(...pd.pot); log(s, 'Poker: có người bỏ lá A, không ai được lấy bài'); }
+        else s.pending = { kind: 'pokerpick', from: pd.from, queue: [pd.from], pot: pd.pot, back: s.pending };
       }
-      break;
+      continue;
     }
-    if (!pd.queue.length) s.pending = null;
+    const pi = idx(s, pd.queue[0]);
+    const p = s.players[pi];
+    const skip = () => { pd.queue.shift(); delete pd.left; };
+    if (!p.alive || (ghost(p) && HURTS.includes(pd.kind))) { skip(); continue; }
+    if (TOSS.includes(pd.kind) && !p.hand.length) { skip(); if (pd.kind === 'tornado') draw(s, pi, 2, rng); continue; }
+    if (pd.kind === 'brawl' && !p.eq.length) { skip(); if (p.hand.length) tryGrab(s, idx(s, pd.from), p, 'hand', 'pha', rng); continue; } // chỉ có bài trên tay thì khỏi hỏi
+    const barrels = (works(s, p) && has(p, 'thung') ? 1 : 0) + (is(p, 'napgioi') ? 1 : 0); // mỗi Barrel (thật / của Jourdonnais) lật 1 lần
+    if (pd.need === 'ne' && pd.barrel.filter((x) => x === p.id).length < barrels) {
+      pd.barrel.push(p.id);
+      const c = check(s, pi, 'Barrel', (x) => isHeart(p, x), rng);
+      if (isHeart(p, c)) { log(s, `${p.id} núp sau Barrel`); dodged(s, pi, rng); }
+      continue;
+    }
+    break;
   }
   if (!s.pending && !s.winner) {
     s.phase = 'play';
@@ -357,30 +416,103 @@ function settle(s, rng) {
 function takeHit(s, pi, rng) {
   const pd = s.pending; // damage() có thể kết thúc ván và xoá s.pending
   const p = s.players[pi];
-  if (is(p, 'traitim') && (pd.kind === 'ban' || pd.kind === 'loat') && isHeart(p, check(s, pi, 'Trái tim', (x) => isHeart(p, x), rng))) {
-    log(s, `❤️ ${p.id} thoát nhờ Trái tim`);
-    pd.queue.shift(); delete pd.left;
-    return;
-  }
-  log(s, `${p.id} mất 1 máu`);
-  const wanted = has(p, 'treo'); // xem trước khi mất máu: gục thì lá Bounty bị bỏ
-  damage(s, pi, 1, rng);
+  // Saved!: người khác đang ngoài lượt mà cầm lá này thì được hỏi trước khi mất máu.
+  // shortcut: chỉ cứu được đòn đánh, chưa cứu được Dynamite / Rattlesnake (lật ngay đầu lượt, không dừng lại hỏi)
+  const saver = !pd.asked && !ghost(p) && s.players.find((x, i) => x.alive && x !== p && i !== s.turn && x.hand.some((c) => c.t === 'saved'));
+  if (saver) { pd.asked = true; s.pending = { kind: 'save', from: p.id, queue: [saver.id], back: pd }; return; }
+  const n = ghost(p) ? 0 : (pd.dmg || 1) - (pd.cut || 0);
+  delete pd.asked; delete pd.cut;
   const foe = s.players[idx(s, pd.from)];
-  if (wanted && foe !== p && foe.alive && !s.winner) bounty(s, idx(s, foe.id), rng);
-  if (is(p, 'tradua') && p.alive && foe !== p && foe.hand.length) { // tự thách đấu rồi thua thì không tính
-    p.hand.push(grab(foe, 'hand', rng));
-    log(s, `${p.id} trả đũa, rút 1 lá của ${foe.id}`);
+  if (n > 0) {
+    log(s, `${p.id} mất ${n} máu`);
+    const wanted = works(s, p) && has(p, 'treo'); // xem trước khi mất máu: gục thì lá Bounty bị bỏ
+    damage(s, pi, n, rng);
+    if (wanted && foe !== p && foe.alive && !s.winner) bounty(s, idx(s, foe.id), rng);
+    for (let k = 0; k < n && is(p, 'tradua') && p.alive && foe !== p && foe.hand.length; k++) { // tự thách đấu rồi thua thì không tính
+      p.hand.push(grab(foe, 'hand', rng));
+      log(s, `${p.id} trả đũa, rút 1 lá của ${foe.id}`);
+    }
+    if (s.pending !== pd) return;
   }
-  if (s.pending !== pd) return;
-  if (pd.kind === 'duel') s.pending = null; else { pd.queue.shift(); delete pd.left; }
+  if (pd.kind === 'duel') {
+    s.pending = pd.back || null;
+    const bi = idx(s, pd.b); // Molly Stark: đấu xong mới bốc, mỗi lá Bang! đã đánh 1 lá
+    if (pd.owed && s.players[bi].alive) draw(s, bi, pd.owed, rng);
+  } else { pd.queue.shift(); delete pd.left; }
+  if (n > 0 && p.alive && foe !== p && foe.alive && works(s, foe) && has(foe, 'gun')?.t === 'shotgun') s.pending = { kind: 'shotgun', from: foe.id, queue: [p.id], back: s.pending };
 }
 
-// Mọi người còn sống trừ pi, theo thứ tự ghế tính từ người kế pi.
-function othersQueue(s, pi) {
-  const seats = aliveIdx(s);
-  const k = seats.indexOf(pi);
-  return [...seats.slice(k + 1), ...seats.slice(0, k)].map((i) => s.players[i].id);
+// Lấy (mode 'cuop') hoặc phá ('pha') 1 lá của tp. Người bị nhắm cầm Escape thì được hỏi trước.
+const canGrab = (tp, which) => (which === 'hand' ? tp.hand.length > 0 : tp.eq.some((c) => c.id === which));
+function snatch(s, pi, tp, which, mode, rng) {
+  const c = grab(tp, which, rng);
+  if (mode === 'cuop') s.players[pi].hand.push(c); else s.discard.push(c);
+  log(s, `${s.players[pi].id} ${mode === 'cuop' ? 'lấy' : 'phá'} 1 lá của ${tp.id}`);
 }
+function tryGrab(s, pi, tp, which, mode, rng) {
+  if (!tp.hand.some((c) => c.t === 'escape')) { snatch(s, pi, tp, which, mode, rng); return; }
+  s.pending = { kind: 'grab', from: s.players[pi].id, queue: [tp.id], which, mode, brown: true, back: s.pending };
+  s.phase = 'react';
+}
+
+// Trả lời các câu hỏi không phải "né hay chịu đòn". Trả về câu báo lỗi, hoặc undefined nếu xong.
+function answer(s, pi, action, played, rng) {
+  const pd = s.pending, p = s.players[pi];
+  const toss = (n) => { // rút đúng n lá khác nhau trên tay theo action.cards
+    const ids = Array.isArray(action.cards) ? [...new Set(action.cards)] : [];
+    return ids.length === n && ids.every((x) => p.hand.some((c) => c.id === x)) ? ids.map((x) => take(p.hand, x)) : null;
+  };
+  if (pd.kind === 'save') {
+    if (action.card != null) {
+      const c = p.hand.find((x) => x.id === action.card && x.t === 'saved');
+      if (!c) return 'Cần lá Saved!';
+      played(c);
+      pd.back.cut = 1;
+      log(s, `${p.id} cứu ${pd.from} khỏi mất 1 máu`);
+    }
+    s.pending = pd.back;
+    takeHit(s, idx(s, pd.from), rng);
+  } else if (pd.kind === 'grab') {
+    pd.queue.shift();
+    snatch(s, idx(s, pd.from), p, pd.which, pd.mode, rng);
+  } else if (pd.kind === 'brawl') { // người đánh Brawl chọn lá của từng người
+    const tp = s.players[idx(s, pd.queue[0])];
+    if (!canGrab(tp, action.which)) return 'Chọn 1 lá trên tay hoặc 1 trang bị.';
+    pd.queue.shift();
+    tryGrab(s, pi, tp, action.which, 'pha', rng);
+  } else if (pd.kind === 'bandidos') {
+    if (action.cards == null) { takeHit(s, pi, rng); return undefined; }
+    const n = Math.min(2, p.hand.length), cards = n ? toss(n) : null;
+    if (!cards) return n ? `Bỏ đúng ${n} lá, hoặc chịu mất 1 máu.` : 'Hết bài rồi, phải chịu mất 1 máu.';
+    s.discard.push(...cards);
+    log(s, `${p.id} bỏ ${n} lá để thoát Bandidos`);
+    pd.queue.shift();
+  } else if (pd.kind === 'pokerpick') {
+    const ids = Array.isArray(action.cards) ? [...new Set(action.cards)] : [];
+    if (ids.length > 2 || !ids.every((x) => pd.pot.some((c) => c.id === x))) return 'Lấy tối đa 2 lá trong số các lá vừa bỏ.';
+    p.hand.push(...ids.map((x) => take(pd.pot, x)));
+    s.discard.push(...pd.pot.splice(0));
+    log(s, `${p.id} thắng Poker, lấy ${ids.length} lá`);
+    pd.queue.shift();
+  } else { // poker, tornado, shotgun: bỏ 1 lá tự chọn
+    const cards = toss(1);
+    if (!cards) return 'Chọn 1 lá trên tay để bỏ.';
+    (pd.kind === 'poker' ? pd.pot : s.discard).push(...cards);
+    log(s, `${p.id} bỏ 1 lá${pd.kind === 'shotgun' ? ' (Shotgun)' : ''}`);
+    if (pd.kind === 'tornado') draw(s, pi, 2, rng);
+    pd.queue.shift();
+  }
+  return undefined;
+}
+
+// Mọi người còn sống trừ pi, theo thứ tự ghế tính từ người kế pi; card: lá đánh cả bàn (bỏ người không bị lá đó ảnh hưởng).
+function othersQueue(s, pi, card = null) {
+  const n = s.players.length;
+  return Array.from({ length: n - 1 }, (_, k) => s.players[(pi + 1 + k) % n]).filter((q) => q.alive && !(card && immune(q, card))).map((q) => q.id);
+}
+
+// Fanning: những người ở khoảng cách 1 tính từ mục tiêu đầu, trừ người đánh.
+const beside = (s, pi, ti) => s.players.filter((q, i) => q.alive && i !== pi && i !== ti && distance(s, ti, i) === 1).map((q) => q.id);
 
 function startPending(s, pd, rng) {
   s.pending = { barrel: [], ...pd };
@@ -388,10 +520,13 @@ function startPending(s, pd, rng) {
   settle(s, rng);
 }
 
+const canEscape = (pd) => !!pd.brown && pd.kind !== 'brawl' && !pd.fought; // Duel: chỉ huỷ được lúc mới bị thách
 // Lá này dùng được như loại `need` không (Calamity Janet: Bang! ↔ Missed!).
-const counts = (p, c, need) => {
-  if (is(p, 'khonglo')) return need === 'ban' && c.t === 'ban'; // Big Spencer: không dùng Missed! / Dodge
-  if (c.t === need || (need === 'ne' && c.t === 'lach')) return true;
+const lemat = (s, p) => s.players[s.turn] === p && has(p, 'gun')?.t === 'lemat'; // LeMat: trong lượt mình lá nào cũng dùng như Bang!
+const counts = (s, p, c, need) => {
+  if (is(p, 'khonglo') && need === 'ne') return false; // Big Spencer: không dùng Missed! và các lá thay Missed!
+  if (need === 'ban' && lemat(s, p)) return true;
+  if (c.t === need || (need === 'ne' && (c.t === 'lach' || c.t === 'backfire' || is(p, 'elena')))) return true; // Elena Fuente: lá nào cũng thay được Missed!
   return is(p, 'haisung') && ((need === 'ne' && c.t === 'ban') || (need === 'ban' && c.t === 'ne'));
 };
 
@@ -406,7 +541,7 @@ function discardDone(s, pi, rng) {
   const p = s.players[pi];
   if (s.phase === 'discard' && s.turn === pi && p.hand.length <= handLimit(p)) endTurn(s, rng);
 }
-const done = (s, rng) => { wanderers(s, rng); return { ok: true, state: s }; };
+const done = (s, rng) => { sweep(s, rng); wanderers(s, rng); return { ok: true, state: s }; };
 
 export function apply(state, id, action, rng = Math.random, now = Date.now()) {
   if (state.winner) return fail('Ván đã kết thúc.');
@@ -432,7 +567,7 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
     if (action.card == null) return done(s, rng);
     if (!p.hand.some((c) => c.id === action.card)) return fail('Bạn không có lá này.');
     s.discard.push(take(p.hand, action.card));
-    p.hp = Math.min(p.max, p.hp + 1);
+    heal(s, p, 1);
     log(s, `${id} hồi máu theo (Lemonade Jim)`);
     discardDone(s, pi, rng);
     return done(s, rng);
@@ -442,7 +577,7 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
   if (type === 'heal2') {
     const ids = [...new Set(action.cards || [])];
     if (!is(p, 'langvuon') || ids.length !== 2 || !ids.every((x) => p.hand.some((c) => c.id === x))) return fail('Chọn đúng 2 lá trên tay.');
-    if (p.hp >= p.max) return fail('Máu đang đầy.');
+    if (!hurt(p)) return fail('Không hồi máu được lúc này.');
     ids.forEach((x) => s.discard.push(take(p.hand, x)));
     heal(s, p, 1);
     discardDone(s, pi, rng);
@@ -465,25 +600,58 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
     if (type !== 'respond' || responder(s) !== id) return fail('Đang chờ người bị nhắm phản ứng.');
     const pd = s.pending;
     const need = pd.kind === 'duel' ? 'ban' : pd.need;
-    if (action.card != null) {
-      const hat = need === 'ne' && p.eq.find((x) => x.id === action.card && DODGE_EQ.includes(x.t) && !isFresh(s, x));
-      const c = hat || p.hand.find((x) => x.id === action.card);
-      if (!c || !(hat || counts(p, c, need))) return fail(need === 'ne' ? 'Cần lá Missed!' : 'Cần lá Bang!');
+    const foe = pd.kind === 'duel' ? (id === pd.a ? pd.b : pd.a) : pd.from;
+    // Đánh 1 lá trên tay hoặc trang bị né để phản ứng; cho cả bàn thấy lá đó.
+    const played = (c, hat = false) => {
       s.discard.push(take(hat ? p.eq : p.hand, c.id));
-      if (c.t === 'lach' || c.t === 'bua') draw(s, pi, 1, rng); // Dodge / Bible: né rồi bốc 1
-      // Cho cả bàn thấy lá vừa đánh để phản ứng (đấu tay đôi: chỉ về đối thủ; còn lại: chỉ về người ra đòn).
-      const foe = pd.kind === 'duel' ? (id === pd.a ? pd.b : pd.a) : pd.from;
+      if (!hat && is(p, 'molly') && s.turn !== pi) { if (pd.kind === 'duel') pd.owed = (pd.owed || 0) + 1; else draw(s, pi, 1, rng); }
       s.lastPlay = { by: id, card: { t: c.t, s: c.s, r: c.r }, target: foe };
-      log(s, `${id} đánh ${NAME[c.t]}${pd.kind === 'duel' ? ' (đấu tay đôi)' : ''}`);
-      if (pd.kind === 'duel') pd.turnOf = pd.turnOf === pd.a ? pd.b : pd.a;
-      else if (need === 'ne') dodged(s, pi, rng);
-      else pd.queue.shift();
+      log(s, `${id} đánh ${NAME[c.t] || `1 lá thay ${NAME[need]}`}${pd.kind === 'duel' ? ' (đấu tay đôi)' : ''}`);
+    };
+    const esc = action.card != null && canEscape(pd) && p.hand.find((x) => x.id === action.card && x.t === 'escape');
+    if (esc) { // Escape: huỷ tác dụng của lá nâu (không phải Bang!) đang nhắm vào mình
+      played(esc);
+      if (pd.kind === 'duel') s.pending = pd.back || null; else { pd.queue.shift(); delete pd.left; }
+    } else if (!need) {
+      const err = answer(s, pi, action, played, rng);
+      if (err) return fail(err);
+    } else if (action.card != null) {
+      const hat = need === 'ne' && works(s, p) && p.eq.find((x) => x.id === action.card && DODGE_EQ.includes(x.t) && !isFresh(s, x));
+      const c = hat || p.hand.find((x) => x.id === action.card);
+      if (!c || !(hat || counts(s, p, c, need))) return fail(need === 'ne' ? 'Cần lá Missed!' : 'Cần lá Bang!');
+      played(c, !!hat);
+      if (c.t === 'lach' || c.t === 'bua') draw(s, pi, 1, rng); // Dodge / Bible: né rồi bốc 1
+      if (pd.kind === 'duel') { pd.turnOf = pd.turnOf === pd.a ? pd.b : pd.a; pd.fought = true; } else if (need === 'ne') {
+        dodged(s, pi, rng);
+        if (c.t === 'backfire') { log(s, `${id} bắn trả ${pd.from}`); s.pending = { kind: 'ban', how: 'bắn trả', from: id, queue: [pd.from], need: 'ne', barrel: [], back: pd }; }
+      } else pd.queue.shift();
     } else takeHit(s, pi, rng);
     settle(s, rng);
     return done(s, rng);
   }
 
   if (s.turn !== pi) return fail('Chưa tới lượt bạn.');
+
+  if (s.phase === 'copy') { // Vera Custer (mượn của Greygory Deck thì được 2 nhân vật Greygory đang cầm)
+    const q = s.players[idx(s, action?.target)];
+    if (type !== 'copy' || !q || !q.alive || q === p) return fail('Chọn 1 người khác còn sống để mượn khả năng.');
+    p.extra = charsOf(q).filter((c) => c !== 'datai');
+    log(s, `${id} (Vera Custer) mượn khả năng ${p.extra.map((c) => CHARS[c].name).join(' và ')}`);
+    drawStep(s, pi, rng);
+    return done(s, rng);
+  }
+
+  if (s.phase === 'pat') { // Pat Brennan: lấy 1 trang bị đang đặt trên bàn thay cho bốc bài
+    if (type !== 'pat') return fail('Chọn 1 trang bị trên bàn hoặc bốc bình thường.');
+    if (action.target == null) { drawPhase(s, pi, rng, null); return done(s, rng); }
+    const q = s.players[idx(s, action.target)];
+    const c = q?.alive && take(q.eq, action.card);
+    if (!c) return fail('Chọn 1 trang bị đang đặt trên bàn.');
+    p.hand.push(c);
+    s.phase = 'play';
+    log(s, `${id} lấy 1 trang bị trước mặt ${q.id} thay vì bốc bài`);
+    return done(s, rng);
+  }
 
   if (s.phase === 'steal') {
     if (type !== 'steal') return fail('Chọn người để móc túi (hoặc bốc bình thường).');
@@ -526,6 +694,7 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
 
   if (s.phase !== 'play') return fail('Thao tác không hợp lệ.');
   if (type === 'end') {
+    if (ghost(p)) dropExcess(s, pi, p.hand.splice(0)); // hồn ma phải bỏ hết bài
     if (p.hand.length > handLimit(p)) s.phase = 'discard'; else endTurn(s, rng);
     return done(s, rng);
   }
@@ -543,6 +712,30 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
     log(s, `${id} đổi 1 lá lấy ${got.length} lá của ${tp.id}`);
     return done(s, rng);
   }
+  if (type === 'jose') { // José Delgado: bỏ 1 trang bị thường (viền xanh dương ở bản gốc) để bốc 2
+    const c = p.hand.find((x) => x.id === action.card);
+    if (!is(p, 'jose') || (s.joseUsed || 0) >= 2) return fail('Lượt này không dùng được nữa.');
+    if (!c || !EQUIP.includes(c.t) || ONESHOT.includes(c.t)) return fail('Chọn 1 lá trang bị trên tay (không phải loại dùng 1 lần).');
+    s.discard.push(take(p.hand, c.id));
+    s.joseUsed = (s.joseUsed || 0) + 1;
+    draw(s, pi, 2, rng);
+    log(s, `${id} bỏ 1 trang bị để bốc 2 lá`);
+    return done(s, rng);
+  }
+  if (type === 'holyday') { // Doc Holyday: bỏ 2 lá để bắn, không tính vào lượt Bang!
+    const ids = [...new Set(Array.isArray(action.cards) ? action.cards : [])];
+    const cards = ids.map((x) => p.hand.find((c) => c.id === x));
+    const ti = idx(s, action.target), tp = s.players[ti];
+    if (!is(p, 'holyday') || s.holyUsed) return fail('Lượt này không dùng được nữa.');
+    if (cards.length !== 2 || cards.some((c) => !c)) return fail('Chọn đúng 2 lá trên tay.');
+    if (!tp || !tp.alive || ti === pi || distance(s, pi, ti) > rangeOf(p)) return fail('Chọn người trong tầm bắn.');
+    if (cards.every((c) => immune(tp, c))) return fail('Apache Kid không bị ảnh hưởng nếu cả 2 lá đều là ♦.');
+    ids.forEach((x) => s.discard.push(take(p.hand, x)));
+    s.holyUsed = true;
+    log(s, `${id} bỏ 2 lá để bắn ${tp.id}`);
+    startPending(s, { kind: 'ban', from: id, queue: [tp.id], need: 'ne' }, rng);
+    return done(s, rng);
+  }
   if (type === 'gamble') {
     if (!is(p, 'lieumang') || p.hp <= 1) return fail('Không dùng được (cần còn hơn 1 máu).');
     p.hp--;
@@ -558,7 +751,8 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
     const ti = typeof action.target === 'string' ? idx(s, action.target) : -1;
     const tp = s.players[ti];
     const ok = tp && tp.alive && ti !== pi;
-    if (c.t === 'binhnuoc' && p.hp >= p.max) return fail('Máu đang đầy.');
+    if (ok && immune(tp, c)) return fail(NO_DIAMOND);
+    if (c.t === 'binhnuoc' && !hurt(p)) return fail('Không hồi máu được lúc này.');
     if (c.t === 'sunggiau' && (!ok || distance(s, pi, ti) > 1)) return fail('Derringer chỉ bắn người ở khoảng cách 1.');
     if (c.t === 'dao' && (!ok || distance(s, pi, ti) > 1)) return fail('Knife chỉ đánh người ở khoảng cách 1.');
     if ((c.t === 'xetho' || c.t === 'vucong' || c.t === 'sungbo') && !ok) return fail('Chọn người.');
@@ -580,7 +774,7 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
     }
     if (c.t === 'daibac') {
       log(s, `${id} nã Howitzer cả làng`);
-      startPending(s, { kind: 'loat', from: id, queue: othersQueue(s, pi), need: 'ne' }, rng);
+      startPending(s, { kind: 'loat', from: id, queue: othersQueue(s, pi, c), need: 'ne' }, rng);
     }
     if (c.t === 'sunggiau' || c.t === 'dao') {
       if (c.t === 'sunggiau') draw(s, pi, 1, rng);
@@ -596,25 +790,58 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
   const tp = s.players[ti];
   const needTarget = () => tp && tp.alive && ti !== pi;
   const use = () => { s.discard.push(take(p.hand, card.id)); };
-  const t = card.t === 'ne' && is(p, 'haisung') ? 'ban' : card.t; // Calamity Janet: Missed! dùng như Bang!
+  const t = (action.as === 'ban' && lemat(s, p)) || (card.t === 'ne' && is(p, 'haisung')) ? 'ban' : card.t; // Calamity Janet: Missed! dùng như Bang!; LeMat: lá nào cũng được
+  if (t !== 'duel' && needTarget() && immune(tp, card)) return fail(NO_DIAMOND);
   const ex = NEEDS_EXTRA.includes(t) && action.extra !== card.id && p.hand.find((c) => c.id === action.extra);
   if (NEEDS_EXTRA.includes(t) && !ex) return fail('Chọn thêm 1 lá trên tay để bỏ kèm.');
   const useExtra = () => { use(); s.discard.push(take(p.hand, ex.id)); };
 
   switch (t) {
-    case 'ban':
+    case 'ban': case 'fanning': {
       if (!needTarget()) return fail('Chọn người để bắn.');
       if (s.bangUsed >= bangLimit(p)) return fail('Lượt này bạn đã bắn đủ số lần.');
       if (distance(s, pi, ti) > rangeOf(p)) return fail('Ngoài tầm bắn.');
+      const aim = action.aim != null && t === 'ban' && action.aim !== card.id && p.hand.find((c) => c.id === action.aim && c.t === 'aim');
+      if (action.aim != null && !aim) return fail('Aim chỉ đánh kèm Bang!');
+      const second = t === 'fanning' ? beside(s, pi, ti) : [];
+      if (second.length && !second.includes(action.target2)) return fail('Chọn thêm 1 người ở cạnh mục tiêu đầu.');
       use(); s.bangUsed++;
-      log(s, `${id} bắn ${tp.id}`);
-      startPending(s, { kind: 'ban', from: id, queue: [tp.id], need: 'ne', need2: is(p, 'thep') ? 2 : 1 }, rng);
+      if (aim) s.discard.push(take(p.hand, aim.id));
+      log(s, `${id} bắn ${tp.id}${aim ? ' (kèm Aim)' : ''}${second.length ? ` và ${action.target2}` : ''}`);
+      startPending(s, { kind: 'ban', from: id, queue: [tp.id], need: 'ne', need2: t === 'ban' && is(p, 'thep') ? 2 : 1, dmg: aim ? 2 : 1,
+        back: second.length ? { kind: 'ban', from: id, queue: [action.target2], need: 'ne', barrel: [] } : null }, rng);
       break;
-    case 'ne': case 'lach': return fail('Chỉ đánh lá này khi bị bắn.');
+    }
+    case 'ne': case 'lach': case 'backfire': return fail('Chỉ đánh lá này khi bị bắn.');
+    case 'escape': return fail('Escape chỉ đánh khi bị người khác nhắm vào.');
+    case 'saved': return fail('Saved! chỉ đánh ngoài lượt mình, khi người khác sắp mất máu.');
+    case 'aim': return fail('Aim phải đánh kèm lá Bang!');
+    case 'ghost':
+      if (!tp || tp.alive) return fail('Chọn 1 người đã gục.');
+      take(p.hand, card.id);
+      Object.assign(tp, { alive: true, hp: 0, eq: [card] });
+      log(s, `👻 ${tp.id} quay lại chơi nhờ Ghost`);
+      break;
+    case 'lastcall':
+      if (!hurt(p)) return fail('Không hồi máu được lúc này.');
+      use(); heal(s, p, 1);
+      log(s, `${id} dùng Last Call`);
+      break;
+    case 'tomahawk':
+      if (!needTarget() || distance(s, pi, ti) > 2) return fail('Tomahawk chỉ đánh người trong khoảng cách 2.');
+      use();
+      log(s, `${id} ném Tomahawk vào ${tp.id}`);
+      startPending(s, { kind: 'ban', how: 'ném rìu vào', from: id, queue: [tp.id], need: 'ne', brown: true }, rng);
+      break;
+    case 'bandidos': case 'poker': case 'tornado': // Tornado: cả người đánh cũng bỏ 1 bốc 2
+      use();
+      log(s, `${id} đánh ${{ bandidos: 'Bandidos', poker: 'Poker', tornado: 'Tornado' }[t]}`);
+      startPending(s, { kind: t, from: id, queue: [...(t === 'tornado' ? [id] : []), ...othersQueue(s, pi, card)], pot: [], brown: t !== 'tornado' }, rng);
+      break;
     case 'bangbo': // ngoài lượt mình thì Beer chỉ tự dùng khi sắp gục (xem damage)
       if (aliveIdx(s).length <= 2) return fail('Chỉ còn 2 người: Beer không có tác dụng.');
-      if (p.hp >= p.max) return fail('Máu đang đầy.');
-      use(); heal(s, p, 1); inviteJim(s, p);
+      if (!hurt(p)) return fail('Không hồi máu được lúc này.');
+      use(); heal(s, p, beer(p)); inviteJim(s, p);
       log(s, `${id} dùng Beer`);
       break;
     case 'ruou':
@@ -625,14 +852,14 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
       if (!needTarget() || distance(s, pi, ti) > 1) return fail('Chỉ đấm được người ở khoảng cách 1.');
       use();
       log(s, `${id} đấm ${tp.id}`);
-      startPending(s, { kind: 'ban', how: 'đấm', from: id, queue: [tp.id], need: 'ne' }, rng);
+      startPending(s, { kind: 'ban', how: 'đấm', from: id, queue: [tp.id], need: 'ne', brown: true }, rng);
       break;
     case 'ruoumanh': case 'audai': {
-      if (t === 'ruoumanh' && (!tp || !tp.alive || tp.hp >= tp.max)) return fail('Chọn người đang mất máu.');
+      if (t === 'ruoumanh' && (!tp || !tp.alive || !hurt(tp))) return fail('Chọn người đang mất máu.');
       useExtra();
       if (t === 'ruoumanh') { heal(s, tp, 1); log(s, `${id} mời ${tp.id} Tequila`); } else {
-        s.players.forEach((q, i) => { if (i !== pi && q.alive && q.hand.length) s.discard.push(grab(q, 'hand', rng)); });
-        log(s, `${id} gây Brawl: mỗi người mất 1 lá trên tay`);
+        log(s, `${id} gây Brawl: mỗi người khác mất 1 lá`);
+        startPending(s, { kind: 'brawl', from: id, queue: othersQueue(s, pi, card) }, rng);
       }
       break;
     }
@@ -640,19 +867,17 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
       if (!needTarget()) return fail('Chọn người để bắn.');
       useExtra();
       log(s, `${id} bắn tỉa ${tp.id}`);
-      startPending(s, { kind: 'ban', how: 'bắn tỉa', from: id, queue: [tp.id], need: 'ne' }, rng);
+      startPending(s, { kind: 'ban', how: 'bắn tỉa', from: id, queue: [tp.id], need: 'ne', brown: true }, rng);
       break;
     case 'taydai': {
       if (!needTarget()) return fail('Chọn người.');
-      if (action.which === 'hand' && !tp.hand.length) return fail('Người đó không còn bài trên tay.');
-      const got = grab(tp, action.which, rng);
-      if (!got) return fail('Chọn 1 lá trên tay hoặc 1 trang bị.');
-      useExtra(); p.hand.push(got);
-      log(s, `${id} với Rag Time lấy 1 lá của ${tp.id}`);
+      if (!canGrab(tp, action.which)) return fail('Chọn 1 lá trên tay hoặc 1 trang bị.');
+      useExtra();
+      tryGrab(s, pi, tp, action.which, 'cuop', rng);
       break;
     }
     case 'ruounong':
-      if (p.hp >= p.max) return fail('Máu đang đầy.');
+      if (!hurt(p)) return fail('Không hồi máu được lúc này.');
       useExtra(); heal(s, p, 2);
       log(s, `${id} uống Whisky`);
       break;
@@ -670,34 +895,25 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
     case 'cuop': case 'pha': {
       if (!needTarget()) return fail('Chọn người.');
       if (t === 'cuop' && distance(s, pi, ti) > 1) return fail('Ngoài tầm cướp.');
-      if (action.which === 'hand' && !tp.hand.length) return fail('Người đó không còn bài trên tay.');
-      const got = grab(tp, action.which, rng);
-      if (!got) return fail('Chọn 1 lá trên tay hoặc 1 trang bị.');
+      if (!canGrab(tp, action.which)) return fail('Chọn 1 lá trên tay hoặc 1 trang bị.');
       use();
-      if (t === 'cuop') p.hand.push(got); else s.discard.push(got);
-      log(s, `${id} ${t === 'cuop' ? 'cướp' : 'phá'} 1 lá của ${tp.id}`);
-      if (is(tp, 'nhanhtay')) { // Cao bồi nhanh tay bắn trả miễn phí
-        log(s, `${tp.id} rút súng bắn trả ${id}`);
-        s.lastPlay = { by: id, card: { t: card.t, s: card.s, r: card.r }, target: tp.id };
-        startPending(s, { kind: 'ban', from: tp.id, queue: [id], need: 'ne', need2: is(tp, 'thep') ? 2 : 1 }, rng);
-        return done(s, rng);
-      }
+      tryGrab(s, pi, tp, action.which, t, rng);
       break;
     }
     case 'duel':
       if (!needTarget()) return fail('Chọn người để thách đấu.');
       use();
       log(s, `${id} thách ${tp.id} đấu tay đôi`);
-      startPending(s, { kind: 'duel', from: id, a: id, b: tp.id, turnOf: tp.id }, rng);
+      startPending(s, { kind: 'duel', from: id, a: id, b: tp.id, turnOf: tp.id, brown: true }, rng);
       break;
     case 'loat': case 'phuckich': {
       use();
       log(s, `${id} ${t === 'loat' ? 'bắn loạt' : 'phục kích'} cả làng`);
-      startPending(s, { kind: t, from: id, queue: othersQueue(s, pi), need: t === 'loat' ? 'ne' : 'ban' }, rng);
+      startPending(s, { kind: t, from: id, queue: othersQueue(s, pi, card), need: t === 'loat' ? 'ne' : 'ban', brown: true }, rng);
       break;
     }
     case 'tiepte': case 'tieptelon':
-      use(); draw(s, pi, (t === 'tiepte' ? 2 : 3) + (is(p, 'phuxe') ? 1 : 0), rng);
+      use(); draw(s, pi, t === 'tiepte' ? 2 : 3, rng);
       break;
     case 'tu':
       if (!needTarget() || tp.role === 'cst' || has(tp, 'tu')) return fail('Không bỏ tù người này được.');
@@ -741,12 +957,14 @@ export function forceSkip(state, rng = Math.random, stuck = null) {
     return s;
   }
   if (s.phase === 'react') {
-    takeHit(s, idx(s, responder(s)), rng);
-    settle(s, rng);
-    wanderers(s, rng);
-    return s;
+    const pd = s.pending, id = responder(s), one = (a) => [a[Math.floor(rng() * a.length)].id];
+    const tp = pd.kind === 'brawl' && s.players[idx(s, pd.queue[0])];
+    return apply(s, id, { type: 'respond', // mặc định: chịu đòn / không dùng lá
+      ...(tp ? { which: tp.hand.length ? 'hand' : tp.eq[0].id } : {}),
+      ...(TOSS.includes(pd.kind) ? { cards: one(s.players[idx(s, id)].hand) } : pd.kind === 'pokerpick' ? { cards: pd.pot.slice(0, 2).map((c) => c.id) } : {}) }, rng).state;
   }
-  if (s.phase === 'steal' || s.phase === 'dig') { drawPhase(s, s.turn, rng, null); return s; }
+  if (s.phase === 'copy') { drawStep(s, s.turn, rng); return s; } // giữ khả năng đang mượn
+  if (['steal', 'dig', 'pat'].includes(s.phase)) { drawPhase(s, s.turn, rng, null); return s; }
   if (s.phase === 'scout') return apply(s, s.players[s.turn].id, { type: 'scout', back: s.scoutCards[0]?.id }, rng).state;
   if (s.phase === 'store') return apply(s, s.store.queue[0], { type: 'store', card: s.store.cards[0].id }, rng).state;
   const p = s.players[s.turn];
@@ -781,13 +999,16 @@ export function viewFor(s, id) {
     turn: picking ? null : s.phase === 'react' ? responder(s) : s.phase === 'store' ? s.store.queue[0] : s.players[s.turn].id,
     turnPlayer: s.players[s.turn].id,
     waitingOn: picking ? s.players.filter((p) => !p.char).map((p) => p.id) : undefined,
-    phase: s.phase, bangUsed: s.bangUsed, swapUsed: !!s.swapUsed, deckCount: s.deck.length,
+    phase: s.phase, bangUsed: s.bangUsed, swapUsed: !!s.swapUsed, holyUsed: !!s.holyUsed, joseUsed: s.joseUsed || 0, eqOff: !works(s, me), deckCount: s.deck.length,
     // General Store: chỉ người đang tới lượt chọn mới thấy các lá trên quầy; người khác chỉ biết còn mấy lá
     store: s.store ? { cards: s.store.queue[0] === id ? s.store.cards : null, count: s.store.cards.length, turn: s.store.queue[0] } : null,
-    pending: s.pending && { kind: s.pending.kind, how: s.pending.how, from: s.pending.from, need: s.pending.need, a: s.pending.a, b: s.pending.b, responder: responder(s), left: s.pending.left ?? s.pending.need2 ?? 1 },
+    pending: s.pending && { kind: s.pending.kind, how: s.pending.how, from: s.pending.from, need: s.pending.need, a: s.pending.a, b: s.pending.b, responder: responder(s), victim: s.pending.queue?.[0], dmg: s.pending.back?.dmg || s.pending.dmg || 1,
+      escape: canEscape(s.pending), which: s.pending.which, mode: s.pending.mode, pot: s.pending.kind === 'pokerpick' ? s.pending.pot : null, // Poker: bài bỏ ra chỉ lộ khi mọi người bỏ xong
+      left: s.pending.left ?? s.pending.need2 ?? 1 },
     lastFlip: s.lastFlip, lastPlay: s.lastPlay || null, log: s.log,
     scout: s.phase === 'scout' && s.turn === mi ? s.scoutCards : null, // 3 lá Kit Carlson đang xem: chỉ mình thấy
     dig: s.phase === 'dig' ? s.discard.at(-1) : null, // lá trên cùng chồng bỏ: vốn ai cũng thấy
+    lemat: lemat(s, me), fan: s.turn === mi && me.hand.some((c) => c.t === 'fanning') ? Object.fromEntries(s.players.map((q, i) => [q.id, q.alive && i !== mi ? beside(s, mi, i) : []])) : null,
     fresh: s.fresh || [], docOffer: s.docOffer?.id === id ? true : null, winner: s.winner, winTeam: s.winTeam,
   };
 }

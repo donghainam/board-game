@@ -935,7 +935,7 @@ Lá bài, nhân vật, vai và tên 3 game hiện theo bản gốc; phần giả
 - **BANG!, vai:** Cảnh sát trưởng → Sheriff; Phó cảnh sát → Deputy; Băng cướp → Outlaw; Kẻ phản bội → Renegade.
 - **BANG!, lá bài:** Bắn → Bang!; Né → Missed!; Băng bó → Beer; Rượu mừng → Saloon; Cướp → Panic!; Phá → Cat Balou; Đấu tay đôi → Duel; Bắn loạt → Gatling; Phục kích → Indians!; Tiếp tế → Stagecoach; Tiếp tế lớn → Wells Fargo; Chợ phiên → General Store; Đấm → Punch; Lách người → Dodge; Rượu mạnh → Tequila; Bắn tỉa → Springfield; Tay dài → Rag Time; Rượu nồng → Whisky; Ẩu đả → Brawl; Súng ngắn → Schofield; Súng trường → Remington; Súng săn → Rev. Carabine; Súng xa → Winchester; Liên thanh → Volcanic; Ngựa → Mustang; Ống nhòm → Scope; Thùng gỗ → Barrel; Nhà tù → Jail; Súng giấu → Derringer; Bình nước → Canteen; Mũ rộng vành → Sombrero; Xe thồ → Conestoga; Dao găm → Knife; Kính viễn vọng → Binocular; Chỗ nấp → Hideout; Mũ cao → Ten Gallon Hat; Tấm thép → Iron Plate; Bùa hộ mệnh → Bible; Súng săn bò → Buffalo Rifle; Súng ổ quay → Pepperbox; Đại bác → Howitzer; Vũ công → Can Can; Ngựa trạm → Pony Express; Treo thưởng → Bounty; Đầu độc → Rattlesnake; Thuốc nổ → Dynamite.
 - **BANG!, nhân vật:** Gã gặp thời → Black Jack; Cô nàng hai súng → Calamity Janet; Kẻ móc túi → Jesse Jones; Ông lang vườn → Sid Ketchum; Tay súng thép → Slab the Killer; Kẻ lang thang → Suzy Lafayette; Tay súng lão luyện → Willy the Kid; Kẻ liều mạng → Chuck Wengam; Bác sĩ làng → Lemonade Jim; Thám tử → Kit Carlson; Thầy bói → Lucky Duke; Gã khổng lồ → Big Spencer; Kẻ nhặt rác → Gary Looter; Kẻ nhặt đồ cúng → Vulture Sam; Kẻ lẩn khuất → Paul Regret; Mắt diều hâu → Rose Doolan; Tay buôn bài → Flint Westwood; Gã tích trữ → Sean Mallory; Kẻ lì đòn → Bart Cassidy; Kẻ trả đũa → El Gringo; Kẻ nấp giỏi → Jourdonnais; Kẻ bới bài → Pedro Ramirez; Kẻ đa tài → Greygory Deck. Máu giữ theo bản của mình, có thể khác bản gốc.
-- **Không có trong bản gốc, giữ tên tiếng Việt:** Thợ rèn súng, Người có Trái tim, Cao bồi nhanh tay, Phu xe ngựa.
+- **Đã bỏ hẳn vì không có trong bản gốc (ANam chốt):** Thợ rèn súng, Người có Trái tim, Cao bồi nhanh tay, Phu xe ngựa.
 - **Ma Sói:** Trưởng lão → Già làng; người được làng bầu trước gọi là Già làng → Trưởng làng; Kẻ ngốc → Thằng ngốc.
 
 ## Số lá và tác dụng theo bản gốc (ANam chốt), thay phần tương ứng ở các mục trên
@@ -951,12 +951,12 @@ Nguồn: tờ luật UNO của Mattel, tờ luật Exploding Kittens 2023, dữ 
 - Gỡ được bom thì tự chọn chỗ đặt lại (`{ type: 'place', pos }`, pos = số lá nằm trên nó); cả bàn biết là đã đặt, không biết ở đâu. Offline thì đặt ngẫu nhiên.
 - **Combo** (`{ type: 'combo', cards, target, want }`): 2 lá cùng tên bất kỳ lấy ngẫu nhiên 1 lá; 3 lá cùng tên thì gọi tên 1 lá, người kia có thì phải đưa. Bị Nope được. Trên máy: chạm lá đầu, chạm thêm lá cùng tên để ghép.
 
-**BANG!** (122 lá: 80 lá cơ bản + 40 lá Dodge City + Bounty, Rattlesnake)
+**BANG!** (136 lá: 80 lá cơ bản + 40 lá Dodge City + 16 lá Valley of Shadows, xem mục cuối)
 - Số lá từng loại, chất và số trên lá đúng bản gốc (`DECK` trong `loanda/engine.js`).
 - Beer: chỉ trong lượt mình, hoặc tự dùng khi sắp gục; còn 2 người thì vô dụng. Saloon: cả bàn hồi 1 máu (bỏ kiểu "riêng mình"). Knife: khoảng cách 1. Trang bị dùng 1 lần: đặt ra lượt này, từ lượt sau mới dùng được. Bounty: ai làm người bị treo thưởng mất máu thì bốc 1 lá.
 - Máu: Willy the Kid 4, Paul Regret 3, Sean Mallory 3, Gary Looter 5, El Gringo 3, Big Spencer 9 (chia 5 lá lúc đầu, giữ bài theo máu), còn lại 4.
 - Lucky Duke lật 2 lá ở mọi lần kiểm tra, cả Barrel. Vulture Sam lấy cả trang bị. Lemonade Jim chỉ theo Beer. Greygory Deck rút lại 2 nhân vật cơ bản ở đầu mỗi lượt.
-- **Giữ khác bản gốc:** 4 nhân vật tự thiết kế; không thưởng / phạt khi hạ gục (ANam đã chốt trước); bảng vai 4 người vẫn là Sheriff, Deputy, 2 Outlaw (bản gốc là Renegade thay Deputy, chủ phòng chỉnh được ở phòng chờ).
+- **Giữ khác bản gốc:** không thưởng / phạt khi hạ gục (ANam đã chốt trước); bảng vai 4 người vẫn là Sheriff, Deputy, 2 Outlaw (bản gốc là Renegade thay Deputy, chủ phòng chỉnh được ở phòng chờ).
 
 ## Hình lá bài theo chủ đề tên gốc (ANam chốt)
 
@@ -964,3 +964,39 @@ Tự vẽ SVG chibi, chỉ bám chủ đề của tên lá; **không chép, khô
 - **Exploding Kittens:** cả 13 loại lá đều là mèo (`cat(màu lông)` trong `bomxit/main.js` là đầu mèo dùng chung).
 - **BANG!:** vẽ lại 11 lá cho khớp tên: Gatling, Volcanic, Cat Balou, Wells Fargo, Rag Time, Tequila, Whisky, Binocular, Pony Express, Bounty, Sombrero.
 - **UNO:** giữ thiết kế riêng (sóng, vòng tròn trắng), thêm số ở góc dưới bên phải. Tranh bìa Exploding Kittens ở trang chủ có tai và ria mèo.
+
+## BANG!: đủ nhân vật Dodge City, bỏ nhân vật tự chế (ANam chốt)
+
+Còn **36 nhân vật**: 16 cơ bản, 15 Dodge City, và 5 của bản mở rộng khác (Big Spencer, Gary Looter, Flint Westwood, Greygory Deck, Lemonade Jim). Nguồn: ultraboardgames.com, repo `albertoxamin/bang`, tờ hỏi đáp Dodge City của hãng (dV Giochi).
+
+| Nhân vật mới | Máu | Khả năng |
+|---|---|---|
+| Apache Kid | 3 | Lá ♦ của người khác vô hiệu. Không áp dụng cho Duel. Máy không cho nhắm vào, lá đánh cả bàn thì bỏ qua. |
+| Belle Star | 4 | Trong lượt mình, trang bị trước mặt người khác vô hiệu (kể cả Bounty) |
+| Bill Noface | 4 | Đầu lượt bốc 1 + số máu đang mất |
+| Doc Holyday | 4 | Mỗi lượt 1 lần bỏ 2 lá để bắn trong tầm, không tính vào lượt Bang! |
+| Elena Fuente | 3 | Lá nào cũng thay được Missed! |
+| Greg Digger / Herb Hunter | 4 / 4 | Có người khác gục: hồi 2 máu / bốc 2 lá |
+| José Delgado | 4 | Mỗi lượt tối đa 2 lần bỏ 1 trang bị thường trên tay để bốc 2 |
+| Molly Stark | 4 | Đánh lá trên tay ngoài lượt mình thì bốc 1; Duel thì đấu xong mới bốc |
+| Pat Brennan | 4 | Đầu lượt lấy 1 trang bị trên bàn (của ai cũng được) thay cho bốc 2 |
+| Pixie Pete | 3 | Đầu lượt bốc 3 |
+| Tequila Joe | 4 | Beer hồi 2 |
+| Vera Custer | 3 | Đầu lượt (sau khi thoát Jail) chọn 1 người còn sống, có khả năng của họ tới lượt sau; mượn của Greygory Deck thì được 2 nhân vật Greygory đang cầm *(em tự quyết)* |
+
+Sửa theo tờ hỏi đáp của hãng: Mustang + Hideout và Scope + Binocular đặt cùng lúc được, cộng dồn; Dynamite chuyền cho người kế tiếp chưa có Dynamite; Vulture Sam và Vera Custer đang mượn khả năng này thì chia bài người gục lần lượt từng lá (máy tự chia).
+
+## BANG!: đủ 16 lá Valley of Shadows (ANam chốt)
+
+Bộ bài thành **136 lá**. Bounty và Rattlesnake có sẵn; thêm 14 lá: Ghost (2 lá), Lemat, Shotgun, Last Call, Tomahawk, Fanning, Bandidos, Aim, Poker, Backfire, Tornado, Escape, Saved!. Nguồn: rulespal.com, repo `albertoxamin/bang`; vài chi tiết các nguồn nói khác nhau, phần dưới ghi rõ cách đã chọn.
+
+- **Phản ứng lồng nhau:** `s.pending.back` giữ việc đang dở khi phải hỏi xen ngang (Backfire bắn trả, Saved!, Escape, Shotgun, phát thứ hai của Fanning); xong thì quay lại. Ai offline thì "Bỏ lượt hộ" chọn hộ: chịu đòn, bỏ lá ngẫu nhiên.
+- **Ghost:** 0 máu, không mất / hồi máu, vẫn giữ khả năng nhân vật, tính là còn sống khi xét thắng thua và khoảng cách, cuối lượt bỏ hết bài. Mất lá Ghost thì gục lại (Vulture Sam, Greg Digger, Herb Hunter được tính thêm lần nữa). Đòn gây mất máu bỏ qua hồn ma. *(em tự quyết phần giữ khả năng)*
+- **Lemat:** `{ as: 'ban' }`, tính vào lượt Bang!; trong lượt mình đấu Duel cũng dùng lá nào cũng được.
+- **Shotgun, Bounty:** tính mọi đòn làm mất máu, không riêng Bang!.
+- **Fanning:** phát thứ hai bắt buộc nếu có người ở khoảng cách 1 tính từ mục tiêu đầu, kể cả khi phát đầu bị né. Khả năng của Slab the Killer không áp dụng.
+- **Poker:** lấy tối đa 2 lá; có bất kỳ lá A nào thì không lấy được. Lá mọi người bỏ được giấu tới khi bỏ xong.
+- **Tornado:** người đánh cũng bỏ 1 bốc 2.
+- **Escape:** huỷ lá nâu không phải Bang! nhắm vào mình, gồm cả lá đánh cả bàn; Duel chỉ huỷ lúc mới bị thách. **Saved!:** cứu 1 máu cho người khác, chỉ ngoài lượt mình. Ván chỉ dừng lại hỏi khi có người đang cầm lá đó, nên cả bàn có thể đoán ra.
+- **Chưa làm:** Saved! chưa cứu được Dynamite và Rattlesnake; bản gốc có nhắc bốc 2 lá sau khi cứu nhưng nguồn không rõ nên bỏ qua.
+- **Sửa lá có sẵn:** Brawl phá được cả trang bị, người đánh chọn cho từng người; Rattlesnake kiểm tra sau Jail (bị giam thì không kiểm tra).

@@ -54,6 +54,19 @@ const ART = {
   thung: `<ellipse cx="32" cy="14" rx="16" ry="5" fill="#a1683a" ${S}/><path d="M16 14v36c0 3 7 5 16 5s16-2 16-5V14" fill="#8d5a2b" ${S}/><path d="M16 26c0 3 7 5 16 5s16-2 16-5M16 40c0 3 7 5 16 5s16-2 16-5" fill="none" ${S}/>`,
   tu: chibi(32, 35, { hair: '#5c3317', mouth: 'sad', r: 19 }) + `${[8, 24, 40, 56].map((x) => `<path d="M${x} 8v50" stroke="#3b2a17" stroke-width="7"/><path d="M${x} 8v50" stroke="#aeb7c4" stroke-width="3"/>`).join('')}<rect x="3" y="4" width="58" height="7" rx="2" fill="#8a94a6" ${S}/><rect x="3" y="54" width="58" height="7" rx="2" fill="#8a94a6" ${S}/>`,
   no: `<rect x="14" y="26" width="10" height="26" rx="2" fill="#c0392b" ${S}/><rect x="27" y="26" width="10" height="26" rx="2" fill="#c0392b" ${S}/><rect x="40" y="26" width="10" height="26" rx="2" fill="#c0392b" ${S}/><path d="M32 26c0-8 6-10 10-16" ${S} fill="none"/><path d="M42 10l4-4M42 10l5 1M42 10l-1-5" stroke="#f08c00" stroke-width="2.5" stroke-linecap="round"/>`,
+  ghost: `<path d="M12 56V28Q12 8 32 8T52 28V56l-7-6-6 6-7-6-7 6-6-6z" fill="#fff" ${S}/><ellipse cx="25" cy="28" rx="3.4" ry="4.6" fill="#2b2118"/><ellipse cx="39" cy="28" rx="3.4" ry="4.6" fill="#2b2118"/><ellipse cx="32" cy="38" rx="3.6" ry="4.4" fill="#7048e8"/><circle cx="19" cy="35" r="2.6" fill="#ffb3c1"/><circle cx="45" cy="35" r="2.6" fill="#ffb3c1"/>` + `<g transform="translate(32 12) scale(.6)">${hat(0, 0, '#5c3317')}</g>`,
+  lemat: revolver(-2, 0) + `<path d="M22 28h24v6H22z" fill="#5b6473" ${S}/>` + badge(1) + `<path d="M52 8l2 5 5 .5-4 3.5 1 5-4-2.5-4 2.5 1-5-4-3.5 5-.5z" fill="#ffc933" ${S}/>`,
+  shotgun: rifle({ y: -2, double: true }) + `<rect x="30" y="44" width="8" height="13" rx="2" fill="#e8383d" ${S}/><path d="M30 53h8v4h-8z" fill="#ffc933" ${S}/><rect x="18" y="46" width="8" height="13" rx="2" fill="#e8383d" ${S}/><path d="M18 55h8v4h-8z" fill="#ffc933" ${S}/>` + badge(1),
+  lastcall: `<path d="M18 34Q18 12 32 12T46 34l4 6H14z" fill="#ffc933" ${S}/><circle cx="32" cy="9" r="3.5" fill="#e0a83c" ${S}/><circle cx="32" cy="43" r="4" fill="#a8713a" ${S}/><path d="M10 16q-6 8-2 16M54 16q6 8 2 16" fill="none" ${S}/><path d="M24 48h16l-2 11H26z" fill="#fff" fill-opacity=".8" ${S}/><path d="M25.5 53h13l-1 5h-11z" fill="#d9822b"/>`,
+  tomahawk: `<path d="M16 58L42 14" stroke="#3b2a17" stroke-width="9" stroke-linecap="round"/><path d="M16 58L42 14" stroke="#a8713a" stroke-width="4.5" stroke-linecap="round"/><path d="M34 10Q48 2 60 12 58 26 46 32 44 22 34 10Z" fill="#c3cad6" ${S}/><path d="M56 13q-1 8-8 13" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M36 20l8 5" stroke="#e8383d" stroke-width="4"/><path d="M22 48q-10 0-12 8M24 45q-8-5-14 0" fill="none" ${S}/>`,
+  fanning: revolver(-4, 8) + `<path d="M46 20l12-8M48 26h13M46 32l12 7" stroke="#e8590c" stroke-width="3" stroke-linecap="round"/><path d="M8 8q10-6 16 2l-3 10q-8 2-12-3z" fill="#ffd8b5" ${S}/><path d="M12 6l2 8M18 6l0 8" ${S}/>`,
+  bandidos: `<g transform="translate(-13 4) scale(.8)">${chibi(32, 36, { hair: '#2b2118' })}<path d="M17 40q15-5 30 0 0 11-15 16-15-5-15-16z" fill="#2b8ae6" ${S}/>${hat(32, 22, '#5c3317')}</g><g transform="translate(17 8) scale(.8)">${chibi(32, 36, { hair: '#2b2118' })}<path d="M17 40q15-5 30 0 0 11-15 16-15-5-15-16z" fill="#e8383d" ${S}/>${hat(32, 22, '#3b3550')}</g>`,
+  aim: `<circle cx="32" cy="32" r="24" fill="#fff" ${S}/><circle cx="32" cy="32" r="17" fill="#e8383d"/><circle cx="32" cy="32" r="10.5" fill="#fff"/><circle cx="32" cy="32" r="5" fill="#e8383d"/><path d="M32 2v13M32 49v13M2 32h13M49 32h13" stroke="#3b2a17" stroke-width="4" stroke-linecap="round"/>`,
+  poker: `<g ${S}><rect x="8" y="16" width="20" height="29" rx="3" fill="#fffaf0" transform="rotate(-20 18 30)"/><rect x="22" y="10" width="20" height="29" rx="3" fill="#fffaf0"/><rect x="36" y="16" width="20" height="29" rx="3" fill="#fffaf0" transform="rotate(20 46 30)"/></g><text x="32" y="30" font-size="17" font-weight="800" text-anchor="middle" fill="#e8383d" font-family="system-ui">A</text><circle cx="20" cy="53" r="7" fill="#e8383d" ${S}/><circle cx="34" cy="55" r="7" fill="#2b8ae6" ${S}/><circle cx="47" cy="53" r="7" fill="#51a351" ${S}/><path d="M20 49v8M34 51v8M47 49v8" stroke="#fff" stroke-width="2.4"/>`,
+  backfire: `<g transform="translate(64 6) scale(-1 1)">${revolver(4, 4)}</g><path d="M50 10Q32-4 14 10" fill="none" stroke="#3b2a17" stroke-width="7" stroke-linecap="round"/><path d="M50 10Q32-4 14 10" fill="none" stroke="#e8383d" stroke-width="3.4" stroke-linecap="round"/><path d="M8 5l3 13 11-6z" fill="#e8383d" ${S}/>`,
+  tornado: `<path d="M6 10Q32 0 58 10 56 18 32 20 8 18 6 10Z" fill="#aeb7c4" ${S}/><path d="M13 20Q32 26 52 19 50 29 33 31 16 29 13 20Z" fill="#c3cad6" ${S}/><path d="M20 32Q34 37 47 31 45 41 34 42 23 40 20 32Z" fill="#aeb7c4" ${S}/><path d="M27 43Q35 47 43 42 41 50 35 51 29 49 27 43Z" fill="#c3cad6" ${S}/><path d="M32 52q3 2 6 0-1 6-5 9-2-4-1-9z" fill="#aeb7c4" ${S}/><rect x="4" y="34" width="10" height="14" rx="2" fill="#b3202c" ${S} transform="rotate(-24 9 41)"/><rect x="50" y="38" width="10" height="14" rx="2" fill="#fffaf0" ${S} transform="rotate(22 55 45)"/>`,
+  escape: `<path d="M34 6h22v50H34z" fill="#8a5a2b" ${S}/><path d="M34 6l14 7v50l-14-7z" fill="#c98a4b" ${S}/><circle cx="44" cy="37" r="2" fill="#ffc933" ${S}/>` + chibi(19, 24, { hair: '#5c3317', mouth: 'o', r: 12 }) + `<path d="M19 37l-3 12 8 4-2 8M16 49l-9 6M18 41l10-2M18 41l-9 3" fill="none" ${S} stroke-width="4"/><path d="M2 16h6M1 24h5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+  saved: `<circle cx="32" cy="34" r="23" fill="#fff" ${S}/><path d="M32 11a23 23 0 0 1 16.3 6.7L39 27a10 10 0 0 0-7-3zM55 34a23 23 0 0 1-6.7 16.3L39 41a10 10 0 0 0 3-7zM32 57a23 23 0 0 1-16.3-6.7L25 41a10 10 0 0 0 7 3zM9 34a23 23 0 0 1 6.7-16.3L25 27a10 10 0 0 0-3 7z" fill="#e8383d" ${S}/><circle cx="32" cy="34" r="10" fill="#c9edc4" ${S}/><path d="M32 40q-9-6-5-11 3-2 5 1 2-3 5-1 4 5-5 11z" fill="#e8383d"/>`,
 };
 
 export const CARD = {
@@ -88,8 +101,8 @@ export const CARD = {
   mu: ['Sombrero', 'Trang bị 1 lần, dùng được từ lượt sau: bị bắn thì bỏ đi để né 1 phát.'],
   xetho: ['Conestoga', 'Trang bị 1 lần, dùng được từ lượt sau: bỏ đi để lấy 1 lá của bất kỳ ai, không kể khoảng cách.'],
   dao: ['Knife', 'Trang bị 1 lần, dùng được từ lượt sau: bỏ đi để đánh 1 người ở khoảng cách 1 (phải đánh Missed! hoặc mất 1 máu). Không tính vào lượt Bang!'],
-  kinhvien: ['Binocular', 'Trang bị: như Scope, bạn nhìn người khác gần lại 1 (không đặt cùng Scope).'],
-  chonap: ['Hideout', 'Trang bị: như Mustang, người khác nhìn bạn xa thêm 1 (không đặt cùng Mustang).'],
+  kinhvien: ['Binocular', 'Trang bị: như Scope, bạn nhìn người khác gần lại 1 (cộng dồn với Scope).'],
+  chonap: ['Hideout', 'Trang bị: như Mustang, người khác nhìn bạn xa thêm 1 (cộng dồn với Mustang).'],
   mucao: ['Ten Gallon Hat', 'Trang bị 1 lần, dùng được từ lượt sau: bị bắn thì bỏ đi để né 1 phát.'],
   tamthep: ['Iron Plate', 'Trang bị 1 lần, dùng được từ lượt sau: bị bắn thì bỏ đi để né 1 phát.'],
   bua: ['Bible', 'Trang bị 1 lần, dùng được từ lượt sau: bị bắn thì bỏ đi để né 1 phát, rồi bốc 1 lá.'],
@@ -100,19 +113,32 @@ export const CARD = {
   ngutram: ['Pony Express', 'Trang bị 1 lần, dùng được từ lượt sau: bỏ đi để bốc 3 lá.'],
   treo: ['Bounty', 'Đặt trước mặt 1 người khác: ai làm người đó mất máu thì được bốc 1 lá.'],
   daudoc: ['Rattlesnake', 'Đặt trước mặt 1 người khác: đầu lượt người đó lật bài, ra ♠ thì mất 1 máu (lá vẫn nằm đó).'],
+  ghost: ['Ghost', 'Đặt lên 1 người đã gục: họ quay lại chơi với 0 máu, không mất cũng không hồi máu, cuối lượt phải bỏ hết bài. Lá này bị phá hoặc bị lấy thì họ lại ra khỏi ván.'],
+  lemat: ['Lemat', 'Trang bị: tầm bắn 1. Trong lượt mình, lá nào trên tay cũng dùng được như Bang! (vẫn tính vào lượt Bang!).'],
+  shotgun: ['Shotgun', 'Trang bị: tầm bắn 1. Ai mất máu vì bạn thì phải bỏ thêm 1 lá trên tay, họ tự chọn.'],
+  lastcall: ['Last Call', 'Trong lượt mình: hồi 1 máu, kể cả khi chỉ còn 2 người.'],
+  tomahawk: ['Tomahawk', 'Đánh 1 người trong khoảng cách 2: họ phải đánh Missed! hoặc mất 1 máu. Không tính vào lượt Bang!'],
+  fanning: ['Fanning', 'Tính là lá Bang! của lượt: bắn 1 người trong tầm, rồi bắn thêm 1 người ở khoảng cách 1 tính từ người đó.'],
+  bandidos: ['Bandidos', 'Mỗi người khác chọn: bỏ 2 lá trên tay (còn 1 lá thì bỏ 1) hoặc mất 1 máu.'],
+  aim: ['Aim', 'Đánh kèm 1 lá Bang!: trúng thì mất 2 máu, vẫn chỉ cần 1 Missed! để né.'],
+  poker: ['Poker', 'Mỗi người khác bỏ 1 lá tự chọn. Không ai bỏ lá A thì bạn lấy tối đa 2 lá trong số đó.'],
+  backfire: ['Backfire', 'Chỉ đánh khi bị bắn: né như Missed!, rồi bắn trả người vừa bắn bạn.'],
+  tornado: ['Tornado', 'Mọi người, cả bạn, bỏ 1 lá trên tay rồi bốc 2 lá.'],
+  escape: ['Escape', 'Đánh khi bị nhắm bằng lá viền nâu không phải Bang! (Panic!, Cat Balou, Duel, Gatling, Indians!…): lá đó không có tác dụng với bạn.'],
+  saved: ['Saved!', 'Ngoài lượt mình, khi người khác sắp mất máu vì bị đánh: cứu họ 1 máu.'],
   no: ['Dynamite', 'Đặt trước mặt: đầu lượt lật ra ♠ từ 2 đến 9 thì nổ mất 3 máu, không thì chuyền sang người kế.'],
 };
 export const EQUIP = new Set(['sung2', 'sung3', 'sung4', 'sung5', 'lienthanh', 'ngua', 'ongnhom', 'thung', 'tu', 'no', 'sunggiau', 'binhnuoc', 'mu', 'xetho', 'dao',
-  'treo', 'daudoc', 'kinhvien', 'chonap', 'mucao', 'tamthep', 'bua', 'sungbo', 'oquay', 'daibac', 'vucong', 'ngutram']);
+  'treo', 'daudoc', 'ghost', 'lemat', 'shotgun', 'kinhvien', 'chonap', 'mucao', 'tamthep', 'bua', 'sungbo', 'oquay', 'daibac', 'vucong', 'ngutram']);
 
 // Màu nền theo công dụng để liếc là biết: đỏ cam đánh, xanh dương né / che chắn, xanh lá hồi máu, vàng lấy / bốc bài, tím hại người, xám trang bị.
 const TONE = [
-  ['#ffc2ad', '#f39a7d', 'ban loat phuckich duel dam bantia audai sungbo oquay sunggiau daibac dao'],
-  ['#bfe0f7', '#8dc3ea', 'ne lach mu mucao tamthep bua chonap thung ngua'],
-  ['#c9edc4', '#98d490', 'bangbo ruou ruoumanh ruounong binhnuoc'],
-  ['#ffe49a', '#f3c653', 'cuop pha tiepte tieptelon chophien taydai xetho vucong ngutram treo'],
-  ['#dccdf4', '#b8a0e4', 'tu daudoc no'],
-  ['#dde3ea', '#b4bfcc', 'sung2 sung3 sung4 sung5 lienthanh ongnhom kinhvien'],
+  ['#ffc2ad', '#f39a7d', 'ban loat phuckich duel dam bantia audai sungbo oquay sunggiau daibac dao tomahawk fanning aim bandidos'],
+  ['#bfe0f7', '#8dc3ea', 'ne lach mu mucao tamthep bua chonap thung ngua backfire escape saved'],
+  ['#c9edc4', '#98d490', 'bangbo ruou ruoumanh ruounong binhnuoc lastcall'],
+  ['#ffe49a', '#f3c653', 'cuop pha tiepte tieptelon chophien taydai xetho vucong ngutram treo poker tornado'],
+  ['#dccdf4', '#b8a0e4', 'tu daudoc no ghost'],
+  ['#dde3ea', '#b4bfcc', 'sung2 sung3 sung4 sung5 lienthanh lemat shotgun ongnhom kinhvien'],
 ];
 const scene = (t) => { const [a, b] = TONE.find(([, , list]) => list.split(' ').includes(t)) || TONE[5]; return `<rect width="64" height="64" fill="${a}"/><circle cx="54" cy="6" r="20" fill="#fff" fill-opacity=".32"/><path d="M0 54Q16 48 32 54T64 54V64H0Z" fill="${b}"/>`; };
 
