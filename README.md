@@ -16,6 +16,7 @@ Board game tiếng Việt để cả hội **ngồi chung một phòng, mỗi ng
 | ♞ Cờ vua (có người xem, có bot) | 2 + người xem | `V` |
 | ⭕ Cờ ca rô (bàn tự mở rộng, có bot) | 2 + người xem | `O` |
 | 💣 Dò mìn (10 màn, có đồng hồ) | 1 + người xem | `E` |
+| 🧩 Ghép ảnh (đua ghép, 16–1089 mảnh) | 1–8 | `G` |
 | 🐴 Cờ cá ngựa | 2–4 | `N` |
 | 🌈 UNO | 2–10 | `S` |
 | 💣 Exploding Kittens | 2–5 | `B` |

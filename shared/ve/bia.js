@@ -1,7 +1,8 @@
-// Nguồn vẽ 16 tranh bìa 640×400 ở trang chủ và mặt bàn đánh bài (chỉ dùng khi xuất ảnh, game không tải). Khoá trong BIA là ký tự đầu mã phòng.
+// Nguồn vẽ 17 tranh bìa 640×400 ở trang chủ và mặt bàn đánh bài (chỉ dùng khi xuất ảnh, game không tải). Khoá trong BIA là ký tự đầu mã phòng.
 // Sửa xong thì chạy: node typhu/ve/xuat.mjs bia (hoặc bia/T cho 1 bìa), rồi tăng BIA_V trong shared/covers.js.
 import { vol, soft, line, fold, ball, strands, mat, chom, than, co, chan, giay, tayXuoi, tayOm, sao, TAN, DEFS as NDEFS, NGUOI, uid } from './nguoi.js';
 import { f, rng, range, FILTERS, lin, lantern, blossomBranch, roof } from '../../typhu/ve/chung.js';
+import { deal, outline } from '../../ghepanh/engine.js';
 const rad = (id, stops, x = '') => `<radialGradient id="${id}" ${x}>${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
 const SUIT = {
   '♠': '<path d="M0-42C48-6 46 28 20 28 10 28 5 22 2 15 3 28 8 35 15 40H-15C-8 35-3 28-2 15-5 22-10 28-20 28-46 28-48-6 0-42Z"/>',
@@ -249,4 +250,11 @@ export function banBai() {
     + `<g clip-path="url(#nc)"><g filter="url(#asphalt)">${el(378, 'fill="url(#ni)"')}</g>${drum}<ellipse cx="516" cy="530" rx="392" ry="370" fill="none" stroke="#02130c" stroke-opacity=".75" stroke-width="44" filter="url(#q9)"/></g></svg>`;
 }
 
-export const BIA = { T: biaTienLen, K: tienLenBac, L: samLoc, F: phom, D: tan, C: baCay, X: coTuong, V: coVua, O: caro, E: doMin, P: tyPhu, N: caNgua, M: maSoi, W: bang, S: uno, B: meoNo };
+// G. Ghép ảnh: chiếu ngày Tết ghép gần xong trên bàn gỗ, mấy mảnh còn nằm ngoài
+function ghepAnh(anh) {
+  const n = 4, u = 88, cut = deal(0, 5), xa = { 6: [462, 40, 14], 11: [508, 152, -20], 15: [420, 270, 24], 14: [540, 290, -9] };
+  const manh = (i, x, y, a) => { const g = uid(), c = i % n, h = Math.floor(i / n), d = outline(i, n, cut); return `<g transform="translate(${x} ${y}) rotate(${a} ${u / 2} ${u / 2}) scale(${u})"><path d="${d}" transform="translate(${a ? '.06 .1' : '.03 .05'})" fill="#1a0a04" fill-opacity=".5" filter="url(#bm)"/><clipPath id="${g}"><path d="${d}"/></clipPath><image href="${anh('nen/tet-giua')}" x="${-c}" y="${-h}" width="${n}" height="${n}" clip-path="url(#${g})"/><path d="${d}" fill="none" stroke="#2a1208" stroke-opacity=".6" stroke-width=".022"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".012" transform="translate(.012 .012)"/></g>`; };
+  return khung('<filter id="bm" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation=".04"/></filter>', banGo(0, ['#8a5a34', '#7d4f2c', '#94623a', '#845430'], 12)
+    + `<g transform="rotate(-4 220 200)">${range(n * n).filter((i) => !xa[i]).map((i) => manh(i, 44 + (i % n) * u, 24 + Math.floor(i / n) * u, 0)).join('')}</g>` + Object.entries(xa).map(([i, [x, y, a]]) => manh(+i, x, y, a)).join(''), .45);
+}
+export const BIA = { G: ghepAnh, T: biaTienLen, K: tienLenBac, L: samLoc, F: phom, D: tan, C: baCay, X: coTuong, V: coVua, O: caro, E: doMin, P: tyPhu, N: caNgua, M: maSoi, W: bang, S: uno, B: meoNo };
