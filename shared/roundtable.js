@@ -108,7 +108,7 @@ export function logOverlay(logs = [], ids, who, rerender) {
     logOpen ? el('ul', {}, lines.length ? lines.slice().reverse().map((t) => el('li', {}, t)) : el('li', { class: 'muted' }, 'Chưa có gì.')) : null);
 }
 
-// Mặt nhân vật chibi người chơi đã chọn (shared/avatars.js) đặt trong vòng tròn ghế; badge (vd số lá) nằm ngoài vòng.
+// Mặt nhân vật người chơi đã chọn (shared/avatars.js) đặt trong vòng tròn ghế; badge (vd số lá) nằm ngoài vòng.
 export function seatFace(avatar, seat, ...badges) {
   const face = el('span', { class: 'rt-face', 'aria-hidden': 'true' });
   face.innerHTML = avatarSvg(avatarFor(avatar, seat), { head: true });

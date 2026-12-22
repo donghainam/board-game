@@ -165,10 +165,10 @@ document.head.append(el('style', {}, CSS));
 // Hình đứng trên ô, tên file trong hinh/dung (Xuất phát có biển riêng).
 const STAND_ART = { jail: 'jail', festival: 'festival', travel: 'travel', beach: 'beach' };
 
-// Quân cờ chibi = nhân vật người chơi chọn ở màn nhập tên (shared/avatars.js); chưa chọn thì lấy theo số ghế như trước. Áo màu người chơi (--c).
+// Quân cờ = nhân vật người chơi chọn ở màn nhập tên (shared/avatars.js); chưa chọn thì lấy theo số ghế như trước. Áo màu người chơi (seat = --p0..--p5).
 function chibi(avatar, seat, color, cls) {
   const e = el('span', { class: 'pawn' + (cls ? ' ' + cls : ''), style: `--c:${color}` });
-  e.innerHTML = avatarSvg(avatarFor(avatar, seat));
+  e.innerHTML = avatarSvg(avatarFor(avatar, seat), { c: seat });
   return e;
 }
 // Mọi hình là ảnh xuất sẵn trong hinh/ (nguồn vẽ ở ve/). Giữ lại node theo từng chỗ dùng (key) giữa các lần vẽ lại bàn để hình không nháy.
@@ -346,7 +346,7 @@ function renderTable(v, api) {
 
   // ----- Thẻ người chơi ở 4 góc -----
   const cards = v.players.map((p, k) => el('div', { class: `pcard c${k}${p.id === v.turn ? ' turn' : ''}${p.out ? ' out' : ''}`, style: `--c:${color(p.id)}` },
-    (() => { const a = el('span', { class: 'ava', 'aria-hidden': 'true' }); a.innerHTML = avatarSvg(avatarFor(avatarOf?.(p.id), k), { head: true }); return a; })(),
+    (() => { const a = el('span', { class: 'ava', 'aria-hidden': 'true' }); a.innerHTML = avatarSvg(avatarFor(avatarOf?.(p.id), k), { head: true, c: k }); return a; })(),
     el('span', { class: 'pinfo' }, el('b', {}, who(p.id), p.jail ? ' 🏝️' : '', p.fly ? ' ✈️' : '', p.jailCard ? ' 🛟' : ''), el('span', { class: 'cash' }, money(p.cash)))));
 
   // ----- Nhật ký: nút giữa cạnh trên, bấm xổ xuống (giống BANG!) -----

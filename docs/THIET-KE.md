@@ -62,8 +62,8 @@ Mục tiêu của đợt 1: hội bạn chơi trọn một buổi Tiến Lên m�
 - Chủ bàn bị rớt mạng hoặc đóng trang thì cả phòng dừng. Không làm cơ chế chuyển chủ bàn sang máy khác. Khi chủ bàn mở lại trang thì phòng tiếp tục (xem 4.3).
 
 #### 4.2 Vào phòng
-- Lần đầu mở trang, người chơi nhập **biệt danh** và **chọn nhân vật chibi** (ANam chốt: dùng chung mọi game, cho phép trùng). Cả hai lưu trong `localStorage` (`bg.name`, `bg.avatar`); đổi lại bằng link "đổi tên / nhân vật" ở màn chọn phòng, hoặc nút **"Đổi nhân vật"** cạnh tên mình trong danh sách ghế ở sảnh chờ (mở lưới 12 nhân vật ngay trong sảnh; chủ bàn sửa ghế mình, người khác gửi tin `{ t: 'avatar' }`, chủ bàn kiểm tra id rồi cập nhật ghế; nối lại mạng thì `hello` gửi nhân vật mới nhất). Máy đã có tên nhưng chưa chọn nhân vật thì được hỏi 1 lần, tên điền sẵn.
-  - 12 nhân vật nét Việt (`shared/avatars.js`): tóc ngắn, mũ lưỡi trai, búi hai bên, nón lá, tóc dài kẹp nơ, kính cận, áo dài khăn đóng, áo dài, mũ bảo hiểm, khăn rằn, tóc tết, Ông Địa. Áo tô theo màu người chơi.
+- Lần đầu mở trang, người chơi nhập **biệt danh** và **chọn nhân vật** (ANam chốt: dùng chung mọi game, cho phép trùng). Cả hai lưu trong `localStorage` (`bg.name`, `bg.avatar`); đổi lại bằng link "đổi tên / nhân vật" ở màn chọn phòng, hoặc nút **"Đổi nhân vật"** cạnh tên mình trong danh sách ghế ở sảnh chờ (mở lưới 12 nhân vật ngay trong sảnh; chủ bàn sửa ghế mình, người khác gửi tin `{ t: 'avatar' }`, chủ bàn kiểm tra id rồi cập nhật ghế; nối lại mạng thì `hello` gửi nhân vật mới nhất). Máy đã có tên nhưng chưa chọn nhân vật thì được hỏi 1 lần, tên điền sẵn.
+  - 12 nhân vật nét Việt (`shared/avatars.js`): tóc ngắn, mũ lưỡi trai, búi hai bên, nón lá, tóc dài kẹp nơ, kính cận, áo dài khăn đóng, áo dài, mũ bảo hiểm, khăn rằn, tóc tết, Ông Địa. Hình là ảnh xuất sẵn, xem mục "Nhân vật: vẽ lại phong cách Việt Nam" ở cuối tài liệu. Cờ Tỷ Phú và Cờ cá ngựa tô áo theo màu người chơi; game khác dùng màu áo riêng của nhân vật.
   - Nhân vật gửi kèm `hello` (`avatar`); chủ bàn chỉ nhận id có trong danh sách rồi lưu vào ghế. Bot được gán ngẫu nhiên 1 nhân vật chưa ai chọn. Ghế chưa có nhân vật (máy bản cũ) lấy theo số ghế.
   - Danh sách ghế ở màn chờ hiện mặt nhân vật cạnh tên. Game lấy nhân vật qua `avatarOf(id)` của `runTable`; Cờ Tỷ Phú dùng làm quân cờ trên bàn và ảnh trên thẻ người chơi.
 - Chủ bàn bấm "Tạo phòng" và nhận **mã 5 ký tự** (chữ in hoa và số, bỏ các ký tự dễ nhầm như 0/O, 1/I). Mã này cũng chính là PeerJS id của chủ bàn, có thêm tiền tố riêng của dự án.
@@ -1012,7 +1012,7 @@ Bộ bài thành **136 lá**. Bounty và Rattlesnake có sẵn; thêm 14 lá: Gh
 2. Chạy `node typhu/ve/xuat.mjs` (xuất hết) hoặc thêm tên để xuất riêng, ví dụ `o/1 nha/3 nen/tet`. Cần Chrome; để chỗ khác thì đặt biến môi trường `CHROME`.
 3. Tăng `PIC_V` trong `typhu/main.js` để trình duyệt tải ảnh mới.
 
-- Màu nhà ghi ở `COLORS` trong `xuat.mjs`, phải trùng `--p0`..`--p5` trong `main.js`. Đổi màu người chơi thì sửa cả hai chỗ rồi xuất lại.
+- Màu nhà và màu áo nhân vật lấy từ `AVATAR_COLORS` trong `shared/avatars.js`, phải trùng `--p0`..`--p5` trong `main.js` (có test báo lệch). Đổi màu người chơi thì sửa cả hai chỗ rồi xuất lại.
 - `tests/typhu-hinh.test.js` báo nếu thiếu ảnh.
 
 ### Cách làm *(em tự quyết)*
@@ -1023,3 +1023,33 @@ Bộ bài thành **136 lá**. Bounty và Rattlesnake có sẵn; thêm 14 lá: Gh
 
 ### Tạm hoãn: phóng gần trên điện thoại (ANam hoãn 22/12/2026)
 Trên điện thoại 375px, bàn đã chiếm khoảng 93% bề ngang mà ô chỉ rộng 24px, chữ 5px; muốn đọc thì bấm vào ô. Hướng đã bàn nếu làm lại: phóng bàn khoảng ×2,4, khung nhìn trượt theo quân đang đi, có nút **Cả bàn / Lại gần**, tự hiện cả bàn khi phải chọn ô; thẻ người chơi chuyển xuống dưới khung. Còn phải hỏi ANam: khung đi theo quân của mọi người hay chỉ theo quân của mình.
+
+## Nhân vật: vẽ lại phong cách Việt Nam (ANam chốt, xong 22/12/2026)
+
+**Vì sao:** hình cũ đơn giản, 12 người chung một khuôn mặt. ANam muốn nhiều chi tiết hơn và đậm chất Việt. Đã thử kiểu shonen anime nhưng ANam không ưng. Không vẽ lại nhân vật có bản quyền (Goku, Luffy, Zoro) vì trang đang công khai.
+
+Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọn lại:
+
+| Tên | Hình tượng |
+|---|---|
+| Tóc ngắn | Cậu bé chăn trâu, sáo trúc |
+| Mũ lưỡi trai | Cổ động viên, cờ đỏ sao vàng |
+| Búi hai bên | Bé rước đèn ông sao, kiềng vàng |
+| Nón lá | Cô gái hái sen, áo bà ba |
+| Tóc dài kẹp nơ | Liền chị quan họ, áo tứ thân, nón quai thao |
+| Kính cận | Ông đồ trẻ, bút lông, chữ Phúc |
+| Áo dài khăn đóng | Áo ngũ thân, khăn vấn, quạt giấy |
+| Áo dài | Áo dài hoa sen, đội mấn, cành đào |
+| Mũ bảo hiểm | Anh xe ôm bưng bát phở |
+| Khăn rằn | Anh Hai Nam Bộ, trái dừa |
+| Tóc tết | Cô gái vùng cao, thổ cẩm, vòng bạc (hình tượng chung, không đại diện một dân tộc cụ thể) |
+| Ông Địa | Quạt lá, thỏi vàng |
+
+### Sửa hình
+1. Sửa `shared/ve/nguoi.js`.
+2. Chạy `node typhu/ve/xuat.mjs nguoi` (cả 12) hoặc `nguoi/non-la` (một người). Ảnh ra `shared/nhanvat/`.
+3. Tăng `AVA_V` trong `shared/avatars.js` để trình duyệt tải ảnh mới.
+
+- Mỗi người có ảnh cả người và ảnh mặt (`-dau`), theo màu riêng và theo từng màu người chơi (`-0`..`-6`). Mỗi máy chỉ tải ảnh đang hiện.
+- `avatarSvg()` vẫn trả về thẻ `<svg>` (bọc ảnh bên trong) để đặt được vào bàn cờ SVG và để máy còn cache file cũ không lỗi.
+- Tranh bìa BANG! ở trang chủ giữ khuôn mặt cũ cho tới khi vẽ lại 16 tranh bìa.

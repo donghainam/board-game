@@ -34,22 +34,24 @@ function keepAwake() {
 
 const roomLink = (code) => location.origin + location.pathname + '?phong=' + code;
 
-// Ảnh đại diện nhỏ (phần đầu nhân vật chibi) dùng chung cho danh sách ghế và các game.
+// Ảnh đại diện nhỏ (khuôn mặt nhân vật) dùng chung cho danh sách ghế và các game.
 export const avatarEl = (id, seat = 0, cls = 'ava-chibi') => { const e = el('span', { class: cls, 'aria-hidden': 'true' }); e.innerHTML = avatarSvg(avatarFor(id, seat), { head: true }); return e; };
+
+const avatarFull = (id) => { const e = el('span', { class: 'ava-full', 'aria-hidden': 'true' }); e.innerHTML = avatarSvg(id); return e; };
 
 // Lưới 12 nhân vật để chọn (màn nhập tên và nút "Đổi nhân vật" ở sảnh chờ).
 function avatarGrid(current, onPick) {
   let pick = current;
   const grid = el('div', { class: 'ava-grid', role: 'radiogroup', 'aria-label': 'Chọn nhân vật' });
-  const draw = () => grid.replaceChildren(...AVATARS.map((a, k) => el('button', {
+  const draw = () => grid.replaceChildren(...AVATARS.map((a) => el('button', {
     class: 'ava-opt' + (a.id === pick ? ' on' : ''), role: 'radio', 'aria-checked': String(a.id === pick), title: a.name, type: 'button',
     onclick: () => { pick = a.id; draw(); grid.querySelector('.on')?.focus(); onPick(pick); },
-  }, avatarEl(a.id, k), el('span', { class: 'ava-name' }, a.name))));
+  }, avatarFull(a.id), el('span', { class: 'ava-name' }, a.name))));
   draw();
   return grid;
 }
 
-// Nhập biệt danh + chọn nhân vật chibi (ANam chốt: chọn 1 lần, dùng chung mọi game, cho phép trùng). Lưu trên máy này.
+// Nhập biệt danh + chọn nhân vật (ANam chốt: chọn 1 lần, dùng chung mọi game, cho phép trùng). Lưu trên máy này.
 function askName(root) {
   return new Promise((resolve) => {
     const input = el('input', { class: 'input', maxlength: 20, placeholder: 'Ví dụ: Nam', autocomplete: 'nickname' });

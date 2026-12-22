@@ -51,6 +51,7 @@ shared/             phần dùng chung
   sound.js          âm thanh tổng hợp + nút tắt tiếng
   motion.js         quân cờ trượt / nhảy
   covers.js         tranh bìa các game ở trang chủ
+  avatars.js        12 nhân vật; ảnh ở nhanvat/, nguồn vẽ ở ve/nguoi.js
   ui.css, cards.css giao diện chung
 <game>/engine.js    luật thuần (không DOM, không mạng), có test
 <game>/main.js      vẽ bàn chơi

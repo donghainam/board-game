@@ -124,6 +124,7 @@ function stable(color) {
   return out.join('');
 }
 
+const AVA_C = [0, 2, 6, 1]; // --c0..--c3 (đỏ, lá, vàng, dương) ứng với AVATAR_COLORS
 // Phần không đổi trong ván: khung gỗ, khu chuồng, đường chạy, bậc chuồng, đích.
 function ground(players, avatarOf) {
   const out = [DEFS, `<rect x="${-F}" y="${-F}" width="${W + 2 * F}" height="${W + 2 * F}" rx="22" fill="url(#cgf)"/><rect x="-3" y="-3" width="${W + 6}" height="${W + 6}" rx="12" fill="url(#cgw)" stroke="#e2b04a" stroke-width="3"/>`];
@@ -131,7 +132,7 @@ function ground(players, avatarOf) {
     const seat = players.findIndex((p) => p.color === color);
     out.push(`<g transform="translate(${c * S} ${r * S})">${stable(color)}</g>`);
     for (let h = 0; h < 4; h++) { const [px, py] = center(color, -1, h); out.push(`<ellipse class="pad" cx="${px}" cy="${py + 10}" rx="${S * 0.68}" ry="${S * 0.46}"/>`); }
-    if (seat >= 0) out.push(`<svg x="${(c + 2.05) * S}" y="${(r + 2.2) * S}" width="${1.9 * S}" height="${1.9 * S}" style="--c:var(--c${color})">${avatarSvg(avatarFor(avatarOf(players[seat].id), seat), { head: true })}</svg>`);
+    if (seat >= 0) out.push(`<svg x="${(c + 2.05) * S}" y="${(r + 2.2) * S}" width="${1.9 * S}" height="${1.9 * S}">${avatarSvg(avatarFor(avatarOf(players[seat].id), seat), { head: true, c: AVA_C[color] })}</svg>`);
   });
   out.push(`<rect x="${6 * S + 1}" y="${6 * S + 1}" width="${3 * S - 2}" height="${3 * S - 2}" rx="12" fill="url(#cgf)" stroke="#e2b04a" stroke-width="3"/>`);
   for (const x of [6.5, 8.5]) for (const y of [6.5, 8.5]) out.push(`<text class="gold" x="${x * S}" y="${y * S}">✦</text>`);
