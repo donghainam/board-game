@@ -1,4 +1,4 @@
-import { el } from '../shared/lobby.js';
+import { el, avatarEl } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { validate, start, apply, viewFor, forceSkip, nextTimer, onTimer, SPECIAL } from './engine.js';
 
@@ -44,7 +44,7 @@ function setupPanel(config, set) {
 }
 
 function renderTable(v, api) {
-  const { me, nameOf, send, pending, rerender } = api;
+  const { me, nameOf, avatarOf, send, pending, rerender } = api;
   hostNow = api.hostNow;
   const key = v.phase + v.night + v.day;
   if (key !== lastPhaseKey) { lastPhaseKey = key; showRole = false; draft = { curse: undefined, drug: undefined, cupid: [], save: false, poison: null }; }
@@ -77,13 +77,13 @@ function renderTable(v, api) {
       v.drugged ? el('div', {}, `💤 ${who(v.drugged)} bị gây mê, hôm nay không được bỏ phiếu.`) : null));
   }
 
-  const list = (opts) => el('div', { class: 'plist' }, v.players.map((p) => {
+  const list = (opts) => el('div', { class: 'plist' }, v.players.map((p, i) => {
     const extra = opts.extra?.(p.id);
     return el('button', {
       class: 'pbtn' + (p.alive ? '' : ' dead') + (opts.sel?.(p.id) ? ' sel' : ''),
       disabled: !p.alive || !opts.onPick || pending || opts.disabled?.(p.id),
       onclick: () => opts.onPick(p.id),
-    }, el('span', {}, who(p.id)), extra ? el('small', {}, extra) : null);
+    }, el('span', { class: 'row', style: 'flex-wrap:nowrap' }, avatarEl(avatarOf(p.id), i), who(p.id)), extra ? el('small', {}, extra) : null);
   }));
 
   if (!v.me.alive && v.phase !== 'hunter' && v.phase !== 'successor') {
@@ -184,7 +184,16 @@ function renderTable(v, api) {
   return out;
 }
 
+const RULES = [
+  ['Mục tiêu', 'Phe Dân thắng khi hết Sói. Phe Sói thắng khi số Sói bằng hoặc hơn số người còn lại. Cặp đôi khác phe thắng khi chỉ còn 2 người họ.'],
+  ['Ban đêm', 'Ai cũng bấm 👁 Xem vai rồi làm việc của mình trên máy; người không có việc bấm "Tôi đã sẵn sàng". Đủ mọi người thì trời sáng.'],
+  ['Ban ngày', 'Máy báo ai chết, không lật vai. Ngày đầu bầu Già làng, sau đó thảo luận rồi bỏ phiếu treo cổ. Hoà phiếu thì Già làng quyết.'],
+  ['Già làng chết', 'Già làng chỉ định người kế nhiệm trong số người còn sống.'],
+  ...Object.values(ROLE).map(([icon, name, text]) => [`${icon} ${name}`, text]),
+];
+
 runTable({
+  rules: RULES,
   gameCode: 'M', minPlayers: 5, maxPlayers: 16,
   setup: { initial: { wolves: 1, talkMin: 3 }, render: setupPanel },
   engine: { validate, start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s), nextTimer, onTimer },

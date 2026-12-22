@@ -889,3 +889,10 @@ Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `run
   - **Ma Sói:** chỉ kêu khi cả làng đổi pha (đêm / ngày), mọi máy kêu giống nhau, để tiếng không làm lộ ai có việc ban đêm.
 - **Quân cờ chuyển động** (`shared/motion.js`): cờ vua, cờ tướng trượt từ ô cũ sang ô mới (~0,24 giây, nhập thành thì xe trượt theo); ca rô nảy quân mới; cá ngựa nhảy từng ô, tới nơi thì ngựa bị đá mới bay về chuồng. Vẽ lại giữa chừng thì chạy tiếp. Máy bật "giảm chuyển động" thì bỏ qua.
 - **Cờ cá ngựa vẽ lại** (`cangua/board.js`, SVG): ngựa chibi tô theo màu, khu chuồng có hàng rào và mặt nhân vật của người chơi, ô xuất phát có ★, cửa chuồng tô nhạt theo màu, xúc xắc lăn 0,6 giây rồi mới hiện số. Chạm gần con ngựa đi được (trong 1,3 ô) là chọn con đó. Engine thêm `rolls` (số lần gieo) để máy khách biết có lần gieo mới khi ra trùng số; luật không đổi.
+
+## Đồng bộ hình ảnh, đợt 2 (ANam chốt làm tiếp; hướng chibi)
+
+- **Trang chủ:** 16 game chia 3 nhóm (Bài tây / Cờ và trí tuệ / Vui cả hội), mỗi game một tranh bìa chibi vẽ bằng SVG (`shared/covers.js`, khoá là ký tự đầu mã phòng). Điện thoại hiện 2 cột: tranh, tên, số người; máy tính hiện thêm mô tả. Thêm game mới thì thêm vào `GROUPS` trong `index.html` và một tranh trong `covers.js`; `tests/covers.test.js` báo nếu thiếu. *(em tự quyết cách chia nhóm và thứ tự)*
+- **Cờ tướng:** bàn vân gỗ có khung, quân có khối và bóng, cùng chất liệu với cờ vua; thêm viền đôi và dấu hoa ở chỗ pháo, tốt. Vẫn dùng chữ Hán. Trang Học thế cờ dùng chung nên đổi theo.
+- **Nhân vật đã chọn** hiện ở ghế Loạn Đả (thay mặt 🤠 giống nhau) và trong danh sách người của Ma Sói. Loạn Đả: vai đã công khai hiện thành huy hiệu nhỏ ở góc mặt, người gục chưa lộ vai hiện 💀; vai chưa lộ thì không hiện gì, như trước.
+- **Mục Luật:** `runTable({ rules: [[tên mục, nội dung], …] })` thêm nút 📖 trên thanh tiêu đề, mở được từ phòng chờ và giữa ván. Có ở Cờ tướng, Cờ vua, Ca rô, Dò mìn, Cá ngựa, Tỷ Phú, Ma Sói. Các game bài tây giữ bảng Luật sẵn có trên bàn; Sắc Bài, Bom Xịt, Loạn Đả giữ bảng Lá bài.

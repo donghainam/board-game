@@ -57,7 +57,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
 /* Khung trang game dùng chung */
 .top { display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:nowrap; }
 .top > b { overflow:hidden; text-overflow:ellipsis; min-width:0; }
-.top a { color: var(--muted); text-decoration: none; }
+.top a { color: var(--muted); text-decoration: none; font-size:14px; }
 .host-menu { position:relative; }
 .host-menu > summary { list-style:none; cursor:pointer; font-size:18px; line-height:1; padding:4px 6px; border-radius:8px; user-select:none; }
 .host-menu > summary::-webkit-details-marker { display:none; }
@@ -70,6 +70,10 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
 .scores li { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--line); }
 .result h2 { color: var(--accent); }
 .icon-btn { background:none; border:0; color:inherit; font:inherit; font-size:15px; line-height:1; padding:4px 6px; border-radius:8px; cursor:pointer; }
+.rules { width:min(92vw, 480px); max-height:84dvh; padding:0; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--text); box-shadow:var(--shadow); }
+.rules::backdrop { background:rgb(0 0 0 / .55); }
+.rules > div { padding:14px; gap:8px; }
+.rule { padding:8px 10px; border-radius:10px; background:var(--surface-2); font-size:14.5px; }
 .room-code { display:inline-flex; align-items:center; gap:4px; }
 .room-code > summary { list-style:none; cursor:pointer; font-size:15px; line-height:1; padding:4px 6px; border-radius:8px; user-select:none; }
 .room-code > summary::-webkit-details-marker { display:none; }

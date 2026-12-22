@@ -7,8 +7,13 @@ Board game tiếng Việt để cả hội **ngồi chung một phòng, mỗi ng
 | Game | Số người | Mã phòng bắt đầu bằng |
 |---|---|---|
 | 🃏 Tiến Lên miền Nam | 2–4 | `T` |
+| 🎴 Tiến Lên miền Bắc | 2–4 | `K` |
+| 🔥 Sâm Lốc | 2–5 | `L` |
+| 🀄 Phỏm (Tá lả) | 2–4 | `F` |
+| 🛡️ Tấn | 2–6 | `D` |
 | 🎰 Ba Cây (Bài cào) | 2–8 | `C` |
 | ♟️ Cờ tướng (có người xem, xin đi lại) | 2 + người xem | `X` |
+| ♞ Cờ vua (có người xem, có bot) | 2 + người xem | `V` |
 | ⭕ Cờ ca rô (bàn tự mở rộng, có bot) | 2 + người xem | `O` |
 | 💣 Dò mìn (10 màn, có đồng hồ) | 1 + người xem | `E` |
 | 🐴 Cờ cá ngựa | 2–4 | `N` |
@@ -45,6 +50,7 @@ shared/             phần dùng chung
   table.js          vòng lặp chủ bàn: gửi góc nhìn, bảng điểm, hẹn giờ, bỏ lượt hộ
   sound.js          âm thanh tổng hợp + nút tắt tiếng
   motion.js         quân cờ trượt / nhảy
+  covers.js         tranh bìa các game ở trang chủ
   ui.css, cards.css giao diện chung
 <game>/engine.js    luật thuần (không DOM, không mạng), có test
 <game>/main.js      vẽ bàn chơi

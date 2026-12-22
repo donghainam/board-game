@@ -93,7 +93,15 @@ function renderTable(v, { me, nameOf, send, pending, rerender, endPanel }) {
     endPanel || el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText)];
 }
 
+const RULES = [
+  ['Mục tiêu', 'Có 5 quân liền nhau theo hàng ngang, dọc hoặc chéo là thắng. X đi trước.'],
+  ['Chặn 2 đầu', 'Hàng 5 quân bị đối phương chặn cả 2 đầu thì không tính. Từ 6 quân trở lên vẫn thắng.'],
+  ['Cách đi', 'Chạm 1 ô để đặt thử (quân mờ), chạm lại đúng ô đó để đi.'],
+  ['Bàn cờ', 'Bàn tự mở rộng: kéo để xem chỗ khác, ➕ ➖ để phóng to, thu nhỏ.'],
+];
+
 runTable({
+  rules: RULES,
   gameCode: 'O', minPlayers: 2, maxPlayers: 2, maxSeats: 10, queue: true,
   engine: { start, apply, viewFor },
   renderTable, soundOf: (p, v) => (v.count === p.count ? null : 'move'),

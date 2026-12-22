@@ -3,7 +3,7 @@ import { runTable } from '../shared/table.js';
 import { validate, start, apply, viewFor, forceSkip, nextTimer, onTimer, CHARS, ONESHOT, DODGE_EQ, defaultRoles, MAX_PLAYERS } from './engine.js';
 import { botAction } from './bot.js';
 import { art, CARD, EQUIP } from './art.js';
-import { roundTable, sideLayout } from '../shared/roundtable.js';
+import { roundTable, sideLayout, seatFace } from '../shared/roundtable.js';
 
 const ROLE = { cst: ['⭐', 'Cảnh sát trưởng'], pho: ['🎖️', 'Phó cảnh sát'], cuop: ['🦹', 'Băng cướp'], phanboi: ['🐍', 'Kẻ phản bội'] };
 const GOAL = {
@@ -89,7 +89,7 @@ const acard = (c, attrs = {}) => {
 };
 let wasMine = false; // để rung máy đúng lúc vừa tới lượt mình
 
-function renderTable(v, { me, nameOf, online, send, pending, rerender }) {
+function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender }) {
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   // shortcut: nhận biết ván mới qua vai của mình + ghế Cảnh sát trưởng (ngẫu nhiên mỗi ván); trùng cả hai thì thẻ vai giữ nguyên trạng thái
   const round = v.me.role + v.players.findIndex((p) => p.role === 'cst');
@@ -153,11 +153,12 @@ function renderTable(v, { me, nameOf, online, send, pending, rerender }) {
   };
   const canPick = (p) => (swapping ? p.alive && p.id !== me && p.handCount > 0 : needs && p.alive && (p.id !== me || card.t === 'ruoumanh') && inRange(p));
   const targeting = needs || swapping;
-  const roleIcon = (p) => (p.role && (p.id !== me || showRole || p.role === 'cst' || !p.alive) ? ROLE[p.role][0] : (p.alive ? '🤠' : '💀'));
+  // Huy hiệu vai chỉ hiện khi vai đã công khai (hoặc mình đang mở xem vai); người gục hiện 💀.
+  const roleIcon = (p) => (p.role && (p.id !== me || showRole || p.role === 'cst' || !p.alive) ? ROLE[p.role][0] : (p.alive ? '' : '💀'));
   const seat = (id) => {
     const p = P[id];
     return [
-      el('div', { class: 'rt-av' }, roleIcon(p), el('span', { class: 'rt-cnt' }, `🂠${p.handCount}`)),
+      seatFace(avatarOf?.(id), v.players.indexOf(p), roleIcon(p) ? el('span', { class: 'rt-role' }, roleIcon(p)) : null, el('span', { class: 'rt-cnt' }, `🂠${p.handCount}`)),
       el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
       el('div', { style: 'font-size:11px;letter-spacing:-1px' }, p.alive ? '❤️'.repeat(p.hp) + '🤍'.repeat(Math.max(0, p.max - p.hp)) : 'Đã gục'),
       p.char ? el('div', { class: 'rt-sub' }, `🎭 ${charsLabel(p)}`, p.dist ? ` · cách ${p.dist}` : '') : null,

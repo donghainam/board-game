@@ -8,21 +8,29 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
 <link rel="stylesheet" href="shared/ui.css">
 <style>
-  .hero h1 { font-size: clamp(28px, 8vw, 40px); }
+  .hero { text-align:center; }
+  .hero h1 { font-size: clamp(26px, 7.5vw, 40px); margin:0; }
   .hero h1 span { color: var(--accent); }
-  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-  .game { display: flex; gap: 12px; align-items: flex-start; text-decoration: none; color: inherit; }
-  .game .ico { font-size: 34px; line-height: 1; }
-  .game h3 { margin: 0 0 4px; font-size: 17px; }
-  .game p { margin: 0 0 6px; font-size: 14px; }
-  .game.soon { opacity: .6; }
-  a.game:hover, a.game:focus-visible { border-color: var(--accent); outline: none; }
+  .hero p { margin:0; }
+  .crew { display:flex; justify-content:center; }
+  .crew .ava-chibi { width:52px; height:52px; margin:0 -5px; border:3px solid var(--bg); }
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 12px; }
+  .game { display:flex; flex-direction:column; padding:0; overflow:hidden; text-decoration:none; color:inherit; transition:transform .15s; }
+  .game .cover { display:block; aspect-ratio:16/10; overflow:hidden; }
+  .game .cover svg { display:block; width:100%; height:100%; overflow:visible; }
+  .game .tx { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:10px 12px 12px; }
+  .game h3 { margin:0; font-size:15px; }
+  .game p { margin:0; font-size:13px; }
+  .game:hover, .game:focus-visible { border-color: var(--accent); outline:none; transform:translateY(-2px); }
+  @media (max-width: 479px) { .game p { display:none; } } /* điện thoại: 2 cột, chỉ tranh + tên + số người; luật xem trong game */
+  @media (prefers-reduced-motion: reduce) { .game { transition:none; } }
   footer { text-align: center; font-size: 13px; padding: 24px 0 8px; }
 </style>
 </head>
 <body>
 <main class="wrap stack">
   <section class="hero stack">
+    <div class="crew" id="crew" aria-hidden="true"></div>
     <h1>Board game tiếng Việt.<br><span>Mở link là chơi.</span></h1>
     <p class="muted">Ngồi chung một phòng, mỗi người một điện thoại. Không cần cài app, không cần đăng ký.</p>
   </section>
@@ -36,43 +44,57 @@
     <div id="err" class="muted" role="alert"></div>
   </section>
 
-  <h2>Chọn game</h2>
-  <section class="games" id="games"></section>
+  <div id="games" class="stack"></div>
 
   <footer class="muted">Làm cho hội bạn chơi vui 💛 · Không cá cược tiền thật<br>Dự án cá nhân, không liên kết với bất kỳ trang board game hay nhà phát hành game nào khác.</footer>
 </main>
-<script>
-  // Ký tự đầu của mã phòng = mã game.
-  const GAMES = [
-    { ico: '🃏', name: 'Tiến Lên miền Nam', desc: 'Chặt heo, tới trắng, thối heo – luật miền Nam quen thuộc.', ppl: '2–4 người', href: 'tienlen/', code: 'T' },
-    { ico: '🎴', name: 'Tiến Lên miền Bắc', desc: 'Chặn đồng chất, đôi cùng màu, sảnh đồng chất. Tứ quý chặt heo, cấm về heo.', ppl: '2–4 người', href: 'tienlenbac/', code: 'K' },
-    { ico: '🀄', name: 'Phỏm (Tá lả)', desc: 'Ăn bài, bốc bài, hạ phỏm sau 4 vòng, gửi bài. Ù, ù khan, móm.', ppl: '2–4 người', href: 'phom/', code: 'F' },
-    { ico: '🛡️', name: 'Tấn', desc: 'Tấn người bên cạnh, đỡ bằng lá cùng chất lớn hơn hoặc chủ. Cả bàn tấn thêm.', ppl: '2–6 người', href: 'tan/', code: 'D' },
-    { ico: '🔥', name: 'Sâm Lốc', desc: '10 lá, không xét chất, sảnh A-2-3. Báo Sâm, báo 1 lá, tứ quý chặt heo.', ppl: '2–5 người', href: 'samloc/', code: 'L' },
-    { ico: '🎰', name: 'Ba Cây (Bài cào)', desc: 'Mỗi người 3 lá, tính nút, ba tây ăn hết. Nhà cái xoay vòng, lật bài hồi hộp.', ppl: '2–8 người', href: 'bacay/', code: 'C' },
-    { ico: '♟️', name: 'Cờ tướng', desc: 'Đấu trí hai người, cả hội vào xem. Có xin đi lại.', ppl: '2 người + người xem', href: 'cotuong/', code: 'X' },
-    { ico: '♞', name: 'Cờ vua', desc: 'Nhập thành, bắt tốt qua đường, phong cấp. Xin đi lại, xin hoà, đầu hàng. Có bot.', ppl: '2 người + người xem', href: 'covua/', code: 'V' },
-    { ico: '⭕', name: 'Cờ ca rô', desc: '5 quân liền nhau là thắng, bị chặn 2 đầu không tính. Bàn tự mở rộng, kéo để xem. Có bot.', ppl: '2 người + người xem', href: 'caro/', code: 'O' },
-    { ico: '💣', name: 'Dò mìn', desc: '10 màn khó dần, ô đầu luôn an toàn. Chạm giữ cắm cờ, có đồng hồ và kỷ lục. Bạn bè vào xem, xếp hàng.', ppl: '1 người + người xem', href: 'domin/', code: 'E' },
-    { ico: '🐴', name: 'Cờ cá ngựa', desc: 'Đổ xúc xắc, xuất chuồng, đá ngựa bạn về chuồng.', ppl: '2–4 người', href: 'cangua/', code: 'N' },
-    { ico: '🌈', name: 'Sắc Bài', desc: 'Đánh theo màu hoặc số, phạt +2/+4 cộng dồn, còn 1 lá nhớ BÁO!', ppl: '2–10 người', href: 'sacbai/', code: 'S' },
-    { ico: '💣', name: 'Bom Xịt', desc: 'Bốc bài hồi hộp: có Kéo thì gỡ bom, không thì nổ. Soi, Né, Chặn.', ppl: '2–5 người', href: 'bomxit/', code: 'B' },
-    { ico: '🐺', name: 'Ma Sói', desc: 'Máy làm quản trò: Sói, Tiên tri, Bảo vệ, Phù thuỷ, Thợ săn, Cupid, Sói nguyền, Sói gây mê.', ppl: '5–16 người', href: 'masoi/', code: 'M' },
-    { ico: '🤠', name: 'Loạn Đả Viễn Tây', desc: 'Đấu súng vai trò ẩn: Cảnh sát trưởng, Phó, Băng cướp, Kẻ phản bội.', ppl: '4–7 người', href: 'loanda/', code: 'W' },
-    { ico: '🏙️', name: 'Cờ Tỷ Phú', desc: 'Mua đất 40 tỉnh thành, xây nhà lên Công trình, mua lại, Lễ hội, độc quyền.', ppl: '2–6 người', href: 'typhu/', code: 'P' },
+<script type="module">
+  import { coverSvg } from './shared/covers.js';
+  import { AVATARS, avatarSvg } from './shared/avatars.js';
+  // code: ký tự đầu của mã phòng = mã game (cũng là khoá tranh bìa trong shared/covers.js).
+  const GROUPS = [
+    { title: '🃏 Bài tây', games: [
+      { name: 'Tiến Lên miền Nam', desc: 'Chặt heo, tới trắng, thối heo – luật miền Nam quen thuộc.', ppl: '2–4 người', href: 'tienlen/', code: 'T' },
+      { name: 'Tiến Lên miền Bắc', desc: 'Chặn đồng chất, đôi cùng màu, sảnh đồng chất. Tứ quý chặt heo, cấm về heo.', ppl: '2–4 người', href: 'tienlenbac/', code: 'K' },
+      { name: 'Sâm Lốc', desc: '10 lá, không xét chất, sảnh A-2-3. Báo Sâm, báo 1 lá, tứ quý chặt heo.', ppl: '2–5 người', href: 'samloc/', code: 'L' },
+      { name: 'Phỏm (Tá lả)', desc: 'Ăn bài, bốc bài, hạ phỏm sau 4 vòng, gửi bài. Ù, ù khan, móm.', ppl: '2–4 người', href: 'phom/', code: 'F' },
+      { name: 'Tấn', desc: 'Tấn người bên cạnh, đỡ bằng lá cùng chất lớn hơn hoặc chủ. Cả bàn tấn thêm.', ppl: '2–6 người', href: 'tan/', code: 'D' },
+      { name: 'Ba Cây (Bài cào)', desc: 'Mỗi người 3 lá, tính nút, ba tây ăn hết. Nhà cái xoay vòng, lật bài hồi hộp.', ppl: '2–8 người', href: 'bacay/', code: 'C' },
+    ] },
+    { title: '♟️ Cờ và trí tuệ', games: [
+      { name: 'Cờ tướng', desc: 'Đấu trí hai người, cả hội vào xem. Có xin đi lại.', ppl: '2 người + người xem', href: 'cotuong/', code: 'X' },
+      { name: 'Cờ vua', desc: 'Nhập thành, bắt tốt qua đường, phong cấp. Xin đi lại, xin hoà, đầu hàng. Có bot.', ppl: '2 người + người xem', href: 'covua/', code: 'V' },
+      { name: 'Cờ ca rô', desc: '5 quân liền nhau là thắng, bị chặn 2 đầu không tính. Bàn tự mở rộng, kéo để xem. Có bot.', ppl: '2 người + người xem', href: 'caro/', code: 'O' },
+      { name: 'Dò mìn', desc: '10 màn khó dần, ô đầu luôn an toàn. Chạm giữ cắm cờ, có đồng hồ và kỷ lục. Bạn bè vào xem, xếp hàng.', ppl: '1 người + người xem', href: 'domin/', code: 'E' },
+    ] },
+    { title: '🎉 Vui cả hội', games: [
+      { name: 'Cờ Tỷ Phú', desc: 'Mua đất 40 tỉnh thành, xây nhà lên Công trình, mua lại, Lễ hội, độc quyền.', ppl: '2–6 người', href: 'typhu/', code: 'P' },
+      { name: 'Cờ cá ngựa', desc: 'Đổ xúc xắc, xuất chuồng, đá ngựa bạn về chuồng.', ppl: '2–4 người', href: 'cangua/', code: 'N' },
+      { name: 'Ma Sói', desc: 'Máy làm quản trò: Sói, Tiên tri, Bảo vệ, Phù thuỷ, Thợ săn, Cupid, Sói nguyền, Sói gây mê.', ppl: '5–16 người', href: 'masoi/', code: 'M' },
+      { name: 'Loạn Đả Viễn Tây', desc: 'Đấu súng vai trò ẩn: Cảnh sát trưởng, Phó, Băng cướp, Kẻ phản bội.', ppl: '4–8 người', href: 'loanda/', code: 'W' },
+      { name: 'Sắc Bài', desc: 'Đánh theo màu hoặc số, phạt +2/+4 cộng dồn, còn 1 lá nhớ BÁO!', ppl: '2–10 người', href: 'sacbai/', code: 'S' },
+      { name: 'Bom Xịt', desc: 'Bốc bài hồi hộp: có Kéo thì gỡ bom, không thì nổ. Soi, Né, Chặn.', ppl: '2–5 người', href: 'bomxit/', code: 'B' },
+    ] },
   ];
+  const GAMES = GROUPS.flatMap((g) => g.games);
   const box = document.getElementById('games');
-  for (const g of GAMES) {
-    const a = document.createElement(g.href ? 'a' : 'div');
-    a.className = 'card-tile game' + (g.href ? '' : ' soon');
-    if (g.href) a.href = g.href;
-    a.innerHTML = `<span class="ico" aria-hidden="true"></span><div><h3></h3><p class="muted"></p><span class="badge"></span></div>`;
-    a.querySelector('.ico').textContent = g.ico;
-    a.querySelector('h3').textContent = g.name;
-    a.querySelector('p').textContent = g.desc;
-    a.querySelector('.badge').textContent = g.href ? g.ppl : g.ppl + ' · Sắp có';
-    box.append(a);
+  for (const { title, games } of GROUPS) {
+    const h = document.createElement('h2'), grid = document.createElement('section');
+    h.textContent = title; h.style.margin = '12px 0 0';
+    grid.className = 'games';
+    for (const g of games) {
+      const a = document.createElement('a');
+      a.className = 'card-tile game';
+      a.href = g.href;
+      a.innerHTML = `<span class="cover">${coverSvg(g.code)}</span><div class="tx"><h3></h3><p class="muted"></p><span class="badge"></span></div>`;
+      a.querySelector('h3').textContent = g.name;
+      a.querySelector('p').textContent = g.desc;
+      a.querySelector('.badge').textContent = g.ppl;
+      grid.append(a);
+    }
+    box.append(h, grid);
   }
+  document.getElementById('crew').innerHTML = [0, 3, 6, 2, 11].map((i) => `<span class="ava-chibi">${avatarSvg(AVATARS[i].id, { head: true })}</span>`).join('');
   document.getElementById('join').addEventListener('submit', (e) => {
     e.preventDefault();
     const c = document.getElementById('code').value.trim().toUpperCase();

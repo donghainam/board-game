@@ -33,7 +33,20 @@ function renderTable(v, { me, nameOf, send, pending, rerender }) {
     boardSvg(v, v.myColor === 'b', canMove, send, rerender), status, actions];
 }
 
+const RULES = [
+  ['Mục tiêu', 'Chiếu bí tướng đối phương. Bên tới lượt mà hết nước đi hợp lệ cũng thua, dù không bị chiếu.'],
+  ['Tướng 帥 將', 'Đi 1 ô ngang hoặc dọc, chỉ trong cung. Hai tướng không được đối mặt trên cùng cột khi ở giữa không có quân.'],
+  ['Sĩ 仕 士', 'Đi chéo 1 ô, chỉ trong cung.'],
+  ['Tượng 相 象', 'Đi chéo 2 ô, không qua sông, bị cản nếu có quân ở giữa.'],
+  ['Mã 傌 馬', 'Đi 1 ô thẳng rồi 1 ô chéo, bị cản nếu có quân đứng sát ở hướng đi thẳng.'],
+  ['Xe 俥 車', 'Đi ngang, dọc bao nhiêu ô cũng được, không nhảy qua quân.'],
+  ['Pháo 炮 砲', 'Đi như Xe, nhưng muốn ăn phải nhảy qua đúng 1 quân.'],
+  ['Tốt 兵 卒', 'Đi thẳng 1 ô; qua sông thì được đi ngang. Không đi lùi.'],
+  ['Xin đi lại', 'Vừa đi xong có thể xin đi lại, đối thủ đồng ý thì bàn cờ lùi 1 nước.'],
+];
+
 runTable({
+  rules: RULES,
   gameCode: 'X', minPlayers: 2, maxPlayers: 2, maxSeats: 10,
   pickPlayers: (ids) => ids.slice(0, 2),
   engine: { start, apply, viewFor },

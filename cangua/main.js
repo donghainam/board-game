@@ -67,7 +67,17 @@ function renderTable(v, { me, nameOf, avatarOf, send, pending, rerender }) {
     el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText), info];
 }
 
+const RULES = [
+  ['Mục tiêu', 'Ai đưa đủ 4 ngựa vào chuồng trước thì thắng.'],
+  ['Xuất chuồng', 'Ra 6 mới được xuất ngựa ra ô ★ của mình.'],
+  ['Ra 6', 'Đi xong được gieo thêm, kể cả khi không có ngựa nào đi được.'],
+  ['Cản và đá', 'Không được nhảy qua ngựa khác. Dừng đúng ô có ngựa đối thủ thì đá nó về chuồng; ô có ngựa mình thì không đi được.'],
+  ['Cửa chuồng', 'Phải gieo đúng số để dừng ở cửa chuồng (ô tô màu nhạt ở đầu cánh của mình).'],
+  ['Leo chuồng', 'Từ cửa chuồng, ra số nào thì vào bậc đó, các bậc phía trước phải trống. Đã ở trong chuồng thì ra 1, hoặc ra đúng số của bậc kế tiếp, để lên 1 bậc.'],
+];
+
 runTable({
+  rules: RULES,
   gameCode: 'N', minPlayers: 2, maxPlayers: 4,
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip },
   renderTable,

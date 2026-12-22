@@ -93,7 +93,17 @@ function renderTable(v, { me, nameOf, send, pending, rerender, hostNow, endPanel
     endPanel || el('div', { class: 'status' + (v.me ? ' me' : ''), role: 'status' }, status)];
 }
 
+const RULES = [
+  ['Mục tiêu', 'Mở hết các ô không có mìn. Trúng mìn thì chơi lại màn đó với bàn mới.'],
+  ['Con số', 'Số trên ô là số mìn ở 8 ô quanh nó. Ô trống tự loang ra.'],
+  ['Ô đầu tiên', 'Luôn an toàn, cả 8 ô quanh nó cũng vậy.'],
+  ['Cắm cờ', 'Chạm giữ (máy tính: chuột phải), hoặc chuyển sang chế độ 🚩 Cắm cờ.'],
+  ['Mở nhanh', 'Chạm ô số đã cắm đủ cờ thì mở hết các ô còn lại quanh nó. Cắm cờ sai có thể trúng mìn.'],
+  ['Màn chơi', '10 màn khó dần, qua màn mới được chơi màn sau. Kỷ lục từng màn lưu trên máy chủ bàn.'],
+];
+
 runTable({
+  rules: RULES,
   gameCode: 'E', minPlayers: 1, maxPlayers: 1, maxSeats: 10, queue: true,
   engine, renderTable,
   soundOf: (p, v) => (v.hit != null && p.hit == null ? 'boom' : p.cells.join() === v.cells.join() ? null : 'tap'),

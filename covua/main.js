@@ -53,7 +53,18 @@ const DRAW = {
   'thoa-thuan': 'Hai bên đồng ý hoà.',
 };
 
+const RULES = [
+  ['Mục tiêu', 'Chiếu hết vua đối phương. Trắng đi trước.'],
+  ['Vua, Hậu', 'Vua đi 1 ô mọi hướng. Hậu đi thẳng hoặc chéo bao nhiêu ô cũng được.'],
+  ['Xe, Tượng, Mã', 'Xe đi thẳng, Tượng đi chéo. Mã đi hình chữ L và nhảy qua được quân khác.'],
+  ['Tốt', 'Đi thẳng 1 ô, lần đầu được đi 2 ô, ăn chéo. Tới hàng cuối thì phong thành Hậu, Xe, Tượng hoặc Mã.'],
+  ['Nhập thành', 'Vua đi 2 ô về phía Xe, Xe nhảy qua. Cả hai chưa từng đi, ở giữa trống, vua không bị chiếu và không đi qua ô bị khống chế.'],
+  ['Bắt tốt qua đường', 'Tốt đối phương vừa đi 2 ô đứng cạnh tốt mình thì được ăn chéo ra sau nó, chỉ ngay nước đó.'],
+  ['Hoà', 'Hết nước đi mà không bị chiếu, thiếu quân để chiếu hết, thế cờ lặp 3 lần, 50 nước không ăn quân và không đi tốt, hoặc hai bên đồng ý.'],
+];
+
 runTable({
+  rules: RULES,
   gameCode: 'V', minPlayers: 2, maxPlayers: 2, maxSeats: 10, queue: true,
   engine: { start, apply, viewFor },
   renderTable, soundOf: boardSound,

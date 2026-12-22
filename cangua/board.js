@@ -65,7 +65,7 @@ export function horseRun(steps, players) {
 // ---------- Hình ----------
 const INK = 'stroke="#3f2f1f" stroke-width="3" stroke-linejoin="round"';
 // Ngựa chibi nhìn thẳng trong khung 100×100, thân và đầu tô theo màu người chơi.
-const HORSE = `<ellipse cx="50" cy="93" rx="29" ry="6" fill="#000" fill-opacity=".25"/>
+export const HORSE = `<ellipse cx="50" cy="93" rx="29" ry="6" fill="#000" fill-opacity=".25"/>
   <path d="M24 92Q22 60 50 60Q78 60 76 92Z" fill="var(--h)" ${INK}/>
   <path d="M27 27L21 3Q36 5 43 17Z" fill="var(--h)" ${INK}/><path d="M73 27L79 3Q64 5 57 17Z" fill="var(--h)" ${INK}/>
   <ellipse cx="50" cy="42" rx="29" ry="30" fill="var(--h)" ${INK}/>

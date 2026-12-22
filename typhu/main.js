@@ -553,7 +553,21 @@ function setupPanel(config, set) {
 
 const REASON = { 'doc-quyen': 'độc quyền', 'pha-san': 'các người chơi khác đã phá sản', 'het-gio': 'hết giờ – tổng tài sản cao nhất' };
 
+const RULES = [
+  ['Thắng', 'Người khác phá sản hết; hoặc có 4 nhóm màu trọn vẹn, trọn một cạnh bàn, hay cả 4 bãi biển; hoặc nhiều tài sản nhất khi hết giờ.'],
+  ['Gieo xúc xắc', 'Ra đôi được gieo thêm, 3 lần đôi liên tiếp thì ra Đảo hoang. Đi qua Xuất phát nhận 300.000$; dừng đúng ô đó còn được xây thêm 1 cấp ở 1 ô của mình.'],
+  ['Mua đất', 'Đất trống mua kèm luôn 1 tới 3 nhà (từ vòng 2 được 4 nhà). Bãi biển không xây nhà, càng nhiều bãi tiền thuê càng cao.'],
+  ['Xây nhà', 'Dừng lại ở đất của mình thì được xây thêm. Đủ 4 nhà rồi dừng lại lần nữa thì xây được Khách sạn. Xây xong là hết lượt.'],
+  ['Tiền thuê, mua lại', 'Vào đất người khác phải trả tiền thuê, sau đó được mua lại với giá gấp đôi. Không mua lại được bãi biển, ô đang thế chấp và ô có Khách sạn.'],
+  ['Ô có cờ', 'Ô tăng giá có tiền thuê ×2. Lễ hội ×2, tổ chức lại đúng ô đó thì tăng dần tới ×5.'],
+  ['Đảo hoang', 'Ra bằng cách gieo đôi, trả 200.000$ hoặc dùng thẻ cứu hộ. Lần thứ 3 vẫn không ra đôi thì phải trả tiền rồi đi.'],
+  ['Sân bay', 'Trả 50.000$, lượt sau bay tới 1 ô bất kỳ.'],
+  ['Thuế', 'Nộp 10% tổng giá trị đất và nhà đang có.'],
+  ['Thiếu tiền', 'Thế chấp ô chưa có nhà (nhận 50% giá đất, chuộc lại 55%) hoặc bán cả ô lấy 100% giá trị. Vẫn không đủ thì phá sản.'],
+];
+
 runTable({
+  rules: RULES,
   gameCode: 'P', minPlayers: 2, maxPlayers: 6,
   setup: { initial: { minutes: 45, theme: 'random' }, render: setupPanel },
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s), nextTimer, onTimer },

@@ -3,6 +3,17 @@
 import { mountLobby, roomInfo, el, toast, store } from './lobby.js';
 import { play, soundButton } from './sound.js';
 
+// Bảng Luật nổi giữa màn hình: mở được cả ở phòng chờ lẫn giữa ván, bàn vẽ lại phía sau không làm đóng.
+function rulesButton(rules) {
+  const box = el('dialog', { class: 'rules', 'aria-label': 'Luật chơi', onclick: (e) => e.target === box && box.close() },
+    el('div', { class: 'stack' },
+      el('div', { class: 'row', style: 'justify-content:space-between' }, el('h3', { style: 'margin:0' }, '📖 Luật chơi'),
+        el('button', { class: 'btn btn-small', 'aria-label': 'Đóng', onclick: () => box.close() }, '✕')),
+      rules.map(([name, text]) => el('div', { class: 'rule' }, el('b', {}, name), el('div', {}, text)))));
+  document.body.append(box);
+  return el('button', { class: 'icon-btn', type: 'button', title: 'Luật chơi', 'aria-label': 'Luật chơi', onclick: () => box.showModal() }, '📖');
+}
+
 export async function runTable({
   gameCode, minPlayers, maxPlayers, maxSeats = maxPlayers,
   engine, pickPlayers = (ids) => ids, renderTable, resultOf, setup = null, bot = null,
@@ -20,6 +31,8 @@ export async function runTable({
   lobbyExtra = null,
   // soundOf(p, v): tên tiếng (shared/sound.js) khi góc nhìn đổi từ p sang v, null = im. Mặc định cho game bài: nhật ký có dòng mới.
   // Cả phòng ngồi cạnh nhau nên chỉ được dựa vào điều cả bàn cùng biết (vd Ma Sói: không kêu theo việc riêng của vai).
+  // rules: [[tên mục, nội dung], …] — có thì thanh tiêu đề thêm nút 📖 mở bảng Luật (game bài tròn đã có bảng Luật riêng trên bàn).
+  rules = null,
   soundOf = (p, v) => (JSON.stringify(p.logs ?? p.log) === JSON.stringify(v.logs ?? v.log) ? null : 'card'),
 }) {
   const root = document.getElementById('app');
@@ -42,7 +55,7 @@ export async function runTable({
       } }, 'Huỷ ván'))) : null;
   // Mã phòng thu gọn ở góc phải thanh tiêu đề: chạm 🔑 mới hiện, để mời thêm người giữa ván mà không chiếm chỗ.
   const roomCode = el('details', { class: 'room-code' }, el('summary', { title: 'Mã phòng', 'aria-label': 'Xem mã phòng' }, '🔑'), el('b', {}, session.code));
-  if (net) { const right = el('span', { class: 'row', style: 'gap:2px;flex-wrap:nowrap' }); net.replaceWith(right); right.append(...[net, soundButton(), roomCode, hostMenu].filter(Boolean)); }
+  if (net) { const right = el('span', { class: 'row', style: 'gap:2px;flex-wrap:nowrap' }); net.replaceWith(right); right.append(...[net, rules && rulesButton(rules), soundButton(), roomCode, hostMenu].filter(Boolean)); }
 
   let screen = { t: 'lobby', scores: {} };
   let pending = false; // đã gửi nước đi, chờ host trả lời → chặn bấm 2 lần
