@@ -1,83 +1,81 @@
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { start, apply, viewFor, forceSkip, absSquare, DOOR } from './engine.js';
+import { startRun, playRun, calm } from '../shared/motion.js';
+import { start, apply, viewFor, forceSkip, DOOR } from './engine.js';
 import { botAction } from './bot.js';
+import { boardSvg, horseSteps, horseRun, center, dieSvg, S, W } from './board.js';
 
 const COLOR_NAME = ['Đỏ', 'Xanh lá', 'Vàng', 'Xanh dương'];
-const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+const ROLL_MS = 600;
 
-// Đường chạy 52 ô theo chiều kim đồng hồ, bắt đầu từ ô xuất phát của màu 0 (hàng, cột trên lưới 15×15).
-const TRACK = (() => {
-  const t = [];
-  const seg = (r0, c0, dr, dc, n) => { for (let i = 0; i < n; i++) t.push([r0 + dr * i, c0 + dc * i]); };
-  seg(6, 1, 0, 1, 5); seg(5, 6, -1, 0, 6); seg(0, 7, 0, 1, 2);
-  seg(1, 8, 1, 0, 5); seg(6, 9, 0, 1, 6); seg(7, 14, 1, 0, 2);
-  seg(8, 13, 0, -1, 5); seg(9, 8, 1, 0, 6); seg(14, 7, 0, -1, 2);
-  seg(13, 6, -1, 0, 5); seg(8, 5, 0, -1, 6); seg(7, 0, -1, 0, 2);
-  return t;
-})();
-console.assert(TRACK.length === 52 && new Set(TRACK.map(String)).size === 52, 'TRACK phải có 52 ô khác nhau');
+let drawn = null; // người chơi + ngựa của lần vẽ trước, để biết con nào vừa đi
+let rolls = null, rolledAt = -Infinity, tick = null; // lần gieo đã thấy, lúc bắt đầu lăn
 
-// Bậc chuồng 1..6 của từng màu: từ cửa chuồng đi vào giữa bàn.
-const LANE = [
-  (b) => [7, b], (b) => [b, 7], (b) => [7, 14 - b], (b) => [14 - b, 7],
-];
-const YARD = [[0, 0], [0, 9], [9, 9], [9, 0]]; // góc trên-trái của khu chuồng 6×6
-const yardSlot = (color, h) => { const [r, c] = YARD[color]; return [r + 1 + 3 * (h >> 1), c + 1 + 3 * (h & 1)]; };
-
-function cellOf(color, pos, h) {
-  if (pos < 0) return yardSlot(color, h);
-  if (pos <= DOOR) return TRACK[absSquare(color, pos)];
-  return LANE[color](pos - DOOR);
-}
-
-const at = ([r, c], span = 1) => `grid-row:${r + 1}/span ${span};grid-column:${c + 1}/span ${span}`;
-
-function board(v, myTurn, send) {
-  const nodes = [];
-  YARD.forEach((p, color) => nodes.push(el('div', { class: `yard y${color}`, style: at(p, 6) })));
-  nodes.push(el('div', { class: 'center', style: at([6, 6], 3) }));
-  TRACK.forEach((p, i) => {
-    const startOf = [0, 13, 26, 39].indexOf(i);
-    nodes.push(el('div', { class: 'cell' + (startOf >= 0 ? ` k${startOf}` : ''), style: at(p) }));
+function board(v, go, avatarOf, send) {
+  const steps = horseSteps(drawn, v.players);
+  if (drawn && drawn !== v.players && JSON.stringify(drawn) !== JSON.stringify(v.players)) startRun(steps ? horseRun(steps, v.players) : []);
+  drawn = v.players;
+  const wrap = el('div');
+  wrap.innerHTML = boardSvg(v, { go, avatarOf, label: (p, h) => `Ngựa ${h + 1} màu ${COLOR_NAME[p.color]}` });
+  const svg = wrap.firstElementChild;
+  playRun(svg);
+  if (!go.length) return svg;
+  const move = (h) => send({ type: 'move', horse: h });
+  const { color, horses } = v.players.find((p) => p.id === v.turn);
+  // Ô trên điện thoại chỉ ~24px nên không bắt chạm trúng hẳn con ngựa: lấy con đi được gần chỗ chạm nhất, trong vòng 1,3 ô.
+  svg.addEventListener('click', (e) => {
+    const box = svg.getBoundingClientRect();
+    const x = (e.clientX - box.left) * W / box.width, y = (e.clientY - box.top) * W / box.height;
+    const [best] = go.map((h) => { const [hx, hy] = center(color, horses[h], h); return { h, d: Math.hypot(hx - x, hy - y) }; }).sort((a, b) => a.d - b.d);
+    if (best.d < 1.3 * S) move(best.h);
   });
-  LANE.forEach((f, color) => { for (let b = 1; b <= 6; b++) nodes.push(el('div', { class: `cell lane k${color}`, style: at(f(b)) }, String(b))); });
-  const mine = v.players[v.players.findIndex((p) => p.id === v.turn)];
-  v.players.forEach((p) => p.horses.forEach((pos, h) => {
-    const go = myTurn && p === mine && v.movable.includes(h);
-    nodes.push(el('button', {
-      class: `horse h${p.color}${go ? ' go' : ''}`, style: at(cellOf(p.color, pos, h)),
-      disabled: !go, 'aria-label': `Ngựa ${h + 1} màu ${COLOR_NAME[p.color]}`,
-      onclick: go ? () => send({ type: 'move', horse: h }) : null,
-    }, '🐴'));
-  }));
-  return el('div', { class: 'lboard' }, nodes);
+  svg.addEventListener('keydown', (e) => {
+    const h = e.target.dataset?.h;
+    if (h != null && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); move(Number(h)); }
+  });
+  return svg;
 }
 
-function renderTable(v, { me, nameOf, send, pending }) {
+function renderTable(v, { me, nameOf, avatarOf, send, pending, rerender }) {
   const myTurn = v.turn === me;
+  if (v.rolls !== rolls) { // lần đầu mở bàn (rolls = null) hoặc ván mới (đếm lại từ 0) thì không lăn
+    if (rolls !== null && v.rolls && !document.hidden && !calm()) rolledAt = performance.now();
+    rolls = v.rolls;
+  }
+  const spun = performance.now() - rolledAt, rolling = spun < ROLL_MS;
+  clearTimeout(tick);
+  if (rolling) tick = setTimeout(rerender, Math.min(90, ROLL_MS - spun + 5)); // đổi mặt xúc xắc trong lúc lăn, lần cuối ra số thật
+
   const plist = el('div', { class: 'plist' }, v.players.map((p) => el('span', {
-    class: v.turn === p.id ? 'turn' : '', style: `background:var(--c${p.color})`,
+    class: `p${p.color}${v.turn === p.id ? ' turn' : ''}`,
   }, `${p.id === me ? 'Bạn' : nameOf(p.id)} · ${p.horses.filter((x) => x > DOOR).length}/4`)));
 
+  const by = v.lastRoll && (v.lastRoll.by === me ? 'Bạn' : nameOf(v.lastRoll.by));
   let statusText;
-  if (!myTurn) statusText = `Đang chờ ${nameOf(v.turn)}…`;
+  if (rolling) statusText = `${by} đang gieo…`;
+  else if (!myTurn) statusText = `Đang chờ ${nameOf(v.turn)}…`;
   else if (v.roll === null) statusText = 'Tới lượt bạn! Gieo xúc xắc đi.';
   else statusText = `Bạn ra ${v.roll} – chọn ngựa đang nhấp nháy.`;
 
-  const last = v.lastRoll
-    ? el('span', {}, el('span', { class: 'die', 'aria-hidden': 'true' }, DIE[v.lastRoll.value] || ''), ` ${v.lastRoll.by === me ? 'Bạn' : nameOf(v.lastRoll.by)} ra ${v.lastRoll.value}`)
-    : el('span', { class: 'muted' }, 'Chưa ai gieo');
-  const info = el('div', { class: 'info' }, last,
-    el('button', { class: 'btn btn-primary', disabled: !myTurn || v.roll !== null || pending, onclick: () => send({ type: 'roll' }) }, 'Gieo 🎲'));
+  const die = el('span', { class: 'die' + (rolling ? ' rolling' : ''), style: rolling ? `animation-delay:${-spun}ms` : null });
+  die.innerHTML = dieSvg(rolling ? 1 + Math.floor(Math.random() * 6) : v.lastRoll?.value || 6);
+  const info = el('div', { class: 'info' }, die,
+    el('span', { class: 'said' + (v.lastRoll ? '' : ' muted') }, !v.lastRoll ? 'Chưa ai gieo' : rolling ? '' : `${by} ra ${v.lastRoll.value}`),
+    el('button', { class: 'btn btn-primary', disabled: !myTurn || v.roll !== null || pending || rolling, onclick: () => send({ type: 'roll' }) }, 'Gieo 🎲'));
 
-  return [plist, board(v, myTurn && !pending, send), el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText), info];
+  return [plist, board(v, myTurn && !pending && !rolling ? v.movable : [], avatarOf, send),
+    el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText), info];
 }
 
 runTable({
   gameCode: 'N', minPlayers: 2, maxPlayers: 4,
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip },
   renderTable,
+  soundOf: (p, v) => {
+    if (v.rolls && v.rolls !== p.rolls) return 'dice';
+    const s = horseSteps(p.players, v.players);
+    return s && (s.kick ? 'kick' : 'gallop');
+  },
   bot: botAction,
   resultOf: () => ({ reason: 'đưa đủ 4 ngựa vào chuồng' }),
 });

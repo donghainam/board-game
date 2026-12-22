@@ -96,6 +96,7 @@ function renderTable(v, { me, nameOf, send, pending, rerender, hostNow, endPanel
 runTable({
   gameCode: 'E', minPlayers: 1, maxPlayers: 1, maxSeats: 10, queue: true,
   engine, renderTable,
+  soundOf: (p, v) => (v.hit != null && p.hit == null ? 'boom' : p.cells.join() === v.cells.join() ? null : 'tap'),
   scoreTitle: 'Số màn đã qua',
   reveal: () => null, // hết ván ở lại bàn để xem mìn nằm đâu
   resultOf: (v, nameOf) => {

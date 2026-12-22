@@ -11,6 +11,8 @@
 //   mateWord: 'chiếu hết' (cờ vua) / 'chiếu bí' (cờ tướng) }
 import { el, store } from './lobby.js';
 import { mateIn } from './mate.js';
+import { play as playSound, soundButton } from './sound.js';
+import { boardSound } from './motion.js';
 
 const ME = 'me', CPU = 'may';
 const later = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -80,7 +82,7 @@ export function learnPage(root, g) {
     ];
   }
 
-  const step = (m) => { const r = g.apply(view.s, idTurn(g, view.s), { type: 'move', ...m }); if (r.ok) view.s = r.state; return r.ok; };
+  const step = (m) => { const r = g.apply(view.s, idTurn(g, view.s), { type: 'move', ...m }); if (r.ok) { const p = g.viewFor(view.s, ME); view.s = r.state; playSound(boardSound(p, g.viewFor(view.s, ME))); } return r.ok; };
 
   // ---------- Giải thế cờ ----------
   function openPuzzle(p) {
@@ -202,5 +204,6 @@ export function learnPage(root, g) {
     (view.kind === 'puzzle' ? onMovePuzzle : onMoveOpening)(m);
   }
 
+  document.querySelector('.top')?.lastElementChild.append(soundButton());
   draw();
 }

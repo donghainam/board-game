@@ -12,7 +12,7 @@ export function start(ids, { lastWinner } = {}) {
   const turn = Math.max(0, ids.indexOf(lastWinner));
   return {
     players: ids.map((id, i) => ({ id, color: colors[i], horses: [-1, -1, -1, -1] })),
-    turn, roll: null, lastRoll: null, winner: null,
+    turn, roll: null, lastRoll: null, rolls: 0, winner: null,
   };
 }
 
@@ -66,7 +66,7 @@ export function apply(s, id, action, rng = Math.random) {
   if (action?.type === 'roll') {
     if (s.roll !== null) return fail('Bạn đã gieo rồi, hãy chọn ngựa.');
     const value = 1 + Math.floor(rng() * 6);
-    const next = { ...s, roll: value, lastRoll: { by: id, value } };
+    const next = { ...s, roll: value, lastRoll: { by: id, value }, rolls: (s.rolls || 0) + 1 }; // rolls: để máy khách biết vừa có lần gieo mới (ra trùng số vẫn lăn)
     return { ok: true, state: movable(next).length ? next : endTurn(next, value) };
   }
   if (action?.type !== 'move') return fail('Thao tác không hợp lệ.');
@@ -93,7 +93,7 @@ export function forceSkip(s) {
 export function viewFor(s, id) {
   if (!s.players.some((p) => p.id === id)) return null;
   return {
-    players: s.players, turn: s.players[s.turn].id, roll: s.roll, lastRoll: s.lastRoll,
+    players: s.players, turn: s.players[s.turn].id, roll: s.roll, lastRoll: s.lastRoll, rolls: s.rolls || 0,
     movable: movable(s), winner: s.winner, me: id,
   };
 }

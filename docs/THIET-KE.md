@@ -881,3 +881,11 @@ Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `run
 - **Đồng hồ và kỷ lục:** đồng hồ chạy từ lần mở đầu tiên. Kỷ lục từng màn và màn đang tới được lưu trong `localStorage` của **máy chủ bàn**, theo id người chơi (khoá `bg.domin.<id>`, vài chục byte). Bảng điểm là "Số màn đã qua"; trúng mìn không cộng điểm cho ai.
 - **Bảo mật:** vị trí mìn chỉ nằm trong state ở máy chủ bàn. `viewFor` chỉ gửi ô đã mở và cờ, hết ván mới gửi vị trí mìn để cả bàn xem.
 - **Không làm:** bot, chế độ nhiều người cùng chơi, chọn lại màn đã qua.
+
+## Nâng cấp cảm giác chơi, đợt 1 (ANam chốt: "làm luôn đợt 1")
+
+- **Âm thanh** (`shared/sound.js`): tiếng tự tổng hợp bằng Web Audio, không có file nhạc. Nút **🔊 / 🔇** ở góc phải thanh tiêu đề của mọi game và trang Học thế cờ; mặc định bật, lưu trên máy (`bg.mute`), dùng chung mọi game. Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên; tab đang ẩn thì im.
+  - `shared/table.js` so góc nhìn cũ / mới: tới lượt mình (bàn trên 2 người), mình thắng, hết ván. Tiếng riêng do game khai qua `runTable({ soundOf })`: cờ vua / cờ tướng (đi, ăn quân, chiếu), ca rô, cá ngựa (xúc xắc, ngựa chạy, đá), Tỷ Phú (xúc xắc, tiền), Dò mìn, Bom Xịt (nổ). Game bài không khai thì có tiếng lá bài mỗi khi nhật ký có dòng mới.
+  - **Ma Sói:** chỉ kêu khi cả làng đổi pha (đêm / ngày), mọi máy kêu giống nhau, để tiếng không làm lộ ai có việc ban đêm.
+- **Quân cờ chuyển động** (`shared/motion.js`): cờ vua, cờ tướng trượt từ ô cũ sang ô mới (~0,24 giây, nhập thành thì xe trượt theo); ca rô nảy quân mới; cá ngựa nhảy từng ô, tới nơi thì ngựa bị đá mới bay về chuồng. Vẽ lại giữa chừng thì chạy tiếp. Máy bật "giảm chuyển động" thì bỏ qua.
+- **Cờ cá ngựa vẽ lại** (`cangua/board.js`, SVG): ngựa chibi tô theo màu, khu chuồng có hàng rào và mặt nhân vật của người chơi, ô xuất phát có ★, cửa chuồng tô nhạt theo màu, xúc xắc lăn 0,6 giây rồi mới hiện số. Chạm gần con ngựa đi được (trong 1,3 ô) là chọn con đó. Engine thêm `rolls` (số lần gieo) để máy khách biết có lần gieo mới khi ra trùng số; luật không đổi.

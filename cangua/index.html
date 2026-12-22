@@ -9,27 +9,34 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
   :root { --c0:#e03131; --c1:#2f9e44; --c2:#f2b200; --c3:#1c7ed6; }
-  .lboard { display:grid; grid-template-columns:repeat(15,1fr); grid-template-rows:repeat(15,1fr);
-            width:100%; max-width:460px; aspect-ratio:1; margin:0 auto; background:#fffaf0; border-radius:10px;
-            border:2px solid #6b4a1f; overflow:hidden; }
-  .cell { border:1px solid #d8c7a8; display:flex; align-items:center; justify-content:center; min-width:0; min-height:0; }
-  .yard { border-radius:8px; margin:6%; opacity:.9; }
-  .center { background: conic-gradient(var(--c1) 0 25%, var(--c2) 0 50%, var(--c3) 0 75%, var(--c0) 0); }
-  .k0 { background: color-mix(in srgb, var(--c0) 55%, white); } .k1 { background: color-mix(in srgb, var(--c1) 55%, white); }
-  .k2 { background: color-mix(in srgb, var(--c2) 55%, white); } .k3 { background: color-mix(in srgb, var(--c3) 55%, white); }
-  .y0 { background: var(--c0); } .y1 { background: var(--c1); } .y2 { background: var(--c2); } .y3 { background: var(--c3); }
-  .lane { font-size: 9px; color: rgb(0 0 0 / .5); font-weight:700; }
-  .horse { width:92%; aspect-ratio:1; border-radius:50%; border:2px solid #fff; padding:0; font-size:clamp(10px,3.2vw,16px);
-           display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgb(0 0 0 / .4); z-index:1; }
-  .horse.h0 { background:var(--c0); } .horse.h1 { background:var(--c1); } .horse.h2 { background:var(--c2); } .horse.h3 { background:var(--c3); }
-  .horse.go { cursor:pointer; outline:3px solid #111; animation: pulse .8s infinite alternate; }
-  @keyframes pulse { to { transform: scale(1.15); } }
-  @media (prefers-reduced-motion: reduce) { .horse.go { animation:none; } }
-  .info { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-  .die { font-size:34px; line-height:1; }
-  .plist { display:flex; gap:6px; flex-wrap:wrap; }
+  .lboard { display:block; width:100%; max-width:min(520px, 100dvh - 260px); min-width:min(100%, 300px); margin:0 auto; border-radius:14px; border:3px solid #6b4a1f;
+            user-select:none; -webkit-user-select:none; touch-action:manipulation; box-shadow:0 6px 14px rgb(0 0 0 / .3); }
+  .lboard .bg { fill:#f3dfb8; }
+  .lboard .y0 { fill:var(--c0); } .lboard .y1 { fill:var(--c1); } .lboard .y2 { fill:var(--c2); } .lboard .y3 { fill:var(--c3); }
+  .lboard .k0 { fill:color-mix(in srgb, var(--c0) 45%, white); } .lboard .k1 { fill:color-mix(in srgb, var(--c1) 45%, white); }
+  .lboard .k2 { fill:color-mix(in srgb, var(--c2) 45%, white); } .lboard .k3 { fill:color-mix(in srgb, var(--c3) 45%, white); }
+  .lboard .yard { stroke:#6b4a1f; stroke-width:3; }
+  .lboard .lawn { fill:#fff; fill-opacity:.35; stroke:#fff; stroke-width:4; stroke-dasharray:14 7; } /* hàng rào */
+  .lboard .pad { fill:#fffaf0; stroke:#6b4a1f; stroke-opacity:.45; stroke-width:3; }
+  .lboard .cell { stroke:#b89a66; stroke-width:1.5; } .lboard .cell:not([class*=" "]) { fill:#fffaf0; }
+  .lboard text { text-anchor:middle; dominant-baseline:central; pointer-events:none; font-family:system-ui, sans-serif; font-weight:800; }
+  .lboard .mk { fill:#fff; font-size:26px; } .lboard .ln { fill:rgb(0 0 0 / .5); font-size:18px; } .lboard .ln.top { fill:#fff; } .lboard .goal { font-size:32px; }
+  .h0 { --h:#ff6b6b; } .h1 { --h:#51cf66; } .h2 { --h:#ffd43b; } .h3 { --h:#4dabf7; }
+  .horse.go { cursor:pointer; outline:none; }
+  .horse .halo { fill:#fff; fill-opacity:.6; stroke:#111; stroke-width:4; animation:halo .7s infinite alternate; }
+  .horse.go:focus-visible .halo { stroke:var(--accent); stroke-width:7; }
+  @keyframes halo { to { stroke-width:9; fill-opacity:.95; } }
+  .info { display:flex; align-items:center; justify-content:center; gap:14px; }
+  .info .said { min-width:96px; font-weight:600; }
+  .die { width:56px; height:56px; flex:none; }
+  .die svg { display:block; }
+  .die.rolling { animation:tumble .6s ease-out both; }
+  @keyframes tumble { 0% { transform:translateY(-40px) rotate(-200deg) scale(.8); } 55% { transform:translateY(0) rotate(120deg); } 75% { transform:translateY(-12px) rotate(250deg); } 100% { transform:rotate(360deg); } }
+  .plist { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
   .plist span { padding:4px 10px; border-radius:999px; color:#fff; font-weight:600; font-size:14px; }
+  .plist .p0 { background:var(--c0); } .plist .p1 { background:var(--c1); } .plist .p2 { background:var(--c2); color:#3b2a00; } .plist .p3 { background:var(--c3); }
   .plist .turn { outline:3px solid var(--text); }
+  @media (prefers-reduced-motion: reduce) { .horse .halo, .die.rolling { animation:none; } }
 </style>
 </head>
 <body>
@@ -37,6 +44,7 @@
   <div class="top"><a href="../">← Trang chủ</a><b>Cờ cá ngựa</b><span class="net muted" id="net"></span></div>
   <div id="app" class="stack"></div>
 </main>
-<script type="module" src="main.js"></script>
+<!-- ?v=: đổi số khi đổi cách index.html và main.js phối hợp, để trình duyệt không ghép file mới với main.js cũ trong cache -->
+<script type="module" src="main.js?v=2"></script>
 </body>
 </html>

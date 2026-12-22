@@ -55,7 +55,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
 }
 .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
 /* Khung trang game dùng chung */
-.top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.top { display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:nowrap; }
+.top > b { overflow:hidden; text-overflow:ellipsis; min-width:0; }
 .top a { color: var(--muted); text-decoration: none; }
 .host-menu { position:relative; }
 .host-menu > summary { list-style:none; cursor:pointer; font-size:18px; line-height:1; padding:4px 6px; border-radius:8px; user-select:none; }
@@ -68,6 +69,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
 .status.me { color: var(--accent); }
 .scores li { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--line); }
 .result h2 { color: var(--accent); }
+.icon-btn { background:none; border:0; color:inherit; font:inherit; font-size:15px; line-height:1; padding:4px 6px; border-radius:8px; cursor:pointer; }
 .room-code { display:inline-flex; align-items:center; gap:4px; }
 .room-code > summary { list-style:none; cursor:pointer; font-size:15px; line-height:1; padding:4px 6px; border-radius:8px; user-select:none; }
 .room-code > summary::-webkit-details-marker { display:none; }

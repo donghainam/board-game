@@ -1,6 +1,7 @@
 // Vòng lặp chủ bàn dùng chung cho mọi game: host giữ state + chạy engine, gửi góc nhìn riêng cho từng máy.
 // Mỗi game chỉ cung cấp engine thuần và hàm vẽ bàn chơi.
 import { mountLobby, roomInfo, el, toast, store } from './lobby.js';
+import { play, soundButton } from './sound.js';
 
 export async function runTable({
   gameCode, minPlayers, maxPlayers, maxSeats = maxPlayers,
@@ -17,6 +18,9 @@ export async function runTable({
   botLevels = null,
   // lobbyExtra: { href, title, text } — thẻ thêm ở màn chọn phòng (xem chooseRoom trong lobby.js).
   lobbyExtra = null,
+  // soundOf(p, v): tên tiếng (shared/sound.js) khi góc nhìn đổi từ p sang v, null = im. Mặc định cho game bài: nhật ký có dòng mới.
+  // Cả phòng ngồi cạnh nhau nên chỉ được dựa vào điều cả bàn cùng biết (vd Ma Sói: không kêu theo việc riêng của vai).
+  soundOf = (p, v) => (JSON.stringify(p.logs ?? p.log) === JSON.stringify(v.logs ?? v.log) ? null : 'card'),
 }) {
   const root = document.getElementById('app');
   const net = document.getElementById('net');
@@ -38,7 +42,7 @@ export async function runTable({
       } }, 'Huỷ ván'))) : null;
   // Mã phòng thu gọn ở góc phải thanh tiêu đề: chạm 🔑 mới hiện, để mời thêm người giữa ván mà không chiếm chỗ.
   const roomCode = el('details', { class: 'room-code' }, el('summary', { title: 'Mã phòng', 'aria-label': 'Xem mã phòng' }, '🔑'), el('b', {}, session.code));
-  if (net) { const right = el('span', { class: 'row', style: 'gap:6px;flex-wrap:nowrap' }); net.replaceWith(right); right.append(...[net, roomCode, hostMenu].filter(Boolean)); }
+  if (net) { const right = el('span', { class: 'row', style: 'gap:2px;flex-wrap:nowrap' }); net.replaceWith(right); right.append(...[net, soundButton(), roomCode, hostMenu].filter(Boolean)); }
 
   let screen = { t: 'lobby', scores: {} };
   let pending = false; // đã gửi nước đi, chờ host trả lời → chặn bấm 2 lần
@@ -170,8 +174,17 @@ export async function runTable({
     render();
   }
 
+  // Tiếng theo thay đổi giữa 2 góc nhìn. Bàn 2 người đi quân đã có tiếng gõ nên không báo thêm "tới lượt".
+  function sounds(p, v) {
+    const s = p && soundOf(p, v);
+    if (s) play(s);
+    if (p && v.winner && !p.winner) play([].concat(v.winner).includes(me) ? 'win' : 'end', 0.45);
+    else if (maxPlayers > 2 && !v.winner && v.turn === me && p?.turn !== me) play('turn', s ? 0.3 : 0);
+  }
+
   function receive(m) {
     const prevTurn = screen.view?.turn;
+    if (m.t === 'view') try { sounds(screen.view, m.view); } catch (e) { console.error(e); } // lỗi tiếng không được chặn ván
     screen = m;
     pending = false;
     if (m.t === 'view' && !m.view.winner) showLobby = false; // ván mới: về lại bàn

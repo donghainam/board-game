@@ -2,6 +2,7 @@
 // v cần: board, myColor, last; hint (tuỳ chọn): ô được gợi ý.
 import { el } from '../shared/lobby.js';
 import { legalMoves } from './engine.js';
+import { slideBoard, playRun } from '../shared/motion.js'; // quân trượt sang ô mới
 
 export const ui = { selected: null }; // ô đang chọn
 
@@ -36,7 +37,7 @@ export function boardSvg(v, flip, canMove, send, rerender) {
   const pieces = v.board.map((p, i) => {
     if (!GLYPH[p]) return ''; // chỉ vẽ mã quân hợp lệ (dữ liệu từ host)
     const [x, y] = pos(i);
-    return `<g class="pc ${p[0]}${i === ui.selected ? ' sel' : ''}"><circle cx="${x}" cy="${y}" r="${S * 0.44}"/><text x="${x}" y="${y}">${GLYPH[p]}</text></g>`;
+    return `<g data-m="${i}" class="pc ${p[0]}${i === ui.selected ? ' sel' : ''}"><circle cx="${x}" cy="${y}" r="${S * 0.44}"/><text x="${x}" y="${y}">${GLYPH[p]}</text></g>`;
   });
   const dots = targets.map((i) => { const [x, y] = pos(i); return `<circle class="dot" cx="${x}" cy="${y}" r="7"/>`; });
   const svg = el('div');
@@ -46,6 +47,8 @@ export function boardSvg(v, flip, canMove, send, rerender) {
     <text class="river" x="${M + 6 * S}" y="${M + 4.5 * S}" text-anchor="middle" dominant-baseline="central">漢 界</text>
     ${pieces.join('')}${dots.join('')}</svg>`;
   const node = svg.firstElementChild;
+  slideBoard(ui, v, pos);
+  playRun(node);
   if (canMove) node.addEventListener('click', (e) => {
     const box = node.getBoundingClientRect();
     let c = Math.round(((e.clientX - box.left) * W / box.width - M) / S);

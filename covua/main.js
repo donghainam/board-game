@@ -3,6 +3,7 @@ import { runTable } from '../shared/table.js';
 import { start, apply, viewFor } from './engine.js';
 import { botAction } from './bot.js';
 import { workerBot } from '../shared/botworker.js';
+import { boardSound } from '../shared/motion.js';
 import { boardSvg, ui, pieceSvg, NAME } from './board.js';
 
 function renderTable(v, { me, nameOf, send, pending, rerender }) {
@@ -55,7 +56,7 @@ const DRAW = {
 runTable({
   gameCode: 'V', minPlayers: 2, maxPlayers: 2, maxSeats: 10, queue: true,
   engine: { start, apply, viewFor },
-  renderTable,
+  renderTable, soundOf: boardSound,
   bot: workerBot(new URL('./ai-worker.js', import.meta.url), botAction), botLevels: ['Dễ', 'Vừa', 'Khó'],
   lobbyExtra: { href: 'hoc.html', title: '📚 Học thế cờ', text: 'Chơi một mình với máy: giải thế cờ theo cấp, học khai cuộc rồi đánh tiếp với bot Vừa.' },
   resultOf: (v) => (DRAW[v.endReason]

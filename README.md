@@ -43,6 +43,8 @@ shared/             phần dùng chung
   net.js            phòng P2P: tạo/vào phòng, heartbeat, tự nối lại
   lobby.js          biệt danh, phòng chờ, mã QR
   table.js          vòng lặp chủ bàn: gửi góc nhìn, bảng điểm, hẹn giờ, bỏ lượt hộ
+  sound.js          âm thanh tổng hợp + nút tắt tiếng
+  motion.js         quân cờ trượt / nhảy
   ui.css, cards.css giao diện chung
 <game>/engine.js    luật thuần (không DOM, không mạng), có test
 <game>/main.js      vẽ bàn chơi

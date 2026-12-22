@@ -3,6 +3,7 @@ import { runTable } from '../shared/table.js';
 import { start, apply, viewFor, key } from './engine.js';
 import { botAction } from './bot.js';
 import { workerBot } from '../shared/botworker.js';
+import { startRun, playRun } from '../shared/motion.js'; // quân mới đặt nảy lên
 
 // Bàn tự mở rộng (ANam chốt): chỉ vẽ một khung nhìn quanh tâm (cx, cy), rộng n ô. Kéo để xem chỗ khác, ➕ ➖ (hoặc lăn chuột)
 // để phóng to / thu nhỏ. Chạm 1 ô để đặt quân thử (mờ), chạm lại đúng ô đó mới đi — tránh bấm nhầm trên điện thoại (em tự quyết).
@@ -25,13 +26,14 @@ function boardNode(v, canMove, send, rerender) {
     : `<circle class="oo ${cls}" cx="${x}" cy="${y}" r=".3"/>`);
   for (const [k, m] of Object.entries(v.stones)) {
     const [x, y] = k.split(',').map(Number);
-    if ((m === 'x' || m === 'o') && Number.isFinite(x) && Number.isFinite(y)) out.push(mark(m, x, y)); // chỉ vẽ dữ liệu hợp lệ từ host
+    if ((m === 'x' || m === 'o') && Number.isFinite(x) && Number.isFinite(y)) out.push(`<g data-m="${x},${y}">${mark(m, x, y)}</g>`); // chỉ vẽ dữ liệu hợp lệ từ host
   }
   if (ghost && canMove) out.push(mark(v.myMark, ghost.x, ghost.y, 'ghost'));
   const wrap = el('div');
   const box = () => `${cam.cx - half} ${cam.cy - half} ${cam.n} ${cam.n}`;
   wrap.innerHTML = `<svg class="caro" viewBox="${box()}" role="img" aria-label="Bàn cờ ca rô">${out.join('')}</svg>`;
   const svg = wrap.firstElementChild;
+  playRun(svg);
 
   let drag = null;
   svg.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, cx: cam.cx, cy: cam.cy, moved: false }; svg.setPointerCapture(e.pointerId); });
@@ -68,6 +70,10 @@ function renderTable(v, { me, nameOf, send, pending, rerender, endPanel }) {
   if (v.count !== seen) {
     if (v.count < seen || seen < 0) { cam.cx = v.last?.x ?? 0; cam.cy = v.last?.y ?? 0; }
     else if (v.last && (Math.abs(v.last.x - cam.cx) > cam.n / 2 - 1.5 || Math.abs(v.last.y - cam.cy) > cam.n / 2 - 1.5)) { cam.cx = v.last.x; cam.cy = v.last.y; }
+    if (v.count === seen + 1 && v.last) {
+      const at = (k) => ({ transform: `translate(${v.last.x}px, ${v.last.y}px) scale(${k}) translate(${-v.last.x}px, ${-v.last.y}px)` });
+      startRun([{ id: `${v.last.x},${v.last.y}`, ms: 240, frames: [at(0.2), { ...at(1.25), offset: 0.7 }, at(1)] }]);
+    }
     seen = v.count; ghost = null;
   }
   const myTurn = v.turn === me && !v.winner;
@@ -90,7 +96,7 @@ function renderTable(v, { me, nameOf, send, pending, rerender, endPanel }) {
 runTable({
   gameCode: 'O', minPlayers: 2, maxPlayers: 2, maxSeats: 10, queue: true,
   engine: { start, apply, viewFor },
-  renderTable,
+  renderTable, soundOf: (p, v) => (v.count === p.count ? null : 'move'),
   reveal: () => null, // hết ván ở lại bàn để xem hàng 5 quân thắng (tô xanh)
   bot: workerBot(new URL('./ai-worker.js', import.meta.url), botAction),
   resultOf: () => ({ reason: '5 quân liền nhau, không bị chặn 2 đầu' }),

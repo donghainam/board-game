@@ -2,6 +2,7 @@
 // v cần: board, myColor, castling, ep, last, check, turn, white; hint (tuỳ chọn): ô được gợi ý.
 import { el } from '../shared/lobby.js';
 import { legalMoves } from './engine.js';
+import { slideBoard, playRun } from '../shared/motion.js'; // quân trượt sang ô mới
 
 export const ui = { selected: null, promoAt: null }; // ô đang chọn; { from, to } đang chờ chọn quân phong cấp
 
@@ -64,7 +65,7 @@ export function boardSvg(v, flip, canMove, send, rerender) {
   v.board.forEach((p, i) => {
     if (!p || !/^[wb][KQRBNP]$/.test(p)) return; // chỉ vẽ mã quân hợp lệ (dữ liệu từ host)
     const [x, y] = pos(i);
-    out.push(pieceSvg(p, x + 2, y + 2, S - 4));
+    out.push(`<g data-m="${i}">${pieceSvg(p, x + 2, y + 2, S - 4)}</g>`);
   });
   targets.forEach((i) => {
     const [x, y] = pos(i);
@@ -74,6 +75,8 @@ export function boardSvg(v, flip, canMove, send, rerender) {
   const frame = `<rect class="frame" width="${W}" height="${W}" rx="10"/><rect class="bevel" x="${M - 2}" y="${M - 2}" width="${8 * S + 4}" height="${8 * S + 4}" rx="2"/>`;
   wrap.innerHTML = `<svg class="board" viewBox="0 0 ${W} ${W}" role="img" aria-label="Bàn cờ vua">${DEFS}${frame}${out.join('')}</svg>`;
   const node = wrap.firstElementChild;
+  slideBoard(ui, v, pos);
+  playRun(node);
   if (canMove) node.addEventListener('click', (e) => {
     const box = node.getBoundingClientRect();
     let c = Math.floor(((e.clientX - box.left) * W / box.width - M) / S);

@@ -558,6 +558,7 @@ runTable({
   setup: { initial: { minutes: 45, theme: 'random' }, render: setupPanel },
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s), nextTimer, onTimer },
   renderTable,
+  soundOf: (p, v) => (v.anim && v.anim.n !== p.anim?.n && v.anim.segs.some((g) => g.t === 'roll') ? 'dice' : JSON.stringify(p.log) === JSON.stringify(v.log) ? null : 'coin'),
   bot: botAction,
   resultOf: (v) => ({ reason: REASON[v.winReason] || '' }),
 });

@@ -94,6 +94,7 @@ runTable({
   gameCode: 'B', minPlayers: 2, maxPlayers: 5,
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s), nextTimer, onTimer },
   renderTable,
+  soundOf: (p, v) => (v.players.filter((x) => x.alive).length < p.players.filter((x) => x.alive).length ? 'boom' : JSON.stringify(p.logs) === JSON.stringify(v.logs) ? null : 'card'),
   reveal: (v, nameOf) => handRows((v.left || []).map((p) => ({ name: nameOf(p.id), note: p.id === v.winner ? 'còn sống: thắng' : v.players.find((x) => x.id === p.id)?.alive ? `còn ${p.hand.length} lá` : 'đã nổ', cards: p.hand.map((c) => ac(c.t)) }))),
   bot: botAction,
   resultOf: () => ({ reason: 'người cuối cùng còn sống' }),

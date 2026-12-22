@@ -189,6 +189,7 @@ runTable({
   setup: { initial: { wolves: 1, talkMin: 3 }, render: setupPanel },
   engine: { validate, start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s), nextTimer, onTimer },
   renderTable,
+  soundOf: (p, v) => (p.phase === v.phase ? null : v.phase === 'night' ? 'night' : 'bell'), // chỉ theo pha chung của cả làng, không lộ vai
   resultOf: (v, nameOf) => ({
     title: { soi: '🐺 Phe Sói thắng!', dan: '🧑‍🌾 Phe Dân thắng!', doi: '💘 Cặp đôi thắng!' }[v.winTeam],
     reason: `Người thắng: ${[].concat(v.winner).map(nameOf).join(', ')}`,
