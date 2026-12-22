@@ -2,8 +2,7 @@ import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, remoteOk } from './engine.js?v=13'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
-import { DEFS, SCENES, THEMES, slab as slabSvg } from './scenes.js?v=12';
-import { SPRITE_DEFS, buildingSvg, resortSvg, ICONS } from './sprites.js?v=1';
+import { THEMES } from './scenes.js?v=13';
 import { avatarSvg, avatarFor } from '../shared/avatars.js'; // file mới, không lấy từ lobby.js: lobby.js bản cũ trong cache chưa có
 
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
@@ -13,75 +12,65 @@ const CSS = `
   :root { --p0:#e03131; --p1:#1c7ed6; --p2:#2f9e44; --p3:#f08c00; --p4:#ae3ec9; --p5:#15aabf; --tile:#fbf7f0; --tile-ink:#2a2118; }
   .wrap { max-width: 980px; }
   /* Sân khấu: bàn cờ xoay 45° và nghiêng 55° (isometric); 4 góc trống đặt thẻ người chơi. Đơn vị cqw = % bề rộng sân khấu. */
-  .stage { --bt:53%; position:relative; width:100%; aspect-ratio:1.4; container-type:inline-size; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);
+  .stage { --bt:53%; --bw:7.4cqw; position:relative; width:100%; aspect-ratio:1.4; container-type:inline-size; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);
            background:#8fd3f4; }
   .sea { position:absolute; inset:0; }
-  .sea svg { display:block; width:100%; height:100%; }
+  .sea img { display:block; width:100%; height:100%; object-fit:cover; }
   /* Khối bàn (thành gỗ, bãi cát, bóng) vẽ phẳng ngay dưới bàn: SVG 100×70cqw, gốc toạ độ trùng tâm bàn. */
   .slab { position:absolute; left:0; top:calc(var(--bt) - 35cqw); width:100cqw; height:70cqw; pointer-events:none; }
-  .slab svg { display:block; width:100%; height:100%; overflow:visible; }
+  .slab img { display:block; width:100%; height:100%; }
   .board3d { position:absolute; left:50%; top:var(--bt); width:66cqw; aspect-ratio:1; display:grid; grid-template:repeat(9,1fr)/repeat(9,1fr); gap:.3cqw; padding:.4cqw;
              background:#d9cbb4; border-radius:.3cqw; transform:translate(-50%,-50%) rotateX(55deg) rotateZ(45deg); transform-style:preserve-3d; }
-  .field svg { display:block; width:100%; height:100%; }
+  .field img { display:block; width:100%; height:100%; }
   /* Nền giữa bàn là tranh nối tiếp cảnh của bộ nền (scenes.js CENTER): phá nước / sông đêm / ruộng nước / chiếu hoa. */
   .field { grid-row:2/9; grid-column:2/9; border-radius:.6cqw; overflow:hidden; }
   /* Ô là khối đất: thành ô vẽ bằng box-shadow xếp lớp lệch về (+x,+y) — sau khi xoay 45° và nghiêng 55° chính là hướng xuống màn hình.
-     Trên là lớp cỏ, dưới là đất nâu sẫm dần, cuối là bóng đổ. Ô được vẽ từ xa đến gần (renderTable sắp theo r+c) để ô gần che thành ô xa. */
-  .sq { box-shadow:.2cqw .2cqw 0 #86c84e, .4cqw .4cqw 0 #6fae3a, .6cqw .6cqw 0 #5a9230, .8cqw .8cqw 0 #9a6c3e, 1cqw 1cqw 0 #8a6038, 1.2cqw 1.2cqw 0 #7d552f,
-        1.4cqw 1.4cqw 0 #734d2b, 1.6cqw 1.6cqw 0 #694627, 1.8cqw 1.8cqw 0 #5f3f22, 2cqw 2cqw 0 #55381e, 2.4cqw 2.4cqw 1cqw rgb(0 0 0 / .35); }
+     Trên là mép đá sáng, dưới là gỗ nâu sẫm dần, cuối là bóng đổ. Ô được vẽ từ xa đến gần (renderTable sắp theo r+c) để ô gần che thành ô xa. */
+  .sq { box-shadow:.15cqw .15cqw 0 #fff6df, .35cqw .35cqw 0 #efe2c4, .55cqw .55cqw 0 #d9c69c, .75cqw .75cqw 0 #bfa878, .95cqw .95cqw 0 #7a4f2a, 1.2cqw 1.2cqw 0 #6b4425,
+        1.45cqw 1.45cqw 0 #5e3b1f, 1.7cqw 1.7cqw 0 #52331a, 2cqw 2cqw 0 #452a15, 2.4cqw 2.4cqw 1cqw rgb(0 0 0 / .4); }
   .sq { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1cqw; min-width:0; min-height:0; overflow:hidden;
         padding:.2cqw; border:0; border-radius:.4cqw; background:var(--tile); color:var(--tile-ink); font:600 clamp(5px,1.15cqw,11px)/1.05 system-ui, sans-serif; text-align:center; cursor:pointer; }
-  /* Tranh nền (scenes.js) che nền ô, nên viền chủ / tăng giá / sọc thế chấp vẽ trên lớp ::after phủ lên trên tranh. */
+  /* Tranh ô (hinh/o, xuất từ ve/o.js) nằm trên, dải tên nằm ở mép gần người xem; cạnh 2 và 4 xoay để chạy dọc theo cạnh bàn.
+     Viền chủ / tăng giá / sọc thế chấp vẽ trên lớp ::after phủ lên trên. */
   .sq .scene { position:absolute; inset:0; }
-  .sq .scene svg { display:block; width:100%; height:100%; }
+  .sq .scene img { display:block; width:100%; height:77%; object-fit:cover; }
+  .corner .scene img { height:100%; }
   .s2 .scene, .s4 .scene { transform:rotate(-90deg); }
   .sq::after { content:''; position:absolute; inset:0; pointer-events:none; }
   .sq.hot::after { box-shadow:inset 0 0 0 .3cqw #ff922b; }
   .sq[style*="--own"]::after { background:color-mix(in srgb, var(--own) 14%, transparent); box-shadow:inset 0 0 0 .35cqw var(--own); }
   .sq.hot[style*="--own"]::after { box-shadow:inset 0 0 0 .35cqw var(--own), inset 0 0 0 .65cqw #ff922b; }
   .sq.mort::after { background:repeating-linear-gradient(45deg, rgb(255 255 255 / .6) 0 4px, transparent 4px 8px); }
-  .sq.scened .nm, .sq.scened .rent { background:rgb(255 255 255 / .85); border-radius:.4cqw; padding:0 .3cqw; }
   .sq.sel { outline:.5cqw solid var(--accent); z-index:1; }
   .sq.corner { font-size:clamp(6px,1.3cqw,12px); }
-  /* Thanh màu nhóm nằm ở mép trong của ô (giáp sân cỏ); chữ ở cạnh 2 và 4 xoay để chạy dọc theo cạnh bàn. */
-  .sq .bar { position:absolute; }
-  .s1 .bar { inset:0 0 auto 0; height:18%; } .s3 .bar { inset:auto 0 0 0; height:18%; }
-  .s2 .bar { inset:0 0 0 auto; width:18%; } .s4 .bar { inset:0 auto 0 0; width:18%; }
-  .sq .in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.15cqw; padding:.3cqw; }
+  .sq .in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
   .s2 .in, .s4 .in { transform:rotate(-90deg); }
-  .s1 .in { padding-top:1.3cqw; } .s3 .in { padding-bottom:1.3cqw; }
-  /* Tên + tiền thuê nằm sát mép dưới ô (mép gần người xem) để nhà xây trên ô không đè mất chữ. */
-  .s1 .in, .s2 .in, .s3 .in, .s4 .in { justify-content:flex-end; }
-  .s2 .in { padding-bottom:1.3cqw; } .s4 .in { padding-top:1.3cqw; }
-  .sq .ic { font-size:clamp(7px,1.8cqw,16px); line-height:1; }
+  /* Dải tên tô màu nhóm; ô có chủ thêm dòng tiền thuê. Màu nhạt (xanh trời, cam, vàng) dùng chữ nâu cho dễ đọc. */
+  .strip { align-self:stretch; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:24%; padding:.1cqw 0; color:#fff; font-weight:700; line-height:1.2; border-top:.12cqw solid rgb(255 255 255 / .75); }
+  .strip.two { font-size:clamp(5px,1.05cqw,10px); line-height:1.03; padding:0 0 .1cqw; } .strip.two .rent { font-size:.92em; font-weight:600; }
+  .strip.g2, .strip.g4, .strip.g6 { color:#2a2118; }
   .sq .nm { word-break:break-word; }
-  /* Ô Cơ hội: vòng quay nhiều màu */
-  .wheel { display:block; width:clamp(9px,2.6cqw,24px); aspect-ratio:1; border-radius:50%; border:.25cqw solid #fff; box-shadow:0 0 0 .1cqw rgb(0 0 0 / .2);
-           background:conic-gradient(#e03131 0 60deg,#fab005 0 120deg,#40c057 0 180deg,#15aabf 0 240deg,#7950f2 0 300deg,#f783ac 0); }
-  .wheel.big { width:clamp(64px,15cqw,140px); border-width:clamp(3px,.6cqw,6px); box-shadow:0 .8cqw 1.2cqw rgb(0 0 0 / .3); animation:spin 1.2s cubic-bezier(.2,.7,.3,1) both; }
+  /* Vòng quay Cơ hội: đĩa (hinh/dung/wheel) quay dưới vành đèn + kim (rim) đứng yên. */
+  .spinner { position:relative; width:clamp(84px,19cqw,190px); aspect-ratio:280/300; }
+  .spinner img { display:block; width:100%; }
+  .wheel { position:absolute; left:10%; top:16%; width:80%; border-radius:50%; box-shadow:0 1cqw 1.6cqw rgb(0 0 0 / .45); animation:spin 1.2s cubic-bezier(.2,.7,.3,1) both; }
+  .rim { position:absolute; inset:0; }
   @keyframes spin { from { transform:rotate(0); } to { transform:rotate(1440deg); } }
-  .spinner { position:relative; display:grid; place-items:center; }
-  .pointer { position:absolute; top:-1cqw; width:0; height:0; border:clamp(6px,1.2cqw,11px) solid transparent; border-top:clamp(10px,2cqw,18px) solid #2a2118; border-bottom:0; }
-  /* 4 ô góc */
-  .k-start { background:linear-gradient(90deg, transparent 38%, #222 38% 40%, transparent 40%),
-             repeating-conic-gradient(#222 0 25%, #fff 0 50%) 0 0 / 1.1cqw 1.1cqw; }
-  /* Bãi biển: nước xanh, sóng trắng, cát vàng */
-  .sq.beach { background:radial-gradient(ellipse 70% 30% at 30% 62%, rgb(255 255 255 / .7) 0 30%, transparent 32%),
-              linear-gradient(170deg, #22b8cf 0 40%, #99e9f2 40% 47%, #fff3bf 47% 52%, #ffd43b 52%); }
-  .sq.beach .nm { background:rgb(255 255 255 / .85); border-radius:.4cqw; padding:0 .3cqw; }
-  .k-jail { background:radial-gradient(ellipse 42% 36% at 50% 58%, #f6d98b 0 92%, #e3bf6a 100%, transparent 101%), linear-gradient(135deg,#4dabf7,#1c7ed6); }
-  .k-jail .nm, .k-festival .nm, .k-travel .nm { background:rgb(255 255 255 / .85); border-radius:.4cqw; padding:0 .4cqw; margin-top:auto; margin-bottom:.4cqw; }
-  .k-festival { background:radial-gradient(circle at 50% 40%, #ffe066 0 18%, transparent 19%), repeating-conic-gradient(from 0deg at 50% 40%, #845ef7 0 15deg, #be4bdb 0 30deg); }
-  .k-travel { background:repeating-linear-gradient(0deg, #fff 0 .6cqw, transparent .6cqw 1.3cqw) center / 6% 84% no-repeat, #868e96; } /* đường băng */
-  .g1{background:#8d6e63}.g2{background:#4fc3f7}.g3{background:#f06292}.g4{background:#ffb74d}
-  .g5{background:#e53935}.g6{background:#fdd835}.g7{background:#43a047}.g8{background:#1e3a8a}
+  .corner .in { justify-content:flex-end; padding-bottom:.4cqw; }
+  .corner .nm { background:rgb(255 255 255 / .88); border-radius:.4cqw; padding:0 .4cqw; }
+  .g1{background:#6d4c41}.g2{background:#4fc3f7}.g3{background:#c2185b}.g4{background:#ffb74d}
+  .g5{background:#c62828}.g6{background:#fdd835}.g7{background:#2e7d32}.g8{background:#1e3a8a}
+  .t-beach{background:#0b7285}.t-event{background:#a61e1e}.t-tax{background:#495057}
   /* Nhà và quân cờ "đứng" trên ô: lớp phẳng phủ lên bàn, mỗi .stand đặt đúng tâm ô (--x, --y tính trong main.js, đơn vị cqw). */
   .standing { position:absolute; inset:0; pointer-events:none; }
   .stand { position:absolute; left:calc(50% + var(--x) * 1cqw); top:calc(var(--bt) + var(--y) * 1cqw); width:0; height:0; transform:none; place-self:auto; }
   .stand .up { position:absolute; left:0; bottom:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; white-space:nowrap; line-height:1; }
-  /* Nhà isometric: tâm ô trong SVG nằm ở 122/154 chiều cao (xem building() trong main.js), đặt đúng vào tâm ô. */
-  .bld { position:absolute; left:0; top:0; width:clamp(44px,11cqw,110px); transform:translate(-50%,-79.2%); filter:drop-shadow(.2cqw .3cqw .2cqw rgb(0 0 0 / .3)); }
-  .bld svg { display:block; width:100%; height:auto; overflow:visible; }
+  /* Nhà, khu nghỉ là ảnh xuất sẵn (khung 104×154, bóng đổ vẽ sẵn), tâm ô nằm ở 122/154 chiều cao; rộng 72% ô để chừa đủ 2 dòng của dải tên. */
+  .bld { position:absolute; left:0; top:0; width:var(--bw); transform:translate(-50%,-79.2%); }
+  .bld img, .art img, .banners img, .crown img, .sign img { display:block; width:100%; height:auto; }
+  /* Nhãn Lễ hội, vương miện: đặt trên nóc nhà (--h = độ cao nóc theo khung vẽ 104 đơn vị của .bld), không đè lên nhà. */
+  .up.back { bottom:1.2cqw; } .up.back:has(.beach) { bottom:-.5cqw; } .up.side { left:1.5cqw; bottom:-.4cqw; }
+  .up.roof { bottom:calc(var(--bw) * var(--h) / 104); }
   .flag { font:900 clamp(8px,1.8cqw,16px)/1 system-ui, sans-serif; color:#fff; padding:.3cqw .8cqw; border-radius:99px; background:linear-gradient(#ff6b6b,#c92a2a);
           border:.2cqw solid #fff; box-shadow:0 .3cqw .5cqw rgb(0 0 0 / .35); text-shadow:0 1px 0 rgb(0 0 0 / .4); margin-bottom:.3cqw; }
   /* Pháo hoa ở ô Lễ hội: 3 quả bắn lên rồi nở (chấm vẽ bằng box-shadow, nở bằng scale), lặp lệch nhịp nhau. */
@@ -97,14 +86,13 @@ const CSS = `
   /* Độc quyền nhóm màu: ô nhấp nháy viền vàng, vương miện đứng trên ô. */
   .sq.mono::after { animation:mono 1.2s ease-in-out infinite alternate; animation-delay:var(--ph24); }
   @keyframes mono { to { box-shadow:inset 0 0 0 .35cqw var(--own, #ffd43b), inset 0 0 1.4cqw .5cqw #ffd43b; } }
-  /* Biểu tượng SVG (sprites.js ICONS) thay emoji: kích thước theo bề rộng, đổ bóng nhẹ. */
-  .crown, .art, .banners { display:block; line-height:0; filter:drop-shadow(0 .3cqw .2cqw rgb(0 0 0 / .3)); }
-  .crown svg, .art svg, .banners svg { display:block; width:100%; height:auto; overflow:visible; }
-  .crown { width:clamp(14px,3.4cqw,32px); }
-  .art { width:clamp(26px,6.8cqw,64px); margin-bottom:.6cqw; }
-  .art.small { width:clamp(18px,4.6cqw,44px); margin-bottom:.3cqw; }
-  /* Ô tăng giá: cột cờ 2 lá cờ đuôi nheo đỏ / vàng */
-  .banners { width:clamp(16px,3.8cqw,36px); margin:0 0 .2cqw 1.6cqw; }
+  /* Hình đứng (hinh/dung): bề rộng theo từng hình. */
+  .art, .banners, .crown { display:block; line-height:0; }
+  .crown { width:3.4cqw; margin-bottom:.2cqw; filter:drop-shadow(0 .3cqw .2cqw rgb(0 0 0 / .4)); }
+  .art.jail { width:7.2cqw; } .art.festival { width:9cqw; } .art.travel { width:9.4cqw; } .art.beach { width:4.6cqw; }
+  .banners { width:3.2cqw; } /* ô tăng giá */
+  /* Biển Xuất phát dựng ở mép trước ô: tâm ô ở (22, 26) trong khung 56×66, nhích lên cho chân cột nằm trong ô. */
+  .sign { position:absolute; left:0; top:0; width:5.8cqw; transform:translate(-41%,-47%); }
   /* Quân chibi: to hơn hẳn chấm tròn cũ để thấy rõ trên điện thoại; nhiều người cùng ô thì đứng chồng sát nhau. */
   .toks { display:flex; align-items:flex-end; }
   .pawn { display:block; width:auto; height:auto; background:none; border:0; border-radius:0; box-shadow:none; filter:drop-shadow(0 .2cqw .2cqw rgb(0 0 0 / .35)); }
@@ -114,34 +102,39 @@ const CSS = `
   .pawn.walking { animation:hop .25s ease-in-out infinite; }
   @keyframes hop { 50% { transform:translateY(-30%); } }
   /* Thẻ người chơi ở 4 góc; người thứ 5, 6 xếp tầng thứ hai ở góc phải trên / trái dưới */
-  .pcard { position:absolute; display:flex; align-items:center; gap:1cqw; max-width:31cqw; padding:.8cqw 1.4cqw .8cqw .8cqw; background:var(--surface); color:var(--text);
-           border-radius:1.6cqw; box-shadow:var(--shadow); border-bottom:.6cqw solid var(--c); font-size:clamp(10px,2cqw,16px); line-height:1.15; }
+  .pcard { position:absolute; display:flex; align-items:center; gap:1cqw; max-width:31cqw; padding:.7cqw 1.5cqw .7cqw .7cqw; color:#2b1d10; background:linear-gradient(#fffaf0, #f0dfbb);
+           border:.2cqw solid #c9973a; border-radius:1.6cqw; box-shadow:inset 0 0 0 .15cqw #fff8e2, inset 0 -.55cqw 0 -.05cqw var(--c), 0 .5cqw 1.2cqw rgb(0 0 0 / .45); font-size:clamp(10px,2cqw,16px); line-height:1.15; }
   .pcard.c0 { left:1.5cqw; top:1.5cqw; } .pcard.c1 { right:1.5cqw; top:1.5cqw; }
   .pcard.c2 { right:1.5cqw; bottom:1.5cqw; } .pcard.c3 { left:1.5cqw; bottom:1.5cqw; }
   .pcard.c4 { right:1.5cqw; top:11cqw; } .pcard.c5 { left:1.5cqw; bottom:11cqw; }
-  .pcard.turn { outline:.5cqw solid var(--c); }
+  .pcard.turn { box-shadow:inset 0 0 0 .15cqw #fff8e2, inset 0 -.55cqw 0 -.05cqw var(--c), 0 0 0 .45cqw var(--c), 0 0 2cqw .6cqw color-mix(in srgb, var(--c) 70%, #fff); }
   .pcard.out { opacity:.45; filter:grayscale(1); }
-  .pcard .ava { flex:none; display:grid; place-items:center; width:clamp(22px,5.5cqw,48px); height:auto; aspect-ratio:1; border-radius:22%; background:color-mix(in srgb, var(--c) 30%, #fff); border:.25cqw solid var(--c); overflow:hidden; }
+  .pcard .ava { flex:none; display:grid; place-items:center; width:clamp(22px,5.5cqw,48px); height:auto; aspect-ratio:1; border-radius:50%; overflow:hidden;
+                background:radial-gradient(circle at 35% 28%, #fff, color-mix(in srgb, var(--c) 55%, #fff) 75%); border:.25cqw solid var(--c); box-shadow:0 0 0 .2cqw #d9a93f, 0 .2cqw .5cqw rgb(0 0 0 / .4); }
   .pcard .ava svg { width:100%; height:100%; display:block; }
+  /* Đồng xu vàng trước số tiền */
+  .cash::before { content:''; display:inline-block; width:.8em; height:.8em; margin-right:.3em; vertical-align:-.06em; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff6cc, #f0bd3a 55%, #a86f10); box-shadow:0 0 0 .06em #8d5f0e; }
+  .cash { font-weight:600; font-variant-numeric:tabular-nums; }
   .pcard .pinfo { display:flex; flex-direction:column; min-width:0; }
   .pcard .pinfo b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   /* Xúc xắc + thông báo ở giữa sân cỏ */
   .center { position:absolute; left:50%; top:47%; transform:translate(-50%,-50%); width:34cqw; display:flex; flex-direction:column; align-items:center; gap:1cqw; text-align:center; pointer-events:none; }
   .dice { display:flex; gap:2cqw; }
-  .die { width:clamp(26px,6.5cqw,56px); aspect-ratio:1; padding:14%; display:grid; grid-template:repeat(3,1fr)/repeat(3,1fr); background:#e03131; border-radius:20%;
-         box-shadow:inset -.5cqw -.5cqw 0 rgb(0 0 0 / .2), 0 .6cqw .8cqw rgb(0 0 0 / .3); }
+  /* Xúc xắc đỏ bóng: mặt cong có vệt sáng góc trái trên, thành dày bên dưới, chấm trắng khoét lõm. */
+  .die { width:clamp(26px,6.5cqw,56px); aspect-ratio:1; padding:13%; display:grid; grid-template:repeat(3,1fr)/repeat(3,1fr); border-radius:22%;
+         background:radial-gradient(circle at 28% 20%, #ff9d8f 0, #ee4335 30%, #c91c15 68%, #9d0f0b 100%);
+         box-shadow:inset 0 .2cqw .3cqw rgb(255 255 255 / .55), inset 0 -.3cqw .5cqw rgb(70 0 0 / .55), 0 .25cqw 0 #8a0d09, 0 .5cqw 0 #6d0805, 0 .75cqw 0 #560503, .4cqw 1.7cqw 1.3cqw rgb(0 0 0 / .5); }
   .die i { display:block; }
-  .die .pip { background:#fff; border-radius:50%; margin:10%; }
+  .die .pip { border-radius:50%; margin:7%; background:radial-gradient(circle at 60% 68%, #fff 0 38%, #e9dfd8 70%, #b9a49c 100%); box-shadow:inset .1cqw .15cqw .25cqw rgb(60 0 0 / .6), 0 .08cqw 0 rgb(255 255 255 / .4); }
   .die.rolling { animation:tumble .8s ease-out; }
   .dice .die.rolling:nth-child(2) { animation-duration:.7s; }
   @keyframes tumble { 0% { transform:translateY(-120%) rotate(0); } 45% { transform:translateY(0) rotate(300deg); } 70% { transform:translateY(-25%) rotate(420deg); } 100% { transform:none; } }
-  .who-rolled { font-size:clamp(10px,1.7cqw,14px); font-weight:700; color:#fff4d6; text-shadow:0 1px 2px rgb(60 8 4 / .9); }
-  .whose { font-size:clamp(11px,2.2cqw,18px); color:#fff4d6; text-shadow:0 1px 2px rgb(60 8 4 / .9), 0 0 6px rgb(60 8 4 / .6); }
-  /* Nền giữa sáng (phá nước, ruộng nước, chiếu): chữ nâu đậm viền sáng cho dễ đọc; Phố cổ (sông đêm) giữ chữ kem. */
-  .th-bien .whose, .th-ruong .whose, .th-tet .whose, .th-bien .who-rolled, .th-ruong .who-rolled, .th-tet .who-rolled { color:#2b2118; text-shadow:0 1px 0 rgb(255 255 255 / .8), 0 0 6px rgb(255 255 255 / .9); }
+  /* Chữ giữa bàn nằm trên nhãn riêng (cùng kiểu thẻ người chơi) để hoa văn trống đồng bên dưới không làm rối chữ. */
+  .who-rolled { font-size:clamp(10px,1.6cqw,14px); font-weight:700; color:#fff4d6; background:rgb(28 22 16 / .72); border-radius:99px; padding:.25cqw 1.3cqw; }
+  .whose { font-size:clamp(11px,2.1cqw,18px); color:#2b1d10; background:linear-gradient(#fffaf0, #f0dfbb); border:.2cqw solid #c9973a; border-radius:99px; padding:.45cqw 2cqw; box-shadow:0 .4cqw 1cqw rgb(0 0 0 / .4); }
   .bubble { background:#fff; color:#2a2118; border-radius:2cqw; padding:.6cqw 1.4cqw; font-size:clamp(10px,1.7cqw,14px); box-shadow:var(--shadow); }
-  /* Nhật ký: nút ở giữa cạnh trên sân khấu, bấm xổ danh sách (cùng kiểu BANG!) */
-  .logbox { position:absolute; top:1.5cqw; left:50%; transform:translateX(-50%); z-index:3; width:min(36cqw, 300px); display:flex; flex-direction:column; align-items:center;
+  /* Nhật ký: nút dưới thẻ góc trái trên (để không che cổng Lễ hội), bấm xổ danh sách. Điện thoại: giữa cạnh trên. */
+  .logbox { position:absolute; top:11.5cqw; left:1.5cqw; z-index:3; width:min(36cqw, 300px); display:flex; flex-direction:column; align-items:flex-start;
             font-size:clamp(11px,1.6cqw,13px); line-height:1.35; }
   .log-btn { font:inherit; font-weight:700; color:#fff; background:rgb(28 22 16 / .62); border:1px solid rgb(255 255 255 / .14); border-radius:999px; padding:4px 12px; cursor:pointer; min-height:32px; }
   .logbox ul { margin:4px 0 0; padding:8px 10px 8px 24px; width:100%; max-height:min(40cqw, 260px); overflow:auto; color:#fff; background:rgb(28 22 16 / .78);
@@ -152,7 +145,8 @@ const CSS = `
   .detail h3 { margin:0; padding-right:36px; }
   .modal { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:16px; background:rgb(0 0 0 / .45); }
   .modal .detail { position:relative; width:min(380px, 100%); max-height:85vh; overflow:auto; box-shadow:0 12px 40px rgb(0 0 0 / .45); }
-  .modal-x { position:absolute; top:8px; right:8px; width:32px; height:32px; border:0; border-radius:50%; background:var(--surface-2, rgb(127 127 127 / .2)); color:inherit; font-size:16px; cursor:pointer; }
+  .detail .pic { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:10px; background:#cfe3ea; }
+  .modal-x { position:absolute; top:8px; right:8px; width:32px; height:32px; border:0; border-radius:50%; background:rgb(0 0 0 / .6); color:#fff; font-size:16px; cursor:pointer; }
   /* Đang nợ: danh sách ô để đánh dấu bán, mỗi dòng 1 ô, bấm để chọn / bỏ */
   .sell-list { width:100%; display:flex; flex-direction:column; gap:6px; }
   .sell-pick { display:grid; grid-template-columns:24px 1fr auto auto; align-items:center; gap:8px; width:100%; min-height:40px; padding:6px 10px; text-align:left;
@@ -162,46 +156,14 @@ const CSS = `
   .sell-pick.on .tick { background:var(--accent); border-color:var(--accent); color:#fff; }
   .clock { text-align:center; font: 700 16px ui-monospace, Menlo, Consolas, monospace; }
   /* Màn hẹp (điện thoại): sân khấu cao hơn, hạ bàn xuống để nút Nhật ký không đè ô Lễ hội. */
-  @media (max-width: 560px) { .stage { aspect-ratio:1.2; --bt:57%; } .center { top:53%; } }
-  @media (prefers-reduced-motion: reduce) { .die.rolling, .pawn.now, .pawn.walking, .wheel.big, .sq.mono::after { animation:none; } .fw { display:none; } }
+  @media (max-width: 560px) { .stage { aspect-ratio:1.2; --bt:57%; } .center { top:53%; }
+    .logbox { top:1.5cqw; left:50%; transform:translateX(-50%); align-items:center; } }
+  @media (prefers-reduced-motion: reduce) { .die.rolling, .pawn.now, .pawn.walking, .wheel, .sq.mono::after { animation:none; } .fw { display:none; } }
 `;
 document.head.append(el('style', {}, CSS));
-document.body.insertAdjacentHTML('beforeend', DEFS + SPRITE_DEFS); // màu chuyển dùng chung cho tranh nền các ô // transform:none / background:none ở trên: đè lên CSS cũ nếu index.html bản cũ còn trong cache
 
-const ICON = { tax: '💸' };
-// Hình đứng trên ô (Xuất phát có biển hiệu riêng): tên biểu tượng trong sprites.js ICONS.
+// Hình đứng trên ô, tên file trong hinh/dung (Xuất phát có biển riêng).
 const STAND_ART = { jail: 'jail', festival: 'festival', travel: 'travel', beach: 'beach' };
-// Nhà isometric 3D vẽ bằng SVG, nằm trên ô theo đúng góc nghiêng của bàn (xoay 45°, nghiêng ~55° ≈ isometric).
-// Toạ độ ô: u, v ∈ [-1, 1] (tâm ô = 0,0), h = độ cao. Tường be (không trùng màu kem của ô), mái / thân Khách sạn tô màu chủ (--own).
-// Chuỗi SVG chỉ ghép từ số và màu cố định, không chứa dữ liệu người chơi.
-const iso = (u, v, h) => `${((u - v) * 25).toFixed(1)},${((u + v) * 14.5 - h).toFixed(1)}`;
-// Biển Xuất phát 3D kiểu chibi: thấp, bo tròn, viền đậm; dựng ở mép trước ô (gần người xem), mặt biển song song cạnh
-// Xuất phát → Hà Giang (trục u); mũi tên chỉ hướng quân đi = chiều -u. Vẽ trong hệ toạ độ của mặt biển bằng ma trận
-// (1 đơn vị x = 1/50 ô theo trục u, y = chiều cao hướng xuống), nên bo góc / chữ / cột đều nằm đúng mặt phẳng nghiêng.
-function startSign() {
-  const [X, Y] = iso(0.95, 0.82, 0).split(','); // lệch về phía mép phải ô để nhãn tên ô Hà Giang bên cạnh không che
-  const plane = (svg, dx = 0, dy = 0) => `<g transform="translate(${dx} ${dy})"><g transform="matrix(.5 .29 0 1 ${X} ${Y})">${svg}</g></g>`;
-  const INK = 'stroke="#2b2118" stroke-width="2.2" stroke-linejoin="round"';
-  const posts = [-28, 24].map((x) => `<rect x="${x}" y="-12" width="5" height="13" rx="2" fill="#a0622d" ${INK}/>`).join('');
-  const board = `<rect x="-44" y="-30" width="88" height="19" rx="7" fill="url(#tp-sign)" ${INK}/>`
-    + `<rect x="-41" y="-28" width="82" height="5" rx="2.5" fill="#fff" fill-opacity=".35"/>`
-    + `<text x="3" y="-16" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" stroke="#1f6e30" stroke-width="2.4" paint-order="stroke" font-family="system-ui, sans-serif">⬅ XUẤT PHÁT</text>`;
-  const body = `<defs><linearGradient id="tp-sign" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#69db7c"/><stop offset="1" stop-color="#2f9e44"/></linearGradient></defs>`
-    + plane(`<rect x="-44" y="-30" width="88" height="19" rx="7" fill="#1f6e30" ${INK}/>`, 2.2, -1.3) // độ dày (mặt sau)
-    + plane(posts + board);
-  const e = el('span', { class: 'bld' });
-  e.innerHTML = `<svg viewBox="-52 -122 104 154">${body}</svg>`;
-  return e;
-}
-// Nhà, Khách sạn, khu nghỉ, biểu tượng: vẽ trong sprites.js (chibi bóng bẩy, nhà phố Việt).
-function sprite(cls, body) {
-  const e = el('span', { class: cls });
-  e.innerHTML = `<svg viewBox="-52 -122 104 154">${body}</svg>`; // tâm ô ở (0,0); phần dưới 32 đơn vị để mép ô không bị cắt
-  return e;
-}
-const building = (level) => sprite(`bld lv${level}`, buildingSvg(level));
-const resort = (n) => sprite('bld resort', resortSvg(n));
-const icon = (name, cls) => { const e = el('span', { class: cls }); e.innerHTML = ICONS[name]; return e; };
 
 // Quân cờ chibi = nhân vật người chơi chọn ở màn nhập tên (shared/avatars.js); chưa chọn thì lấy theo số ghế như trước. Áo màu người chơi (--c).
 function chibi(avatar, seat, color, cls) {
@@ -209,11 +171,15 @@ function chibi(avatar, seat, color, cls) {
   e.innerHTML = avatarSvg(avatarFor(avatar, seat));
   return e;
 }
-function scene(i) {
-  const e = el('span', { class: 'scene', 'aria-hidden': 'true' });
-  e.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${SCENES[i]}</svg>`;
-  return e;
-}
+// Mọi hình là ảnh xuất sẵn trong hinh/ (nguồn vẽ ở ve/). Giữ lại node theo từng chỗ dùng (key) giữa các lần vẽ lại bàn để hình không nháy.
+const PIC_V = 4; // tăng khi xuất lại hình
+const pics = {};
+const img = (key, file, cls = null) => (pics[key + file] ??= el('img', { src: new URL(`./hinh/${file}.webp?v=${PIC_V}`, import.meta.url).href, alt: '', class: cls }));
+const pic = (i, big = false) => img(i, `o/${BOARD[i].t === 'event' ? 12 : i}${big ? '-to' : ''}`, big ? 'pic' : null); // 3 ô Cơ hội dùng chung một tranh
+const stand = (i, name, cls) => el('span', { class: cls }, img(i, `dung/${name}`));
+img('quay', 'dung/wheel'); img('quay', 'dung/rim'); // tải sẵn: vòng quay chỉ hiện hơn 1 giây, tải lúc đó thì không kịp
+// Độ cao nóc trong khung vẽ .bld, để đặt nhãn lên trên nóc: nhà cấp 1–5, khu nghỉ 1–4 bãi.
+const ROOF = [0, 46, 64, 80, 95, 112], RESORT_ROOF = [0, 40, 42, 48, 48];
 const fmt = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M$` : `${+(n / 1000).toFixed(1)}K$`);
 const money = (n) => `${n.toLocaleString('vi-VN')}$`;
 const shortName = (b) => b.name.replace('Biển ', '').replace('TP. Hồ Chí Minh', 'TP.HCM');
@@ -254,17 +220,6 @@ function shownPos(v, p, t) {
 // trình duyệt tự xếp chiều sâu 3D (mỗi máy xếp một kiểu, có máy giấu nhà ra sau mặt bàn).
 const CELL = (66 - 0.8 - 8 * 0.3) / 9;
 const off = (k) => 0.4 + k * (CELL + 0.3) + CELL / 2 - 33;
-// Cảnh quanh bàn và khối chân bàn là tranh cố định (ruộng bậc thang ~90KB): dựng 1 lần mỗi nền rồi dùng lại node, không parse lại mỗi lần vẽ.
-const backdrops = {};
-function backdrop(theme) {
-  if (!backdrops[theme]) {
-    const sea = el('div', { class: 'sea' }), slab = el('div', { class: 'slab' });
-    sea.innerHTML = THEMES[theme].scene; slab.innerHTML = slabSvg(THEMES[theme].ground);
-    backdrops[theme] = [sea, slab];
-  }
-  return backdrops[theme];
-}
-
 function screenOf(r, c) {
   const x = off(c), y = off(r);
   return [(x - y) * Math.SQRT1_2, (x + y) * Math.SQRT1_2 * Math.cos((55 * Math.PI) / 180)];
@@ -355,44 +310,44 @@ function renderTable(v, api) {
     const side = 1 + Math.floor(i / 8); // 1..4; cạnh 2 và 4 xoay chữ dọc theo cạnh bàn
     const hot = v.hot?.includes(i);
     tiles.push([r + c, el('button', {
-      class: `sq ${corner ? `corner k-${b.t}` : `s${side}`}${o?.level || (o && b.t === 'beach') ? ' built' : ''}${b.t === 'beach' ? ' beach' : ''}${SCENES[i] ? ' scened' : ''}${mono[i] ? ' mono' : ''}${o?.mort ? ' mort' : ''}${hot ? ' hot' : ''}${selected === i ? ' sel' : ''}`,
+      class: `sq ${corner ? `corner k-${b.t}` : `s${side}`}${o?.level || (o && b.t === 'beach') ? ' built' : ''}${mono[i] ? ' mono' : ''}${o?.mort ? ' mort' : ''}${hot ? ' hot' : ''}${selected === i ? ' sel' : ''}`,
       style: at + (o ? `;--own:${color(o.owner)}` : ''), 'aria-label': b.name + (hot ? `, tiền thuê ×${HOT_X}` : '') + (o ? `, chủ ${who(o.owner)}` : ''),
       onclick: () => { selected = selected === i ? null : i; rerender(); },
     },
-    SCENES[i] ? scene(i) : null,
-    b.t === 'land' ? el('span', { class: `bar g${b.g}` }) : null,
-    el('span', { class: 'in' },
-      SCENES[i] ? null : b.t === 'event' ? el('span', { class: 'wheel' }) : ICON[b.t] ? el('span', { class: 'ic' }, ICON[b.t]) : null,
-      b.t === 'start' ? null : el('span', { class: 'nm' }, shortName(b)),
-      o && !o.mort ? el('span', { class: 'rent' }, fmt(rentOf(v, i))) : null))]);
+    el('span', { class: 'scene', 'aria-hidden': 'true' }, pic(i)),
+    el('span', { class: 'in' }, corner ? (b.t === 'start' ? null : el('span', { class: 'nm' }, b.name))
+      : el('span', { class: `strip ${b.g ? `g${b.g}` : `t-${b.t}`}${o && !o.mort ? ' two' : ''}` }, el('span', { class: 'nm' }, shortName(b)),
+        o && !o.mort ? el('span', { class: 'rent' }, fmt(rentOf(v, i))) : null)))]);
     const toks = v.players.filter((p) => !p.out && shownPos(v, p, t) === i);
     const beachN = b.t === 'beach' && o ? BEACHES.filter((k) => v.own[k]?.owner === o.owner).length : 0;
-    const bld = o?.level ? building(o.level) : beachN ? resort(beachN) : b.t === 'start' ? startSign() : null;
+    const seat = o && v.players.findIndex((p) => p.id === o.owner); // ảnh nhà xuất sẵn 6 màu, theo số ghế như --p0..--p5
+    const bld = o?.level ? el('span', { class: 'bld' }, img(i, `nha/${o.level}-${seat}`)) : beachN ? el('span', { class: 'bld' }, img(i, `nghi/${beachN}-${seat}`)) : null;
     const art = beachN ? null : STAND_ART[b.t]; // bãi đã có chủ: khu nghỉ thay cho chiếc dù
     if (bld || toks.length || v.festival === i || hot || art || mono[i] || b.t === 'start') {
-      const [sx, sy] = screenOf(r, c);
-      standing.push([r + c, el('div', { class: 'stand', style: `--x:${sx.toFixed(2)};--y:${sy.toFixed(2)}` + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, b.t === 'start' ? null : bld,
+      const inn = corner ? 0 : 0.15, [sx, sy] = side % 2 ? screenOf(r - inn, c) : screenOf(r, c - inn); // lùi vào để chừa dải tên
+      const badges = [v.festival === i ? el('span', { class: 'flag' }, `🎉×${v.festLv || 2}`) : null, mono[i] ? stand(i, 'crown', 'crown') : null];
+      const roofH = o?.level ? ROOF[o.level] : RESORT_ROOF[beachN];
+      standing.push([r + c, el('div', { class: 'stand', style: `--x:${sx.toFixed(2)};--y:${sy.toFixed(2)}` + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, bld,
+        // Hình đứng và cờ tăng giá có chỗ riêng phía sau quân, không xếp chung cột với quân: có quân vào ô thì hình vẫn đứng yên.
+        art ? el('div', { class: 'up back' }, stand(i, art, `art ${art}`)) : null,
+        hot ? el('div', { class: 'up side' }, stand(i, 'hot', 'banners')) : null,
         v.festival === i ? el('span', { class: 'fw' }, el('i'), el('i'), el('i')) : null, el('div', { class: 'up' },
-        art ? icon(art, 'art' + (b.t === 'beach' ? ' small' : '')) : null,
-        hot ? icon('hot', 'banners') : null,
-        v.festival === i ? el('span', { class: 'flag' }, `🎉×${v.festLv || 2}`) : null,
-        mono[i] ? icon('crown', 'crown') : null,
+        roofH ? null : badges,
         toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(avatarOf?.(p.id), v.players.indexOf(p), color(p.id), p.id === walking ? 'walking' : p.id === v.turn && !busy ? 'now' : ''))) : null),
-        b.t === 'start' ? bld : null)]); // biển Xuất phát đứng trước quân cờ
+        roofH ? el('div', { class: 'up roof', style: `--h:${roofH}` }, badges) : null,
+        b.t === 'start' ? stand(i, 'start', 'sign') : null)]); // biển Xuất phát đứng trước quân cờ
     }
   });
-  const field = el('div', { class: 'field' });
   const theme = THEMES[v.theme] ? v.theme : 'bien'; // ván lưu từ trước khi có bộ nền: dùng Biển đảo
-  const [sea, slab] = backdrop(theme);
-  field.innerHTML = THEMES[theme].center; // tranh giữa bàn theo bộ nền, có trống đồng in hoà vào (chuỗi cố định)
-  const board = el('div', { class: 'board3d' }, field, tiles.sort((a, b) => a[0] - b[0]).map(([, e]) => e)); // nền giữa vẽ trước để thành ô hiện lên trên
+  const nen = (part, cls) => el('div', { class: cls, 'aria-hidden': 'true' }, img('nen', `nen/${theme}-${part}`)); // cảnh quanh bàn, chân bàn + thành gỗ, mặt giữa bàn có trống đồng
+  const board = el('div', { class: 'board3d' }, nen('giua', 'field'), tiles.sort((a, b) => a[0] - b[0]).map(([, e]) => e)); // nền giữa vẽ trước để thành ô hiện lên trên
   // Vẽ từ xa tới gần (r + c tăng dần) để nhà phía trước che nhà phía sau.
   const standLayer = el('div', { class: 'standing' }, standing.sort((a, b) => a[0] - b[0]).map(([, e]) => e));
 
   // ----- Thẻ người chơi ở 4 góc -----
   const cards = v.players.map((p, k) => el('div', { class: `pcard c${k}${p.id === v.turn ? ' turn' : ''}${p.out ? ' out' : ''}`, style: `--c:${color(p.id)}` },
     (() => { const a = el('span', { class: 'ava', 'aria-hidden': 'true' }); a.innerHTML = avatarSvg(avatarFor(avatarOf?.(p.id), k), { head: true }); return a; })(),
-    el('span', { class: 'pinfo' }, el('b', {}, who(p.id), p.jail ? ' 🏝️' : '', p.fly ? ' ✈️' : '', p.jailCard ? ' 🛟' : ''), el('span', {}, money(p.cash)))));
+    el('span', { class: 'pinfo' }, el('b', {}, who(p.id), p.jail ? ' 🏝️' : '', p.fly ? ' ✈️' : '', p.jailCard ? ' 🛟' : ''), el('span', { class: 'cash' }, money(p.cash)))));
 
   // ----- Nhật ký: nút giữa cạnh trên, bấm xổ xuống (giống BANG!) -----
   const lines = v.log.map((t) => v.players.reduce((x, p) => x.split(p.id).join(who(p.id)), t));
@@ -402,7 +357,7 @@ function renderTable(v, api) {
 
   const center = el('div', { class: 'center' },
     spinning
-      ? el('div', { class: 'spinner', 'aria-label': 'Đang quay Cơ hội' }, el('span', { class: 'wheel big', style: `animation-delay:${seg.start - t}ms` }), el('span', { class: 'pointer' }))
+      ? el('div', { class: 'spinner', 'aria-label': 'Đang quay Cơ hội' }, el('span', { class: 'wheel', style: `animation-delay:${seg.start - t}ms` }, img('quay', 'dung/wheel')), el('span', { class: 'rim' }, img('quay', 'dung/rim')))
       : el('div', { class: 'dice' }, v.dice ? v.dice.map((d, k) => die(d, rolling, rolling ? seg.start - t : 0, k ? 700 : ANIM.roll)) /* xúc xắc 2 lăn .7s (CSS) */ : [die(6), die(6)]),
     v.dice && !rolling && !spinning ? el('span', { class: 'who-rolled' }, `${who(v.diceBy)} gieo ${v.dice[0]}-${v.dice[1]}`) : null,
     el('b', { class: 'whose' }, v.winner && !busy ? `🏆 ${v.winner === me ? 'Bạn' : nameOf(v.winner)} thắng!` : myTurn ? 'Lượt của bạn' : `Lượt của ${nameOf(v.turn)}`),
@@ -410,7 +365,7 @@ function renderTable(v, api) {
   // Bàn được vẽ lại liên tục (mỗi bước quân đi), phần tử mới thì hiệu ứng lặp chạy lại từ đầu → pháo hoa / viền độc quyền /
   // quân nhún bị "reset". Delay âm theo đồng hồ chung: phần tử vẽ lại tiếp đúng nhịp cũ. --ph24: chu kỳ 2,4s, --ph10: 1s.
   const nowMs = Date.now();
-  const stage = el('div', { class: `stage th-${theme}`, style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, sea, slab, board, standLayer, cards, logBox, center);
+  const stage = el('div', { class: 'stage', style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, nen('canh', 'sea'), nen('chan', 'slab'), board, standLayer, cards, logBox, center);
 
   // ----- Hành động -----
   const actions = el('div', { class: 'actions' });
@@ -504,7 +459,7 @@ function renderTable(v, api) {
   if (selected !== null) {
     const b = BOARD[selected];
     const o = v.own[selected];
-    const rows = [el('h3', {}, b.name)];
+    const rows = [selected % 8 ? pic(selected, true) : null, el('h3', {}, b.name)];
     if (b.price) rows.push(el('div', {}, `Giá: ${fmt(b.price)}`));
     if (b.t === 'land') rows.push(el('div', { class: 'muted' }, `Thuê: ${RENT.slice(1).map((k) => fmt(b.price * k)).join(' / ')} (1–4 nhà / Khách sạn)`));
     if (b.t === 'beach') rows.push(el('div', { class: 'muted' }, `Thuê theo số bãi biển cùng chủ: ${BEACH_RENT.slice(1).map(fmt).join(' / ')}`));

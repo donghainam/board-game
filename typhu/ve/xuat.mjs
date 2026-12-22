@@ -1,0 +1,54 @@
+// Xuất hình SVG viết bằng code (thư mục này) ra ảnh WebP trong ../hinh cho game dùng. Chỉ cần chạy khi sửa hình.
+//   node typhu/ve/xuat.mjs              xuất hết
+//   node typhu/ve/xuat.mjs o/1 nha/3    chỉ xuất tranh ô 1 và nhà 3 tầng (đủ 6 màu); ghi "nghi" thì xuất cả nhóm khu nghỉ
+// Cần Chrome; máy để chỗ khác thì đặt biến môi trường CHROME.
+import { execFile } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { availableParallelism, tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { O } from './o.js';
+import { NHA, NGHI } from './nha.js';
+import { DUNG } from './dung.js';
+import { NEN, NEN_SIZE } from './nen.js';
+
+const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const out = fileURLToPath(new URL('../hinh/', import.meta.url));
+const tmp = mkdtempSync(join(tmpdir(), 'typhu-ve-'));
+for (const g of ['o', 'nha', 'nghi', 'dung', 'nen']) mkdirSync(join(out, g), { recursive: true });
+const COLORS = ['#e03131', '#1c7ed6', '#2f9e44', '#f08c00', '#ae3ec9', '#15aabf']; // = --p0..--p5 trong main.js
+
+function shot(worker, html, w, h, file) {
+  const page = join(tmp, `${worker}.html`);
+  writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>*{margin:0}svg,img{display:block;width:${w}px;height:${h}px}</style>${html}`);
+  rmSync(file, { force: true }); // chụp hỏng thì thấy ngay là thiếu file, không nhầm với ảnh cũ
+  return new Promise((ok, fail) => execFile(CHROME, ['--headless=new', '--no-first-run', '--hide-scrollbars', '--allow-file-access-from-files', `--user-data-dir=${join(tmp, 'p' + worker)}`,
+    '--default-background-color=00000000', `--window-size=${w},${h}`, `--screenshot=${file}`, pathToFileURL(page).href], (e) => {
+    try { statSync(file); ok(); } catch { fail(new Error(`Không xuất được ${file}: ${e?.message ?? ''}`)); }
+  }));
+}
+
+// Mỗi việc: vẽ một lần ở cỡ lớn, rồi thu nhỏ ra các file [tên, rộng, cao].
+const jobs = [
+  ...Object.keys(O).map((id) => ({ key: `o/${id}`, svg: O[id], ...(id % 8 ? { w: 640, h: 480, files: [[`o/${id}-to`, 640, 480], [`o/${id}`, 320, 240]] } : { w: 480, h: 480, files: [[`o/${id}`, 240, 240]] }) })),
+  ...Object.entries({ nha: NHA, nghi: NGHI }).flatMap(([g, set]) => Object.keys(set).flatMap((id) => COLORS.map((c, k) => ({ key: `${g}/${id}`, svg: () => set[id]().replaceAll('var(--own)', c), w: 520, h: 770, files: [[`${g}/${id}-${k}`, 260, 385]] })))),
+  ...Object.entries(DUNG).map(([id, { svg, size: [w, h] }]) => ({ key: `dung/${id}`, svg, w: w * 2, h: h * 2, files: [[`dung/${id}`, w, h]] })),
+  ...Object.entries(NEN).flatMap(([id, set]) => Object.keys(set).map((part) => { const [w, h] = NEN_SIZE[part]; return { key: `nen/${id}`, svg: set[part], w, h, files: [[`nen/${id}-${part}`, w, h]] }; })),
+];
+const want = process.argv.slice(2), queue = jobs.filter((j) => !want.length || want.some((a) => j.key === a || j.key.startsWith(a + '/')));
+const count = queue.length;
+let total = 0;
+try {
+  await Promise.all(Array.from({ length: Math.max(2, Math.floor(availableParallelism() * .75)) }, async (_, worker) => {
+    for (let j; (j = queue.shift());) {
+      const big = join(tmp, `${worker}.webp`);
+      await shot(worker, j.svg(), j.w, j.h, big);
+      for (const [name, w, h] of j.files) {
+        const file = join(out, `${name}.webp`);
+        if (w === j.w) copyFileSync(big, file); else await shot(worker, `<img src="${pathToFileURL(big).href}">`, w, h, file);
+        total += statSync(file).size;
+      }
+    }
+  }));
+  console.log(`Đã xuất ${count} hình, ${Math.round(total / 1024)}KB`);
+} finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
