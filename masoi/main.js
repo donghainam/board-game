@@ -44,7 +44,7 @@ function setupPanel(config, set) {
 }
 
 function renderTable(v, api) {
-  const { me, nameOf, avatarOf, send, pending, rerender } = api;
+  const { me, nameOf, avatarOf, send, pending, rerender, endPanel } = api;
   hostNow = api.hostNow;
   const key = v.phase + v.night + v.day;
   if (key !== lastPhaseKey) { lastPhaseKey = key; showRole = false; draft = { curse: undefined, drug: undefined, cupid: [], save: false, poison: null }; }
@@ -53,8 +53,8 @@ function renderTable(v, api) {
   const r = v.me.role;
   const out = [];
 
-  // Thẻ vai: mặc định che để người ngồi cạnh không nhìn thấy.
-  out.push(el('div', { class: 'card-tile rolecard stack', style: 'gap:6px' },
+  // Thẻ vai: mặc định che để người ngồi cạnh không nhìn thấy. Hết ván thì khung Kết quả đã ghi vai của mọi người.
+  if (!endPanel) out.push(el('div', { class: 'card-tile rolecard stack', style: 'gap:6px' },
     showRole
       ? [el('div', { class: 'big' }, ROLE[r]?.[0] || ''), el('b', {}, roleName(r) + (v.me.converted ? ' – bạn đã bị nguyền, giờ bạn là Sói!' : '')),
         el('small', { class: 'muted' }, ROLE[r]?.[2] || ''),
@@ -63,7 +63,7 @@ function renderTable(v, api) {
       : el('div', { class: 'muted' }, 'Vai của bạn đang được che.'),
     el('button', { class: 'btn btn-small', onclick: () => { showRole = !showRole; rerender(); } }, showRole ? '🙈 Che vai' : '👁 Xem vai')));
   // Lời nhắc giống hệt nhau trên mọi máy: không lộ ai có việc ban đêm hay ai vừa bị nguyền.
-  if (!showRole && v.me.alive) out.push(el('div', { class: 'muted', style: 'text-align:center' },
+  if (!showRole && v.me.alive && !endPanel) out.push(el('div', { class: 'muted', style: 'text-align:center' },
     v.phase === 'night' ? '🌙 Bấm 👁 Xem vai để thấy việc của bạn đêm nay.' : '☀️ Đầu mỗi ngày hãy bấm 👁 Xem vai để kiểm tra vai của mình.'));
 
   const night = v.phase === 'night';
@@ -76,6 +76,8 @@ function renderTable(v, api) {
       el('div', {}, d.length ? `💀 ${v.news.lynch ? 'Bị treo / chết' : 'Đêm qua đã chết'}: ${d.map(who).join(', ')}` : (v.news.lynch ? 'Không ai bị treo.' : '🌤 Đêm qua bình yên, không ai chết.')),
       v.drugged ? el('div', {}, `💤 ${who(v.drugged)} bị gây mê, hôm nay không được bỏ phiếu.`) : null));
   }
+
+  if (endPanel) return [...out, endPanel];
 
   const list = (opts) => el('div', { class: 'plist' }, v.players.map((p, i) => {
     const extra = opts.extra?.(p.id);

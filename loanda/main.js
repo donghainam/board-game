@@ -89,7 +89,8 @@ const acard = (c, attrs = {}) => {
 };
 let wasMine = false; // để rung máy đúng lúc vừa tới lượt mình
 
-function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender }) {
+function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
+  if (v.winner) { sel = extra = target = null; healMode = swapMode = false; } // hết ván: bỏ mọi lựa chọn dở dang
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   // shortcut: nhận biết ván mới qua vai của mình + ghế Cảnh sát trưởng (ngẫu nhiên mỗi ván); trùng cả hai thì thẻ vai giữ nguyên trạng thái
   const round = v.me.role + v.players.findIndex((p) => p.role === 'cst');
@@ -154,7 +155,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
   const canPick = (p) => (swapping ? p.alive && p.id !== me && p.handCount > 0 : needs && p.alive && (p.id !== me || card.t === 'ruoumanh') && inRange(p));
   const targeting = needs || swapping;
   // Huy hiệu vai chỉ hiện khi vai đã công khai (hoặc mình đang mở xem vai); người gục hiện 💀.
-  const roleIcon = (p) => (p.role && (p.id !== me || showRole || p.role === 'cst' || !p.alive) ? ROLE[p.role][0] : (p.alive ? '' : '💀'));
+  const roleIcon = (p) => (p.role && (p.id !== me || showRole || p.role === 'cst' || !p.alive || v.winner) ? ROLE[p.role][0] : (p.alive ? '' : '💀'));
   const seat = (id) => {
     const p = P[id];
     return [
@@ -338,8 +339,8 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender 
 
   // Khít màn hình: bàn tròn co giãn theo chỗ trống; dọc: bàn trên, điều khiển dưới; ngang: trái / phải
   return [sideLayout({ left, right, main: [el('div', { class: 'lz' }, el('div', { class: 'lz-in' },
-    el('div', { class: 'lz-table' }, table, logBox, roleBox), el('div', { class: 'lz-ctrl stack' }, main),
-    pops.length ? el('div', { class: 'ov-pop' }, pops) : null))] })];
+    el('div', { class: 'lz-table' }, table, logBox, endPanel ? null : roleBox), el('div', { class: 'lz-ctrl stack' }, endPanel || main),
+    pops.length && !endPanel ? el('div', { class: 'ov-pop' }, pops) : null))] })];
 }
 
 // Sảnh chờ: số lượng từng vai (cả bàn xem, chỉ chủ phòng chỉnh). Mặc định theo số người; chỉnh tay thì tổng phải bằng số người.

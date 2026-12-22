@@ -194,7 +194,7 @@ export function apply(s, id, action) {
     ...s, board, turn, castling, ep, half, keys: [...s.keys, key], last: { from, to },
     history: [...s.history, { board: s.board, turn: s.turn, castling: s.castling, ep: s.ep, half: s.half, last: s.last }],
   };
-  const draw = (reason) => { next.winner = []; next.endReason = reason; }; // hoà: winner rỗng → về sảnh, không ai được cộng điểm
+  const draw = (reason) => { next.winner = []; next.endReason = reason; }; // hoà: winner rỗng → vẫn là hết ván, không ai được cộng điểm
   if (!moves.length) {
     if (inCheck(board, turn)) { next.winner = id; next.endReason = 'chieu-het'; } else draw('het-nuoc');
   } else if (insufficient(board)) draw('thieu-quan');

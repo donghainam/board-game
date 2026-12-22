@@ -17,8 +17,8 @@ function rulesButton(rules) {
 export async function runTable({
   gameCode, minPlayers, maxPlayers, maxSeats = maxPlayers,
   engine, pickPlayers = (ids) => ids, renderTable, resultOf, setup = null, bot = null,
-  // reveal(v, nameOf): game bài truyền vào thì hết ván vẫn ở lại bàn, khung Kết quả lộ bài mọi người (ANam chốt).
-  reveal = null,
+  // Hết ván mọi game đều ở lại bàn, có khung Kết quả (ANam chốt). reveal(v, nameOf): phần thêm vào khung, vd game bài lộ bài mọi người.
+  reveal = () => null,
   // scoreTitle: game tự tính điểm (state.points khi hết ván, vd Tiến Lên miền Nam) thì bảng cộng điểm đó thay vì +1 ván thắng.
   scoreTitle = 'Số ván thắng',
   // queue (ANam chốt, cờ vua): vào phòng là người xem; còn ghế thì bấm "Vào chơi", đủ ghế thì "Xếp hàng". Hết ván người thua
@@ -60,7 +60,7 @@ export async function runTable({
   let screen = { t: 'lobby', scores: {} };
   let pending = false; // đã gửi nước đi, chờ host trả lời → chặn bấm 2 lần
   let offset = 0; // giờ host − giờ máy này, để đồng hồ đếm ngược không lệch giữa các điện thoại
-  let showLobby = false; // hết ván (game có reveal): máy này bấm "Phòng chờ" thì xem phòng chờ thay vì bàn
+  let showLobby = false; // hết ván: máy này bấm "Phòng chờ" thì xem phòng chờ thay vì bàn
 
   // ---------------- Host ----------------
   let state = null, scores = {}, lastWinner = null, round = 0, config = setup?.initial ?? null;
@@ -295,8 +295,11 @@ export async function runTable({
           v.turn ? `Bỏ lượt hộ ${nameOf(v.turn)} (đang offline)` : `Bỏ qua người đang offline (${stuck.map(nameOf).join(', ')})`)
         : null;
       parts = [...renderTable(v, api), skip, seatPanel()];
-    } else if (screen.t === 'view' && reveal && !showLobby) {
-      parts = renderTable(screen.view, { ...api, endPanel: endPanel(screen.view) }); // hết ván: ở lại bàn, game đặt khung Kết quả vào chỗ bài trên tay
+    } else if (screen.t === 'view' && !showLobby) {
+      const panel = endPanel(screen.view); // hết ván: ở lại bàn, game tự đặt khung Kết quả vào chỗ hợp lý
+      parts = renderTable(screen.view, { ...api, endPanel: panel });
+      if (!parts.some((p) => p?.contains(panel))) parts.push(panel); // main.js cũ trong cache chưa biết endPanel: vẫn phải có nút đi tiếp
+      parts.push(seatPanel()); // cờ: người xem vào ghế / xếp hàng ngay tại đây
     } else parts = lobbyScreen(screen.t === 'view' ? screen.view : null);
     if (hostMenu) { hostMenu.hidden = !(screen.t === 'view' && !screen.view.winner); if (hostMenu.hidden) hostMenu.open = false; }
     root.replaceChildren(...parts.filter(Boolean));

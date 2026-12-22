@@ -36,8 +36,8 @@ function board(v, go, avatarOf, send) {
   return svg;
 }
 
-function renderTable(v, { me, nameOf, avatarOf, send, pending, rerender }) {
-  const myTurn = v.turn === me;
+function renderTable(v, { me, nameOf, avatarOf, send, pending, rerender, endPanel }) {
+  const myTurn = v.turn === me && !v.winner;
   if (v.rolls !== rolls) { // lần đầu mở bàn (rolls = null) hoặc ván mới (đếm lại từ 0) thì không lăn
     if (rolls !== null && v.rolls && !document.hidden && !calm()) rolledAt = performance.now();
     rolls = v.rolls;
@@ -64,7 +64,7 @@ function renderTable(v, { me, nameOf, avatarOf, send, pending, rerender }) {
     el('button', { class: 'btn btn-primary', disabled: !myTurn || v.roll !== null || pending || rolling, onclick: () => send({ type: 'roll' }) }, 'Gieo 🎲'));
 
   return [plist, board(v, myTurn && !pending && !rolling ? v.movable : [], avatarOf, send),
-    el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText), info];
+    ...(endPanel ? [endPanel] : [el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText), info])];
 }
 
 const RULES = [

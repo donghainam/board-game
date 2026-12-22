@@ -108,7 +108,6 @@ runTable({
   engine, renderTable,
   soundOf: (p, v) => (v.hit != null && p.hit == null ? 'boom' : p.cells.join() === v.cells.join() ? null : 'tap'),
   scoreTitle: 'Số màn đã qua',
-  reveal: () => null, // hết ván ở lại bàn để xem mìn nằm đâu
   resultOf: (v, nameOf) => {
     const who = v.me ? 'Bạn' : nameOf(v.player), t = fmt(v.endAt - v.startAt);
     if (v.winner === LOST) return { title: `💥 ${who} trúng mìn ở màn ${v.level + 1}`, reason: 'Chơi tiếp: chơi lại màn này với bàn mới.' };

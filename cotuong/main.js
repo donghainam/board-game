@@ -7,11 +7,11 @@ import { boardSound } from '../shared/motion.js';
 import { boardSvg, ui } from './board.js';
 import { askActions } from '../shared/asks.js';
 
-function renderTable(v, { me, nameOf, send, pending, rerender }) {
-  const myTurn = v.turn === me;
+function renderTable(v, { me, nameOf, send, pending, rerender, endPanel }) {
+  const myTurn = v.turn === me && !v.winner;
   const canMove = myTurn && !v.undoAsk && !v.drawAsk && !pending;
   if (!canMove) ui.selected = null;
-  const side = (id, label) => el('span', { class: v.turn === id ? 'on' : '' }, `${label}: ${id === me ? 'Bạn' : nameOf(id)}`);
+  const side = (id, label) => el('span', { class: v.turn === id && !v.winner ? 'on' : '' }, `${label}: ${id === me ? 'Bạn' : nameOf(id)}`);
   const sides = el('div', { class: 'sides' }, side(v.red, '🔴 Đỏ'), side(v.black, '⚫ Đen'));
 
   let statusText;
@@ -19,8 +19,8 @@ function renderTable(v, { me, nameOf, send, pending, rerender }) {
   else statusText = myTurn ? 'Tới lượt bạn!' : `Đang chờ ${nameOf(v.turn)}…`;
   const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText);
 
-  return [sides, v.check ? el('div', { class: 'check', role: 'alert' }, 'Chiếu!') : null,
-    boardSvg(v, v.myColor === 'b', canMove, send, rerender), status, askActions(v, { me, nameOf, send, pending })];
+  return [sides, v.check && !v.winner ? el('div', { class: 'check', role: 'alert' }, 'Chiếu!') : null,
+    boardSvg(v, v.myColor === 'b', canMove, send, rerender), ...(endPanel ? [endPanel] : [status, askActions(v, { me, nameOf, send, pending })])];
 }
 
 const RULES = [

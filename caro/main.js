@@ -105,7 +105,6 @@ runTable({
   gameCode: 'O', minPlayers: 2, maxPlayers: 2, maxSeats: 10, queue: true,
   engine: { start, apply, viewFor },
   renderTable, soundOf: (p, v) => (v.count === p.count ? null : 'move'),
-  reveal: () => null, // hết ván ở lại bàn để xem hàng 5 quân thắng (tô xanh)
   bot: workerBot(new URL('./ai-worker.js', import.meta.url), botAction),
   resultOf: () => ({ reason: '5 quân liền nhau, không bị chặn 2 đầu' }),
 });

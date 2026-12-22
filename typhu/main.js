@@ -308,11 +308,11 @@ setInterval(() => {
 }, 90);
 
 function renderTable(v, api) {
-  const { me, nameOf, avatarOf, send, pending, rerender } = api; // avatarOf: table.js bản cũ trong cache có thể chưa có
+  const { me, nameOf, avatarOf, send, pending, rerender, endPanel } = api; // avatarOf: table.js bản cũ trong cache có thể chưa có
   hostNow = api.hostNow;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const color = (id) => `var(--p${v.players.findIndex((p) => p.id === id)})`;
-  const myTurn = v.turn === me;
+  const myTurn = v.turn === me && !v.winner;
   const meP = v.players.find((p) => p.id === me);
   const can = myTurn && !pending;
 
@@ -405,7 +405,7 @@ function renderTable(v, api) {
       ? el('div', { class: 'spinner', 'aria-label': 'Đang quay Cơ hội' }, el('span', { class: 'wheel big', style: `animation-delay:${seg.start - t}ms` }), el('span', { class: 'pointer' }))
       : el('div', { class: 'dice' }, v.dice ? v.dice.map((d, k) => die(d, rolling, rolling ? seg.start - t : 0, k ? 700 : ANIM.roll)) /* xúc xắc 2 lăn .7s (CSS) */ : [die(6), die(6)]),
     v.dice && !rolling && !spinning ? el('span', { class: 'who-rolled' }, `${who(v.diceBy)} gieo ${v.dice[0]}-${v.dice[1]}`) : null,
-    el('b', { class: 'whose' }, myTurn ? 'Lượt của bạn' : `Lượt của ${nameOf(v.turn)}`),
+    el('b', { class: 'whose' }, v.winner && !busy ? `🏆 ${v.winner === me ? 'Bạn' : nameOf(v.winner)} thắng!` : myTurn ? 'Lượt của bạn' : `Lượt của ${nameOf(v.turn)}`),
     v.lastEvent && !rolling && !spinning ? el('div', { class: 'bubble' }, `🎡 ${who(v.lastEvent.by)}: ${v.lastEvent.text}`) : null);
   // Bàn được vẽ lại liên tục (mỗi bước quân đi), phần tử mới thì hiệu ứng lặp chạy lại từ đầu → pháo hoa / viền độc quyền /
   // quân nhún bị "reset". Delay âm theo đồng hồ chung: phần tử vẽ lại tiếp đúng nhịp cũ. --ph24: chu kỳ 2,4s, --ph10: 1s.
@@ -535,9 +535,10 @@ function renderTable(v, api) {
     }
   }
 
+  if (endPanel && busy) endPanel.style.display = 'none'; // quân còn đang đi: tới nơi mới hiện kết quả
   return [
-    v.endsAt ? el('div', { class: 'clock', id: 'clock', 'data-end': v.endsAt }, '⏱') : null,
-    stage, el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, status), actions, detail,
+    v.endsAt && !v.winner ? el('div', { class: 'clock', id: 'clock', 'data-end': v.endsAt }, '⏱') : null,
+    stage, ...(endPanel ? [endPanel] : [el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, status), actions]), detail,
   ];
 }
 

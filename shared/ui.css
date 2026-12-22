@@ -65,6 +65,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
 .host-menu-body { position:absolute; right:0; top:calc(100% + 6px); z-index:70; background: var(--surface); border:1px solid var(--line);
                   border-radius:12px; padding:8px; box-shadow: var(--shadow); white-space:nowrap; }
 .net { font-size: 13px; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
 .status { font-weight:700; text-align:center; }
 .status.me { color: var(--accent); }
 .scores li { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--line); }
