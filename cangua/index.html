@@ -9,26 +9,34 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
   :root { --c0:#e03131; --c1:#2f9e44; --c2:#f2b200; --c3:#1c7ed6; }
-  .lboard { display:block; width:100%; max-width:min(520px, 100dvh - 260px); min-width:min(100%, 300px); margin:0 auto; border-radius:14px; border:3px solid #6b4a1f;
-            user-select:none; -webkit-user-select:none; touch-action:manipulation; box-shadow:0 6px 14px rgb(0 0 0 / .3); }
-  .lboard .bg { fill:#f3dfb8; }
+  .lboard { display:block; width:100%; max-width:min(520px, 100dvh - 290px); min-width:min(100%, 300px); margin:0 auto;
+            user-select:none; -webkit-user-select:none; touch-action:manipulation; filter:drop-shadow(0 6px 8px rgb(0 0 0 / .35)); }
   .lboard .y0 { fill:var(--c0); } .lboard .y1 { fill:var(--c1); } .lboard .y2 { fill:var(--c2); } .lboard .y3 { fill:var(--c3); }
-  .lboard .k0 { fill:color-mix(in srgb, var(--c0) 45%, white); } .lboard .k1 { fill:color-mix(in srgb, var(--c1) 45%, white); }
-  .lboard .k2 { fill:color-mix(in srgb, var(--c2) 45%, white); } .lboard .k3 { fill:color-mix(in srgb, var(--c3) 45%, white); }
-  .lboard .yard { stroke:#6b4a1f; stroke-width:3; }
-  .lboard .lawn { fill:#fff; fill-opacity:.35; stroke:#fff; stroke-width:4; stroke-dasharray:14 7; } /* hàng rào */
-  .lboard .pad { fill:#fffaf0; stroke:#6b4a1f; stroke-opacity:.45; stroke-width:3; }
-  .lboard .cell { stroke:#b89a66; stroke-width:1.5; } .lboard .cell:not([class*=" "]) { fill:#fffaf0; }
+  .lboard .k0 { fill:color-mix(in srgb, var(--c0) 45%, #fff3da); } .lboard .k1 { fill:color-mix(in srgb, var(--c1) 45%, #fff3da); }
+  .lboard .k2 { fill:color-mix(in srgb, var(--c2) 45%, #fff3da); } .lboard .k3 { fill:color-mix(in srgb, var(--c3) 45%, #fff3da); }
+  .lboard .yard { stroke:#4a2b15; stroke-width:3; }
+  .lboard .straw { fill:none; stroke:#8a5f1c; stroke-opacity:.45; stroke-width:2.5; stroke-linecap:round; }
+  .lboard .rail { fill:none; stroke:#5c3a1c; stroke-width:8; stroke-linejoin:round; } .lboard .rail.in { stroke:#e8c78e; stroke-width:4.5; }
+  .lboard .post { fill:#f3d9a4; stroke:#5c3a1c; stroke-width:1.8; }
+  .lboard .roof { stroke:#4a2b15; stroke-width:1.6; } .lboard .roof.white { fill:#fff6e3; } .lboard .beam { fill:#7a4d2a; stroke:#3b2110; stroke-width:1.6; }
+  .lboard .pad { fill:url(#cgp); stroke:#6b4a1f; stroke-width:2.5; }
+  .lboard .edge { fill:#8f6b3a; } .lboard .cell { stroke:#a98350; stroke-width:1; } .lboard .cell:not([class*=" "]) { fill:#fff8e8; }
   .lboard text { text-anchor:middle; dominant-baseline:central; pointer-events:none; font-family:system-ui, sans-serif; font-weight:800; }
-  .lboard .mk { fill:#fff; font-size:26px; } .lboard .ln { fill:rgb(0 0 0 / .5); font-size:18px; } .lboard .ln.top { fill:#fff; } .lboard .goal { font-size:32px; }
-  .h0 { --h:#ff6b6b; } .h1 { --h:#51cf66; } .h2 { --h:#ffd43b; } .h3 { --h:#4dabf7; }
+  .lboard .mk { fill:#fff; font-size:26px; } .lboard .ln { fill:rgb(43 26 14 / .6); font-size:18px; } .lboard .ln.top { fill:#fff; } .lboard .gold { fill:#f2c14e; font-size:22px; }
+  /* Đường đi và ô sẽ tới của các con đang được chọn */
+  .lboard .way { fill:none; stroke:#ffe066; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1 13; } .lboard .way.under { stroke:#2b1a0e; stroke-width:11; }
+  .lboard .to { fill:#ffe066; fill-opacity:.55; stroke:#2b1a0e; stroke-width:3.5; stroke-dasharray:7 5; }
+  .lboard .to.kick { fill:#ff2d2d; fill-opacity:.6; stroke:#d00000; stroke-width:5; stroke-dasharray:none; animation:halo .7s infinite alternate; }
+  .h0 { --h:#e8403a; } .h1 { --h:#37a84c; } .h2 { --h:#ffc61a; } .h3 { --h:#2b86dd; }
   .horse.go { cursor:pointer; outline:none; }
-  .horse .halo { fill:#fff; fill-opacity:.6; stroke:#111; stroke-width:4; animation:halo .7s infinite alternate; }
+  .horse .halo { fill:#fff; fill-opacity:.7; stroke:#111; stroke-width:4; animation:halo .7s infinite alternate; }
   .horse.go:focus-visible .halo { stroke:var(--accent); stroke-width:7; }
   @keyframes halo { to { stroke-width:9; fill-opacity:.95; } }
-  .info { display:flex; align-items:center; justify-content:center; gap:14px; }
-  .info .said { min-width:96px; font-weight:600; }
-  .die { width:56px; height:56px; flex:none; }
+  .info { display:flex; align-items:center; justify-content:center; gap:16px; padding:12px 16px; border-radius:18px; color:#fff3da;
+          background:linear-gradient(135deg, #8a5830, #6b4122 50%, #4a2b15); border:2px solid #e2b04a; box-shadow:inset 0 3px 8px rgb(0 0 0 / .4); }
+  .info .said { flex:1; min-width:72px; font-weight:700; font-size:18px; color:#fff3da; }
+  .info .btn { white-space:nowrap; min-height:60px; padding:10px 24px; font-size:19px; }
+  .die { width:84px; height:84px; flex:none; filter:drop-shadow(0 5px 4px rgb(0 0 0 / .45)); }
   .die svg { display:block; }
   .die.rolling { animation:tumble .6s ease-out both; }
   @keyframes tumble { 0% { transform:translateY(-40px) rotate(-200deg) scale(.8); } 55% { transform:translateY(0) rotate(120deg); } 75% { transform:translateY(-12px) rotate(250deg); } 100% { transform:rotate(360deg); } }
@@ -36,7 +44,7 @@
   .plist span { padding:4px 10px; border-radius:999px; color:#fff; font-weight:600; font-size:14px; }
   .plist .p0 { background:var(--c0); } .plist .p1 { background:var(--c1); } .plist .p2 { background:var(--c2); color:#3b2a00; } .plist .p3 { background:var(--c3); }
   .plist .turn { outline:3px solid var(--text); }
-  @media (prefers-reduced-motion: reduce) { .horse .halo, .die.rolling { animation:none; } }
+  @media (prefers-reduced-motion: reduce) { .horse .halo, .lboard .to.kick, .die.rolling { animation:none; } }
 </style>
 </head>
 <body>
@@ -45,6 +53,6 @@
   <div id="app" class="stack"></div>
 </main>
 <!-- ?v=: đổi số khi đổi cách index.html và main.js phối hợp, để trình duyệt không ghép file mới với main.js cũ trong cache -->
-<script type="module" src="main.js?v=3"></script>
+<script type="module" src="main.js?v=4"></script>
 </body>
 </html>

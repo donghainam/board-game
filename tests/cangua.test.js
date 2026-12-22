@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { start, apply, movable, viewFor, forceSkip } from '../cangua/engine.js';
+import { boardSvg, moves } from '../cangua/board.js';
 
 const dice = (n) => () => (n - 1) / 6 + 0.01; // rng cho ra đúng mặt n
 // A màu 0, B màu 2 (2 người chơi); horses theo thứ tự ngựa 0..3.
@@ -115,4 +116,22 @@ test('forceSkip và viewFor', () => {
   const v = viewFor(s, 'B');
   assert.equal(v.turn, 'A');
   assert.deepEqual(v.movable, [0]);
+});
+
+test('hiện trước nước đi: ô tới và ngựa bị đá khớp với luật', () => {
+  const check = (mine, foe, n) => {
+    const s = roll(mk(mine, foe), 'A', n).state, v = viewFor(s, 'A'), list = moves(v, v.movable);
+    for (const { h, to, kick } of list) {
+      const next = move(s, 'A', h).state;
+      assert.equal(next.players[0].horses[h], to);
+      assert.equal(!!kick, next.players[1].horses.join() !== s.players[1].horses.join());
+    }
+    return { list, svg: boardSvg(v, { go: v.movable, avatarOf: () => undefined, label: () => 'x' }) };
+  };
+  const a = check([5, -1, -1, 52], [34, -1, -1, -1], 3); // đá ngựa B ở ô 8, và leo bậc 2 → 3
+  assert.deepEqual(a.list.map((m) => [m.h, m.to, !!m.kick]), [[0, 8, true], [3, 53, false]]);
+  assert.equal(a.svg.match(/class="to kick"/g).length, 1);
+  const b = check([-1, 50, -1, -1], H, 6); // xuất chuồng và vào thẳng bậc 6
+  assert.deepEqual(b.list.map((m) => m.to), [0, 56, 0, 0]);
+  assert.doesNotMatch(b.svg, /NaN|undefined/);
 });

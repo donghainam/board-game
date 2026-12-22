@@ -27,7 +27,7 @@ function occupant(s, sq) {
 }
 
 // Vị trí mới nếu ngựa h của người pi đi được với số r, kèm ngựa bị đá; null nếu không đi được.
-function target(s, pi, h, r) {
+export function target(s, pi, h, r) {
   const p = s.players[pi];
   const pos = p.horses[h];
   const onTrack = (to) => {
