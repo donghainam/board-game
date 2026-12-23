@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { W, H, PIECES, POINTS, NONE, start, apply, viewFor, forceSkip, pace, level, pieceAt, open, save, restore, step, move, turn, soft } from '../xepgach/engine.js';
+import { W, H, PIECES, POINTS, NONE, start, apply, viewFor, forceSkip, pace, level, pieceAt, open, save, restore, step, move, turn, drop } from '../xepgach/engine.js';
 import { rng } from '../shared/util.js';
 
 const NOW = 1_000_000;
@@ -39,17 +39,19 @@ test('khối mới hiện ở hàng trên cùng, giữa bàn, không thò lên n
   }
 });
 
-test('tốc độ: 0,7 giây một hàng, cứ 30 giây nhân 0,7, tăng mãi', () => {
-  assert.deepEqual([pace(0), pace(29_999), Math.round(pace(30_000)), Math.round(pace(60_000))], [700, 700, 490, 343]);
+test('bàn 11 cột, 20 hàng', () => assert.deepEqual([W, H, open(1).cells.length], [11, 20, 220]));
+
+test('tốc độ: 1 giây một hàng, cứ 30 giây nhân 0,72, tăng mãi', () => {
+  assert.deepEqual([pace(0), pace(29_999), Math.round(pace(30_000)), Math.round(pace(60_000))], [1000, 1000, 720, 518]);
   assert.deepEqual([level(0), level(29_999), level(30_000), level(300_000)], [1, 1, 2, 11]);
-  assert.ok(pace(600_000) < 1);
+  assert.ok(pace(660_000) < 1);
 });
 
 test('khối rơi đúng nhịp; chưa tới giờ thì trả lại đúng ván cũ', () => {
   const g = open(1);
-  assert.equal(step(g, 699), g);
-  assert.equal(step(g, 700).y, g.y + 1);
-  assert.equal(step(g, 2100).y, g.y + 3);
+  assert.equal(step(g, 999), g);
+  assert.equal(step(g, 1000).y, g.y + 1);
+  assert.equal(step(g, 3000).y, g.y + 3);
 });
 
 test('dịch: đi một ô, sát tường hay sát gạch thì đứng yên', () => {
@@ -57,8 +59,8 @@ test('dịch: đi một ô, sát tường hay sát gạch thì đứng yên', ()
   assert.deepEqual([move(g, 10, 1).x, move(g, 10, -1).x], [4, 2]);
   assert.equal(move(put(O, 0, 0, 5), 10, -1).x, 0);
   assert.equal(move(put(O, 0, W - 2, 5), 10, 1).x, W - 2);
-  assert.equal(move(put(O, 0, 0, H - 3, wall('..#......', '..#......')), 10, 1).x, 0);
-  const top = wall('.....#...', ...Array(H - 1).fill('.........')); // gạch ở ngay hàng trên cùng cũng chắn
+  assert.equal(move(put(O, 0, 0, H - 3, wall('..#........', '..#........')), 10, 1).x, 0);
+  const top = wall('.....#.....', ...Array(H - 1).fill('...........')); // gạch ở ngay hàng trên cùng cũng chắn
   assert.equal(move(put(O, 0, 3, 0, top), 10, 1).x, 3);
 });
 
@@ -74,7 +76,7 @@ test('xoay: theo kim đồng hồ, vướng thì nhích ngang tối đa 2 ô, v�
   assert.deepEqual([spots(left)[0][0], spots(right)[0][0]], [0, W - 1]);
   for (const s of [left, right]) { const q = turn(s, 10); assert.equal(q.r, 2); assert.ok(spots(q).every(([x]) => x >= 0 && x < W)); }
   // Kẹt giữa hai bức tường gạch thì không xoay được
-  const shaft = put(I, 1, 2, H - 4, wall(...Array(5).fill('####.####')));
+  const shaft = put(I, 1, 2, H - 4, wall(...Array(5).fill('####.######')));
   assert.equal(turn(shaft, 10).r, 1);
 });
 
@@ -96,18 +98,18 @@ test('giờ chờ khi chạm đáy không quá 4 lần thời gian rơi một h�
 });
 
 test('trượt khỏi mép gạch thì rơi tiếp, chạm đáy mới thì có giờ chờ mới', () => {
-  const g = put(O, 0, 3, H - 5, wall('...##....', '...##....', '...##....'));
+  const g = put(O, 0, 3, H - 5, wall('...##......', '...##......', '...##......'));
   let m = move(move(g, 400, 1), 410, 1); // hết đất đỡ
   assert.equal(m.x, 5);
-  m = step(m, 700);
+  m = step(m, 1000);
   assert.deepEqual([m.n, m.y], [0, H - 4]);
-  assert.equal(bottom(step(m, 2100)), H - 1);
-  assert.equal(step(m, 2100 + 499).n, 0);
-  assert.equal(step(m, 2100 + 500).n, 1);
+  assert.equal(bottom(step(m, 3000)), H - 1);
+  assert.equal(step(m, 3000 + 499).n, 0);
+  assert.equal(step(m, 3000 + 500).n, 1);
 });
 
 test('hết đất đỡ khi đã quá nhịp rơi thì rơi ngay, nhịp sau tính từ lúc đó', () => {
-  const ms = 60_000, g = move(put(O, 0, 3, H - 5, wall('....#....', '....#....', '....#....'), ms), ms + 400, 1);
+  const ms = 90_000, g = move(put(O, 0, 3, H - 5, wall('....#......', '....#......', '....#......'), ms), ms + 400, 1);
   const off = step(move(g, ms + 400, 1), ms + 400);
   assert.deepEqual([off.x, off.y], [5, H - 4]);
   assert.equal(step(off, ms + 400 + pace(ms) - 1).y, H - 4);
@@ -115,68 +117,64 @@ test('hết đất đỡ khi đã quá nhịp rơi thì rơi ngay, nhịp sau t�
 });
 
 test('trượt ra ngoài rồi trượt lại sau khi hết giờ chờ thì nằm xuống ngay lúc đó', () => {
-  const g = put(O, 0, 4, H - 5, wall('...##....', '...##....', '...##....')), back = step(move(move(g, 400, 1), 600, -1), 600);
+  const g = put(O, 0, 4, H - 5, wall('...##......', '...##......', '...##......')), back = step(move(move(g, 400, 1), 600, -1), 600);
   assert.deepEqual([back.n, back.born], [1, 600]);
 });
 
-test('rơi nhanh: 50ms một hàng, chạm đáy là nằm luôn, khối sau về tốc độ thường', () => {
-  let g = soft(put(O, 0, 3, 0), 10, true);
-  assert.equal(g.y, 1); // bấm là đi ngay một hàng
-  assert.equal(step(g, 60).y, 2);
-  g = step(g, 10 + 50 * (H - 3));
-  assert.deepEqual([g.n, g.soft], [1, false]);
-  const y = g.y, t = 10 + 50 * (H - 3);
-  assert.equal(step(g, t + 699).y, y);
-  assert.equal(step(g, t + 700).y, y + 1);
-  const off = soft(step(soft(put(O, 0, 3, 0), 10, true), 60), 70, false); // buông giữa chừng
-  assert.equal(step(off, 70 + 699).y, 2);
-  assert.equal(step(off, 70 + 700).y, 3);
-  assert.equal(soft(put(O, 0, 3, H - 2), 10, true).n, 1); // đã chạm đáy thì bấm là nằm
-  const on = soft(put(O, 0, 3, 0), 10, true), idle = put(O, 0, 3, 0);
-  assert.equal(soft(on, 10, true), on); // báo bấm hai lần không rơi hai hàng
-  assert.equal(soft(idle, 600, false), idle); // buông khi không bấm không làm khối đứng lại
-  const late = 300_000; // về cuối tốc độ thường đã nhanh hơn 50ms thì bấm không làm chậm đi
-  assert.equal(step(soft(put(O, 0, 3, 0, wall(), late), late, true), late + 20).y, 2);
+test('rơi thẳng: một phát xuống tới chỗ có gạch đỡ rồi nằm luôn, khối sau hiện ra ngay', () => {
+  const g = drop(put(O, 0, 3, 0, wall('...#.......')), 200);
+  assert.deepEqual([g.n, g.born, g.score, g.r], [1, 200, 0, 0]);
+  assert.deepEqual(g.cells, wall('...##......', '...##......', '...#.......'));
+  const under = drop(put(O, 0, 3, 0, wall('####.......', '...........', '...........')), 200); // không chui xuống dưới mái
+  assert.equal(count(under.cells.slice(0, (H - 3) * W)), 4);
+  assert.equal(drop(put(I, 1, W - 3, 0, wall('##########.', '##########.')), 200).score, 300);
+  assert.equal(drop(put(O, 0, 3, H - 2), 200).n, 1); // đang chạm đáy thì nằm luôn
+});
+
+test('rơi thẳng: khối vừa hiện ra chưa tới 0,15 giây thì bỏ qua, khỏi mất oan khối sau vì bấm trễ hay bấm đúp', () => {
+  const g = drop(put(O, 0, 3, 0), 200);
+  assert.equal(drop(g, 349), g);
+  assert.equal(drop(g, 350).n, 2);
 });
 
 test('xoá 1 tới 4 hàng được 100, 300, 500, 800; gạch phía trên rơi xuống đúng số hàng', () => {
   assert.deepEqual(POINTS, [0, 100, 300, 500, 800]);
   for (let k = 1; k <= 4; k++) {
-    const rows = Array.from({ length: 4 }, (_, i) => (i >= 4 - k ? '########.' : '.#######.'));
-    const g = step(put(I, 1, W - 3, H - 4, wall('#........', ...rows)), 500);
+    const rows = Array.from({ length: 4 }, (_, i) => (i >= 4 - k ? '##########.' : '.#########.'));
+    const g = step(put(I, 1, W - 3, H - 4, wall('#..........', ...rows)), 500);
     assert.deepEqual([g.n, g.score, g.lines, g.gone], [1, POINTS[k], k, Array.from({ length: k }, (_, i) => H - k + i)]);
     assert.equal(g.cells[(H - 5 + k) * W], 1); // viên lẻ ở trên cùng tụt k hàng
-    assert.equal(count(g.cells), 1 + (4 - k) * 8);
+    assert.equal(count(g.cells), 1 + (4 - k) * (W - 1));
   }
 });
 
 test('xoá các hàng cách quãng vẫn đúng', () => {
-  const g = step(put(I, 1, W - 3, H - 4, wall('########.', '#.######.', '########.', '.#######.')), 500);
+  const g = step(put(I, 1, W - 3, H - 4, wall('##########.', '#.########.', '##########.', '.#########.')), 500);
   assert.deepEqual([g.score, g.lines, g.gone], [300, 2, [H - 4, H - 2]]);
-  assert.deepEqual(g.cells, wall('#.#######', '.########'));
+  assert.deepEqual(g.cells, wall('#.#########', '.##########'));
 });
 
 test('thua khi khối mới không còn chỗ, hoặc nằm xuống mà còn thò lên trên nóc; thua rồi thì đứng yên', () => {
-  const tower = Array.from({ length: H }, (_, y) => (y < 2 ? '.........' : '###.#####'));
+  const tower = Array.from({ length: H }, (_, y) => (y < 2 ? '...........' : '###.#######'));
   const g = step(put(O, 0, 3, 0, wall(...tower)), 500);
   assert.deepEqual([g.over, g.n], [true, 1]);
-  const high = step(put(I, 1, -2, -1, wall(...Array(H - 3).fill('#........'))), 500);
+  const high = step(put(I, 1, -2, -1, wall(...Array(H - 3).fill('#..........'))), 500);
   assert.equal(high.over, true);
   assert.equal(restore(1, save(high)).over, true); // mở lại vẫn là đã thua
-  for (const f of [(s) => step(s, 1e6), (s) => move(s, 1e6, 1), (s) => turn(s, 1e6), (s) => soft(s, 1e6, true)]) assert.equal(f(g), g);
+  for (const f of [(s) => step(s, 1e6), (s) => move(s, 1e6, 1), (s) => turn(s, 1e6), (s) => drop(s, 1e6)]) assert.equal(f(g), g);
   const side = step(put(O, 0, 0, 0, wall(...tower)), 500); // nằm sát nóc nhưng không chắn chỗ khối mới
-  assert.deepEqual([side.over, side.n, side.cells.slice(0, W)], [false, 1, [1, 1, 0, 0, 0, 0, 0, 0, 0]]);
+  assert.deepEqual([side.over, side.n, side.cells.slice(0, W)], [false, 1, [1, 1, ...Array(W - 2).fill(0)]]);
 });
 
 // Bấm ngẫu nhiên theo hạt giống, mỗi lần bấm cách nhau vài chục ms
-function mash(seed, every, look = () => []) {
+function mash(seed, every, drops, look = () => []) {
   const rand = rng(seed);
   let g = open(seed), ms = 0;
   while (!g.over && ms < 900_000) {
     ms += 1 + Math.floor(rand() * every);
     for (const t of look(ms)) g = step(g, t);
     const k = rand();
-    g = k < 0.35 ? move(g, ms, 1) : k < 0.7 ? move(g, ms, -1) : k < 0.95 ? turn(g, ms) : soft(g, ms, k < 0.975);
+    g = k < 0.35 ? move(g, ms, 1) : k < 0.7 ? move(g, ms, -1) : k < 0.95 || !drops ? turn(g, ms) : drop(g, ms);
   }
   return { g, ms };
 }
@@ -184,14 +182,14 @@ function mash(seed, every, look = () => []) {
 test('xem giờ một lần hay nhiều lần giữa các lần bấm đều ra cùng một ván', () => {
   for (let seed = 1; seed <= 15; seed++) {
     let last = 0;
-    const often = mash(seed, 400, (ms) => { const out = []; for (let t = last; t < ms; t += 7) out.push(t); last = ms; return out; });
-    assert.deepEqual(often.g, mash(seed, 400).g);
+    const often = mash(seed, 400, true, (ms) => { const out = []; for (let t = last; t < ms; t += 7) out.push(t); last = ms; return out; });
+    assert.deepEqual(often.g, mash(seed, 400, true).g);
   }
 });
 
 test('ván nào cũng tự hết: không ai bấm gì, hoặc bấm liên tục để câu giờ', () => {
   for (let seed = 0; seed < 20; seed++) assert.equal(step(open(seed), 300_000).over, true);
-  for (let seed = 0; seed < 10; seed++) { const { g, ms } = mash(seed, 20); assert.ok(g.over && ms < 600_000, `hạt giống ${seed}: ${ms}ms`); }
+  for (let seed = 0; seed < 10; seed++) { const { g, ms } = mash(seed, 20, false); assert.ok(g.over && ms < 600_000, `hạt giống ${seed}: ${ms}ms`); }
   assert.equal(step(open(1), 1e9).over, true); // bỏ máy cả ngày rồi quay lại
 });
 

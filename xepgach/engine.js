@@ -5,10 +5,10 @@ import { fail, rng, shuffle } from '../shared/util.js';
 import { crown, startRace, apply as raceApply, forceSkip as raceSkip, viewFor } from '../shared/race.js';
 export { NONE, viewFor } from '../shared/race.js';
 
-export const W = 9, H = 18;
+export const W = 11, H = 20; // ANam muốn bàn nhiều hàng, nhiều cột hơn 9×18; cỡ này thì ô trên điện thoại gần như không nhỏ đi
 export const POINTS = [0, 100, 300, 500, 800]; // điểm khi xoá 0, 1, 2, 3, 4 hàng cùng lúc
-const FALL = 700, FASTER = 0.7, EVERY = 30_000; // lúc đầu 0,7 giây một hàng, cứ 30 giây nhân 0,7. Không có mức cao nhất: có thì người giỏi chơi mãi không thua
-const SOFT = 50, LOCK = 500; // rơi nhanh; giờ chờ khi chạm đáy (ms)
+const FALL = 1000, FASTER = 0.72, EVERY = 30_000; // lúc đầu 1 giây một hàng, cứ 30 giây nhân 0,72. Không có mức cao nhất: có thì người giỏi chơi mãi không thua
+const LOCK = 500, GUARD = 150; // ms: giờ chờ khi chạm đáy; khối vừa hiện ra chưa tới chừng này thì chưa cho rơi thẳng
 
 // ---------------- Ván của cả phòng (chạy ở máy chủ bàn) ----------------
 // out: người hết chỗ → { score, lines }. Họ cũng nằm trong quit nên phần ván đua coi như đã dừng chơi.
@@ -47,18 +47,17 @@ export const pace = (ms) => FALL * FASTER ** (level(ms) - 1); // ms rơi một h
 const fits = (g, r, x, y) => PIECES[g.id][r].every(([a, b]) => { const X = x + a, Y = y + b; return X >= 0 && X < W && Y < H && !(Y >= 0 && g.cells[Y * W + X]); });
 
 // Ván: { seed, n: thứ tự khối đang rơi, cells: W × H ô 0 / 1, score, lines, gone: các hàng vừa xoá (số hàng trước khi xoá), over,
-//   born: giờ khối này hiện ra, id, r, x, y: kiểu, chiều, chỗ của khung khối, soft: đang rơi nhanh,
-//   fall: giờ rơi hàng kế tiếp, rest: giờ nằm xuống, đặt từ lần đầu chạm đáy ở hàng này; null là chưa chạm }
+//   born: giờ khối này hiện ra, id, r, x, y: kiểu, chiều, chỗ của khung khối, fall: giờ rơi hàng kế tiếp, rest: giờ nằm xuống, đặt từ lần đầu chạm đáy ở hàng này; null là chưa chạm }
 function spawn(g, born) {
   const id = pieceAt(g.seed, g.n), y = -Math.min(...PIECES[id][0].map((c) => c[1]));
-  const next = { ...g, born, id, r: 0, x: Math.floor((W - SIZES[id]) / 2), y, soft: false, fall: born + pace(born), rest: null };
+  const next = { ...g, born, id, r: 0, x: Math.floor((W - SIZES[id]) / 2), y, fall: born + pace(born), rest: null };
   return fits(next, 0, next.x, y) ? touch(next, born) : { ...next, over: true };
 }
 export const open = (seed) => spawn({ seed, n: 0, cells: Array(W * H).fill(0), score: 0, lines: 0, gone: [], over: false }, 0);
 
 // Khối vừa đổi chỗ lúc ms: có gì đỡ thì tính giờ nằm xuống, không thì rơi tiếp. rest đã đặt thì giữ, nên dịch qua dịch lại không câu giờ được.
 const touch = (g, ms) => (fits(g, g.r, g.x, g.y + 1) ? { ...g, fall: Math.max(g.fall, ms) }
-  : { ...g, rest: Math.max(ms, g.rest ?? ms + (g.soft ? 0 : Math.min(LOCK, 4 * pace(ms)))) });
+  : { ...g, rest: Math.max(ms, g.rest ?? ms + Math.min(LOCK, 4 * pace(ms))) });
 
 function lock(g, ms) {
   const spots = PIECES[g.id][g.r].map(([a, b]) => [g.x + a, g.y + b]), cells = [...g.cells];
@@ -73,7 +72,7 @@ export function step(g, ms) {
   while (!g.over) {
     const down = fits(g, g.r, g.x, g.y + 1), t = down ? g.fall : g.rest;
     if (t > ms) break;
-    g = down ? touch({ ...g, y: g.y + 1, rest: null, fall: t + (g.soft ? Math.min(SOFT, pace(t)) : pace(t)) }, t) : lock(g, t);
+    g = down ? touch({ ...g, y: g.y + 1, rest: null, fall: t + pace(t) }, t) : lock(g, t);
   }
   return g;
 }
@@ -88,11 +87,13 @@ export function turn(g, ms) {
   const r = (g.r + 1) % 4, dx = g.over ? undefined : [0, -1, 1, -2, 2].find((d) => fits(g, r, g.x + d, g.y));
   return dx === undefined ? g : touch({ ...g, r, x: g.x + dx }, ms);
 }
-// Bấm (on) là rơi ngay một hàng, đang chạm đáy thì nằm luôn. Sang khối mới thì phải bấm lại.
-export function soft(g, ms, on) {
+// Rơi thẳng xuống đáy rồi nằm luôn (ANam chốt).
+export function drop(g, ms) {
   g = step(g, ms);
-  if (g.over || g.soft === on) return g;
-  return step(on ? { ...g, soft: true, fall: ms, rest: g.rest === null ? null : ms } : { ...g, soft: false, fall: ms + pace(ms) }, ms);
+  if (g.over || ms - g.born < GUARD) return g;
+  let y = g.y;
+  while (fits(g, g.r, g.x, y + 1)) y++;
+  return lock({ ...g, y }, ms);
 }
 
 // Phần cần lưu trên máy: đủ để dựng lại ván từ lúc khối đang rơi mới hiện ra.

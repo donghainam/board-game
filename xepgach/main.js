@@ -2,7 +2,7 @@ import { el, store } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { play } from '../shared/sound.js';
 import { calm } from '../shared/motion.js';
-import { W, H, PIECES, NONE, start, apply, viewFor, forceSkip, level, pieceAt, save, restore, step, move, turn, soft } from './engine.js';
+import { W, H, PIECES, NONE, start, apply, viewFor, forceSkip, level, pieceAt, save, restore, step, move, turn, drop } from './engine.js?v=2'; // đổi luật thì tăng v cùng lúc với main.js trong index.html, khỏi lẫn bản cũ trong cache
 
 const KEY = 'bg.xepgach'; // phần lưu của ván gần nhất trên máy này, xem save trong engine.js
 const num = (n) => n.toLocaleString('vi-VN');
@@ -18,15 +18,20 @@ const clock = () => table.hostNow() - startAt; // ms từ lúc ván bắt đầu
 const board = el('canvas', { class: 'board', role: 'img', 'aria-label': `Bàn xếp gạch ${W} cột, ${H} hàng` }), ctx = board.getContext('2d');
 const next = el('canvas', { class: 'next', role: 'img', 'aria-label': 'Khối kế tiếp' });
 const score = el('b', { class: 'now' }), lines = el('b'), speed = el('b');
-const quit = el('button', { class: 'btn btn-small', onclick: () => { letAllGo(); if (confirm('Bỏ cuộc ván này? Bạn sẽ không được tính điểm.') && live) table.send({ type: 'quit' }); } }, 'Bỏ cuộc');
-const pad = el('div', { class: 'pad', role: 'group', 'aria-label': 'Điều khiển', oncontextmenu: (e) => e.preventDefault() },
-  [['left', '←', 'Sang trái'], ['right', '→', 'Sang phải'], ['down', '↓', 'Rơi nhanh'], ['turn', '↻', 'Xoay']].map(([name, icon, label]) => el('button', {
-    type: 'button', class: name, title: label, 'aria-label': label,
+const quit = el('button', { class: 'btn', onclick: () => { letAllGo(); if (confirm('Bỏ cuộc ván này? Bạn sẽ không được tính điểm.') && live) table.send({ type: 'quit' }); } }, 'Bỏ cuộc');
+const keys = Object.fromEntries([
+  ['left', 'Sang trái', 'M15 4.5 7.5 12 15 19.5'], ['right', 'Sang phải', 'M9 4.5 16.5 12 9 19.5'],
+  ['turn', 'Xoay', 'M19.5 12a7.5 7.5 0 1 1-2.4-5.5M17.5 2.5V7H13'], ['down', 'Thả xuống đáy', 'M12 3v11.5M6.5 9.5 12 15l5.5-5.5M5 20.5h14'],
+].map(([name, label, path]) => {
+  const b = el('button', { type: 'button', class: `key ${name}`, title: label, 'aria-label': label, oncontextmenu: (e) => e.preventDefault(),
     onpointerdown: (e) => { if (!e.button) { fingers.set(e.pointerId, name); press(name); } },
-    onclick: (e) => { if (!e.detail) { press(name); letGo(name); } }, // bấm bằng Enter hoặc phím cách
-  }, icon)));
+    onclick: (e) => { if (!e.detail) { press(name); letGo(name); } } }); // bấm bằng Enter hoặc phím cách
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+  return [name, b];
+}));
 const screen = el('div', { class: 'play' }, el('div', { class: 'frame' }, board),
-  el('div', { class: 'side' }, el('div', {}, el('small', {}, 'Kế tiếp'), next), el('div', {}, el('small', {}, 'Điểm'), score), el('div', {}, el('small', {}, 'Số hàng'), lines), el('div', {}, el('small', {}, 'Tốc độ'), speed), quit), pad);
+  el('div', { class: 'side' }, el('div', {}, el('small', {}, 'Kế tiếp'), next), el('div', {}, el('small', {}, 'Điểm'), score), el('div', {}, el('small', {}, 'Số hàng'), lines), el('div', {}, el('small', {}, 'Tốc độ'), speed), quit),
+  keys.down, el('div', { class: 'pad' }, keys.left, keys.right, keys.turn));
 
 // ---------------- Vẽ ----------------
 const FLOWER = new Path2D('M13 13Q7 11 5 5Q11 7 13 13Q15 7 21 5Q19 11 13 13Q19 15 21 21Q15 19 13 13Q11 19 5 21Q7 15 13 13Z'); // hoa bốn cánh, vẽ trong ô 26×26
@@ -38,14 +43,15 @@ function size() {
   const css = getComputedStyle(document.documentElement), dpr = window.devicePixelRatio || 1, { width } = board.getBoundingClientRect();
   for (const name of ['ban', 'luoi', 'gach', 'hoa', 'vien']) colors[name] = css.getPropertyValue(`--${name}`).trim();
   board.width = Math.round(width * dpr); board.height = Math.round((width * dpr * H) / W);
-  next.width = 72 * dpr; next.height = 48 * dpr;
+  next.width = Math.round(next.clientWidth * dpr); next.height = Math.round(next.clientHeight * dpr);
   const z = tile.width = tile.height = Math.max(1, Math.ceil(board.width / W)), c = tile.getContext('2d');
   c.scale(z / 26, z / 26);
   c.fillStyle = colors.gach; c.beginPath(); c.roundRect(0.75, 0.75, 24.5, 24.5, 2); c.fill();
   c.fillStyle = colors.hoa; c.fill(FLOWER);
   paint();
 }
-new ResizeObserver(size).observe(board);
+const sizer = new ResizeObserver(size);
+sizer.observe(board); sizer.observe(next);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', size);
 
 function draw() {
@@ -82,8 +88,8 @@ function draw() {
 function paint() {
   if (!g) return;
   score.textContent = num(g.score); lines.textContent = g.lines; speed.textContent = level(g.born);
-  const c = next.getContext('2d'), z = Math.floor(next.width / 4.4), cells = PIECES[pieceAt(g.seed, g.n + 1)][0], xs = cells.map((p) => p[0]), ys = cells.map((p) => p[1]);
-  const mid = (list, full) => (full - (Math.min(...list) + Math.max(...list) + 1) * z) / 2;
+  const c = next.getContext('2d'), cells = PIECES[pieceAt(g.seed, g.n + 1)][0], xs = cells.map((p) => p[0]), ys = cells.map((p) => p[1]);
+  const z = Math.floor(next.width / (Math.max(3, Math.max(...xs) - Math.min(...xs) + 1) + 0.4)), mid = (list, full) => (full - (Math.min(...list) + Math.max(...list) + 1) * z) / 2;
   c.clearRect(0, 0, next.width, next.height);
   for (const [x, y] of cells) c.drawImage(tile, mid(xs, next.width) + x * z, mid(ys, next.height) + y * z, z, z);
   draw();
@@ -114,24 +120,35 @@ const HOLD = 250, REPEAT = 80; // giữ 0,25 giây thì đi tiếp, 0,08 giây m
 const DX = { left: -1, right: 1 };
 const slide = (name) => act((s, ms) => move(s, ms, DX[name]));
 function tick() {
+  if (!screen.isConnected) return setLive(false); // chủ bàn huỷ ván: đã về phòng chờ
   const t = performance.now();
   while (live && held && t >= held.next) { held.next += REPEAT; slide(held.name); }
   act();
 }
 function frame() { raf = 0; tick(); if (live) raf ||= requestAnimationFrame(frame); }
 
+function setLive(on) {
+  live = on;
+  document.body.classList.toggle('dang-xep', on);
+  clearInterval(beat);
+  if (!on) return letAllGo();
+  raf ||= requestAnimationFrame(frame);
+  beat = setInterval(tick, 1000); // tab bị ẩn thì requestAnimationFrame dừng, ván vẫn phải chạy tới hết
+}
+
 // ---------------- Điều khiển ----------------
 const fingers = new Map(); // ngón tay (pointerId) → nút đang giữ
 function press(name) {
   if (!live) return;
-  if (name === 'turn') { play('tap'); act(turn); } else if (name === 'down') act((s, ms) => soft(s, ms, true));
+  keys[name].classList.add('on');
+  if (name === 'turn') { play('tap'); act(turn); } else if (name === 'down') act(drop);
   else { held = { name, next: performance.now() + HOLD }; slide(name); }
 }
 function letGo(name) {
-  if (name === 'down') act((s, ms) => soft(s, ms, false));
-  else if (held?.name === name) held = null;
+  keys[name].classList.remove('on');
+  if (held?.name === name) held = null;
 }
-function letAllGo() { fingers.clear(); held = null; letGo('down'); }
+function letAllGo() { fingers.clear(); held = null; for (const b of Object.values(keys)) b.classList.remove('on'); }
 // Nghe ở window: ngón tay trượt khỏi nút, hay bàn được vẽ lại giữa chừng, thì lúc nhấc tay vẫn biết.
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { const name = fingers.get(e.pointerId); if (fingers.delete(e.pointerId)) letGo(name); });
 const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'turn' };
@@ -159,13 +176,7 @@ function renderTable(v, api) {
   const { me, nameOf } = api, name = (id) => (id === me ? 'Bạn' : nameOf(id));
   if (g?.seed !== v.seed) load(v);
   const playing = v.waitingOn.includes(me);
-  live = playing && !g.over;
-  pad.hidden = quit.hidden = !live;
-  clearInterval(beat);
-  if (live) {
-    raf ||= requestAnimationFrame(frame);
-    beat = setInterval(tick, 1000); // tab bị ẩn thì requestAnimationFrame dừng, ván vẫn phải chạy tới hết
-  } else { held = null; fingers.clear(); }
+  setLive(playing && !g.over);
   // Đã hết chỗ mà chủ bàn chưa ghi nhận thì báo; nối lại mạng màn vẽ lại nên tự báo lại.
   if (playing && g.over && !api.pending) setTimeout(() => api.send({ type: 'out', score: g.score, lines: g.lines }));
 
@@ -180,10 +191,10 @@ function renderTable(v, api) {
 
 const RULES = [
   ['Mục tiêu', 'Cả phòng nhận cùng một chuỗi khối, mỗi người xếp trên máy mình. Ai nhiều điểm nhất thì thắng.'],
-  ['Điều khiển', 'Bốn nút dưới bàn: sang trái, sang phải, rơi nhanh, xoay. Giữ nút trái hoặc phải thì khối đi liên tục. Máy tính dùng phím ← → ↓, phím ↑ để xoay.'],
+  ['Điều khiển', 'Hai nút mũi tên ở góc trái để dịch, giữ nút thì khối đi liên tục. Nút cam ở góc phải để xoay. Nút cao phía trên nút xoay thả khối rơi thẳng xuống đáy rồi nằm luôn, không sửa được nữa. Máy tính dùng phím ← → để dịch, ↑ để xoay, ↓ để thả.'],
   ['Xoá hàng', 'Đầy một hàng ngang thì hàng đó biến mất, gạch phía trên tụt xuống.'],
   ['Điểm', 'Xoá 1, 2, 3, 4 hàng cùng lúc được 100, 300, 500, 800 điểm.'],
-  ['Chạm đáy', 'Khối còn dịch và xoay được nửa giây rồi mới nằm hẳn. Đang giữ nút rơi nhanh thì nằm luôn.'],
+  ['Chạm đáy', 'Khối còn dịch và xoay được nửa giây rồi mới nằm hẳn, trừ khi bấm nút thả.'],
   ['Tốc độ', 'Cứ 30 giây lại nhanh thêm một nấc, mọi người như nhau.'],
   ['Hết chỗ', 'Gạch chạm nóc, khối mới không còn chỗ thì dừng và giữ điểm. Mọi người dừng hết thì so điểm.'],
   ['Không có tạm dừng', 'Tắt màn hình, sang app khác hay tải lại trang thì khối vẫn rơi. Bấm Bỏ cuộc thì không được tính điểm.'],
