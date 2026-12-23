@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xếp khối</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪵</text></svg>">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+  /* --c: cạnh một ô trên bàn, vừa bề ngang và vừa cả bề dọc để không phải cuộn. Bàn cao 8 ô, khay cao khoảng 3 ô; 210px là phần đầu trang và dòng chữ. */
+  .play { --c:clamp(26px, min(calc((100vw - 52px) / 8), calc((100dvh - 210px) / 11)), 56px); }
+  .head { display:flex; justify-content:space-between; align-items:center; gap:8px; width:calc(var(--c) * 8 + 20px); max-width:100%; margin:0 auto; }
+  .head small { display:block; font-size:12px; color:var(--muted); }
+  .head b { font-size:20px; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .head .now { text-align:right; }
+  .head .now b { font-size:26px; color:var(--accent); }
+  .stage { position:relative; width:calc(var(--c) * 8 + 20px); margin:0 auto; }
+  .frame { padding:8px; border:2px solid #5e3a1c; border-radius:14px; background:#8a5a34; box-shadow:var(--shadow); }
+  .board { display:block; width:calc(var(--c) * 8); height:calc(var(--c) * 8); border-radius:4px; touch-action:manipulation; }
+  .tray { display:grid; grid-template-columns:repeat(3, 1fr); margin-top:10px; padding:4px; border:2px solid #5e3a1c; border-radius:14px; background:#3d2614; }
+  .slot { display:grid; place-items:center; height:calc(var(--c) * 2.6 + 8px); padding:0; border:0; border-radius:10px; background:none; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .slot canvas { display:block; pointer-events:none; }
+  .slot.no canvas { opacity:.3; }
+  .slot.up canvas { visibility:hidden; }
+  .slot.on { background:rgb(255 255 255 / .14); }
+  .slot:disabled { cursor:default; }
+  .slot:focus-visible { outline:3px solid #ff7a2e; outline-offset:-2px; }
+  .held { position:fixed; left:0; top:0; z-index:60; pointer-events:none; will-change:transform; filter:drop-shadow(0 7px 5px rgb(0 0 0 / .4)); }
+  .over { position:absolute; inset:0; display:grid; place-items:center; padding:12px; border-radius:14px; background:rgb(20 12 4 / .55); z-index:3; }
+  .over > div { width:min(100%, 300px); text-align:center; }
+  .over h2 { color:var(--accent); }
+  .over .pts { font-size:34px; font-weight:800; line-height:1.1; }
+  @media (orientation: landscape) and (max-height: 500px) { /* điện thoại xoay ngang: khay sang bên phải bàn */
+    .play { --c:clamp(24px, calc((100dvh - 146px) / 8), 56px); }
+    .stage { display:flex; gap:10px; width:auto; }
+    .tray { grid-template-columns:calc(var(--c) * 2.6 + 8px); margin:0; }
+    .slot { height:calc(var(--c) * 2.6); }
+  }
+</style>
+</head>
+<body>
+<main class="wrap stack">
+  <div class="top"><a href="../">← Trang chủ</a><b>Xếp khối</b><span id="tools"></span></div>
+  <div id="app" class="stack"></div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

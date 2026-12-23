@@ -19,6 +19,7 @@ Board game tiếng Việt để cả hội **ngồi chung một phòng, mỗi ng
 | 🧩 Ghép ảnh (đua ghép, 12–1200 mảnh) | 1–8 | `G` |
 | 🐼 Nối thú (đua dọn bàn 48–144 con, Cổ điển 5 màn, Siêu khó 4 màn) | 1–8 | `H` |
 | 🦊 Gom thú (chồng ô, gom 3 con, 50 cấp) | 1, không cần phòng | không có |
+| 🪵 Xếp khối (kéo khối vào bàn 8×8, chơi lấy kỷ lục) | 1, không cần phòng | không có |
 | 🐴 Cờ cá ngựa | 2–4 | `N` |
 | 🌈 UNO | 2–10 | `S` |
 | 💣 Exploding Kittens | 2–5 | `B` |

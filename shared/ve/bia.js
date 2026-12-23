@@ -1,4 +1,4 @@
-// Nguồn vẽ 19 tranh bìa 640×400 ở trang chủ và mặt bàn đánh bài (chỉ dùng khi xuất ảnh, game không tải). Khoá trong BIA là ký tự đầu mã phòng, game không có phòng thì là tên thư mục.
+// Nguồn vẽ 20 tranh bìa 640×400 ở trang chủ và mặt bàn đánh bài (chỉ dùng khi xuất ảnh, game không tải). Khoá trong BIA là ký tự đầu mã phòng, game không có phòng thì là tên thư mục.
 // Sửa xong thì chạy: node typhu/ve/xuat.mjs bia (hoặc bia/T cho 1 bìa), rồi tăng BIA_V trong shared/covers.js.
 import { vol, soft, line, fold, ball, strands, mat, chom, than, co, chan, giay, tayXuoi, tayOm, sao, TAN, DEFS as NDEFS, NGUOI, uid } from './nguoi.js';
 import { f, rng, range, FILTERS, lin, lantern, blossomBranch, roof } from '../../typhu/ve/chung.js';
@@ -273,4 +273,15 @@ function gomThu(anh) {
   const khay = `<rect x="104" y="272" width="440" height="122" rx="24" fill="#0c0403" fill-opacity=".6" filter="url(#q9)"/><rect x="100" y="262" width="440" height="122" rx="24" fill="#5a3214"/><rect x="100" y="258" width="440" height="118" rx="24" fill="#a8703c"/><rect x="110" y="268" width="420" height="98" rx="17" fill="#6b3f1c"/>${range(4).map((i) => `<rect x="${120 + i * 102}" y="273" width="${S}" height="86" rx="14" fill="#000" fill-opacity=".22"/>`).join('')}`;
   return khung('', `<rect width="640" height="400" fill="#dcc088"/>${range(92).map((i) => `<path d="M${i * 7} 0V400" stroke="#8a5f28" stroke-opacity="${i % 2 ? .3 : .16}" stroke-width="2"/>`).join('')}` + duoi + tren + khay + o('cao', 120, 266) + o('cao', 222, 266) + o('cao', 338, 206, { a: 12 }), .42);
 }
-export const BIA = { G: ghepAnh, H: noiThu, gomthu: gomThu, T: biaTienLen, K: tienLenBac, L: samLoc, F: phom, D: tan, C: baCay, X: coTuong, V: coVua, O: caro, E: doMin, P: tyPhu, N: caNgua, M: maSoi, W: bang, S: uno, B: meoNo };
+// Xếp khối: bàn gỗ lòng tối, thanh 3 ô đang hạ xuống cho đầy hàng viền cam
+function xepKhoi() {
+  const S = 54, GO = ['', '#b5613a', '#e3b673', '#d99a4e', '#c98242', '#efd09a', '#bd7a55'], hang = ['........', '.....33.', '2....33.', '222..5..', '11...55.', '1144...3', '.644.22.', '66.4..2.'];
+  const o = (x, y, c, a = 1) => `<g transform="translate(${x} ${y})" opacity="${a}"><rect x="1" y="1" width="52" height="52" rx="8" fill="${GO[c]}"/><path d="M8 23Q25 15 46 23M8 35Q28 42 46 35" fill="none" stroke="#5a2f10" stroke-opacity=".4" stroke-width="2.500"/><rect x="7" y="3.500" width="40" height="4.500" rx="2" fill="#fff" fill-opacity=".45"/><rect x="7" y="46" width="40" height="5" rx="2" fill="#000" fill-opacity=".3"/></g>`;
+  const khoi = (cells, c, x, y, a, k = 1) => `<g transform="translate(${x + 8} ${y + 16}) rotate(${a}) scale(${k})" fill="#0c0403" fill-opacity=".6" filter="url(#q9)">${cells.map(([i, j]) => `<rect x="${i * S}" y="${j * S}" width="${S}" height="${S}"/>`).join('')}</g><g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${cells.map(([i, j]) => o(i * S, j * S, c)).join('')}</g>`;
+  const ban = `<rect x="-14" y="-6" width="${8 * S + 32}" height="${8 * S + 34}" rx="20" fill="#0c0403" fill-opacity=".65" filter="url(#q9)"/><rect x="-16" y="-16" width="${8 * S + 32}" height="${8 * S + 32}" rx="18" fill="#5e3a1c"/><rect x="-13" y="-13" width="${8 * S + 26}" height="${8 * S + 26}" rx="16" fill="#9a683e"/><rect x="-3" y="-3" width="${8 * S + 6}" height="${8 * S + 6}" rx="8" fill="#2b1a0d"/>`
+    + hang.map((h, j) => [...h].map((c, i) => `<rect x="${i * S + 1.5}" y="${j * S + 1.5}" width="51" height="51" rx="7" fill="#3d2614"/>${c === '.' ? '' : o(i * S, j * S, +c)}`).join('')).join('')
+    + [4, 5, 6].map((i) => o(i * S, 5 * S, 3, .45)).join('') + `<rect x="2" y="${5 * S + 2}" width="${8 * S - 4}" height="${S - 4}" rx="9" fill="none" stroke="#ffb052" stroke-opacity=".8" stroke-width="12" filter="url(#q3)"/><rect x="2" y="${5 * S + 2}" width="${8 * S - 4}" height="${S - 4}" rx="9" fill="none" stroke="#ff7a2e" stroke-width="6"/>`;
+  return khung('', banGo(0, ['#2f6b57', '#2a614f', '#34745f', '#2d6754'], 12) + `<g transform="rotate(-5 300 200) translate(44 -48)">${ban}</g>`
+    + khoi([[0, 0], [0, 1], [1, 1]], 5, 520, 40, 12, .9) + khoi([[1, 0], [2, 0], [0, 1], [1, 1]], 1, 492, 268, -8, .9) + khoi([[0, 0], [1, 0], [2, 0]], 3, 296, 142, -11, 1.12), .42);
+}
+export const BIA = { G: ghepAnh, H: noiThu, gomthu: gomThu, xepkhoi: xepKhoi, T: biaTienLen, K: tienLenBac, L: samLoc, F: phom, D: tan, C: baCay, X: coTuong, V: coVua, O: caro, E: doMin, P: tyPhu, N: caNgua, M: maSoi, W: bang, S: uno, B: meoNo };

@@ -1262,3 +1262,71 @@ Hình bàn ảnh hưởng nhiều tới độ khó nên hai cấp liền nhau c�
 
 ### Không làm
 Phòng, người xem, bảng xếp hạng, giới hạn giờ, cứu ván sau khi thua.
+
+## Xếp khối (ANam chốt, xong 23/12/2026), thư mục `xepkhoi/`, không có phòng
+
+**Mục đích:** game một người kiểu kéo khối vào lưới (hay gọi là Block Blast, block puzzle). Thong thả nghĩ, chơi tới khi hết chỗ, cố phá kỷ lục của mình. Khác Ghép ảnh (ghép mảnh thành ảnh) và khác Tetris (khối rơi, sẽ là game riêng làm sau).
+
+**Thất bại nếu:** thả khối mà rơi lệch ô mình nhắm; ngón tay che mất chỗ sắp đặt; nhìn lẫn ô có khối với ô trống; còn chỗ đặt mà máy báo thua; tải lại trang là mất ván, mất kỷ lục hoặc được đổi khối khác; điện thoại phải cuộn mới thấy khay.
+
+### ANam đã chốt
+- **Chơi một mình, không cần phòng**, mở ra là chơi, lưu trên máy người chơi, như Gom thú.
+- **Lưới 8×8, mỗi lượt 3 khối**, đặt hết cả 3 mới có 3 khối mới. Khối không xoay được. Không giới hạn giờ.
+- **Chơi vô tận, lấy kỷ lục.** Chia cấp để đợt sau.
+- **Phát khối:** 50 lượt đầu luôn có ít nhất một cách đặt hết cả 3 khối; từ lượt 51 ngẫu nhiên hoàn toàn.
+- **Phong cách khối gỗ** (chọn trong 3 bản vẽ thử: khối gỗ, gạch bông, cắt giấy).
+
+### Luật chi tiết *(em đề xuất, ANam đã duyệt)*
+- **Xoá:** đầy một hàng ngang hoặc một cột dọc thì cả hàng, cột đó biến mất. Các ô khác đứng yên, không rơi xuống. Một khối làm đầy cả hàng lẫn cột thì xoá cùng lúc.
+- **Khối:** 15 kiểu, tính cả các chiều là 37 hình, từ 1 tới 9 ô: thanh 1, 2, 3, 4, 5 ô; vuông 2×2, 3×3; chữ nhật 2×3; góc 3 ô, góc 5 ô; L, J, T, S, Z. Hình nào cũng có cơ hội ra như nhau.
+- **"Luôn đặt được"** nghĩa là có một thứ tự và chỗ đặt nào đó cho cả 3 khối, tính cả hàng được xoá giữa chừng. Đặt sai thứ tự hay sai chỗ thì vẫn thua được trong 50 lượt đầu.
+- **Điểm:** mỗi ô đặt xuống 1 điểm. Xoá `n` hàng, cột cùng lúc được `10 × n × n` điểm (1 → 10, 2 → 40, 3 → 90). Nhiều khối liền nhau, khối nào cũng xoá được, thì điểm xoá của khối thứ `k` nhân `k`. Khối nào đặt xuống mà không xoá gì thì chuỗi về 0.
+- **Thua** khi không khối nào còn trong khay đặt vừa bàn. Xét sau khi đã xoá hàng và, nếu khay trống, sau khi phát 3 khối mới.
+- **Kỷ lục** ghi ngay lúc điểm vượt qua, không chờ hết ván.
+- **Chơi lại:** nút ở đầu trang, đang chơi dở thì hỏi lại. Không có hoàn tác.
+
+### Giao diện *(em đề xuất, ANam đã duyệt)*
+- Từ trên xuống: kỷ lục và điểm, bàn 8×8, khay 3 khối. Vừa một màn hình điện thoại, không phải cuộn. Điện thoại xoay ngang thì khay nằm bên phải bàn. Khay cùng màu tối với ô trống để khối gỗ sáng cũng nổi.
+- **Kéo khối** từ khay lên bàn. Khối đang kéo to bằng cỡ thật trên bàn; trên điện thoại nằm cao hơn ngón tay để không bị che.
+- **Bóng mờ** hiện ở chỗ khối sẽ rơi vào, hàng và cột sắp xoá có viền cam. Chỗ không đặt được thì không có bóng; thả ra thì khối về lại khay, không mất gì.
+- **Khối trong khay hiện không đặt vừa chỗ nào thì mờ đi**, để biết mình sắp thua vì khối nào.
+- **Gỗ:** ô trống là lòng bàn tối màu, khối là gỗ sáng, để không nhìn lẫn (bản vẽ thử đầu có ô trống màu sáng nên gỗ sáng bị chìm). 6 màu gỗ theo kiểu khối, chỉ để trang trí. Ô trống `#3d2614`; gỗ `#b5613a`, `#c98242`, `#d99a4e`, `#e3b673`, `#efd09a`, `#bd7a55`, đều tương phản với ô trống từ 3:1 trở lên. Vân gỗ, mép sáng ở trên, mép tối ở dưới.
+- **Chuyển động:** xoá thì các ô thu nhỏ rồi mất trong khoảng 0,25 giây, hiện số điểm vừa được. Đặt khối kế tiếp không phải chờ. Máy bật giảm chuyển động thì bỏ hiệu ứng.
+- **Âm thanh** dùng tiếng có sẵn trong `shared/sound.js`.
+- **Không kéo được thì chạm:** chạm khối để cầm, chạm bàn để đặt, chạm lại khối để bỏ.
+- **Bàn phím và trình đọc màn hình:** Tab tới khối trong khay, Enter để cầm, phím mũi tên dời bóng, Enter để đặt, Esc để bỏ. Lúc cầm bằng chạm hay bằng phím, chỗ không đặt được có viền đỏ đứt nét. Đặt xong thì đọc điểm và số hàng vừa xoá.
+- **Hết ván:** bảng đè lên bàn ghi điểm, kỷ lục (báo riêng nếu vừa phá) và nút Chơi lại.
+
+### Cách làm
+- **`xepkhoi/engine.js`** (thuần, có test):
+  - `SHAPES`: 37 hình, mỗi hình là các ô và màu gỗ. Thêm hình thì chỉ thêm kiểu vào cuối `KINDS`, vì ván lưu trên máy ghi số thứ tự của hình.
+  - Ván: `{ cells, tray, turn, score, run, over }`. `cells` là mảng 64 số, 0 là trống, 1–6 là màu gỗ; `tray` là 3 mã khối, `null` là đã đặt; `turn` đếm từ 1, tăng mỗi lần phát 3 khối; `run` là chuỗi đang có, kéo dài qua cả lượt sau.
+  - `start(rand)`, `fits(cells, id, x, y)`, `hasRoom(cells, id)`, `land(cells, id, x, y)` (bàn sau khi đặt và các ô bị xoá, màn chơi dùng để vẽ viền cam), `put(s, slot, x, y, rand)`, `solvable(cells, ids)`, `deal(cells, turn, rand)`, `restore(data)`. Hàm trả ván mới, không sửa ván cũ; đặt sai chỗ thì trả lại đúng ván cũ, như `take` của Gom thú.
+  - `rand` mặc định là `Math.random`, test truyền `rng(seed)` của `shared/util.js`.
+  - `deal` trong 50 lượt đầu: bốc 3 khối rồi thử mọi cách đặt, không được thì bốc lại, tối đa 60 lần. Quá 60 lần thì phát ba khối 1 ô: chắc chắn đặt được, vì hàng nào cũng còn ít nhất một ô trống nên bàn luôn còn từ 8 ô.
+- **`xepkhoi/main.js`:** không dùng `runTable`. Bàn vẽ trên một canvas, chỉ vẽ lại khi bóng đổi chỗ hoặc có hiệu ứng; mỗi lần vẽ khoảng 0,2ms trên máy tính nên không cần vẽ sẵn từng màu gỗ thành ảnh. Khối đang kéo là một canvas riêng nằm trên cùng, chỉ dời chỗ chứ không vẽ lại. Kéo bằng pointer events, nghe ở `window` như Ghép ảnh. Gỗ vẽ bằng code, không thêm file ảnh.
+- **Lưu** ở `localStorage`, khoá `bg.xepkhoi`: `{ best, was, game }`, ghi sau mỗi lần đặt; `was` là kỷ lục trước ván này, để tải lại trang vẫn báo đúng kỷ lục mới. Khay cũng được lưu nên tải lại trang không đổi được khối. `restore` bỏ ván hỏng.
+- **Nối vào dự án:** thẻ ở nhóm "Cờ và trí tuệ" trong `index.html` với `bia: 'xepkhoi'`; bìa `xepkhoi` trong `shared/ve/bia.js`, xuất bằng `node typhu/ve/xuat.mjs bia/xepkhoi`; bảng game trong `README.md`; số game trong `tests/covers.test.js` và chú thích trong `xuat.mjs` từ 19 lên 20.
+- **Không tách phần dùng chung với Tetris từ bây giờ.** Lúc làm Tetris thấy phần nào trùng thật thì mới chuyển sang `shared/`.
+
+### Test
+`tests/xepkhoi.test.js`: xoá hàng, xoá cột, xoá cả hai cùng lúc; điểm và chuỗi; đặt sai chỗ thì ván giữ nguyên; thua đúng lúc và không thua khi còn chỗ; khay chỉ phát lại khi đã trống; 50 lượt đầu khối phát ra luôn đặt hết được; từ lượt 51 không còn kiểm tra; `restore` nhận ván đúng và bỏ ván hỏng.
+
+### Đã thử trước
+Máy chơi, không phải người thật, chỉ dùng để so các cách với nhau. "Nhanh" là nhìn từng khối một, "kỹ" là tính trước cả 3 khối. Số ở giữa (trung vị):
+
+| Cách phát khối | Nhanh | Kỹ |
+|---|---|---|
+| Ngẫu nhiên hoàn toàn | 14 lượt | 191 lượt, 10% số ván thua trong 39 lượt đầu |
+| Luôn đặt được | 19 lượt | không bao giờ thua |
+| **50 lượt đầu luôn đặt được** | 16 lượt | 202 lượt, 10% số ván thua trong 68 lượt đầu |
+
+Điểm với luật ở trên: nhanh khoảng 570 (500 ván), kỹ khoảng 5.700–8.900 (4 đợt, mỗi đợt 40 ván). Chuỗi dài nhất trong ván thường là 3 với nhanh, 4–5 với kỹ, nên điểm nhân không vọt lên quá đà. Khoảng 1/3 điểm đến từ ô đặt xuống. Trong khoảng 26.000 lần phát có bảo đảm, chưa lần nào phải dùng tới ba khối 1 ô. Engine thật phát hơn 318.000 lần, chậm nhất 1,8ms trên máy tính.
+
+### Rủi ro
+- **Từ lượt 51 có thể thua vì xui**, dù xếp tốt. Đây là cái giá để ván có điểm dừng.
+- **Độ dài ván và mức điểm** mới đo bằng máy chơi, người thật có thể khác.
+- **Cỡ ô, khoảng nhích khối khỏi ngón tay** phải thử trên điện thoại thật mới chắc; mới thử bằng trình duyệt giả lập cỡ 320×568, 360×640, 375×812 và xoay ngang 740×360.
+
+### Không làm
+Chia cấp, trợ giúp, hoàn tác, xoay khối, phòng, người xem, bảng xếp hạng, giới hạn giờ.
