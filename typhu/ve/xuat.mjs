@@ -2,7 +2,7 @@
 //   node typhu/ve/xuat.mjs              xuất hết
 //   node typhu/ve/xuat.mjs ghepanh      6 ảnh vuông 2048 của Ghép ảnh kèm ảnh thu nhỏ, ra ghepanh/anh
 //   node typhu/ve/xuat.mjs noithu       24 con vật 160×160 của Nối thú, ra noithu/hinh
-//   node typhu/ve/xuat.mjs bia          18 tranh bìa trang chủ, ra shared/bia
+//   node typhu/ve/xuat.mjs bia          19 tranh bìa trang chủ, ra shared/bia
 //   node typhu/ve/xuat.mjs ban          mặt bàn đánh bài, ra shared/bia/ban.webp
 //   node typhu/ve/xuat.mjs nguoi        12 nhân vật dùng chung mọi game, ra shared/nhanvat
 //   node typhu/ve/xuat.mjs o/1 nha/3    chỉ xuất tranh ô 1 và nhà 3 tầng (đủ 6 màu); ghi "nghi" thì xuất cả nhóm khu nghỉ

@@ -1,4 +1,4 @@
-// Nguồn vẽ 18 tranh bìa 640×400 ở trang chủ và mặt bàn đánh bài (chỉ dùng khi xuất ảnh, game không tải). Khoá trong BIA là ký tự đầu mã phòng.
+// Nguồn vẽ 19 tranh bìa 640×400 ở trang chủ và mặt bàn đánh bài (chỉ dùng khi xuất ảnh, game không tải). Khoá trong BIA là ký tự đầu mã phòng, game không có phòng thì là tên thư mục.
 // Sửa xong thì chạy: node typhu/ve/xuat.mjs bia (hoặc bia/T cho 1 bìa), rồi tăng BIA_V trong shared/covers.js.
 import { vol, soft, line, fold, ball, strands, mat, chom, than, co, chan, giay, tayXuoi, tayOm, sao, TAN, DEFS as NDEFS, NGUOI, uid } from './nguoi.js';
 import { f, rng, range, FILTERS, lin, lantern, blossomBranch, roof } from '../../typhu/ve/chung.js';
@@ -265,4 +265,12 @@ function noiThu(anh) {
   const at = (i, j) => `${X + i * S + 52} ${Y + j * S + 50}`, d = `M${X + S * 2 + 2} ${Y + S + 50}L${at(4, 1)}L${X + S * 4 + 52} ${Y + S * 2 + 2}`;
   return khung('', banGo(0, ['#2f6b57', '#2a614f', '#34745f', '#2d6754'], 12) + o + `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#ffb52e" stroke-opacity=".75" stroke-width="34" filter="url(#q9)"/><path d="${d}" stroke="#5a1e00" stroke-width="20"/><path d="${d}" stroke="#ffd43b" stroke-width="12"/><path d="${d}" stroke="#fffbe0" stroke-width="4"/></g>`, .4);
 }
-export const BIA = { G: ghepAnh, H: noiThu, T: biaTienLen, K: tienLenBac, L: samLoc, F: phom, D: tan, C: baCay, X: coTuong, V: coVua, O: caro, E: doMin, P: tyPhu, N: caNgua, M: maSoi, W: bang, S: uno, B: meoNo };
+// Gom thú: đống ô thú chồng lớp trên chiếu cói, khay gỗ đã có hai con cáo, con thứ ba đang rơi xuống
+function gomThu(anh) {
+  const S = 92, o = (id, x, y, { toi = 0, a = 0 } = {}) => `<g transform="translate(${x} ${y}) rotate(${a} ${S / 2} ${S / 2})"><rect x="3" y="12" width="${S}" height="${S}" rx="15" fill="#0c0403" fill-opacity=".6" filter="url(#q3)"/><rect y="9" width="${S}" height="${S}" rx="15" fill="#1c6349"/><rect y="7" width="${S}" height="${S}" rx="15" fill="#2f9e76"/><image href="${anh(`../../noithu/hinh/${id}`)}" width="${S}" height="${S}" style="clip-path:inset(0 round 15px)"/><rect x=".7" y=".7" width="${S - 1.4}" height="${S - 1.4}" rx="14.500" fill="${toi ? '#0c0a08' : 'none'}" fill-opacity=".5" stroke="#17573f" stroke-width="1.400"/></g>`;
+  const duoi = ['voi', 'cu', 'rua', 'ong', 'heo', 'tho'].map((id, i) => o(id, 44 + i * S, 26, { toi: 1 })).join('') + ['ga', 'ho', 'ca', 'khi', 'bo', 'ech'].map((id, i) => o(id, 44 + i * S, 26 + S, { toi: 1 })).join('');
+  const tren = [['meo', 90, 66], ['gautruc', 182, 66], ['vit', 366, 66], ['cao', 458, 66]].map((p) => o(...p)).join('');
+  const khay = `<rect x="104" y="272" width="440" height="122" rx="24" fill="#0c0403" fill-opacity=".6" filter="url(#q9)"/><rect x="100" y="262" width="440" height="122" rx="24" fill="#5a3214"/><rect x="100" y="258" width="440" height="118" rx="24" fill="#a8703c"/><rect x="110" y="268" width="420" height="98" rx="17" fill="#6b3f1c"/>${range(4).map((i) => `<rect x="${120 + i * 102}" y="273" width="${S}" height="86" rx="14" fill="#000" fill-opacity=".22"/>`).join('')}`;
+  return khung('', `<rect width="640" height="400" fill="#dcc088"/>${range(92).map((i) => `<path d="M${i * 7} 0V400" stroke="#8a5f28" stroke-opacity="${i % 2 ? .3 : .16}" stroke-width="2"/>`).join('')}` + duoi + tren + khay + o('cao', 120, 266) + o('cao', 222, 266) + o('cao', 338, 206, { a: 12 }), .42);
+}
+export const BIA = { G: ghepAnh, H: noiThu, gomthu: gomThu, T: biaTienLen, K: tienLenBac, L: samLoc, F: phom, D: tan, C: baCay, X: coTuong, V: coVua, O: caro, E: doMin, P: tyPhu, N: caNgua, M: maSoi, W: bang, S: uno, B: meoNo };

@@ -914,7 +914,7 @@ Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `run
 
 ## Đồng bộ hình ảnh, đợt 2 (ANam chốt làm tiếp; hướng chibi)
 
-- **Trang chủ:** 18 game chia 3 nhóm (Bài tây / Cờ và trí tuệ / Vui cả hội), mỗi game một tranh bìa (`shared/covers.js`, khoá là ký tự đầu mã phòng; cách sửa: mục "Tranh bìa và mặt bàn đánh bài" ở cuối tài liệu). Điện thoại hiện 2 cột: tranh, tên, số người; máy tính hiện thêm mô tả. Thêm game mới thì thêm vào `GROUPS` trong `index.html` và một tranh trong `shared/ve/bia.js`; `tests/covers.test.js` báo nếu thiếu. *(em tự quyết cách chia nhóm và thứ tự)*
+- **Trang chủ:** 19 game chia 3 nhóm (Bài tây / Cờ và trí tuệ / Vui cả hội), mỗi game một tranh bìa (`shared/covers.js`, khoá là ký tự đầu mã phòng; cách sửa: mục "Tranh bìa và mặt bàn đánh bài" ở cuối tài liệu). Điện thoại hiện 2 cột: tranh, tên, số người; máy tính hiện thêm mô tả. Thêm game mới thì thêm vào `GROUPS` trong `index.html` và một tranh trong `shared/ve/bia.js`; `tests/covers.test.js` báo nếu thiếu. *(em tự quyết cách chia nhóm và thứ tự)*
 - **Cờ tướng:** bàn vân gỗ có khung, quân có khối và bóng, cùng chất liệu với cờ vua; thêm viền đôi và dấu hoa ở chỗ pháo, tốt. Vẫn dùng chữ Hán. Trang Học thế cờ dùng chung nên đổi theo.
 - **Nhân vật đã chọn** hiện ở ghế Loạn Đả (thay mặt 🤠 giống nhau) và trong danh sách người của Ma Sói. Loạn Đả: vai đã công khai hiện thành huy hiệu nhỏ ở góc mặt, người gục chưa lộ vai hiện 💀; vai chưa lộ thì không hiện gì, như trước.
 - **Mục Luật:** `runTable({ rules: [[tên mục, nội dung], …] })` thêm nút 📖 trên thanh tiêu đề, mở được từ phòng chờ và giữa ván. Có ở Cờ tướng, Cờ vua, Ca rô, Dò mìn, Cá ngựa, Tỷ Phú, Ma Sói. Các game bài tây giữ bảng Luật sẵn có trên bàn; Sắc Bài, Bom Xịt, Loạn Đả giữ bảng Lá bài.
@@ -1058,7 +1058,7 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 
 **Vì sao:** bìa cũ phần lớn là nền một màu và vài lá bài, mặt bàn là hình bầu dục xanh trơn, lệch hẳn với Cờ Tỷ Phú và nhân vật đã vẽ lại.
 
-- **18 tranh bìa** 640×400 (`shared/bia/<ký tự đầu mã phòng>.webp`), mỗi game một cảnh riêng. Lá J, Q, K trên bìa dùng nhân vật Áo dài khăn đóng, Áo dài, Ông Địa. Hình UNO, BANG!, Exploding Kittens tự vẽ, không có logo hay nhân vật gốc.
+- **19 tranh bìa** 640×400 (`shared/bia/<ký tự đầu mã phòng>.webp`, Gom thú không có phòng nên là `gomthu.webp`), mỗi game một cảnh riêng. Lá J, Q, K trên bìa dùng nhân vật Áo dài khăn đóng, Áo dài, Ông Địa. Hình UNO, BANG!, Exploding Kittens tự vẽ, không có logo hay nhân vật gốc.
 - **Mặt bàn** (`shared/bia/ban.webp`) cho mọi game dùng `roundTable`: nỉ xanh có hoa văn trống đồng, vành gỗ khảm, nền gạch bông, ấm trà, đĩa hạt dưa, quạt nan. Ảnh đặt ở `.rt-felt`, đúng tỉ lệ 1:1,02 của `.rt-stage`. Tên và dòng phụ của ghế có nhãn nền tối để đọc được ở cả giao diện sáng và tối.
 
 ### Sửa hình
@@ -1195,3 +1195,53 @@ Mỗi lần bí chỉ cần xáo thử tối đa 3 lượt là có cặp. Cả 9
 
 ### Không làm
 Bot, chat, gợi ý, nút xáo, bảng kỷ lục.
+
+## Gom thú (ANam chốt, xong 23/12/2026), thư mục `gomthu/`, không có phòng
+
+**Mục đích:** game một người kiểu xếp chồng, gom 3 ô giống nhau (hay gọi là Triple Tile, Tile Master). ANam gửi ảnh mẫu. Đây là game riêng, khác Nối thú.
+
+**Thất bại nếu:** chia ra bàn không có cách dọn hết; ô bị đè mà vẫn lấy được; tải lại trang là mất ván hoặc mất tiến độ; điện thoại phải cuộn mới thấy khay.
+
+### ANam đã chốt
+- **Chơi một mình, không cần phòng.** Mở ra là chơi, tiến độ lưu trên máy người chơi. Không có người xem.
+- **20 cấp**, từ 18 ô chồng 2 lớp tới 120 ô chồng 6 lớp. Qua cấp này mới mở cấp sau. Thua thì chơi lại cấp đó với bàn mới.
+- **Khay 7 ô**, đủ 3 con giống nhau thì biến mất, đầy khay là thua. Bàn nào chia ra cũng có ít nhất một cách dọn hết.
+- **4 trợ giúp mỗi ván:** hoàn tác 3, đưa 3 ô ra khỏi khay 1, gợi ý 2, xáo 3. Không mua thêm, không quảng cáo.
+- **Sao:** không dùng trợ giúp 3 sao, dùng 1–3 lần 2 sao, nhiều hơn 1 sao. Thanh tiến độ chạy theo số ô đã dọn.
+- **Không giới hạn giờ.**
+- **Dùng lại 24 con vật** của Nối thú. Bố cục theo ảnh mẫu, màu sắc và hình làm riêng.
+
+### Luật chi tiết *(em tự quyết)*
+- **Hình bàn** của mỗi cấp cố định, đối xứng, có 6 kiểu (vuông, thoi, chéo, thập, vòng, nơ). "Bàn mới" là chia lại con vật, hình giữ nguyên. Bàn rộng nhất 7×8 ô.
+- **Lớp lẻ lệch nửa ô.** Ô bị ô lớp trên chồng lên dù chỉ một góc thì tối đi và chưa lấy được.
+- **Thua** tính sau khi bộ 3 đã biến mất: đang 6 ô mà ô thứ 7 đủ bộ thì không thua. Thua rồi thì không dùng trợ giúp để cứu được.
+- **Hoàn tác** lùi được qua cả lúc vừa gom xong một bộ, nhưng không lùi qua lúc lấy ra hay xáo.
+- **Lấy ra** đưa 3 ô đầu khay sang một hàng riêng, chạm để lấy lại. Còn ô ở hàng này thì chưa qua cấp.
+- **Gợi ý** viền cam mọi ô cần lấy để xong bộ 3 tốn ít ô nhất mà không đầy khay, kể cả ô phải gỡ trước. Không có bộ nào như vậy thì báo và không trừ lượt. Gợi ý chỉ nhìn một bộ, không bảo đảm dẫn tới thắng.
+- **Xáo** đổi chỗ các con còn trên bàn, giữ nguyên khay. Xáo xong **không** bảo đảm còn dọn hết được.
+- **Sao cao nhất** của từng cấp được giữ lại, chơi lại kém hơn không bị mất.
+
+### Cách làm
+- **`gomthu/engine.js`** (thuần, có test): `LEVELS`, `layout(level)` (chỗ các ô), `above` (ô nào đè ô nào), `deal(level, seed)`, và ván chơi `start`, `take`, `undo`, `takeOut`, `mix`, `hint`, `restore`. Mỗi hàm trả ván mới, không sửa ván cũ.
+- **Chia bàn luôn giải được:** `deal` gỡ thử cả bàn theo một thứ tự hợp lệ, lấy tới đâu gán con vật tới đó, và không bao giờ để khay thử bị đầy. Thứ tự đó là một lời giải; test đi lại lời giải này cho 40 bàn mỗi cấp.
+- **`gomthu/main.js`:** không dùng `runTable`. Lưu ở `localStorage`, khoá `bg.gomthu`: `{ open, stars, game }`, ghi sau mỗi bước. `restore` bỏ ván hỏng hoặc không khớp bàn chia từ hạt giống. Tải lại trang thì không hoàn tác ngược về trước lúc tải được.
+- **Trang chủ:** thẻ ghi `bia: 'gomthu'` thay cho `code`, nên không chiếm chữ cái mã phòng nào.
+- **Đổi hình con vật** ở Nối thú thì tăng `?v=` ở cả `noithu/main.js` và `gomthu/main.js`.
+
+### Độ khó
+Máy chơi thử 150 bàn mỗi cấp. "Thường" là cứ 5 nước thì khoảng 1 nước đi bừa. Đây không phải người thật.
+
+| Cấp | Số ô | Thắng khi không trợ giúp | Thắng khi dùng gợi ý, lấy ra, xáo |
+|---|---|---|---|
+| 1 | 18 | 100% | 100% |
+| 5 | 42 | 75% | 99% |
+| 10 | 66 | 54% | 93% |
+| 13 | 78 | 22% | 76% |
+| 15 | 84 | 49% | 91% |
+| 16 | 90 | 17% | 63% |
+| 20 | 120 | 9% | 51% |
+
+Hình bàn ảnh hưởng nhiều tới độ khó nên không khó lên đều: cấp 12 và 15 dễ hơn cấp ngay trước. Muốn chỉnh thì sửa số lớp, số loài hoặc hình trong `LEVELS`.
+
+### Không làm
+Phòng, người xem, bảng xếp hạng, giới hạn giờ, cứu ván sau khi thua.

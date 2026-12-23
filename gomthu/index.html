@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gom thú</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦊</text></svg>">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+  .head { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700; }
+  .stars { letter-spacing:2px; }
+  .stars i, .lv i { font-style:normal; filter:grayscale(1); opacity:.4; }
+  .bar { height:10px; border-radius:999px; overflow:hidden; background:var(--surface-2); box-shadow:inset 0 0 0 1px var(--line); }
+  .bar i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, #2f9e6b, #7bc96f); transition:width .25s; }
+  /* --c: cạnh một ô, vừa bề ngang và vừa cả bề dọc để không phải cuộn; 330px là phần đầu trang, khay và nút. */
+  .play { --c:clamp(34px, min(calc((100vw - 44px) / var(--w)), calc((100dvh - 330px) / (var(--h) + .3))), 64px); }
+  .mat { position:relative; display:grid; place-items:center; padding:8px 6px 14px; border-radius:var(--radius); border:2px solid #a9803f;
+         background:repeating-linear-gradient(90deg, rgb(120 80 30 / .10) 0 2px, transparent 2px 7px), radial-gradient(circle at 50% 40%, #f0dfb4, #d9bd82); } /* chiếu cói */
+  .pile { position:relative; width:calc(var(--c) * var(--w)); height:calc(var(--c) * var(--h) + 14px); }
+  .o { display:block; width:var(--c); height:var(--c); padding:1px; border:0; background:none; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; font:600 11px/1.1 system-ui, sans-serif; color:#2a2118; }
+  .pile .o { position:absolute; left:calc(var(--x) * var(--c) / 2); top:calc(var(--y) * var(--c) / 2 + var(--z)); }
+  .o span { display:block; height:100%; border-radius:16%; overflow:hidden; background:#fbf3e2; box-shadow:0 0 0 1px #17573f, 0 4px 0 1px #2f8f6b, 0 7px 6px rgb(40 20 0 / .35); transition:filter .18s; } /* cạnh xanh ngọc như quân mạt chược */
+  .o img { display:block; width:100%; height:100%; pointer-events:none; }
+  .o:disabled { cursor:default; }
+  .pile .o:disabled span { filter:brightness(.5) saturate(.7); }
+  .o.gone { visibility:hidden; }
+  .o.hint span { box-shadow:0 0 0 3px #ff7a1a, 0 4px 0 3px #b34700, 0 0 14px 5px rgb(255 140 30 / .8); }
+  .o:focus-visible { outline:3px solid #e8590c; outline-offset:1px; border-radius:18%; z-index:1; }
+  .side { display:flex; justify-content:center; gap:4px; min-height:calc(var(--c) + 8px); align-items:center; }
+  .tray { --t:min(calc((100vw - 60px) / 7), 56px); display:grid; grid-template-columns:repeat(7, var(--t)); justify-content:center; padding:6px 6px 10px; border-radius:14px; border:2px solid #6b3f1c; background:linear-gradient(#a8703c, #7d4b22); box-shadow:inset 0 2px 6px rgb(0 0 0 / .4); }
+  .tray .o { --c:var(--t); cursor:default; }
+  .tray .slot { width:var(--t); height:var(--t); padding:3px; }
+  .tray .slot::before { content:''; display:block; height:100%; border-radius:16%; background:rgb(0 0 0 / .18); }
+  .tray.near { border-color:#d6336c; animation:gt-rung .3s 2; }
+  .tray .bye { animation:gt-bay .26s ease-in forwards; }
+  .helps { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+  .helps button { position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; min-height:58px; padding:8px 2px; border:0; border-radius:14px; font:600 13px/1.2 system-ui, sans-serif; color:#fff; cursor:pointer; box-shadow:inset 0 -4px 0 rgb(0 0 0 / .22); touch-action:manipulation; }
+  .helps button b { font-size:20px; line-height:1; }
+  .helps button em { position:absolute; top:-6px; right:-2px; min-width:22px; padding:0 6px; border-radius:999px; background:#fff; color:#2a2118; font:700 13px/22px system-ui, sans-serif; box-shadow:0 0 0 1px rgb(0 0 0 / .25); }
+  .helps button:disabled { opacity:.45; cursor:default; }
+  .helps button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .over { position:absolute; inset:0; display:grid; place-items:center; padding:12px; border-radius:inherit; background:rgb(20 12 4 / .55); z-index:3; }
+  .over > div { width:min(100%, 320px); text-align:center; }
+  .over h2 { color:var(--accent); }
+  .over .stars { font-size:34px; }
+  .lvs { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:10px; }
+  .lv { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:64px; padding:10px 4px; font:inherit; font-weight:700; color:inherit; background:var(--surface); border:2px solid var(--line); border-radius:12px; cursor:pointer; }
+  .lv small { font-size:12px; font-weight:400; }
+  .lv.now { border-color:var(--accent); }
+  .lv:disabled { opacity:.5; cursor:default; }
+  .lv:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  @keyframes gt-bay { 40% { transform:scale(1.15); opacity:1; } to { transform:scale(.2); opacity:0; } }
+  @keyframes gt-rung { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
+  @media (prefers-reduced-motion: reduce) { .tray.near, .tray .bye { animation:none; } .o span, .bar i { transition:none; } }
+</style>
+</head>
+<body>
+<main class="wrap stack">
+  <div class="top"><a href="../">← Trang chủ</a><b>Gom thú</b><span id="tools"></span></div>
+  <div id="app" class="stack"></div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

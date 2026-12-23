@@ -50,7 +50,7 @@
 <script type="module">
   import { coverSvg } from './shared/covers.js';
   import { AVATARS, avatarSvg } from './shared/avatars.js';
-  // code: ký tự đầu của mã phòng = mã game (cũng là khoá tranh bìa trong shared/covers.js).
+  // code: ký tự đầu của mã phòng = mã game (cũng là khoá tranh bìa trong shared/covers.js). Game không có phòng thì ghi bia thay cho code.
   const GROUPS = [
     { title: '🃏 Bài tây', games: [
       { name: 'Tiến Lên miền Nam', desc: 'Chặt heo, tới trắng, thối heo – luật miền Nam quen thuộc.', ppl: '2–4 người', href: 'tienlen/', code: 'T' },
@@ -67,6 +67,7 @@
       { name: 'Dò mìn', desc: '10 màn khó dần, ô đầu luôn an toàn. Chạm giữ cắm cờ, có đồng hồ và kỷ lục. Bạn bè vào xem, xếp hàng.', ppl: '1 người + người xem', href: 'domin/', code: 'E' },
       { name: 'Ghép ảnh', desc: 'Cả hội đua ghép cùng một ảnh, từ 16 tới 1089 mảnh. Xem ảnh lúc đầu rồi tự nhớ, ghép xong thì xếp hạng.', ppl: '1–8 người', href: 'ghepanh/', code: 'G' },
       { name: 'Nối thú', desc: 'Cả hội đua dọn cùng một bàn: nối hai con giống nhau, đường gấp tối đa 2 lần. Có chế độ Cổ điển 5 màn chạy đua với thanh giờ, các con dồn mỗi màn một hướng.', ppl: '1–8 người', href: 'noithu/', code: 'H' },
+      { name: 'Gom thú', desc: 'Lấy ô từ đống thú chồng nhiều lớp, đủ 3 con giống nhau thì biến mất, đừng để đầy khay 7 ô. 20 cấp khó dần, chơi ngay không cần phòng.', ppl: '1 người', href: 'gomthu/', bia: 'gomthu' },
     ] },
     { title: '🎉 Vui cả hội', games: [
       { name: 'Cờ Tỷ Phú', desc: 'Mua đất 40 tỉnh thành, xây nhà lên Công trình, mua lại, Lễ hội, độc quyền.', ppl: '2–6 người', href: 'typhu/', code: 'P' },
@@ -87,7 +88,7 @@
       const a = document.createElement('a');
       a.className = 'card-tile game';
       a.href = g.href;
-      a.innerHTML = `<span class="cover">${coverSvg(g.code)}</span><div class="tx"><h3></h3><p class="muted"></p><span class="badge"></span></div>`;
+      a.innerHTML = `<span class="cover">${coverSvg(g.code || g.bia)}</span><div class="tx"><h3></h3><p class="muted"></p><span class="badge"></span></div>`;
       a.querySelector('h3').textContent = g.name;
       a.querySelector('p').textContent = g.desc;
       a.querySelector('.badge').textContent = g.ppl;
