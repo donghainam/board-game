@@ -252,10 +252,10 @@ export function banBai() {
 
 // G. Ghép ảnh: chiếu ngày Tết ghép gần xong trên bàn gỗ, mấy mảnh còn nằm ngoài
 function ghepAnh(anh) {
-  const n = 4, u = 88, cut = deal(0, 5), xa = { 6: [462, 40, 14], 11: [508, 152, -20], 15: [420, 270, 24], 14: [540, 290, -9] };
-  const manh = (i, x, y, a) => { const g = uid(), c = i % n, h = Math.floor(i / n), d = outline(i, n, cut); return `<g transform="translate(${x} ${y}) rotate(${a} ${u / 2} ${u / 2}) scale(${u})"><path d="${d}" transform="translate(${a ? '.06 .1' : '.03 .05'})" fill="#1a0a04" fill-opacity=".5" filter="url(#bm)"/><clipPath id="${g}"><path d="${d}"/></clipPath><image href="${anh('nen/tet-giua')}" x="${-c}" y="${-h}" width="${n}" height="${n}" clip-path="url(#${g})"/><path d="${d}" fill="none" stroke="#2a1208" stroke-opacity=".6" stroke-width=".022"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".012" transform="translate(.012 .012)"/></g>`; };
+  const n = 3, u = 88, cut = deal(0, 5), xa = { 5: [400, 40, 14], 8: [500, 130, -20], 11: [390, 265, 24], 10: [520, 280, -9] };
+  const manh = (i, x, y, a) => { const g = uid(), c = i % n, h = Math.floor(i / n), d = outline(i, n, cut); return `<g transform="translate(${x} ${y}) rotate(${a} ${u / 2} ${u / 2}) scale(${u})"><path d="${d}" transform="translate(${a ? '.06 .1' : '.03 .05'})" fill="#1a0a04" fill-opacity=".5" filter="url(#bm)"/><clipPath id="${g}"><path d="${d}"/></clipPath><image href="${anh('nen/tet-giua')}" x="${-c - .5}" y="${-h}" width="4" height="4" clip-path="url(#${g})"/><path d="${d}" fill="none" stroke="#2a1208" stroke-opacity=".6" stroke-width=".022"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".012" transform="translate(.012 .012)"/></g>`; };
   return khung('<filter id="bm" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation=".04"/></filter>', banGo(0, ['#8a5a34', '#7d4f2c', '#94623a', '#845430'], 12)
-    + `<g transform="rotate(-4 220 200)">${range(n * n).filter((i) => !xa[i]).map((i) => manh(i, 44 + (i % n) * u, 24 + Math.floor(i / n) * u, 0)).join('')}</g>` + Object.entries(xa).map(([i, [x, y, a]]) => manh(+i, x, y, a)).join(''), .45);
+    + `<g transform="rotate(-4 220 200)">${range(12).filter((i) => !xa[i]).map((i) => manh(i, 76 + (i % n) * u, 24 + Math.floor(i / n) * u, 0)).join('')}</g>` + Object.entries(xa).map(([i, [x, y, a]]) => manh(+i, x, y, a)).join(''), .45);
 }
 // H. Nối thú: bàn thú đang dọn dở, đường nối sáng vòng qua chỗ trống giữa hai con vịt
 function noiThu(anh) {

@@ -1,17 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { LEVELS, IMAGES, NONE, start, apply, viewFor, forceSkip, deal, drop, turn, pieceAt, boardSize, homeOf, outline } from '../ghepanh/engine.js';
+import { existsSync, readdirSync } from 'node:fs';
+import { LEVELS, IMAGES, NONE, start, apply, viewFor, forceSkip, deal, drop, turn, pieceAt, boardSize, outline } from '../ghepanh/engine.js';
 
 const NOW = 1_000_000;
 const game = (ids = ['A', 'B', 'C'], config = { level: 0, img: 0 }) => start(ids, { config }, NOW);
 const one = (i, x, y, rot = 0) => ({ x, y, rot, ps: [i] }); // cụm 1 mảnh, x/y là độ lệch so với chỗ đúng
 
 test('5 mức khó, mức cuối trên 1024 mảnh; đủ ảnh và ảnh nhỏ', () => {
-  assert.deepEqual(LEVELS.map((l) => l.n * l.n), [16, 36, 64, 64, 1089]);
+  assert.deepEqual(LEVELS.map((l) => l.n * boardSize(l.n).h), [12, 48, 108, 108, 1200]);
   assert.deepEqual(LEVELS.map((l) => !!l.spin), [false, false, false, true, false]);
-  assert.equal(IMAGES.length, 6);
-  for (const { file } of IMAGES) for (const f of [file, file + '-nho']) assert.ok(existsSync(new URL(`../ghepanh/anh/${f}.webp`, import.meta.url)), f);
+  const dir = new URL('../ghepanh/anh/', import.meta.url);
+  const photos = readdirSync(dir).filter((f) => /\.(jpe?g|png)$/i.test(f)).map((f) => f.replace(/\.\w+$/, ''));
+  assert.deepEqual(IMAGES.map((i) => i.file).sort(), photos.sort()); // chép ảnh vào mà quên thêm tên (hoặc ngược lại) thì báo
+  for (const { file } of IMAGES) for (const f of [file, file + '-nho']) assert.ok(existsSync(new URL(`${f}.webp`, dir)), `thiếu ${f}, chạy: node typhu/ve/xuat.mjs ghepanh`);
 });
 
 test('cài đặt lạ từ bộ nhớ cũ không làm hỏng ván', () => {
@@ -21,19 +23,15 @@ test('cài đặt lạ từ bộ nhớ cũ không làm hỏng ván', () => {
   }
 });
 
-test('cùng hạt giống thì mọi máy nhận cùng kiểu cắt, cùng cách xáo; mảnh nằm gọn trong bàn', () => {
+test('cùng hạt giống thì mọi máy nhận cùng kiểu cắt, cùng cách xáo; mọi mảnh nằm trong khay', () => {
   LEVELS.forEach((l, level) => {
     const a = deal(level, 42);
     assert.deepEqual(a, deal(level, 42));
-    assert.notDeepEqual(a.groups, deal(level, 43).groups);
-    assert.equal(a.groups.length, l.n * l.n);
-    assert.equal(new Set(a.groups.map((g) => g.ps[0])).size, l.n * l.n);
+    assert.notDeepEqual(a.tray, deal(level, 43).tray);
     const { w, h } = boardSize(l.n);
-    for (const g of a.groups) {
-      const { c, r } = homeOf(g.ps[0], l.n), x = c + g.x, y = r + g.y;
-      assert.ok(x >= 0 && y >= 0 && x <= w - 1 && y <= h - 1, `mức ${level}: ${x},${y}`);
-    }
-    assert.equal(a.groups.some((g) => g.rot), !!l.spin);
+    assert.equal(w * 4, h * 3); // khung 3×4
+    assert.deepEqual(a.tray.map((g) => g.ps[0]).sort((x, y) => x - y), Array.from({ length: w * h }, (_, i) => i));
+    assert.equal(a.tray.some((g) => g.rot), !!l.spin);
   });
 });
 
@@ -63,10 +61,10 @@ test('một lần thả nối được nhiều cụm; cụm to nằm dưới m�
   assert.equal(gs[0].ps.length, 3);
 });
 
-test('kéo không ra khỏi bàn', () => {
-  const [g] = drop([one(0, 1, 1)], 0, -50, 999, 4);
+test('kéo không ra khỏi khung', () => {
+  const [g] = drop([one(0, 1, 1)], 0, -50, 999, 6);
   assert.equal(g.x, 0);
-  assert.equal(g.y, boardSize(4).h - 1);
+  assert.equal(g.y, 7);
 });
 
 test('xoay: mảnh sai chiều không dính, xoay đúng chiều thì dính', () => {
@@ -84,12 +82,12 @@ test('chạm trúng mảnh nằm trên cùng', () => {
   assert.equal(pieceAt(gs, 4, 7, 4), -1);
 });
 
-test('ghép hết 1089 mảnh thì còn đúng một cụm', () => {
-  const n = 33;
-  let gs = deal(4, 7).groups;
-  for (let i = 1; i < n * n; i++) { const k = gs.findIndex((g) => g.ps.includes(i)), t = gs.find((g) => g.ps.includes(0)); gs = drop(gs, k, t.x, t.y, n); }
+test('lấy hết 1200 mảnh từ khay lên đúng chỗ thì còn đúng một cụm, nằm khít khung', () => {
+  let gs = [];
+  for (const g of deal(4, 7).tray) gs = drop([...gs, g], gs.length, 0.05, -0.05, 30);
   assert.equal(gs.length, 1);
-  assert.equal(new Set(gs[0].ps).size, n * n);
+  assert.equal(new Set(gs[0].ps).size, 1200);
+  assert.ok(Math.abs(gs[0].x) < 1e-9 && Math.abs(gs[0].y) < 1e-9);
 });
 
 test('xếp hạng: người đầu xong thì ván chưa hết, hết khi không còn ai đang ghép', () => {

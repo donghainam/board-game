@@ -1,6 +1,6 @@
 // Xuất hình SVG viết bằng code (thư mục này) ra ảnh WebP trong ../hinh cho game dùng. Chỉ cần chạy khi sửa hình.
 //   node typhu/ve/xuat.mjs              xuất hết
-//   node typhu/ve/xuat.mjs ghepanh      6 ảnh vuông 2048 của Ghép ảnh kèm ảnh thu nhỏ, ra ghepanh/anh
+//   node typhu/ve/xuat.mjs ghepanh      cắt ảnh .jpg/.png trong ghepanh/anh về dọc 3×4 cho Ghép ảnh, kèm ảnh thu nhỏ
 //   node typhu/ve/xuat.mjs noithu       24 con vật 160×160 của Nối thú, ra noithu/hinh
 //   node typhu/ve/xuat.mjs bia          19 tranh bìa trang chủ, ra shared/bia
 //   node typhu/ve/xuat.mjs ban          mặt bàn đánh bài, ra shared/bia/ban.webp
@@ -8,7 +8,7 @@
 //   node typhu/ve/xuat.mjs o/1 nha/3    chỉ xuất tranh ô 1 và nhà 3 tầng (đủ 6 màu); ghi "nghi" thì xuất cả nhóm khu nghỉ
 // Cần Chrome; máy để chỗ khác thì đặt biến môi trường CHROME.
 import { execFile } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -38,9 +38,13 @@ function shot(worker, html, w, h, file) {
   }));
 }
 
-// Ảnh của Ghép ảnh (tên file = IMAGES trong ghepanh/engine.js): nền giữa bàn Tỷ Phú, hoặc phần vuông của tranh bìa.
-const vuong = (id, x) => () => BIA[id]().replace('viewBox="0 0 640 400"', `viewBox="${x} 0 400 400"`);
-const ANH = { tet: NEN.tet.giua, aosen: NEN.pho.giua, hoadao: vuong('K', 120), chieubai: vuong('F', 120), ngua: vuong('N', 120), meo: vuong('B', 120) };
+// Ảnh của Ghép ảnh: mọi ảnh .jpg/.png để sẵn trong ghepanh/anh, cắt phần thừa cho vừa khung 3×4 (tên file = IMAGES trong ghepanh/engine.js).
+// Mặc định lấy phần giữa ảnh, CAT chỉnh sang phần khác (như object-position).
+const CAT = { phongcanh1: '100% 50%', phongcanh2: '62% 50%' };
+const ANH = Object.fromEntries(readdirSync(join(out, GHEPANH)).filter((f) => /\.(jpe?g|png)$/i.test(f)).map((f) => {
+  const id = f.replace(/\.\w+$/, '');
+  return [id, () => `<img src="${pathToFileURL(join(out, GHEPANH, f)).href}" style="object-fit:cover;object-position:${CAT[id] ?? '50% 50%'}">`];
+}));
 
 // Mỗi việc: vẽ một lần ở cỡ lớn, rồi thu nhỏ ra các file [tên, rộng, cao].
 const jobs = [
@@ -50,7 +54,7 @@ const jobs = [
   ...Object.entries(NEN).flatMap(([id, set]) => Object.keys(set).map((part) => { const [w, h] = NEN_SIZE[part]; return { key: `nen/${id}`, svg: set[part], w, h, files: [[`nen/${id}-${part}`, w, h]] }; })),
   // Bìa Cờ Tỷ Phú ghép từ ảnh đã xuất trong ../hinh.
   ...Object.entries(BIA).map(([id, svg]) => ({ key: `bia/${id}`, svg: () => svg((file) => pathToFileURL(join(out, `${file}.webp`)).href), w: 640, h: 400, files: [[`${TRANGCHU}/${id}`, 640, 400]] })),
-  ...Object.entries(ANH).map(([id, svg]) => ({ key: `ghepanh/${id}`, svg, w: 2048, h: 2048, files: [[`${GHEPANH}/${id}`, 2048, 2048], [`${GHEPANH}/${id}-nho`, 200, 200]] })),
+  ...Object.entries(ANH).map(([id, svg]) => ({ key: `ghepanh/${id}`, svg, w: 1536, h: 2048, files: [[`${GHEPANH}/${id}`, 1536, 2048], [`${GHEPANH}/${id}-nho`, 210, 280]] })),
   ...Object.entries(THU).map(([id, svg]) => ({ key: `noithu/${id}`, svg, w: 480, h: 480, files: [[`${NOITHU}/${id}`, 160, 160]] })),
   { key: 'ban', svg: banBai, w: 1000, h: 1020, files: [[`${TRANGCHU}/ban`, 1000, 1020]] },
   // Mỗi nhân vật: màu riêng + từng màu người chơi; cả người chỉ cần 6 màu của Tỷ Phú, mặt thêm màu vàng của Cờ cá ngựa.

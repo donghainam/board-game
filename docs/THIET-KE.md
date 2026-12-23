@@ -1068,7 +1068,7 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 
 - **Dung lượng:** 16 bìa khoảng 470KB, mặt bàn khoảng 200KB (tải một lần, các game dùng chung).
 
-## Ghép ảnh (ANam chốt, xong 22/12/2026), mã phòng `G`, thư mục `ghepanh/`
+## Ghép ảnh (ANam chốt, xong 22/12/2026; khung 3×4 và khay: 23/12/2026), mã phòng `G`, thư mục `ghepanh/`
 
 **Mục đích:** cả hội đua ghép cùng một ảnh. Mọi người nhận ảnh giống nhau, cắt giống nhau, xáo giống nhau; mỗi người ghép trên bàn riêng ở máy mình.
 
@@ -1076,18 +1076,20 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 
 ### ANam đã chốt
 - **Người chơi:** 1–8 người, 1 người là tự luyện.
-- **Ảnh:** có sẵn trong game, cần ảnh nét hơn tranh bìa 640×400. Tải ảnh từ điện thoại lên để đợt sau.
-- **Mức khó:** Dễ 16 mảnh, Vừa 36, Khó 64, Siêu khó 64 + xoay mảnh, **Siêu siêu khó trên 1024 mảnh**.
-- **Kéo mảnh đi bất cứ đâu trên bàn**, thả đâu nằm đó, không tự về khay.
+- **Ảnh:** ANam tự chép ảnh vào `ghepanh/anh/`, ảnh không vừa khung thì cắt bớt. Tải ảnh từ điện thoại lên ngay trong game để đợt sau.
+- **Khung ghép dọc 3×4, đứng yên ở trên; mảnh rời xếp ngăn nắp trong khay nhỏ bên dưới.** (Thay cho bàn rộng, mảnh rải khắp bàn của bản đầu.)
+- **Mức khó:** Dễ, Vừa, Khó, Siêu khó có xoay mảnh, **Siêu siêu khó trên 1024 mảnh**.
+- **Trong khung thả đâu nằm đó.**
 - **Có người xong thì những người còn lại ghép tiếp để xếp hạng.**
 - **Không hiện tiến độ của người khác.**
 - **Ảnh gốc chỉ được xem lúc đầu ván.**
 
 ### Luật chi tiết *(em tự quyết)*
-- **Siêu siêu khó là 33×33 = 1089 mảnh**, lưới vuông nhỏ nhất vượt 1024. Không xoay mảnh ở mức này.
-- **Dính mảnh:** thả một mảnh sát đúng mảnh hàng xóm (lệch dưới 1/5 cạnh mảnh) thì hai mảnh dính lại, từ đó kéo cả cụm. Đặt cạnh mảnh sai thì không dính, cũng không báo lỗi. Không có khung đích; ghép ở góc nào của bàn cũng được.
-- **Xong** khi tất cả mảnh thành một cụm.
-- **Xoay (Siêu khó):** chạm vào mảnh thì xoay 90°. Chỉ mảnh đã đúng chiều mới dính, nên cụm không bao giờ phải xoay.
+- **Số mảnh:** 12 (3×4), 48 (6×8), 108 (9×12), 108 + xoay, 1200 (30×40, lưới 3×4 nhỏ nhất vượt 1024). Lưới 3×4 để mảnh vẫn vuông, xoay được; vì vậy khác số 16/36/64/64/1089 của khung vuông cũ.
+- **Dính mảnh:** thả một mảnh sát đúng mảnh hàng xóm (lệch dưới 1/5 cạnh mảnh) thì hai mảnh dính lại, từ đó kéo cả cụm. Đặt cạnh mảnh sai thì không dính, cũng không báo lỗi. Không báo mảnh nằm đúng hay sai chỗ trong khung, vì báo thì chỉ cần thử từng ô là ra.
+- **Khay:** 2 hàng (mức 1200 là 3 hàng), thứ tự xáo giống nhau ở mọi máy. Lấy mảnh ra thì các mảnh sau dồn lại. Mảnh lẻ thả xuống khay thì chen vào đúng chỗ thả, nên tự gom mảnh giống nhau lại được. Cụm đã dính không cất vào khay.
+- **Xong** khi khay trống và mọi mảnh thành một cụm.
+- **Xoay (Siêu khó):** chạm vào mảnh, trong khay hay trong khung, thì xoay 90°. Chỉ mảnh đã đúng chiều mới dính, nên cụm không bao giờ phải xoay.
 - **Xem ảnh lúc đầu:** 10 giây, riêng Siêu khó 15 giây và Siêu siêu khó 60 giây. Trong lúc đó chưa kéo được mảnh; hết giờ cả phòng bắt đầu cùng lúc theo giờ máy chủ bàn. Sau đó không xem lại được, kể cả tải lại trang.
 - **Xếp hạng** theo thứ tự máy chủ bàn nhận tin báo xong. Người xong trước chờ ở bàn đã ghép, cả phòng chỉ thấy ai đã xong và hạng mấy.
 - **Nút Bỏ cuộc** (có hỏi lại) cho từng người. Chủ bàn có nút bỏ qua người đang offline (`engine.forceSkip` sẵn có). Ván hết khi không còn ai đang ghép.
@@ -1095,31 +1097,32 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 - Người vào phòng giữa ván chờ ván sau.
 
 ### Điều khiển *(em tự quyết)*
-- Một ngón trên mảnh: kéo mảnh hoặc cụm. Một ngón trên chỗ trống: kéo bàn. Hai ngón: phóng to, thu nhỏ và kéo bàn. Máy tính: lăn chuột để phóng.
-- Nút ➕ ➖ và **⌖ Toàn bàn**. Bàn rộng 1,2 lần và cao 2 lần cạnh ảnh, mảnh xáo rải khắp bàn.
-- Ở mức 1089, ảnh vừa bề ngang điện thoại thì mỗi mảnh chỉ khoảng 10px, phải phóng khoảng 4 lần mới vừa ngón tay. Chơi được trên điện thoại nhưng máy tính bảng hoặc máy tính hợp hơn.
+- Trong khay: vuốt ngang để cuộn, kéo lên để lấy mảnh (máy tính: lăn chuột hoặc thanh cuộn). Trong khung: kéo mảnh hoặc cụm; hai ngón hoặc lăn chuột để phóng to, đang phóng to thì kéo chỗ trống để xem phần khác. Khung và khay không đổi chỗ khi phóng.
+- Nút ➕ ➖ và **⌖ Trọn khung**. Dòng "ai đã xong" nằm dưới bàn để hiện ra không đẩy khung đi.
+- Ở mức 1200, trên điện thoại mỗi mảnh trong khung chỉ khoảng 12px nên phải phóng to, và khay dài khoảng 48 màn hình. Máy tính bảng hoặc máy tính hợp hơn.
 
 ### Cách làm
 - **`ghepanh/engine.js`** (thuần, có test):
   - Phần ván: `start`, `apply` (`done`, `quit`), `viewFor`, `forceSkip`. State ở máy chủ bàn chỉ có hạt giống, ảnh, mức, giờ bắt đầu, danh sách người chơi, ai xong, ai bỏ cuộc. `winner` chỉ đặt khi cả ván kết thúc.
-  - Phần ghép: từ hạt giống sinh kiểu cắt, vị trí xáo và chiều xoay; hàm thả cụm và dính cụm. Mỗi cụm chỉ lưu độ lệch so với vị trí đúng; hai cụm có mảnh kề nhau mà độ lệch gần bằng nhau thì gộp lại.
+  - Phần ghép: từ hạt giống sinh kiểu cắt, thứ tự mảnh trong khay và chiều xoay; hàm thả cụm và dính cụm, luôn giữ cả cụm trong khung. Mỗi cụm chỉ lưu độ lệch so với vị trí đúng; hai cụm có mảnh kề nhau mà độ lệch gần bằng nhau thì gộp lại.
 - **`ghepanh/main.js`:** vẽ bằng canvas.
-  - Cắt sẵn mọi mảnh vào một canvas khoảng 3277×3277 (ảnh 2048×2048, mỗi ô chừa thêm 60% cho ngàm), dưới giới hạn 4096×4096 của Safari iOS đời cũ. Tốn khoảng 43MB bộ nhớ ở mọi mức.
-  - Các mảnh không kéo được vẽ sẵn thành nền; khi kéo chỉ dán nền rồi vẽ cụm đang kéo. Dời hoặc phóng bàn thì dán tạm nền cũ, vẽ lại thưa hơn khi máy chậm. Đo ở mức 1089 mảnh, Chrome giả lập CPU chậm 4 lần: khoảng 6ms mỗi khung khi kéo (vẽ lại hết thì 87ms), lúc nhấc mảnh khựng khoảng 0,2 giây.
-  - Kéo mảnh ra sát mép màn hình thì bàn tự trượt theo.
+  - Cắt sẵn mọi mảnh vào một canvas khoảng 2458×3277 (ảnh 1536×2048, mỗi ô chừa thêm 60% cho ngàm), dưới giới hạn 4096×4096 của Safari iOS đời cũ. Tốn khoảng 32MB bộ nhớ ở mọi mức.
+  - Khay là một lớp trong suốt cuộn ngang nằm trên canvas: trình duyệt lo cuộn (quán tính, thanh cuộn, `touch-action: pan-x`), mảnh vẫn vẽ trên canvas nên kéo từ khay lên khung không phải chuyển lớp.
+  - Các mảnh không kéo được vẽ sẵn thành nền; khi kéo chỉ dán nền rồi vẽ khay và cụm đang kéo. Dời hoặc phóng thì dán tạm nền cũ, vẽ lại thưa hơn khi máy chậm. Đo ở mức 1200 mảnh (nửa trong khung, nửa trong khay), Chrome giả lập CPU chậm 4 lần: khoảng 6ms mỗi khung hình khi kéo và khi cuộn khay, chậm nhất 55ms.
+  - Đang phóng to mà kéo mảnh ra sát mép khung thì ảnh trong khung tự trượt theo; mảnh lấy từ khay phải vào hẳn trong khung rồi mới tính.
   - Giữ lại canvas giữa các lần `runTable` vẽ lại, nghe con trỏ ở `window` để đang kéo không bị đứt.
 - **Vị trí mảnh lưu trên máy từng người** (`localStorage`, một khoá, kèm hạt giống của ván), ghi mỗi lần thả. Không gửi lên mạng, vì không ai xem tiến độ của ai. Rớt mạng giữa chừng vẫn ghép tiếp được, miễn là chưa đóng trang; đã đóng thì phải chờ phòng mở lại mới vào bàn được.
 - **Báo xong:** nếu bàn đã xong mà góc nhìn từ chủ bàn chưa ghi nhận thì gửi lại, nên rớt mạng đúng lúc xong cũng không mất kết quả.
 - **Hàm số ngẫu nhiên theo hạt giống** `rng` chuyển từ `typhu/ve/chung.js` sang `shared/util.js`; `chung.js` dùng lại từ đó.
-- **Ảnh:** 6 ảnh vuông 2048×2048 WebP trong `ghepanh/anh/`, xuất từ nguồn SVG sẵn có bằng `typhu/ve/xuat.mjs` (thêm nhóm `ghepanh`), nên không vướng bản quyền. Gồm Chiếu ngày Tết, Ao sen đêm trăng, Hoa đào bên hiên, Chiếu bài, Đua ngựa, Mèo ôm bom; hai ảnh đầu nhiều chi tiết nhất, hợp mức 1089 mảnh. Thêm ảnh thì thêm vào `ANH` trong `xuat.mjs` và `IMAGES` trong `engine.js`, rồi chạy `node typhu/ve/xuat.mjs ghepanh`. Tổng 2,3MB, mỗi ván chỉ tải ảnh được chọn. Chủ bàn chọn ảnh và mức ở phòng chờ, các máy tải trước ảnh từ lúc đó.
+- **Ảnh:** chép ảnh `.jpg`/`.png` vào `ghepanh/anh/`, chạy `node typhu/ve/xuat.mjs ghepanh` để cắt về dọc 3×4 (1536×2048 WebP kèm ảnh thu nhỏ), rồi thêm tên vào `IMAGES` trong `engine.js`; test báo nếu quên bước nào. Mặc định giữ phần giữa ảnh, chỉnh ở `CAT` trong `xuat.mjs`. Ảnh nên từ 1000×1300 trở lên, nhỏ hơn thì mờ. Mỗi ván chỉ tải ảnh được chọn. Chủ bàn chọn ảnh và mức ở phòng chờ, các máy tải trước ảnh từ lúc đó.
 - **Nối vào dự án:** thẻ ở nhóm "Cờ và trí tuệ" trong `index.html`, bìa `G` trong `shared/ve/bia.js`, bảng game trong `README.md`, số game trong `tests/covers.test.js` từ 16 lên 17. Không sửa `shared/table.js`.
 
 ### Rủi ro
 - **Thời gian:** bộ 1000 mảnh giấy thường mất khoảng 5–20 giờ (số liệu từ các shop bán puzzle, chưa có số đo cho bản điện thoại). Một ván như vậy phải chơi nhiều buổi. Chủ bàn mở lại game thì vào lại đúng phòng cũ, người khác mở lại link phòng là ghép tiếp. Máy chủ bàn phải đang mở thì mới vào lại được bàn và mới ghi nhận ai xong; chủ bàn bấm Đóng phòng là mất ván.
 - **Trình duyệt xoá dữ liệu trang** thì mất phần đã ghép của máy đó.
 - **Gian lận:** máy chủ bàn chấp nhận luôn tin báo xong từ máy người chơi. Có kiểm tra thêm cũng không chặn được, vì máy người chơi phải biết ảnh và kiểu cắt.
-- **Độ mượt với 1089 mảnh** mới đo bằng giả lập, chưa thử trên điện thoại thật.
-- **Màn hình ngang:** bàn cao gấp đôi ảnh nên trên máy tính còn trống hai bên, ở mức nhiều mảnh phải phóng to để ghép.
+- **Độ mượt với 1200 mảnh** mới đo bằng giả lập, chưa thử trên điện thoại thật.
+- **Màn hình ngang:** khung dọc nên trên máy tính còn trống hai bên, ở mức nhiều mảnh phải phóng to để ghép.
 
 ### Không làm
 Bot, chat, ghép chung một bàn, bảng kỷ lục, tải ảnh lên, gợi ý, lọc mảnh viền.

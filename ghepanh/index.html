@@ -14,11 +14,14 @@
   .jig { position:relative; left:50%; transform:translateX(-50%); width:min(100vw - 16px, 1100px); height:calc(100dvh - 210px); min-height:300px;
     border-radius:var(--radius); overflow:hidden; background:#4a3222; }
   .jig canvas { display:block; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .jig .tray { position:absolute; left:0; right:0; bottom:0; height:max(120px, 22%); overflow-x:scroll; overflow-y:hidden; border-top:3px solid #a9784d;
+    touch-action:pan-x; overscroll-behavior:contain; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; scrollbar-width:thin; scrollbar-color:#a9784d transparent; }
+  .jig .tray div { height:1px; }
   .jig .cover { position:absolute; inset:-1px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:10px; background:#2b1c12; color:#fff3e2; font-weight:700; text-align:center; }
-  .jig .cover img { min-height:0; flex:0 1 auto; aspect-ratio:1; max-width:100%; border-radius:8px; }
+  .jig .cover img { min-height:0; flex:0 1 auto; aspect-ratio:3/4; max-width:100%; border-radius:8px; }
   .pics { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
-  .pic { padding:4px; border:2px solid var(--line); border-radius:12px; background:var(--surface); color:inherit; font:inherit; font-size:13px; cursor:pointer; }
-  .pic img { display:block; width:100%; aspect-ratio:1; border-radius:8px; margin-bottom:4px; }
+  .pic { display:flex; flex-direction:column; align-items:center; padding:4px; border:2px solid var(--line); border-radius:12px; background:var(--surface); color:inherit; font:inherit; font-size:13px; cursor:pointer; }
+  .pic img { display:block; width:100%; aspect-ratio:3/4; border-radius:8px; margin-bottom:4px; }
   .pic.on { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, var(--surface)); }
   .pic:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 </style>
@@ -28,6 +31,6 @@
   <div class="top"><a href="../">← Trang chủ</a><b>Ghép ảnh</b><span class="net muted" id="net"></span></div>
   <div id="app" class="stack"></div>
 </main>
-<script type="module" src="main.js?v=2"></script>
+<script type="module" src="main.js?v=3"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ Board game tiếng Việt để cả hội **ngồi chung một phòng, mỗi ng
 | ♞ Cờ vua (có người xem, có bot) | 2 + người xem | `V` |
 | ⭕ Cờ ca rô (bàn tự mở rộng, có bot) | 2 + người xem | `O` |
 | 💣 Dò mìn (10 màn, có đồng hồ) | 1 + người xem | `E` |
-| 🧩 Ghép ảnh (đua ghép, 16–1089 mảnh) | 1–8 | `G` |
+| 🧩 Ghép ảnh (đua ghép, 12–1200 mảnh) | 1–8 | `G` |
 | 🐼 Nối thú (đua dọn bàn 48–144 con, hoặc Cổ điển 5 màn) | 1–8 | `H` |
 | 🦊 Gom thú (chồng ô, gom 3 con, 20 cấp) | 1, không cần phòng | không có |
 | 🐴 Cờ cá ngựa | 2–4 | `N` |
