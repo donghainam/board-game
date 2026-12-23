@@ -1,4 +1,4 @@
-// Nguồn vẽ 20 tranh bìa 640×400 ở trang chủ và mặt bàn đánh bài (chỉ dùng khi xuất ảnh, game không tải). Khoá trong BIA là ký tự đầu mã phòng, game không có phòng thì là tên thư mục.
+// Nguồn vẽ 21 tranh bìa 640×400 ở trang chủ và mặt bàn đánh bài (chỉ dùng khi xuất ảnh, game không tải). Khoá trong BIA là ký tự đầu mã phòng, game không có phòng thì là tên thư mục.
 // Sửa xong thì chạy: node typhu/ve/xuat.mjs bia (hoặc bia/T cho 1 bìa), rồi tăng BIA_V trong shared/covers.js.
 import { vol, soft, line, fold, ball, strands, mat, chom, than, co, chan, giay, tayXuoi, tayOm, sao, TAN, DEFS as NDEFS, NGUOI, uid } from './nguoi.js';
 import { f, rng, range, FILTERS, lin, lantern, blossomBranch, roof } from '../../typhu/ve/chung.js';
@@ -284,4 +284,14 @@ function xepKhoi() {
   return khung('', banGo(0, ['#2f6b57', '#2a614f', '#34745f', '#2d6754'], 12) + `<g transform="rotate(-5 300 200) translate(44 -48)">${ban}</g>`
     + khoi([[0, 0], [0, 1], [1, 1]], 5, 520, 40, 12, .9) + khoi([[1, 0], [2, 0], [0, 1], [1, 1]], 1, 492, 268, -8, .9) + khoi([[0, 0], [1, 0], [2, 0]], 3, 296, 142, -11, 1.12), .42);
 }
-export const BIA = { G: ghepAnh, H: noiThu, gomthu: gomThu, xepkhoi: xepKhoi, T: biaTienLen, K: tienLenBac, L: samLoc, F: phom, D: tan, C: baCay, X: coTuong, V: coVua, O: caro, E: doMin, P: tyPhu, N: caNgua, M: maSoi, W: bang, S: uno, B: meoNo };
+// Xếp gạch: tường gạch bông xanh ngọc xếp dở, khối chữ T viền sáng đang rơi vào khe, hoa văn khớp với FLOWER trong xepgach/main.js.
+function xepGach() {
+  const S = 52, hoa = '<path d="M13 13Q7 11 5 5Q11 7 13 13Q15 7 21 5Q19 11 13 13Q19 15 21 21Q15 19 13 13Q11 19 5 21Q7 15 13 13Z" fill="#9fd0c4"/>', o = (i, j) => `<g transform="translate(${i * S} ${j * S})"><rect x="1" y="1" width="50" height="50" rx="5" fill="#2c7a6d"/><g transform="scale(2)">${hoa}</g><path d="M4 4H48" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><path d="M4 49H48" stroke="#000" stroke-opacity=".3" stroke-width="3"/></g>`;
+  const hang = ['............', '............', '............', '............', '#...........', '##.......###', '####...#####', '#####.######', '#####.######'], T = [[4, 2], [5, 2], [6, 2], [5, 3]], co = (x, y) => T.some(([a, b]) => a === x && b === y);
+  const vien = T.flatMap(([x, y]) => [[0, -1, 'M0 0H52'], [0, 1, 'M0 52H52'], [-1, 0, 'M0 0V52'], [1, 0, 'M52 0V52']].filter(([a, b]) => !co(x + a, y + b)).map(([, , d]) => `<path transform="translate(${x * S} ${y * S})" d="${d}"/>`)).join('');
+  const vet = [[4, 2], [5, 2], [6, 2]].map(([x, y]) => `<rect x="${x * S + 4}" y="-60" width="44" height="${y * S + 56}" fill="url(#roi)"/>`).join('');
+  return khung(lin('roi', [[0, '#fff6e0', 0], [1, '#fff6e0', .3]]), `<rect width="640" height="400" fill="#17110d"/>${range(13).map((i) => `<path d="M${i * S + 8} 0V400" stroke="#2b211a" stroke-width="2"/>`).join('')}${range(9).map((j) => `<path d="M0 ${j * S - 30}H640" stroke="#2b211a" stroke-width="2"/>`).join('')}`
+    + vang(320, 150, 230, '#ffd98a', .3) + `<g transform="translate(8 -30)">${vet}${hang.map((h, j) => [...h].map((c, i) => (c === '#' ? o(i, j) : '')).join('')).join('')}<g fill="none" stroke="#ffd98a" stroke-width="16" stroke-opacity=".5" stroke-linecap="round" filter="url(#q3)">${vien}</g>${T.map(([i, j]) => o(i, j)).join('')}<g fill="none" stroke="#fff6e0" stroke-width="5" stroke-linecap="round">${vien}</g></g>`, .5);
+}
+
+export const BIA = { G: ghepAnh, H: noiThu, gomthu: gomThu, xepkhoi: xepKhoi, R: xepGach, T: biaTienLen, K: tienLenBac, L: samLoc, F: phom, D: tan, C: baCay, X: coTuong, V: coVua, O: caro, E: doMin, P: tyPhu, N: caNgua, M: maSoi, W: bang, S: uno, B: meoNo };

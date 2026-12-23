@@ -1,4 +1,4 @@
-// Ván đua dùng chung cho Ghép ảnh, Nối thú — thuần logic: cả phòng nhận cùng một đề, mỗi người giải trên máy mình.
+// Ván đua dùng chung cho Ghép ảnh, Nối thú, Xếp gạch — thuần logic: cả phòng nhận cùng một đề, mỗi người giải trên máy mình.
 // Có người xong thì những người còn lại chơi tiếp để xếp hạng; ván hết khi không còn ai đang chơi.
 // Máy chủ bàn chỉ giữ hạt giống + ai xong / bỏ cuộc, nên tin "xong" là tin nhau.
 
@@ -28,6 +28,15 @@ export function apply(s, id, action, now = Date.now()) {
 
 // Chủ bàn bỏ qua người đang offline: tính như bỏ cuộc.
 export const forceSkip = (s, ids) => settle({ ...s, quit: [...s.quit, ...playing(s).filter((id) => ids.includes(id))] });
+
+// out: người phải dừng sớm nhưng giữ điểm → { score, … } (Nối thú: hết giờ, Xếp gạch: hết chỗ). Họ cũng nằm trong quit.
+// Không ai xong thì người nhiều điểm nhất trong out thắng (bằng điểm thì cùng thắng). Chơi một mình thì không tính thắng.
+export function crown(s) {
+  const out = s.out || {}, best = Math.max(0, ...Object.values(out).map((o) => o.score));
+  if (s.winner !== NONE || s.ids.length < 2 || !best) return s;
+  const { points, ...rest } = s, ws = s.ids.filter((id) => out[id]?.score === best);
+  return { ...rest, winner: ws.length > 1 ? ws : ws[0] };
+}
 
 export const viewFor = (s, id) => (s.ids.includes(id) ? { ...s, waitingOn: playing(s) } : null);
 

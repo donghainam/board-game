@@ -18,6 +18,7 @@ Board game tiếng Việt để cả hội **ngồi chung một phòng, mỗi ng
 | 💣 Dò mìn (10 màn, có đồng hồ) | 1 + người xem | `E` |
 | 🧩 Ghép ảnh (đua ghép, 12–1200 mảnh) | 1–8 | `G` |
 | 🐼 Nối thú (đua dọn bàn 48–144 con, Cổ điển 5 màn, Siêu khó 4 màn) | 1–8 | `H` |
+| 🧱 Xếp gạch (khối rơi, đua điểm cùng một chuỗi khối) | 1–8 | `R` |
 | 🦊 Gom thú (chồng ô, gom 3 con, 50 cấp) | 1, không cần phòng | không có |
 | 🪵 Xếp khối (kéo khối vào bàn 8×8, chơi lấy kỷ lục) | 1, không cần phòng | không có |
 | 🐴 Cờ cá ngựa | 2–4 | `N` |
@@ -54,7 +55,7 @@ shared/             phần dùng chung
   table.js          vòng lặp chủ bàn: gửi góc nhìn, bảng điểm, hẹn giờ, bỏ lượt hộ
   sound.js          âm thanh tổng hợp + nút tắt tiếng
   motion.js         quân cờ trượt / nhảy
-  race.js           ván đua (Ghép ảnh, Nối thú): ai xong, bỏ cuộc, xếp hạng
+  race.js           ván đua (Ghép ảnh, Nối thú, Xếp gạch): ai xong, bỏ cuộc, xếp hạng
   covers.js         tranh bìa các game ở trang chủ; ảnh ở bia/, nguồn vẽ ở ve/bia.js
   avatars.js        12 nhân vật; ảnh ở nhanvat/, nguồn vẽ ở ve/nguoi.js
   ui.css, cards.css giao diện chung

@@ -3,7 +3,7 @@
 // Phần ván (xong, bỏ cuộc, xếp hạng) ở shared/race.js.
 
 import { fail, rng, shuffle } from '../shared/util.js';
-import { NONE, startRace, apply as raceApply, forceSkip as raceSkip, viewFor as raceView } from '../shared/race.js';
+import { crown, startRace, apply as raceApply, forceSkip as raceSkip, viewFor as raceView } from '../shared/race.js';
 export { NONE } from '../shared/race.js';
 
 // Bàn dọc cho vừa điện thoại. kinds: số loại thú (mỗi loại chẵn con nên bàn nào cũng dọn hết được).
@@ -27,14 +27,6 @@ export const THU = [
 
 // out: người hết giờ → { score, stage }. Họ cũng nằm trong quit nên phần ván đua coi như đã dừng chơi.
 export const start = (ids, { config } = {}, now = Date.now()) => startRace(ids, now, { level: LEVELS[config?.level] ? config.level : 0, out: {} });
-
-// Không ai qua hết các màn thì người hết giờ nhiều điểm nhất thắng (bằng điểm thì cùng thắng). Chơi một mình mà hết giờ là thua.
-function crown(s) {
-  const out = s.out || {}, best = Math.max(0, ...Object.values(out).map((o) => o.score));
-  if (s.winner !== NONE || s.ids.length < 2 || !best) return s;
-  const { points, ...rest } = s, ws = s.ids.filter((id) => out[id]?.score === best);
-  return { ...rest, winner: ws.length > 1 ? ws : ws[0] };
-}
 
 const whole = (n, max) => Number.isInteger(n) && n >= 0 && n < max;
 export function apply(s, id, action, now = Date.now()) {

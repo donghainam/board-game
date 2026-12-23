@@ -1330,3 +1330,92 @@ Máy chơi, không phải người thật, chỉ dùng để so các cách với
 
 ### Không làm
 Chia cấp, trợ giúp, hoàn tác, xoay khối, phòng, người xem, bảng xếp hạng, giới hạn giờ.
+
+## Xếp gạch (ANam chốt, xong 23/12/2026), mã phòng `R`, thư mục `xepgach/`
+
+**Mục đích:** game khối rơi kiểu Tetris để cả hội đua điểm. Mọi người nhận cùng một chuỗi khối, mỗi người xếp trên máy mình, ai nhiều điểm nhất thì thắng.
+
+**Thất bại nếu:** hai người nhận hai chuỗi khối khác nhau; bấm nút mà khối đi lệch hoặc đi chậm; có người chơi mãi không thua làm cả phòng phải chờ; tải lại trang hay tắt màn hình để câu giờ được; điện thoại phải cuộn mới thấy nút.
+
+### ANam đã chốt
+- **Cả hội đua, 1–8 người**, 1 người là tự luyện.
+- **Bản đầu chỉ so điểm**, không có hàng rác gửi sang người khác.
+- **Không có bóng khối** (hình mờ báo chỗ khối sẽ rơi vào). **Có ô xem khối kế tiếp.**
+- **Điều khiển bằng nút bấm** trên điện thoại, không vuốt.
+- **Mọi khối cùng một màu, tông tối.** Nền trang và bàn theo chế độ sáng, tối của web.
+
+### Luật chi tiết *(em đề xuất, ANam đã duyệt)*
+- **Bàn:** 9 cột × 18 hàng. **Khối:** 7 kiểu, mỗi kiểu 4 ô.
+- **Chuỗi khối** tính từ hạt giống của ván: cứ 7 khối liền nhau thì đủ cả 7 kiểu, thứ tự xáo ngẫu nhiên. Không ai phải chờ quá lâu một kiểu khối.
+- **Xoay** một chiều theo kim đồng hồ. Vướng tường hay vướng gạch thì thử nhích ngang 1 rồi 2 ô; vẫn vướng thì không xoay.
+- **Rơi nhanh:** giữ nút thì khối rơi 50ms một hàng, chạm đáy là nằm luôn. Buông ra thì về tốc độ thường. Sang khối mới phải bấm lại, để khối sau không rơi theo ngoài ý muốn. Rơi nhanh không được cộng điểm.
+- **Không có nút thả thẳng xuống đáy:** không có bóng khối thì thả một phát rất dễ sai, không sửa kịp.
+- **Chạm đáy** còn được dịch và xoay trong 0,5 giây rồi mới nằm. Dịch hay xoay không làm giờ chờ này tính lại từ đầu.
+- **Tốc độ:** lúc đầu 0,7 giây một hàng, cứ 30 giây nhanh thêm một nấc (thời gian mỗi hàng nhân 0,7), tính theo đồng hồ chung của ván nên máy nào cũng như nhau. **Tăng mãi, không có mức cao nhất.** Giờ chờ khi chạm đáy là 0,5 giây nhưng không quá 4 lần thời gian rơi một hàng, nên về cuối cũng ngắn dần.
+- **Điểm:** xoá 1, 2, 3, 4 hàng cùng lúc được 100, 300, 500, 800. Tốc độ không nhân điểm.
+- **Thua** khi khối mới không còn chỗ hiện ra, hoặc khối nằm xuống mà còn thò lên trên nóc. Người thua dừng và **giữ điểm**. Mọi người dừng hết thì ai nhiều điểm nhất thắng, bằng điểm thì cùng thắng. Không ai có điểm thì không ai thắng.
+- **Chơi một mình** thì hết ván chỉ báo điểm, không cộng ván thắng, như Nối thú.
+- **Không có tạm dừng.** Tắt màn hình, sang app khác hay tải lại trang thì khối vẫn rơi theo đồng hồ chung; quay lại là thấy bàn đúng lúc đó.
+- **Bỏ cuộc, bỏ qua người offline** (không giữ điểm), **người vào giữa ván:** giống Ghép ảnh, Nối thú.
+
+### Giao diện *(em đề xuất, ANam đã duyệt)*
+- **Bàn bên trái, cột thông tin bên phải:** khối kế tiếp, điểm, số hàng đã xoá, tốc độ, nút Bỏ cuộc. Dưới cùng là 4 nút theo thứ tự trái, phải, rơi nhanh, xoay: tay trái dịch, tay phải xoay.
+- **Cỡ ô** vừa cả bề ngang lẫn bề dọc để không phải cuộn: khoảng 26px ở màn 360×640, 22px ở 320×568, 28px ở 375×812. Điện thoại xoay ngang thì 4 nút sang bên phải bàn, ô chỉ còn khoảng 15px; nên chơi dọc.
+- **Nút ăn ngay lúc chạm xuống**, không chờ nhấc tay. Giữ nút trái hoặc phải thì sau 0,25 giây khối đi tiếp, 0,08 giây một ô. Bấm được hai nút cùng lúc.
+- **Bàn phím:** ← → dịch, ↑ xoay, ↓ rơi nhanh.
+- **Gạch bông:** mọi khối chung một màu xanh ngọc đậm và một hoa văn bốn cánh nhạt hơn. Các kiểu khối phân biệt bằng hình dáng. **Khối đang rơi có viền nổi**, vì trùng màu với gạch đã xếp; nằm xuống thì mất viền.
+- **Sáng, tối** theo máy người chơi như `shared/ui.css`; đổi giữa ván thì bàn vẽ lại ngay. Màu khai báo bằng biến CSS trong `index.html`, canvas đọc từ đó:
+
+| | Nền bàn | Gạch | Hoa văn | Viền khối đang rơi | Gạch so với nền |
+|---|---|---|---|---|---|
+| Sáng | `#eadfcb` | `#1f4f4a` | `#8fc0b5` | `#c2470a` | 7,0:1 |
+| Tối | `#0f0c0a` | `#26695f` | `#7fb5a9` | `#fff6e0` | 3,0:1 |
+
+  Chế độ tối không làm gạch đậm hơn mức này được nữa, sẽ chìm vào nền.
+- **Không giống Tetris về hình thức:** tên riêng, bàn không phải 10×20, hoa văn tự vẽ, các khối không chia màu theo kiểu.
+- **Xoá hàng** thì các ô loé lên rồi mất trong khoảng 0,2 giây, khối sau vẫn rơi, không phải chờ. Máy bật giảm chuyển động thì bỏ hiệu ứng.
+- **Không hiện điểm người khác khi mình còn chơi.** Dừng rồi thì thấy ai đã dừng, được bao nhiêu điểm, còn chờ ai.
+- **Âm thanh** dùng tiếng có sẵn trong `shared/sound.js`.
+
+### Cách làm
+- **`xepgach/engine.js`** (thuần, có test):
+  - Phần ván: `start`, `apply`, `viewFor`, `forceSkip` trên `shared/race.js`. Thao tác `out` kèm điểm và số hàng, như Nối thú. Không có `done`.
+  - Phần chơi trên máy từng người: `pieceAt(seed, n)` cho khối thứ `n`; `open(seed)`, `move`, `turn`, `step(game, ms)`. `step` tính một lần mọi hàng đã rơi tới giờ `ms`, nên vẽ nhanh hay chậm, tắt màn hình hay tải lại trang đều ra cùng kết quả. Hàm trả ván mới, không sửa ván cũ.
+- **`shared/race.js`:** chuyển `crown` (không ai xong thì người nhiều điểm nhất thắng) từ `noithu/engine.js` sang đây, hai game dùng chung. Luật Nối thú không đổi, `tests/noithu.test.js` không phải sửa.
+- **`xepgach/main.js`:** `runTable` như Nối thú. Bàn là một canvas, vẽ theo `requestAnimationFrame`, chỉ vẽ lại khi có gì đổi. Thêm một nhịp 1 giây để máy tính ẩn tab vẫn tự chạy tới hết ván.
+- **Lưu chỗ đang chơi** ở `localStorage`, khoá `bg.xepgach`, ghi mỗi khi một khối nằm xuống. Dữ liệu hỏng hoặc khác ván thì bỏ.
+- **Báo dừng:** gửi lại nếu chủ bàn chưa ghi nhận, như Nối thú.
+- **Nối vào dự án:** thẻ ở nhóm "Cờ và trí tuệ" trong `index.html` với `code: 'R'`; bìa `R` trong `shared/ve/bia.js`, xuất bằng `node typhu/ve/xuat.mjs bia/R`; bảng game trong `README.md`; số game trong `tests/covers.test.js` và chú thích trong `bia.js`, `xuat.mjs` từ 20 lên 21.
+
+### Test
+`tests/xepgach.test.js`: cùng hạt giống ra cùng chuỗi, 7 khối liền nhau đủ 7 kiểu; dịch và xoay sát tường, sát gạch; xoá 1 tới 4 hàng và điểm; chạm đáy chờ đúng giờ, dịch không kéo dài giờ chờ; `step` một lần hay nhiều lần nhỏ ra cùng kết quả; thua đúng lúc; ván luôn tự hết khi không ai bấm; người nhiều điểm nhất thắng, bằng điểm, bỏ cuộc, bỏ qua người offline; `out` sai dữ liệu bị từ chối.
+
+### Đã thử trước
+Máy chơi giả lập có thời gian nghĩ, nhịp bấm và tỉ lệ đặt nhầm, chưa phải người thật. Số ở giữa (trung vị):
+
+| Người chơi giả lập | Nghĩ / bấm mỗi lần / đặt nhầm | Ván dài | Điểm |
+|---|---|---|---|
+| Mới chơi | 1,1 giây / 0,3 giây / 25% | 2,1 phút | 1.700 |
+| Vừa | 0,65 / 0,19 / 12% | 3,0 phút | 4.700 |
+| Giỏi | 0,35 / 0,12 / 4% | 3,8 phút | 9.000 |
+| Rất giỏi | 0,18 / 0,07 / 1% | 4,6 phút | 14.700 |
+
+- **Phòng 4 người** (1 mới chơi, 2 vừa, 1 giỏi): ván dài 3,8 phút, người dừng đầu tiên chờ 1,7 phút, 90% số ván chờ không quá 2,3 phút.
+- **Vì sao tốc độ phải tăng mãi:** thử cho dừng ở 50ms một hàng thì 10/12 ván của người "rất giỏi" sau 12 phút vẫn chưa thua. Tăng mãi thì kể cả máy bấm nhanh hơn người, không đặt nhầm, cũng hết trong 5,6 phút.
+
+### Đã chạy thử
+Trên Chrome giả lập điện thoại, chưa thử máy thật:
+- Bàn, ô kế tiếp và 4 nút vừa một màn, không phải cuộn, ở 320×568, 360×560, 360×640, 375×812, 412×915, 1280×800 và xoay ngang 740×360, 844×390.
+- Cảm ứng: giữ nút trái thì khối đi sau 0,02 giây, đi tiếp ở 0,26 rồi 0,34 giây; trượt ngón khỏi nút rồi nhấc thì không kẹt; giữ phải và bấm xoay cùng lúc được; giữ rơi nhanh không kéo theo khối sau.
+- Máy tự chơi một ván trọn tới lúc hết chỗ, và 200 khối đối chiếu từng khối: hình vẽ, điểm khớp với luật.
+- Phòng 2 và 3 người: cùng chuỗi khối, bỏ cuộc, tải lại trang giữa ván, người nhiều điểm hơn thắng.
+
+### Rủi ro
+- **Người thua sớm phải ngồi chờ** khoảng 2 phút. Muốn chờ ít hơn thì tăng tốc nhanh hơn, đổi lại ván của người mới càng ngắn.
+- **Người giỏi gần như luôn thắng**, vì cả phòng nhận cùng chuỗi khối nên không còn may rủi.
+- **Số đo từ máy chơi giả lập**; cỡ nút, cỡ ô và cảm giác bấm phải thử trên điện thoại thật.
+- **Bản quyền:** toà Mỹ năm 2012 (Tetris v. Xio) từng coi bàn 20×10, bóng khối, ô khối kế tiếp là phần hình thức được bảo vệ. Game này đã tránh các phần khác, riêng ô khối kế tiếp ANam chọn giữ. Đây là tìm hiểu của người viết code, không phải tư vấn pháp lý.
+- **Gian lận:** máy chủ bàn tin điểm từ máy người chơi, như Nối thú.
+
+### Không làm
+Hàng rác, bóng khối, thả thẳng xuống đáy, giữ khối để dành, xoay ngược chiều, tạm dừng, chọn mức khó, bot, bảng kỷ lục.
