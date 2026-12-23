@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LEVELS, TRAY, HELPS, layout, above, deal, start, take, undo, takeOut, mix, hint, plan, isFree, stars, usedHelps, restore } from '../gomthu/engine.js';
+import { LEVELS, TRAY, HELPS, layout, above, deal, start, take, undo, takeOut, mix, hint, plan, isFree, stars, unlocked, usedHelps, restore } from '../gomthu/engine.js';
 import { rng } from '../shared/util.js';
 
 const count = (a) => a.reduce((m, k) => ((m[k] = (m[k] || 0) + 1), m), {});
 const run = (s, ids) => ids.reduce(take, s);
 const frees = (s) => s.kinds.flatMap((_, i) => (isFree(s, i) ? [i] : []));
 
-test('20 cấp: đúng số ô đã khai, chia hết cho 3, không có hai ô cùng chỗ, khó dần', () => {
-  assert.equal(LEVELS.length, 20);
+test('50 cấp: đúng số ô đã khai, chia hết cho 3, không có hai ô cùng chỗ, khó dần', () => {
+  assert.equal(LEVELS.length, 50);
   LEVELS.forEach(({ n, layers, kinds, w, h }, lv) => {
     const t = layout(lv);
     assert.equal(n % 3, 0);
@@ -18,8 +18,18 @@ test('20 cấp: đúng số ô đã khai, chia hết cho 3, không có hai ô c�
     assert.equal(new Set(t.map((p) => p.z)).size, layers);
     assert.ok(kinds * 3 <= n);
     assert.deepEqual(layout(lv), t);
-    if (lv) assert.ok(n > LEVELS[lv - 1].n);
+    if (lv && lv < 20) assert.ok(n > LEVELS[lv - 1].n);
+    if (lv >= 20) assert.ok(n >= LEVELS[19].n && layers >= LEVELS[19].layers);
   });
+});
+
+test('mở khoá: qua cấp nào mở cấp sau; ai phá đảo lúc game mới có 20 cấp thì cấp 21 mở sẵn', () => {
+  const best = (...won) => LEVELS.map((_, i) => (won.includes(i) ? 2 : 0));
+  assert.equal(unlocked(0, best()), 0);
+  assert.equal(unlocked(0, best(0)), 1);
+  assert.equal(unlocked(19, best(...Array(19).keys())), 19); // mới qua cấp 19
+  assert.equal(unlocked(19, best(...Array(20).keys())), 20);
+  assert.equal(unlocked(99, best(49)), 49);
 });
 
 test('ô bị đè dù chỉ một góc thì chưa lấy được', () => {

@@ -1,5 +1,5 @@
 // Luật Gom thú — thuần logic. ANam chốt: chơi một mình, không cần phòng; ô chồng nhiều lớp, ô bị đè thì chưa lấy được;
-// lấy ô xuống khay 7 chỗ, đủ 3 con giống nhau thì biến mất; dọn hết bàn là qua cấp, đầy khay là thua; 20 cấp.
+// lấy ô xuống khay 7 chỗ, đủ 3 con giống nhau thì biến mất; dọn hết bàn là qua cấp, đầy khay là thua; 50 cấp.
 // Mỗi ván có 4 loại trợ giúp, dùng càng ít càng nhiều sao.
 
 import { rng, shuffle } from '../shared/util.js';
@@ -17,22 +17,34 @@ const SHAPES = {
   thap: (u, v) => u <= 0.36 || v <= 0.36,
   vong: (u, v) => Math.max(u, v) >= 0.55,
   no: (u, v) => v <= u + 0.2,
+  cat: (u, v) => u <= v + 0.1, // đồng hồ cát
+  sao: (u, v) => u <= 0.2 || v <= 0.2 || Math.abs(u - v) <= 0.2,
+  dao: (u, v) => u >= 0.25 && v >= 0.25, // bốn đảo
+  cua: (u, v) => Math.max(u, v) >= 0.8 || Math.max(u, v) <= 0.4, // cửa sổ
+  cot: (u) => u <= 0.15 || (u >= 0.5 && u <= 0.65), // ba cột
 };
-// [số ô (chia hết cho 3), số lớp, số loài, hình]. Bàn rộng nhất 7×8 ô cho vừa điện thoại.
+// [số ô (chia hết cho 3), số lớp, số loài, hình]. Bàn rộng nhất 7×8 ô cho vừa điện thoại. Hình ghép 'a+b': các lớp xen kẽ a, b.
+// Chỉ thêm vào cuối: đổi hay chèn vào giữa là hỏng ván đang dở và lệch sao của người đang chơi. Từ cấp 21 cứ 5 cấp có một cấp dễ hơn để nghỉ.
 export const LEVELS = [
   [18, 2, 5, 'vuong'], [24, 2, 6, 'thoi'], [30, 3, 7, 'thap'], [36, 3, 8, 'cheo'], [42, 3, 9, 'no'],
   [48, 3, 9, 'vong'], [54, 4, 10, 'thoi'], [57, 4, 10, 'cheo'], [60, 4, 11, 'vuong'], [66, 4, 11, 'thap'],
   [69, 4, 12, 'no'], [72, 4, 12, 'vong'], [78, 5, 12, 'thoi'], [81, 5, 13, 'cheo'], [84, 5, 13, 'vuong'],
   [90, 5, 14, 'thap'], [96, 5, 14, 'no'], [102, 6, 15, 'vong'], [111, 6, 15, 'cheo'], [120, 6, 16, 'vuong'],
+  [126, 7, 17, 'dao'], [120, 7, 16, 'cat'], [126, 7, 17, 'thoi+vuong'], [132, 7, 18, 'cua'], [120, 6, 15, 'sao'],
+  [123, 7, 16, 'cot'], [135, 7, 18, 'no+cat'], [144, 8, 19, 'vong+thap'], [129, 7, 17, 'dao+thoi'], [129, 6, 16, 'thap'],
+  [150, 7, 18, 'cua+sao'], [150, 7, 18, 'cat'], [150, 7, 18, 'vuong+dao'], [150, 7, 19, 'cheo+thoi'], [147, 6, 16, 'cot+vuong'],
+  [150, 7, 18, 'sao'], [153, 7, 18, 'vong+thoi'], [156, 7, 18, 'no'], [159, 8, 19, 'dao+thap'], [150, 6, 17, 'cat+no'],
+  [156, 8, 19, 'vuong'], [159, 8, 19, 'cua+cheo'], [168, 8, 19, 'thoi+sao'], [165, 7, 19, 'cot+cua'], [162, 6, 18, 'vong+dao'],
+  [180, 7, 20, 'cheo'], [171, 8, 20, 'thap+vuong'], [180, 8, 21, 'sao+vong'], [180, 7, 19, 'cat+dao'], [192, 8, 21, 'vuong+thoi'],
 ].map(([n, layers, kinds, shape]) => ({ n, layers, kinds, shape, w: n < 30 ? 5 : n < 54 ? 6 : 7, h: n < 30 ? 5 : n < 54 ? 7 : 8 }));
 
 // Chỗ của các ô, mỗi cấp cố định một hình. x, y tính theo nửa ô; lớp lẻ lệch nửa ô so với lớp chẵn. Ô lớp dưới đứng trước trong mảng.
 export function layout(level) {
-  const { n, layers, shape, w, h } = LEVELS[level], rand = rng(level + 1), out = [];
+  const { n, layers, shape, w, h } = LEVELS[level], shapes = shape.split('+'), rand = rng(level + 1), out = [];
   for (let z = 0; z < layers; z++) {
     const o = z % 2, W = w - o, H = h - o, groups = []; // mỗi nhóm là các ô đối xứng nhau, thêm cả nhóm để hình luôn cân
     for (let y = 0; y < H / 2; y++) for (let x = 0; x < W / 2; x++) {
-      const inside = SHAPES[shape](Math.abs(2 * x + 1 - W) / W, Math.abs(2 * y + 1 - H) / H);
+      const inside = SHAPES[shapes[z % shapes.length]](Math.abs(2 * x + 1 - W) / W, Math.abs(2 * y + 1 - H) / H);
       const at = new Map([[x, y], [W - 1 - x, y], [x, H - 1 - y], [W - 1 - x, H - 1 - y]].map((p) => [p.join(), p]));
       groups.push({ inside, at: [...at.values()] });
     }
@@ -73,9 +85,12 @@ export function start(level, seed) {
   return { level, seed, kinds, on: kinds.map(() => true), tray: [], aside: [], left: { ...HELPS }, past: [], over: null };
 }
 
-const covers = LEVELS.map((_, i) => above(layout(i)));
-export const isFree = (s, i) => (s.on[i] ? covers[s.level][i].every((j) => !s.on[j]) : s.aside.includes(i));
+const covers = []; // cấp nào chơi tới mới tính
+const coverOf = (level) => (covers[level] ??= above(layout(level)));
+export const isFree = (s, i) => (s.on[i] ? coverOf(s.level)[i].every((j) => !s.on[j]) : s.aside.includes(i));
 export const usedHelps = (s) => Object.keys(HELPS).reduce((n, k) => n + HELPS[k] - s.left[k], 0);
+// Cấp cao nhất được chơi: cấp ngay sau cấp cao nhất đã qua. Tính cả từ sao, vì ai phá đảo lúc game còn ít cấp thì open lưu lại dừng ở cấp cuối cũ.
+export const unlocked = (open, best) => Math.min(LEVELS.length - 1, Math.max(open, best.findLastIndex((n) => n > 0) + 1));
 export const stars = (s) => { const n = usedHelps(s); return n === 0 ? 3 : n <= 3 ? 2 : 1; };
 
 // Con cùng loài đứng cạnh nhau trong khay.
@@ -108,7 +123,7 @@ export function mix(s, rand = Math.random) {
 
 // Các ô cần lấy (kể cả ô phải gỡ ra trước) để gom xong bộ 3 gần nhất mà không đầy khay; null nếu không có bộ nào như vậy.
 export function plan(s) {
-  const cover = covers[s.level];
+  const cover = coverOf(s.level);
   const dig = (i, set = new Set()) => { if (!set.has(i)) { set.add(i); if (s.on[i]) for (const j of cover[i]) if (s.on[j]) dig(j, set); } return set; };
   const all = [...s.on.flatMap((on, i) => (on ? [i] : [])), ...s.aside];
   let best = null;

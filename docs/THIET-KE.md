@@ -1214,7 +1214,7 @@ Bot, chat, gợi ý, nút xáo, bảng kỷ lục.
 
 ### ANam đã chốt
 - **Chơi một mình, không cần phòng.** Mở ra là chơi, tiến độ lưu trên máy người chơi. Không có người xem.
-- **20 cấp**, từ 18 ô chồng 2 lớp tới 120 ô chồng 6 lớp. Qua cấp này mới mở cấp sau. Thua thì chơi lại cấp đó với bàn mới.
+- **50 cấp** (lúc đầu 20, ANam muốn nhiều màn hơn), từ 18 ô chồng 2 lớp tới 192 ô chồng 8 lớp. Qua cấp này mới mở cấp sau. Thua thì chơi lại cấp đó với bàn mới.
 - **Khay 7 ô**, đủ 3 con giống nhau thì biến mất, đầy khay là thua. Bàn nào chia ra cũng có ít nhất một cách dọn hết.
 - **4 trợ giúp mỗi ván:** hoàn tác 3, đưa 3 ô ra khỏi khay 1, gợi ý 2, xáo 3. Không mua thêm, không quảng cáo.
 - **Sao:** không dùng trợ giúp 3 sao, dùng 1–3 lần 2 sao, nhiều hơn 1 sao. Thanh tiến độ chạy theo số ô đã dọn.
@@ -1222,13 +1222,15 @@ Bot, chat, gợi ý, nút xáo, bảng kỷ lục.
 - **Dùng lại 24 con vật** của Nối thú. Bố cục theo ảnh mẫu, màu sắc và hình làm riêng.
 
 ### Luật chi tiết *(em tự quyết)*
-- **Hình bàn** của mỗi cấp cố định, đối xứng, có 6 kiểu (vuông, thoi, chéo, thập, vòng, nơ). "Bàn mới" là chia lại con vật, hình giữ nguyên. Bàn rộng nhất 7×8 ô.
+- **Hình bàn** của mỗi cấp cố định, đối xứng, có 11 kiểu tự nghĩ (vuông, thoi, chéo, thập, vòng, nơ, đồng hồ cát, sao, bốn đảo, cửa sổ, ba cột). Nhiều cấp từ 21 ghép hai kiểu xen kẽ giữa các lớp. "Bàn mới" là chia lại con vật, hình giữ nguyên. Bàn rộng nhất 7×8 ô.
 - **Lớp lẻ lệch nửa ô.** Ô bị ô lớp trên chồng lên dù chỉ một góc thì tối đi và chưa lấy được.
 - **Thua** tính sau khi bộ 3 đã biến mất: đang 6 ô mà ô thứ 7 đủ bộ thì không thua. Thua rồi thì không dùng trợ giúp để cứu được.
 - **Hoàn tác** lùi được qua cả lúc vừa gom xong một bộ, nhưng không lùi qua lúc lấy ra hay xáo.
 - **Lấy ra** đưa 3 ô đầu khay sang một hàng riêng, chạm để lấy lại. Còn ô ở hàng này thì chưa qua cấp.
 - **Gợi ý** viền cam mọi ô cần lấy để xong bộ 3 tốn ít ô nhất mà không đầy khay, kể cả ô phải gỡ trước. Không có bộ nào như vậy thì báo và không trừ lượt. Gợi ý chỉ nhìn một bộ, không bảo đảm dẫn tới thắng.
 - **Xáo** đổi chỗ các con còn trên bàn, giữ nguyên khay. Xáo xong **không** bảo đảm còn dọn hết được.
+- **Cấp nghỉ:** từ cấp 21, cứ 5 cấp có một cấp dễ hơn cấp trước (25, 30, 35, 40, 45). Cấp 50 khó nhất.
+- **Thêm cấp sau này** chỉ thêm vào cuối `LEVELS`: chèn vào giữa hay đổi cấp cũ là hỏng ván đang dở và lệch sao. Người đã phá đảo lúc còn ít cấp thì cấp kế tiếp tự mở (`unlocked`).
 - **Sao cao nhất** của từng cấp được giữ lại, chơi lại kém hơn không bị mất.
 
 ### Cách làm
@@ -1240,19 +1242,23 @@ Bot, chat, gợi ý, nút xáo, bảng kỷ lục.
 - **Đổi hình con vật** ở Nối thú thì tăng `?v=` ở cả `noithu/main.js` và `gomthu/main.js`.
 
 ### Độ khó
-Máy chơi thử 150 bàn mỗi cấp. "Thường" là cứ 5 nước thì khoảng 1 nước đi bừa. Đây không phải người thật.
+Máy chơi thử 100 bàn mỗi cấp, cứ 5 nước thì khoảng 1 nước đi bừa khi khay còn rộng. Đây không phải người thật, chỉ dùng để so cấp này với cấp kia.
 
-| Cấp | Số ô | Thắng khi không trợ giúp | Thắng khi dùng gợi ý, lấy ra, xáo |
+| Cấp | Số ô | Thắng khi không trợ giúp | Thắng khi dùng lấy ra, xáo |
 |---|---|---|---|
 | 1 | 18 | 100% | 100% |
-| 5 | 42 | 75% | 99% |
-| 10 | 66 | 54% | 93% |
-| 13 | 78 | 22% | 76% |
-| 15 | 84 | 49% | 91% |
-| 16 | 90 | 17% | 63% |
-| 20 | 120 | 9% | 51% |
+| 10 | 66 | 85% | 100% |
+| 15 | 84 | 68% | 100% |
+| 20 | 120 | 27% | 86% |
+| 24 | 132 | 12% | 70% |
+| 25 (nghỉ) | 120 | 36% | 84% |
+| 34 | 150 | 30% | 68% |
+| 35 (nghỉ) | 147 | 14% | 81% |
+| 41 | 156 | 13% | 52% |
+| 45 (nghỉ) | 162 | 18% | 66% |
+| 50 | 192 | 12% | 35% |
 
-Hình bàn ảnh hưởng nhiều tới độ khó nên không khó lên đều: cấp 12 và 15 dễ hơn cấp ngay trước. Muốn chỉnh thì sửa số lớp, số loài hoặc hình trong `LEVELS`.
+Hình bàn ảnh hưởng nhiều tới độ khó nên hai cấp liền nhau có thể chênh vài phần trăm. Muốn chỉnh thì sửa số ô, số lớp, số loài hoặc hình trong `LEVELS`.
 
 ### Không làm
 Phòng, người xem, bảng xếp hạng, giới hạn giờ, cứu ván sau khi thua.

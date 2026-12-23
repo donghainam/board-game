@@ -2,7 +2,7 @@
 import { el, store, toast } from '../shared/lobby.js';
 import { play, soundButton } from '../shared/sound.js';
 import { calm } from '../shared/motion.js';
-import { LEVELS, THU, TRAY, HELPS, layout, start, take, undo, takeOut, mix, hint, drop, isFree, stars, restore } from './engine.js';
+import { LEVELS, THU, TRAY, HELPS, layout, start, take, undo, takeOut, mix, hint, drop, isFree, stars, unlocked, restore } from './engine.js';
 
 const pics = THU.map(({ file }) => { const p = new Image(); p.src = new URL(`../noithu/hinh/${file}.webp?v=3`, import.meta.url).href; return p; });
 const app = document.getElementById('app'), name = (i) => THU[s.kinds[i]].name;
@@ -13,7 +13,7 @@ const last = LEVELS.length - 1;
 let old = {};
 try { old = JSON.parse(store.get(KEY)) || {}; } catch {}
 const best = LEVELS.map((_, i) => (Number.isInteger(old.stars?.[i]) ? Math.min(3, Math.max(0, old.stars[i])) : 0));
-let open = Number.isInteger(old.open) ? Math.min(last, Math.max(0, old.open)) : 0;
+let open = unlocked(Number.isInteger(old.open) ? old.open : 0, best);
 let s = restore(old.game);
 const save = () => { const { past, ...game } = s; store.set(KEY, JSON.stringify({ open, stars: best, game: s.over ? null : game })); };
 const fresh = (level) => start(level, Math.floor(Math.random() * 2 ** 31));
@@ -228,7 +228,7 @@ function tap(i) {
   clearTimeout(wipe);
   bye = gone.length ? { tray: full, gone } : null; // hiện đủ 3 con một nhịp rồi mới bay đi; chạm tiếp ngay vẫn được
   if (bye) wipe = setTimeout(() => { bye = null; paint(); }, FLY + BYE - 60);
-  if (s.over === 'win') { best[s.level] = Math.max(best[s.level], stars(s)); open = Math.max(open, Math.min(last, s.level + 1)); }
+  if (s.over === 'win') { best[s.level] = Math.max(best[s.level], stars(s)); open = unlocked(open, best); }
   paint();
   if (gone.length) burst(gone);
   save();
@@ -272,10 +272,11 @@ function menu() {
     el('div', { class: 'lvs' }, LEVELS.map(({ n }, i) => el('button', { class: 'lv' + (i === s.level ? ' now' : ''), disabled: i > open, 'aria-label': i > open ? `Cấp ${i + 1}, chưa mở` : `Cấp ${i + 1}, ${n} ô, ${best[i]} sao`, onclick: () => pick(i) },
       i > open ? '🔒 ' + (i + 1) : `Cấp ${i + 1}`, el('small', { class: 'muted' }, `${n} ô`), el('span', { 'aria-hidden': 'true', style: 'font-size:12px' }, starText(best[i]))))),
     el('p', { class: 'muted', style: 'text-align:center;margin:0' }, `Đã có ${best.reduce((a, b) => a + b, 0)}/${LEVELS.length * 3} sao. Tiến độ lưu trên máy này.`)].filter(Boolean));
+  app.querySelector('.lv.now').scrollIntoView({ block: 'center' }); // nhiều cấp quá một màn hình
 }
 
 const RULES = [
-  ['Mục tiêu', 'Dọn hết các ô trên bàn để qua cấp. Có 20 cấp khó dần, qua cấp này mới mở cấp sau.'],
+  ['Mục tiêu', `Dọn hết các ô trên bàn để qua cấp. Có ${LEVELS.length} cấp khó dần, qua cấp này mới mở cấp sau.`],
   ['Lấy ô', 'Chạm ô sáng để đưa xuống khay. Ô tối đang bị ô khác đè, phải gỡ ô ở trên ra trước.'],
   ['Gom 3', 'Đủ 3 con giống nhau trong khay thì chúng biến mất.'],
   ['Thua', `Khay có ${TRAY} chỗ. Đầy khay mà không có bộ 3 là thua, chơi lại cấp đó với các con chia lại.`],
