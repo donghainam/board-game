@@ -1342,7 +1342,7 @@ Chia cấp, trợ giúp, hoàn tác, xoay khối, phòng, người xem, bảng x
 - **Bản đầu chỉ so điểm**, không có hàng rác gửi sang người khác.
 - **Không có bóng khối** (hình mờ báo chỗ khối sẽ rơi vào). **Có ô xem khối kế tiếp.**
 - **Điều khiển bằng nút bấm** trên điện thoại, không vuốt.
-- **Sau khi chơi thử:** bàn nhiều hàng, nhiều cột hơn 9×18; tốc độ chậm hơn; **nút xuống là rơi thẳng xuống đáy** (bản đầu là rơi nhanh khi giữ); nút đẹp hơn, đặt thuận tay người chơi điện thoại.
+- **Sau khi chơi thử:** bàn nhiều hàng, nhiều cột hơn 9×18; tốc độ chậm hơn và tăng từ từ hơn; **nút xuống là rơi thẳng xuống đáy** (bản đầu là rơi nhanh khi giữ); nút đẹp hơn, đặt thuận tay người chơi điện thoại.
 - **Mọi khối cùng một màu, tông tối.** Nền trang và bàn theo chế độ sáng, tối của web.
 
 ### Luật chi tiết *(em đề xuất, ANam đã duyệt)*
@@ -1351,7 +1351,7 @@ Chia cấp, trợ giúp, hoàn tác, xoay khối, phòng, người xem, bảng x
 - **Xoay** một chiều theo kim đồng hồ. Vướng tường hay vướng gạch thì thử nhích ngang 1 rồi 2 ô; vẫn vướng thì không xoay.
 - **Thả:** khối rơi thẳng xuống đáy và nằm luôn, không sửa được. Khối vừa hiện ra chưa tới 0,15 giây thì nút này chưa ăn, để bấm trễ hay bấm đúp không làm mất oan khối sau.
 - **Chạm đáy** còn được dịch và xoay trong 0,5 giây rồi mới nằm. Dịch hay xoay không làm giờ chờ này tính lại từ đầu.
-- **Tốc độ:** lúc đầu 1 giây một hàng, cứ 30 giây nhanh thêm một nấc (thời gian mỗi hàng nhân 0,72), tính theo đồng hồ chung của ván nên máy nào cũng như nhau. **Tăng mãi, không có mức cao nhất.** Giờ chờ khi chạm đáy là 0,5 giây nhưng không quá 4 lần thời gian rơi một hàng, nên về cuối cũng ngắn dần.
+- **Tốc độ:** lúc đầu 1 giây một hàng, cứ 30 giây lên một nấc. **4 phút đầu tăng nhẹ** (mỗi nấc thời gian rơi một hàng nhân 0,9), **sau đó tăng mạnh hơn** (nhân 0,75) để ván kết thúc. Tính theo đồng hồ chung của ván nên máy nào cũng như nhau. **Tăng mãi, không có mức cao nhất.** Giờ chờ khi chạm đáy là 0,5 giây nhưng không quá 4 lần thời gian rơi một hàng, nên về cuối cũng ngắn dần.
 - **Điểm:** xoá 1, 2, 3, 4 hàng cùng lúc được 100, 300, 500, 800. Tốc độ không nhân điểm.
 - **Thua** khi khối mới không còn chỗ hiện ra, hoặc khối nằm xuống mà còn thò lên trên nóc. Người thua dừng và **giữ điểm**. Mọi người dừng hết thì ai nhiều điểm nhất thắng, bằng điểm thì cùng thắng. Không ai có điểm thì không ai thắng.
 - **Chơi một mình** thì hết ván chỉ báo điểm, không cộng ván thắng, như Nối thú.
@@ -1397,12 +1397,20 @@ Máy chơi giả lập có thời gian nghĩ, nhịp bấm và tỉ lệ đặt 
 
 | Người chơi giả lập | Nghĩ / bấm mỗi lần / đặt nhầm | Ván dài | Điểm |
 |---|---|---|---|
-| Mới chơi | 1,1 giây / 0,3 giây / 25% | 3,2 phút | 2.800 |
-| Vừa | 0,65 / 0,19 / 12% | 4,1 phút | 6.900 |
-| Giỏi | 0,35 / 0,12 / 4% | 4,8 phút | 14.700 |
-| Rất giỏi | 0,18 / 0,07 / 1% | 5,6 phút | 32.300 |
+| Mới chơi | 1,1 giây / 0,3 giây / 25% | 5,5 phút | 5.200 |
+| Vừa | 0,65 / 0,19 / 12% | 7,1 phút | 12.600 |
+| Giỏi | 0,35 / 0,12 / 4% | 7,9 phút | 24.800 |
+| Rất giỏi | 0,18 / 0,07 / 1% | 8,7 phút | 51.200 |
 
-- **Phòng 4 người** (1 mới chơi, 2 vừa, 1 giỏi): ván dài 4,8 phút, người dừng đầu tiên chờ 1,7 phút. Bản đầu (9×18, 0,7 giây một hàng, nhân 0,7): người mới chơi chỉ được 1,9 phút.
+- **Phòng 4 người** (1 mới chơi, 2 vừa, 1 giỏi): ván dài 7,9 phút, người dừng đầu tiên chờ 2,5 phút.
+- **Vì sao tăng hai chặng:** ANam chơi thử hai bản trước đều thấy tăng quá nhanh. Tăng nhẹ suốt ván (nhân 0,88) thì phòng 4 người kéo dài 11,4 phút, người thua sớm chờ 5,8 phút. Chỉ nhẹ 4 phút đầu thì phần lớn thời gian chơi vẫn êm mà ván gọn.
+
+| Thời gian rơi một hàng (ms) ở phút | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| Bản đầu (nhân 0,7) | 700 | 343 | 168 | 82 | 40 | 20 | 10 |
+| Bản hai (nhân 0,72) | 1000 | 518 | 269 | 139 | 72 | 37 | 19 |
+| **Bản này** | 1000 | 810 | 656 | 531 | 430 | 242 | 136 |
+
 - **Vì sao tốc độ phải tăng mãi:** thử trên bản đầu cho dừng ở 50ms một hàng thì 10/12 ván của người "rất giỏi" sau 12 phút vẫn chưa thua.
 
 ### Đã chạy thử
@@ -1414,7 +1422,7 @@ Trên Chrome giả lập điện thoại:
 
 ### Rủi ro
 - **Thả nhầm cột** dễ xảy ra vì không có bóng khối báo chỗ rơi. ANam chọn cách này sau khi chơi thử.
-- **Người thua sớm phải ngồi chờ** khoảng 2 phút. Muốn chờ ít hơn thì tăng tốc nhanh hơn, đổi lại ván của người mới càng ngắn.
+- **Người thua sớm phải ngồi chờ** khoảng 2,5 phút. Muốn chờ ít hơn thì cho chặng sau tăng mạnh hơn (`HARD` trong `engine.js`).
 - **Người giỏi gần như luôn thắng**, vì cả phòng nhận cùng chuỗi khối nên không còn may rủi.
 - **Số đo từ máy chơi giả lập**; cỡ nút, cỡ ô và cảm giác bấm phải thử trên điện thoại thật.
 - **Bản quyền:** toà Mỹ năm 2012 (Tetris v. Xio) từng coi bàn 20×10, bóng khối, ô khối kế tiếp là phần hình thức được bảo vệ. Game này đã tránh các phần khác, riêng ô khối kế tiếp ANam chọn giữ. Đây là tìm hiểu của người viết code, không phải tư vấn pháp lý.

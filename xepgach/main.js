@@ -2,7 +2,7 @@ import { el, store } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { play } from '../shared/sound.js';
 import { calm } from '../shared/motion.js';
-import { W, H, PIECES, NONE, start, apply, viewFor, forceSkip, level, pieceAt, save, restore, step, move, turn, drop } from './engine.js?v=2'; // đổi luật thì tăng v cùng lúc với main.js trong index.html, khỏi lẫn bản cũ trong cache
+import { W, H, PIECES, NONE, start, apply, viewFor, forceSkip, level, pieceAt, save, restore, step, move, turn, drop } from './engine.js?v=3'; // đổi luật thì tăng v cùng lúc với main.js trong index.html, khỏi lẫn bản cũ trong cache
 
 const KEY = 'bg.xepgach'; // phần lưu của ván gần nhất trên máy này, xem save trong engine.js
 const num = (n) => n.toLocaleString('vi-VN');
@@ -195,7 +195,7 @@ const RULES = [
   ['Xoá hàng', 'Đầy một hàng ngang thì hàng đó biến mất, gạch phía trên tụt xuống.'],
   ['Điểm', 'Xoá 1, 2, 3, 4 hàng cùng lúc được 100, 300, 500, 800 điểm.'],
   ['Chạm đáy', 'Khối còn dịch và xoay được nửa giây rồi mới nằm hẳn, trừ khi bấm nút thả.'],
-  ['Tốc độ', 'Cứ 30 giây lại nhanh thêm một nấc, mọi người như nhau.'],
+  ['Tốc độ', 'Cứ 30 giây lại nhanh thêm một nấc, mọi người như nhau. 4 phút đầu tăng nhẹ, sau đó tăng mạnh hơn.'],
   ['Hết chỗ', 'Gạch chạm nóc, khối mới không còn chỗ thì dừng và giữ điểm. Mọi người dừng hết thì so điểm.'],
   ['Không có tạm dừng', 'Tắt màn hình, sang app khác hay tải lại trang thì khối vẫn rơi. Bấm Bỏ cuộc thì không được tính điểm.'],
 ];

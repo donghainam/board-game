@@ -7,7 +7,9 @@ export { NONE, viewFor } from '../shared/race.js';
 
 export const W = 11, H = 20; // ANam muốn bàn nhiều hàng, nhiều cột hơn 9×18; cỡ này thì ô trên điện thoại gần như không nhỏ đi
 export const POINTS = [0, 100, 300, 500, 800]; // điểm khi xoá 0, 1, 2, 3, 4 hàng cùng lúc
-const FALL = 1000, FASTER = 0.72, EVERY = 30_000; // lúc đầu 1 giây một hàng, cứ 30 giây nhân 0,72. Không có mức cao nhất: có thì người giỏi chơi mãi không thua
+// Tốc độ: lúc đầu 1 giây một hàng, cứ 30 giây lên một nấc. 8 nấc đầu (4 phút) tăng nhẹ cho dễ chơi, sau đó tăng mạnh để ván kết thúc.
+// Không có mức cao nhất: có thì người giỏi chơi mãi không thua.
+const FALL = 1000, EVERY = 30_000, EASY = 8, GENTLE = 0.9, HARD = 0.75;
 const LOCK = 500, GUARD = 150; // ms: giờ chờ khi chạm đáy; khối vừa hiện ra chưa tới chừng này thì chưa cho rơi thẳng
 
 // ---------------- Ván của cả phòng (chạy ở máy chủ bàn) ----------------
@@ -42,7 +44,7 @@ export const pieceAt = (seed, n) => shuffle([...PIECES.keys()], rng(seed + Math.
 // ---------------- Bàn (chạy ở máy từng người) ----------------
 // Giờ nào cũng là ms từ lúc ván bắt đầu, theo đồng hồ chung của phòng.
 export const level = (ms) => 1 + Math.floor(ms / EVERY);
-export const pace = (ms) => FALL * FASTER ** (level(ms) - 1); // ms rơi một hàng
+export const pace = (ms) => { const n = level(ms) - 1; return FALL * GENTLE ** Math.min(n, EASY) * HARD ** Math.max(0, n - EASY); }; // ms rơi một hàng
 
 const fits = (g, r, x, y) => PIECES[g.id][r].every(([a, b]) => { const X = x + a, Y = y + b; return X >= 0 && X < W && Y < H && !(Y >= 0 && g.cells[Y * W + X]); });
 

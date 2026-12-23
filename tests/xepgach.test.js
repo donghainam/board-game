@@ -41,10 +41,10 @@ test('khối mới hiện ở hàng trên cùng, giữa bàn, không thò lên n
 
 test('bàn 11 cột, 20 hàng', () => assert.deepEqual([W, H, open(1).cells.length], [11, 20, 220]));
 
-test('tốc độ: 1 giây một hàng, cứ 30 giây nhân 0,72, tăng mãi', () => {
-  assert.deepEqual([pace(0), pace(29_999), Math.round(pace(30_000)), Math.round(pace(60_000))], [1000, 1000, 720, 518]);
+test('tốc độ: 1 giây một hàng; mỗi 30 giây nhân 0,9 trong 4 phút đầu, sau đó nhân 0,75; tăng mãi', () => {
+  assert.deepEqual([0, 29_999, 30_000, 60_000, 240_000, 269_999, 270_000, 300_000].map((ms) => Math.round(pace(ms))), [1000, 1000, 900, 810, 430, 430, 323, 242]);
   assert.deepEqual([level(0), level(29_999), level(30_000), level(300_000)], [1, 1, 2, 11]);
-  assert.ok(pace(660_000) < 1);
+  assert.ok(pace(900_000) < 1);
 });
 
 test('khối rơi đúng nhịp; chưa tới giờ thì trả lại đúng ván cũ', () => {
@@ -91,7 +91,7 @@ test('chạm đáy còn 0,5 giây; dịch hay xoay không làm giờ chờ tính
 });
 
 test('giờ chờ khi chạm đáy không quá 4 lần thời gian rơi một hàng', () => {
-  const ms = 240_000, g = put(O, 0, 3, H - 2, wall(), ms), wait = 4 * pace(ms);
+  const ms = 420_000, g = put(O, 0, 3, H - 2, wall(), ms), wait = 4 * pace(ms);
   assert.ok(wait < 500);
   assert.equal(step(g, ms + wait - 1).n, 0);
   assert.equal(step(g, ms + wait).n, 1);
@@ -109,7 +109,7 @@ test('trượt khỏi mép gạch thì rơi tiếp, chạm đáy mới thì có 
 });
 
 test('hết đất đỡ khi đã quá nhịp rơi thì rơi ngay, nhịp sau tính từ lúc đó', () => {
-  const ms = 90_000, g = move(put(O, 0, 3, H - 5, wall('....#......', '....#......', '....#......'), ms), ms + 400, 1);
+  const ms = 270_000, g = move(put(O, 0, 3, H - 5, wall('....#......', '....#......', '....#......'), ms), ms + 400, 1);
   const off = step(move(g, ms + 400, 1), ms + 400);
   assert.deepEqual([off.x, off.y], [5, H - 4]);
   assert.equal(step(off, ms + 400 + pace(ms) - 1).y, H - 4);
