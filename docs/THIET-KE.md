@@ -1095,6 +1095,7 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 - **Nút Bỏ cuộc** (có hỏi lại) cho từng người. Chủ bàn có nút bỏ qua người đang offline (`engine.forceSkip` sẵn có). Ván hết khi không còn ai đang ghép.
 - **Điểm:** hạng nhất +1 ván thắng như các game khác. Mọi người đều bỏ cuộc thì không ai có điểm.
 - Người vào phòng giữa ván chờ ván sau.
+- **Đổi mức khó ngay trên bàn** (ANam yêu cầu 23/12/2026): chủ bàn bấm vào tên mức ở góc trên, giữa ván hay lúc hết ván đều được. Mỗi mức cắt ảnh khác nhau nên có hỏi lại rồi cả phòng vào ván mới, cùng ảnh, xem ảnh lại từ đầu; ván bỏ dở không tính thắng. Người đang chờ cũng được vào luôn. Người khác không đổi được, để cả phòng luôn ghép cùng một mức. Dùng `api.newRound(config)` của `shared/table.js`.
 
 ### Điều khiển *(em tự quyết)*
 - Trong khay: vuốt ngang để cuộn, kéo lên để lấy mảnh (máy tính: lăn chuột hoặc thanh cuộn). Trong khung: kéo mảnh hoặc cụm; hai ngón hoặc lăn chuột để phóng to, đang phóng to thì kéo chỗ trống để xem phần khác. Khung và khay không đổi chỗ khi phóng.

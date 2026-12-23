@@ -275,6 +275,8 @@ export async function runTable({
     get pending() { return pending; },
     hostNow: () => Date.now() + offset,
     rerender: () => render(),
+    // Chủ bàn đổi cài đặt ngay trên bàn: bỏ ván đang chơi (không ai được tính thắng), vào ván mới. Máy khác thì null.
+    newRound: isHost ? (c) => { config = c; startRound(); } : null,
   };
 
   // Lỗi khi vẽ không được chặn vòng chơi (host còn phải gửi trạng thái, chạy bot): báo lỗi rồi bỏ qua lần vẽ này.

@@ -6,6 +6,7 @@ import { start, apply, viewFor, forceSkip, deal, drop, turn, pieceAt, boardSize,
 
 const urlOf = (img, small = '') => new URL(`./anh/${IMAGES[img].file}${small}.webp`, import.meta.url).href;
 const count = (level) => { const { w, h } = boardSize(LEVELS[level].n); return w * h; };
+const levelName = (level) => `${LEVELS[level].name} · ${count(level)} mảnh${LEVELS[level].spin ? ' + xoay' : ''}`;
 
 // Ảnh tải 1 lần, bắt đầu từ phòng chờ để vào ván là có ngay.
 const pics = new Map();
@@ -279,7 +280,7 @@ function renderTable(v, api) {
   const say = mine >= 0 ? `Bạn về thứ ${mine + 1}! Chờ mọi người ghép nốt…` : v.quit.includes(me) ? 'Bạn đã bỏ cuộc. Chờ mọi người ghép nốt…'
     : peek ? 'Hết giờ là không xem lại ảnh được nữa.' : LEVELS[v.level].spin ? 'Kéo mảnh lên khung, chạm để xoay.' : 'Kéo mảnh từ khay lên khung để ghép.';
   return [
-    el('div', { class: 'sides' }, el('span', {}, `${LEVELS[v.level].name} · ${count(v.level)} mảnh`), clock),
+    el('div', { class: 'sides' }, levelPick(v, api), clock),
     api.endPanel || el('div', { class: 'status' + (playing ? ' me' : ''), role: 'status' }, say),
     box,
     el('div', { class: 'tools' },
@@ -291,6 +292,16 @@ function renderTable(v, api) {
   ];
 }
 
+// Chủ bàn đổi mức ngay trên bàn. Mức khác là cắt lại ảnh nên phải vào ván mới; hỏi lại trước vì cả phòng mất phần đang ghép.
+function levelPick(v, { newRound }) {
+  if (!newRound) return el('span', {}, levelName(v.level));
+  return el('select', { class: 'input level', 'aria-label': 'Đổi mức khó', onchange: (e) => {
+    const level = Number(e.target.value);
+    if (confirm(`Vào ván mới ở mức ${levelName(level)}?${v.winner ? '' : ' Cả phòng sẽ mất phần đang ghép, ván này không ai được tính thắng.'}`)) newRound({ level, img: v.img });
+    e.target.value = v.level; // không đổi thì trả lại mức đang chơi
+  } }, LEVELS.map((_, i) => el('option', { value: i, selected: i === v.level }, levelName(i))));
+}
+
 // Chủ bàn chọn ảnh và mức; người khác chỉ xem lựa chọn (set = null).
 function setupPanel(config, set) {
   const level = LEVELS[config?.level] ? config.level : 0, img = IMAGES[config?.img] ? config.img : 0;
@@ -300,7 +311,7 @@ function setupPanel(config, set) {
     el('h3', { style: 'margin:0' }, 'Ảnh'),
     el('div', { class: 'pics', role: 'radiogroup', 'aria-label': 'Chọn ảnh' }, IMAGES.map(({ name }, i) => ((set || i === img) && opt(i === img, 'pic' + (i === img ? ' on' : ''), { img: i }, el('img', { src: urlOf(i, '-nho'), alt: '' }), name)))),
     el('h3', { style: 'margin:0' }, 'Mức khó'),
-    el('div', { class: 'row', role: 'radiogroup', 'aria-label': 'Chọn mức khó' }, LEVELS.map((l, i) => ((set || i === level) && opt(i === level, 'btn btn-small' + (i === level ? ' btn-primary' : ''), { level: i }, `${l.name} · ${count(i)} mảnh${l.spin ? ' + xoay' : ''}`)))),
+    el('div', { class: 'row', role: 'radiogroup', 'aria-label': 'Chọn mức khó' }, LEVELS.map((_, i) => ((set || i === level) && opt(i === level, 'btn btn-small' + (i === level ? ' btn-primary' : ''), { level: i }, levelName(i))))),
     count(level) > 1000 ? el('small', { class: 'muted' }, 'Mức này thường mất nhiều giờ, nên chơi trên máy tính. Chỗ đang ghép được lưu trên từng máy; đừng bấm Đóng phòng khi còn muốn ghép tiếp.') : null);
 }
 
@@ -312,6 +323,7 @@ const RULES = [
   ['Xoay', 'Chỉ ở mức Siêu khó: chạm vào mảnh để xoay. Mảnh đúng chiều mới dính.'],
   ['Phóng to', 'Hai ngón (máy tính: lăn chuột) trên khung để phóng to, thu nhỏ. Đang phóng to thì kéo chỗ trống để xem phần khác.'],
   ['Xếp hạng', 'Có người xong thì những người còn lại ghép tiếp để xếp hạng. Không muốn ghép nữa thì bấm Bỏ cuộc.'],
+  ['Đổi mức khó', 'Chủ bàn bấm vào tên mức ở góc trên bàn. Ảnh giữ nguyên nhưng cắt lại, cả phòng vào ván mới.'],
 ];
 
 runTable({
@@ -323,7 +335,7 @@ runTable({
   soundOf: (p, v) => (v.done.length > p.done.length ? 'card' : null),
   resultOf: (v, nameOf) => ({
     title: v.winner === NONE ? 'Không ai ghép xong' : `🏆 ${nameOf(v.winner)} ghép xong đầu tiên`,
-    reason: `${IMAGES[v.img].name} · ${LEVELS[v.level].name} · ${count(v.level)} mảnh`,
+    reason: `${IMAGES[v.img].name} · ${levelName(v.level)}`,
     lines: rankLines(v, nameOf),
   }),
 });
