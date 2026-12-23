@@ -1228,6 +1228,7 @@ Bot, chat, gợi ý, nút xáo, bảng kỷ lục.
 ### Cách làm
 - **`gomthu/engine.js`** (thuần, có test): `LEVELS`, `layout(level)` (chỗ các ô), `above` (ô nào đè ô nào), `deal(level, seed)`, và ván chơi `start`, `take`, `undo`, `takeOut`, `mix`, `hint`, `restore`. Mỗi hàm trả ván mới, không sửa ván cũ.
 - **Chia bàn luôn giải được:** `deal` gỡ thử cả bàn theo một thứ tự hợp lệ, lấy tới đâu gán con vật tới đó, và không bao giờ để khay thử bị đầy. Thứ tự đó là một lời giải; test đi lại lời giải này cho 40 bàn mỗi cấp.
+- **Hình các ô vẽ trên canvas**, không vẽ bằng thẻ HTML: 120 ô HTML làm trình duyệt vẽ lại cả bàn 5–7 lượt mỗi lần chạm nên bị giật. Mỗi con được vẽ sẵn thành ảnh, ô đứng yên gộp vào một ảnh, mỗi khung hình chỉ vẽ thêm vài ô đang động, không có gì động thì không vẽ. Chỉ ô bấm được mới có nút trong suốt đặt trên hình, để chạm, dùng bàn phím và trình đọc màn hình.
 - **`gomthu/main.js`:** không dùng `runTable`. Lưu ở `localStorage`, khoá `bg.gomthu`: `{ open, stars, game }`, ghi sau mỗi bước. `restore` bỏ ván hỏng hoặc không khớp bàn chia từ hạt giống. Tải lại trang thì không hoàn tác ngược về trước lúc tải được.
 - **Trang chủ:** thẻ ghi `bia: 'gomthu'` thay cho `code`, nên không chiếm chữ cái mã phòng nào.
 - **Đổi hình con vật** ở Nối thú thì tăng `?v=` ở cả `noithu/main.js` và `gomthu/main.js`.

@@ -12,7 +12,8 @@ function unlock() {
   ctx ||= new AC();
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
 }
-['pointerup', 'click', 'keydown'].forEach((t) => document.addEventListener(t, unlock, true));
+// Mở bộ âm thanh mất khoảng 60ms nên làm từ lúc chạm xuống, khỏi khựng lúc nhấc tay; pointerup và click vẫn cần để điện thoại cho phát tiếng.
+['pointerdown', 'pointerup', 'click', 'keydown'].forEach((t) => document.addEventListener(t, unlock, true));
 
 function out(at, len, vol) { // âm lượng tắt dần từ vol về 0
   const g = ctx.createGain();
