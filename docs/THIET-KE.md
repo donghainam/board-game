@@ -1153,6 +1153,10 @@ Bot, chat, ghép chung một bàn, bảng kỷ lục, tải ảnh lên, gợi ý
 - **Khi bí:** không còn cặp nào nối được thì máy xáo con vật giữa các ô còn lại, xáo tới khi có ít nhất một cặp, rồi báo "Hết cặp nối được, đã xáo lại". Bàn chia lúc đầu cũng kiểm tra như vậy.
 - **Dễ, Vừa, Khó:** ô trống giữ nguyên, các con không trôi. **Cổ điển:** nối xong một cặp thì mọi con dồn hết về hướng của màn đó, giữ nguyên thứ tự trong hàng hoặc cột, trượt trong 0,16 giây. Dồn rồi mới xét bàn có bí không.
 - **Xong** khi bàn trống (Cổ điển: khi màn cuối trống). Qua màn thì sang màn sau ngay và báo hướng dồn trên bàn. Xếp hạng, Bỏ cuộc, bỏ qua người offline, điểm và người vào giữa ván: giống Ghép ảnh.
+- **Siêu khó** (ANam muốn màn khó hơn nữa; để thành mức riêng cho ai muốn khó thì vào thẳng): 4 màn 144 con, thanh giờ 220, 200, 190, 180 giây. Điểm, hết giờ, bàn ngang giống Cổ điển.
+  - Màn 1 **đổi hướng:** mỗi lần nối dồn một hướng, xoay vòng xuống, trái, lên, phải. Màn 2 **đổi góc:** mỗi lần nối dồn vào một góc khác. Màn 3 **dồn vào giữa:** nửa trên và nửa dưới mỗi cột ép vào giữa bàn. Màn 4 **dồn góc:** dồn xuống rồi dồn phải. Đầu trang có mũi tên báo hướng sắp tới.
+  - **Bàn hiểm:** xáo 6 lần, lấy bàn ít cặp nối được nhất (`tries`), cả lúc chia lẫn lúc bí phải xáo lại.
+  - Đo bằng máy nối ngẫu nhiên, 10 ván mỗi màn, phần thời gian chỉ còn tối đa 3 cặp nối được: Siêu khó 28%, 33%, 38%, 48% cho màn 1 tới 4; Cổ điển 9%, 37%, 42%, 18%, 17%. Đã thử và bỏ kiểu "so le" và "tách ra hai đầu" vì dễ hơn cả Cổ điển.
 - **Thanh giờ (Cổ điển):** 300, 280, 260, 240, 220 giây cho màn 1 tới 5. Nối đúng được cộng 2 giây, không vượt mức đầy của màn. Đồng hồ chạy theo giờ máy chủ bàn, tải lại trang hay đóng trang thì vẫn chạy.
 - **Điểm (Cổ điển):** mỗi cặp 10 điểm, qua màn cộng 1 điểm cho mỗi giây còn lại.
 - **Hết giờ:** người đó dừng, giữ điểm. Có người qua hết 5 màn thì người qua trước thắng. Không ai qua hết thì người hết giờ nhiều điểm nhất thắng, bằng điểm thì cùng thắng. Bỏ cuộc thì không được tính điểm. Chơi một mình mà hết giờ là thua.
@@ -1164,16 +1168,18 @@ Bot, chat, ghép chung một bàn, bảng kỷ lục, tải ảnh lên, gợi ý
 - Nối đúng thì đường nối hiện khoảng 0,3 giây rồi mất. Hai ô mất ngay lúc chạm, không phải chờ đường nối tắt mới chạm tiếp được. Khi máy xáo lại thì báo ngay trên bàn, vì đầu trang có thể đã cuộn khuất.
 - **Cỡ ô** = `min(vừa bề ngang, max(vừa bề dọc, 40px))`, bàn được rộng hơn khung trang như bàn Ghép ảnh. Quanh bàn chừa 0,35 ô cho đường nối vòng ra ngoài. Mức Khó trên điện thoại rộng 360px: ô khoảng 36px, bàn cao khoảng 605px, vừa trọn màn cao 740px; máy thấp hơn thì phải cuộn.
 - Mỗi ô là một nút có tên con vật cho trình đọc màn hình, bấm được bằng bàn phím.
-- **24 con:** mèo, chó, heo, trâu, bò, gà, vịt, thỏ, hổ, sư tử, voi, khỉ, gấu trúc, cáo, chuột, ếch, rùa, rắn, cá, cua, bướm, ong, cú, chim cánh cụt. Phân biệt bằng **dáng**, không chỉ bằng màu, để người mù màu cũng chơi được. Các cặp dễ nhầm cần vẽ khác hẳn: trâu và bò, hổ và sư tử, cáo và chó.
+- **24 con** (vẽ lại 23/12/2026 vì ANam thấy khó nhìn, nhiều con na ná): vịt, cá voi, ong, rùa, ốc sên, cua, hươu cao cổ, hồng hạc, chim cánh cụt, mèo, cú, gà, heo, cáo, gấu trúc, sư tử, thỏ, ếch, voi, bạch tuộc, bướm, rắn, bọ rùa, sao biển.
+  - Bộ cũ có hơn nửa là khuôn mặt tròn nhìn thẳng, nên bỏ chó, trâu, bò, hổ, khỉ, chuột, cá. Bộ mới mỗi con một dáng (nằm ngang, đứng cao, cổ dài, hình sao…); hai con gần màu thì dáng phải khác hẳn, để người mù màu cũng chơi được.
+  - Kiểu **cắt giấy** (ANam chọn trong 5 phong cách vẽ thử): màu phẳng, không nét viền, mỗi mảnh đổ bóng mỏng lên mảnh dưới.
 
 ### Cách làm
 - **`shared/race.js`** (mới): phần ván đua (`startRace`, `apply`, `viewFor`, `forceSkip`, `NONE`, định dạng giờ, các dòng xếp hạng) chuyển từ Ghép ảnh ra đây, hai game dùng chung. `tests/ghepanh.test.js` không phải sửa.
 - **`noithu/engine.js`** (thuần, có test): `LEVELS`, `THU`, `start`, và phần chơi trên máy từng người. Bàn là mảng số kể cả một vòng viền trống, 0 là ô trống.
   - `deal(level, seed, stage)`: chia bàn từ hạt giống, mỗi màn một bàn. `mix(cells, W, seed)`: xáo các con còn lại tới khi có nước đi; lần xáo thứ k dùng hạt giống + k.
-  - `fall(cells, W, dir)`: dồn mọi con về một hướng. `LEVELS[].falls` là danh sách màn, thêm màn thì thêm hướng vào đó.
+  - `fall(cells, W, dir)`: dồn các con theo một kiểu. `turnDir` cho biết hướng sắp tới của màn đổi hướng, tính từ số con đã dọn. `LEVELS[].falls` là danh sách màn, thêm màn thì thêm hướng vào đó.
   - `link(cells, W, a, b)`: các điểm gấp của đường nối, `null` nếu không nối được. Tìm theo từng đoạn thẳng, tối đa 3 đoạn, nên luôn ra đường ít gấp nhất.
   - `hint(cells, W)`: một cặp đang nối được, `null` là bàn bí.
-- **Hình** (ANam chọn bộ A trong hai bộ đã vẽ): nguồn SVG ở `noithu/ve.js`, xuất bằng `node typhu/ve/xuat.mjs noithu` (hoặc `noithu/meo` cho 1 con) rồi tăng `?v=` của hình trong `main.js`, ra `noithu/hinh/<tên>.webp`, 160×160, tổng khoảng 100KB. Tải trước từ phòng chờ. Danh sách tên ở `THU` trong `engine.js`. Bìa `H` ghép từ các ảnh này nên xuất sau khi đổi hình.
+- **Hình:** nguồn SVG ở `noithu/ve.js`, xuất bằng `node typhu/ve/xuat.mjs noithu` (hoặc `noithu/meo` cho 1 con) rồi tăng `?v=` của hình trong `main.js` của cả Nối thú và Gom thú, ra `noithu/hinh/<tên>.webp`, 160×160, tổng khoảng 75KB. Tải trước từ phòng chờ. Danh sách tên ở `THU` trong `engine.js`. Bìa `H` ghép từ các ảnh này nên xuất sau khi đổi hình.
 - **`noithu/main.js`:** ô là lưới nút HTML, đường nối là một SVG phủ lên. Giữ nguyên bàn giữa các lần `runTable` vẽ lại.
 - **Lưu chỗ đang chơi** trên máy từng người (`localStorage`, khoá `bg.noithu`), ghi sau mỗi cặp. Dữ liệu hỏng hoặc khác ván thì bỏ, chia lại từ hạt giống.
 - **Báo hết giờ:** máy người chơi gửi `out` kèm điểm và màn. Người hết giờ cũng nằm trong `quit` của `shared/race.js`, phần điểm nằm ở `out` trong `noithu/engine.js`.

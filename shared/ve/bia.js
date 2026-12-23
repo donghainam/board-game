@@ -259,7 +259,7 @@ function ghepAnh(anh) {
 }
 // H. Nối thú: bàn thú đang dọn dở, đường nối sáng vòng qua chỗ trống giữa hai con vịt
 function noiThu(anh) {
-  const S = 104, X = 12, Y = -8, hang = ['cao ech buom tho cua ho', 'gautruc vit - - - heo', 'ca meo voi - vit khi', 'rua sutu ong ga cu bo'].map((h) => h.split(' '));
+  const S = 104, X = 12, Y = -8, hang = ['cao ech buom tho cua huou', 'gautruc vit - - - heo', 'cavoi meo voi - vit saobien', 'rua sutu ong honghac cu bachtuoc'].map((h) => h.split(' '));
   const o = hang.flatMap((h, j) => h.map((id, i) => { if (id === '-') return ''; const x = X + i * S + 4, y = Y + j * S + 3;
     return `<rect x="${x + 2}" y="${y + 7}" width="96" height="96" rx="14" fill="#0c0403" fill-opacity=".55" filter="url(#q3)"/><rect x="${x}" y="${y + 6}" width="96" height="96" rx="14" fill="#8a5a30"/><image href="${anh(`../../noithu/hinh/${id}`)}" x="${x}" y="${y}" width="96" height="96" style="clip-path:inset(0 round 14px)"/>${id === 'vit' ? `<rect x="${x}" y="${y}" width="96" height="96" rx="14" fill="none" stroke="#ff8a1f" stroke-width="7"/>` : ''}`; })).join('');
   const at = (i, j) => `${X + i * S + 52} ${Y + j * S + 50}`, d = `M${X + S * 2 + 2} ${Y + S + 50}L${at(4, 1)}L${X + S * 4 + 52} ${Y + S * 2 + 2}`;
@@ -268,7 +268,7 @@ function noiThu(anh) {
 // Gom thú: đống ô thú chồng lớp trên chiếu cói, khay gỗ đã có hai con cáo, con thứ ba đang rơi xuống
 function gomThu(anh) {
   const S = 92, o = (id, x, y, { toi = 0, a = 0 } = {}) => `<g transform="translate(${x} ${y}) rotate(${a} ${S / 2} ${S / 2})"><rect x="3" y="12" width="${S}" height="${S}" rx="15" fill="#0c0403" fill-opacity=".6" filter="url(#q3)"/><rect y="9" width="${S}" height="${S}" rx="15" fill="#1c6349"/><rect y="7" width="${S}" height="${S}" rx="15" fill="#2f9e76"/><image href="${anh(`../../noithu/hinh/${id}`)}" width="${S}" height="${S}" style="clip-path:inset(0 round 15px)"/><rect x=".7" y=".7" width="${S - 1.4}" height="${S - 1.4}" rx="14.500" fill="${toi ? '#0c0a08' : 'none'}" fill-opacity=".5" stroke="#17573f" stroke-width="1.400"/></g>`;
-  const duoi = ['voi', 'cu', 'rua', 'ong', 'heo', 'tho'].map((id, i) => o(id, 44 + i * S, 26, { toi: 1 })).join('') + ['ga', 'ho', 'ca', 'khi', 'bo', 'ech'].map((id, i) => o(id, 44 + i * S, 26 + S, { toi: 1 })).join('');
+  const duoi = ['voi', 'cu', 'rua', 'ong', 'heo', 'tho'].map((id, i) => o(id, 44 + i * S, 26, { toi: 1 })).join('') + ['ga', 'huou', 'cavoi', 'saobien', 'ran', 'ech'].map((id, i) => o(id, 44 + i * S, 26 + S, { toi: 1 })).join('');
   const tren = [['meo', 90, 66], ['gautruc', 182, 66], ['vit', 366, 66], ['cao', 458, 66]].map((p) => o(...p)).join('');
   const khay = `<rect x="104" y="272" width="440" height="122" rx="24" fill="#0c0403" fill-opacity=".6" filter="url(#q9)"/><rect x="100" y="262" width="440" height="122" rx="24" fill="#5a3214"/><rect x="100" y="258" width="440" height="118" rx="24" fill="#a8703c"/><rect x="110" y="268" width="420" height="98" rx="17" fill="#6b3f1c"/>${range(4).map((i) => `<rect x="${120 + i * 102}" y="273" width="${S}" height="86" rx="14" fill="#000" fill-opacity=".22"/>`).join('')}`;
   return khung('', `<rect width="640" height="400" fill="#dcc088"/>${range(92).map((i) => `<path d="M${i * 7} 0V400" stroke="#8a5f28" stroke-opacity="${i % 2 ? .3 : .16}" stroke-width="2"/>`).join('')}` + duoi + tren + khay + o('cao', 120, 266) + o('cao', 222, 266) + o('cao', 338, 206, { a: 12 }), .42);

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { LEVELS, THU, NONE, start, apply, viewFor, forceSkip, deal, mix, fall, link, hint } from '../noithu/engine.js';
+import { LEVELS, THU, NONE, start, apply, viewFor, forceSkip, deal, mix, fall, turnDir, link, hint } from '../noithu/engine.js';
 
 const NOW = 1_000_000;
 // Bàn vẽ bằng chữ, đã kể cả viền trống: '.' là ô trống
@@ -10,8 +10,8 @@ const at = (b, x, y) => y * b.W + x;
 const count = (cells) => cells.reduce((m, c) => (c && (m[c] = (m[c] || 0) + 1), m), {});
 
 test('các mức đúng cỡ đã chốt, mỗi loại chẵn con, đủ 24 hình; cài đặt lạ không làm hỏng ván', () => {
-  assert.deepEqual(LEVELS.map(({ w, h }) => [w, h]), [[6, 8], [8, 10], [9, 16], [9, 16]]);
-  assert.deepEqual(LEVELS.map((l) => l.falls), [[''], [''], [''], ['', 'xuống', 'lên', 'trái', 'phải']]);
+  assert.deepEqual(LEVELS.map(({ w, h }) => [w, h]), [[6, 8], [8, 10], [9, 16], [9, 16], [9, 16]]);
+  assert.deepEqual(LEVELS.map((l) => l.falls), [[''], [''], [''], ['', 'xuống', 'lên', 'trái', 'phải'], ['đổi', 'đổi góc', 'giữa', 'xuống phải']]);
   for (const l of LEVELS) assert.ok(!l.secs || l.secs.length === l.falls.length);
   for (const [i, { w, h, kinds }] of LEVELS.entries()) {
     const n = Object.values(count(deal(i, 1)));
@@ -84,6 +84,37 @@ test('dồn đúng 4 hướng, giữ thứ tự, không lấn ra viền; đứng
   assert.deepEqual(fall(b.cells, b.W, 'phải'), to('.....', '..AB.', '...C.', '...D.', '.....'));
 });
 
+test('Siêu khó: vào giữa, vào góc', () => {
+  const b = parse('....', '.A..', '..B.', '.C..', '.DE.', '....');
+  const to = (...rows) => parse(...rows).cells;
+  assert.deepEqual(fall(b.cells, b.W, 'giữa'), to('....', '....', '.AB.', '.CE.', '.D..', '....'));
+  assert.deepEqual(fall(b.cells, b.W, 'xuống phải'), to('....', '....', '..A.', '.CB.', '.DE.', '....'));
+  assert.deepEqual(fall(b.cells, b.W, 'lên trái'), to('....', '.AB.', '.CE.', '.D..', '....', '....'));
+});
+
+test('Siêu khó: màn đổi hướng, đổi góc xoay theo số cặp đã nối; xáo không làm lệch', () => {
+  const W = 11, run = (stage, kind) => {
+    const seen = [];
+    for (let c = deal(4, 5, stage), n = 0; n < 5; n++) {
+      const dir = turnDir(c, W, kind), p = hint(c, W);
+      assert.equal(turnDir(mix(c, W, n), W, kind), dir);
+      seen.push(dir);
+      c = fall(c.with(p[0], 0).with(p[1], 0), W, dir);
+      if (!hint(c, W)) c = mix(c, W, n);
+    }
+    return seen;
+  };
+  assert.deepEqual(run(0, 'đổi'), ['xuống', 'trái', 'lên', 'phải', 'xuống']);
+  assert.deepEqual(run(3, 'đổi góc'), ['xuống phải', 'xuống trái', 'lên trái', 'lên phải', 'xuống phải']);
+  assert.equal(turnDir(deal(4, 5), W, 'giữa'), 'giữa');
+});
+
+test('Siêu khó chia bàn hiểm hơn: ít cặp nối được hơn cùng cỡ bàn ở Cổ điển', () => {
+  const pairs = (c) => c.reduce((n, k, a) => n + (k ? c.filter((q, b) => b > a && q === k && link(c, 11, a, b)).length : 0), 0);
+  const sum = (level) => Array.from({ length: 12 }, (_, seed) => pairs(deal(level, seed))).reduce((a, b) => a + b);
+  assert.ok(sum(4) < sum(3));
+});
+
 test('chơi tới hết mọi màn được ở mọi mức, bí thì xáo; các màn chia bài khác nhau', () => {
   LEVELS.forEach(({ w, falls }, level) => {
     const W = w + 2;
@@ -97,7 +128,7 @@ test('chơi tới hết mọi màn được ở mọi mức, bí thì xáo; các
           if (!p) { c = mix(c, W, seed + ++mixes); continue; }
           assert.equal(c[p[0]], c[p[1]]);
           const left = c.filter(Boolean).length;
-          c = fall(c.with(p[0], 0).with(p[1], 0), W, dir);
+          c = fall(c.with(p[0], 0).with(p[1], 0), W, turnDir(c, W, dir));
           assert.equal(c.filter(Boolean).length, left - 2);
         }
       });

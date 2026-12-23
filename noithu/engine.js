@@ -7,20 +7,22 @@ import { NONE, startRace, apply as raceApply, forceSkip as raceSkip, viewFor as 
 export { NONE } from '../shared/race.js';
 
 // Bàn dọc cho vừa điện thoại. kinds: số loại thú (mỗi loại chẵn con nên bàn nào cũng dọn hết được).
-// falls: các màn phải qua, mỗi màn là hướng các con dồn sau mỗi lần nối ('' là đứng yên). secs: số giây của thanh giờ từng màn, không có là không giới hạn giờ.
-// ANam chốt Cổ điển: 5 màn liền, có thanh giờ, 144 con mỗi màn (máy tính hiện thành bàn ngang 16×9, xem main.js).
+// falls: các màn phải qua, mỗi màn là kiểu các con dồn sau mỗi lần nối ('' là đứng yên, xem fall). secs: số giây của thanh giờ từng màn, không có là không giới hạn giờ.
+// tries: xáo chừng ấy lần rồi lấy bàn ít cặp nối được nhất, cho khó.
+// ANam chốt Siêu khó: màn khó hơn Cổ điển. Cổ điển: 5 màn liền, có thanh giờ. Cả hai 144 con mỗi màn (máy tính hiện thành bàn ngang 16×9, xem main.js).
 export const LEVELS = [
   { name: 'Dễ', w: 6, h: 8, kinds: 12, falls: [''] }, { name: 'Vừa', w: 8, h: 10, kinds: 20, falls: [''] }, { name: 'Khó', w: 9, h: 16, kinds: 24, falls: [''] },
   { name: 'Cổ điển', w: 9, h: 16, kinds: 24, falls: ['', 'xuống', 'lên', 'trái', 'phải'], secs: [300, 280, 260, 240, 220] },
+  { name: 'Siêu khó', w: 9, h: 16, kinds: 24, falls: ['đổi', 'đổi góc', 'giữa', 'xuống phải'], secs: [220, 200, 190, 180], tries: 6 },
 ];
 export const BONUS = 2; // số giây được cộng khi nối đúng một cặp, thanh giờ không vượt mức đầy của màn
 export const POINTS = 10; // điểm mỗi cặp; qua màn thì cộng thêm số giây còn lại
 // file trong noithu/hinh/, nguồn vẽ ở ve.js, xuất bằng typhu/ve/xuat.mjs
 export const THU = [
-  { file: 'meo', name: 'Mèo' }, { file: 'cho', name: 'Chó' }, { file: 'heo', name: 'Heo' }, { file: 'trau', name: 'Trâu' }, { file: 'bo', name: 'Bò' }, { file: 'ga', name: 'Gà' },
-  { file: 'vit', name: 'Vịt' }, { file: 'tho', name: 'Thỏ' }, { file: 'ho', name: 'Hổ' }, { file: 'sutu', name: 'Sư tử' }, { file: 'voi', name: 'Voi' }, { file: 'khi', name: 'Khỉ' },
-  { file: 'gautruc', name: 'Gấu trúc' }, { file: 'cao', name: 'Cáo' }, { file: 'chuot', name: 'Chuột' }, { file: 'ech', name: 'Ếch' }, { file: 'rua', name: 'Rùa' }, { file: 'ran', name: 'Rắn' },
-  { file: 'ca', name: 'Cá' }, { file: 'cua', name: 'Cua' }, { file: 'buom', name: 'Bướm' }, { file: 'ong', name: 'Ong' }, { file: 'cu', name: 'Cú' }, { file: 'canhcut', name: 'Chim cánh cụt' },
+  { file: 'vit', name: 'Vịt' }, { file: 'cavoi', name: 'Cá voi' }, { file: 'ong', name: 'Ong' }, { file: 'rua', name: 'Rùa' }, { file: 'ocsen', name: 'Ốc sên' }, { file: 'cua', name: 'Cua' },
+  { file: 'huou', name: 'Hươu cao cổ' }, { file: 'honghac', name: 'Hồng hạc' }, { file: 'canhcut', name: 'Chim cánh cụt' }, { file: 'meo', name: 'Mèo' }, { file: 'cu', name: 'Cú' }, { file: 'ga', name: 'Gà' },
+  { file: 'heo', name: 'Heo' }, { file: 'cao', name: 'Cáo' }, { file: 'gautruc', name: 'Gấu trúc' }, { file: 'sutu', name: 'Sư tử' }, { file: 'tho', name: 'Thỏ' }, { file: 'ech', name: 'Ếch' },
+  { file: 'voi', name: 'Voi' }, { file: 'bachtuoc', name: 'Bạch tuộc' }, { file: 'buom', name: 'Bướm' }, { file: 'ran', name: 'Rắn' }, { file: 'borua', name: 'Bọ rùa' }, { file: 'saobien', name: 'Sao biển' },
 ];
 
 // out: người hết giờ → { score, stage }. Họ cũng nằm trong quit nên phần ván đua coi như đã dừng chơi.
@@ -49,29 +51,43 @@ export const viewFor = (s, id) => raceView({ out: {}, ...s }, id); // ván lưu 
 // Mảng (w + 2) × (h + 2) kể cả viền trống quanh bàn để đường nối vòng ra ngoài. 0: ô trống, còn lại: số loại thú + 1.
 export function deal(level, seed, stage = 0) {
   seed += stage * 1000; // chừa chỗ cho hạt giống của các lần xáo (seed + 1, seed + 2…)
-  const { w, h, kinds } = LEVELS[level], W = w + 2, cells = Array(W * (h + 2)).fill(0);
+  const { w, h, kinds, tries } = LEVELS[level], W = w + 2, cells = Array(W * (h + 2)).fill(0);
   const thu = shuffle(THU.map((_, i) => i + 1), rng(seed)); // mức ít loài thì loài nào có mặt cũng theo hạt giống
   for (let i = 0; i < w * h; i++) cells[(Math.floor(i / w) + 1) * W + (i % w) + 1] = thu[i % kinds];
-  return mix(cells, W, seed);
+  return mix(cells, W, seed, tries);
 }
 
 // Xáo các con còn lại tại chỗ cho tới khi có nước đi. Luôn dừng: hai con trên cùng của hai cột (hoặc hai con liền nhau
 // khi chỉ còn một cột) lúc nào cũng nối được, nên luôn có cách xếp ra nước đi.
-export function mix(cells, W, seed) {
-  const at = cells.flatMap((c, i) => (c ? [i] : [])), kinds = at.map((i) => cells[i]), rand = rng(seed), out = [...cells];
-  do { shuffle(kinds, rand); at.forEach((i, k) => { out[i] = kinds[k]; }); } while (at.length && !hint(out, W));
-  return out;
+export function mix(cells, W, seed, tries = 1) {
+  const at = cells.flatMap((c, i) => (c ? [i] : [])), kinds = at.map((i) => cells[i]), rand = rng(seed);
+  let best = cells, least = Infinity;
+  for (let t = 0; at.length && (t < tries || least === Infinity); t++) {
+    const out = [...cells];
+    shuffle(kinds, rand); at.forEach((i, k) => { out[i] = kinds[k]; });
+    const n = at.reduce((sum, i) => sum + links(out, W, i).size, 0);
+    if (n && n < least) { least = n; best = out; }
+  }
+  return best;
 }
 
-// Dồn mọi con về một hướng, giữ nguyên thứ tự trong hàng / cột.
-export function fall(cells, W, dir) {
+// Hướng dồn của lần nối sắp tới. Màn 'đổi' và 'đổi góc' xoay hướng sau mỗi cặp, tính từ số con đã dọn nên tải lại trang vẫn đúng.
+const VONG = { 'đổi': ['xuống', 'trái', 'lên', 'phải'], 'đổi góc': ['xuống phải', 'xuống trái', 'lên trái', 'lên phải'] };
+export function turnDir(cells, W, dir) {
+  const full = (W - 2) * (cells.length / W - 2);
+  return VONG[dir]?.[((full - cells.filter(Boolean).length) / 2) % 4] ?? dir;
+}
+
+// Dồn các con theo hướng, giữ nguyên thứ tự trong hàng / cột. 'giữa': hai nửa cột ép vào giữa. Hai hướng ('xuống phải') là dồn lần lượt, tức vào góc.
+export const fall = (cells, W, dir) => dir.split(' ').reduce((c, d) => fallOne(c, W, d), cells);
+function fallOne(cells, W, dir) {
   if (!dir) return cells;
-  const out = [...cells], H = cells.length / W, dung = dir === 'xuống' || dir === 'lên';
+  const out = [...cells], H = cells.length / W, dung = ['xuống', 'lên', 'giữa'].includes(dir);
+  const pack = (line) => { const kept = line.map((i) => cells[i]).filter(Boolean); line.forEach((i, k) => { out[i] = kept[k] || 0; }); }; // dồn về đầu danh sách
   for (let n = 1; n < (dung ? W : H) - 1; n++) {
     const line = Array.from({ length: (dung ? H : W) - 2 }, (_, k) => (dung ? (k + 1) * W + n : n * W + k + 1)); // từ mép trên / mép trái
-    if (dir === 'xuống' || dir === 'phải') line.reverse();
-    const kept = line.map((i) => cells[i]).filter(Boolean);
-    line.forEach((i, k) => { out[i] = kept[k] || 0; });
+    if (dir === 'giữa') { pack(line.slice(0, line.length / 2).reverse()); pack(line.slice(line.length / 2)); }
+    else pack(dir === 'xuống' || dir === 'phải' ? line.reverse() : line);
   }
   return out;
 }

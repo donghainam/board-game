@@ -4,7 +4,7 @@ import { play, soundButton } from '../shared/sound.js';
 import { calm } from '../shared/motion.js';
 import { LEVELS, THU, TRAY, HELPS, layout, start, take, undo, takeOut, mix, hint, drop, isFree, stars, restore } from './engine.js';
 
-const pics = THU.map(({ file }) => { const p = new Image(); p.src = new URL(`../noithu/hinh/${file}.webp?v=2`, import.meta.url).href; return p; });
+const pics = THU.map(({ file }) => { const p = new Image(); p.src = new URL(`../noithu/hinh/${file}.webp?v=3`, import.meta.url).href; return p; });
 const app = document.getElementById('app'), name = (i) => THU[s.kinds[i]].name;
 
 // ---------------- Tiến độ lưu trên máy ----------------

@@ -3,10 +3,10 @@ import { runTable } from '../shared/table.js';
 import { play } from '../shared/sound.js';
 import { calm } from '../shared/motion.js';
 import { fmt, rankLines } from '../shared/race.js';
-import { start, apply, viewFor, forceSkip, deal, mix, fall, link, hint, LEVELS, THU, NONE, BONUS, POINTS } from './engine.js';
+import { start, apply, viewFor, forceSkip, deal, mix, fall, turnDir, link, hint, LEVELS, THU, NONE, BONUS, POINTS } from './engine.js';
 
 // Tải trước ngay từ phòng chờ để vào ván là có hình.
-const pics = THU.map(({ file }) => { const p = new Image(); p.src = new URL(`./hinh/${file}.webp?v=2`, import.meta.url).href; return p; });
+const pics = THU.map(({ file }) => { const p = new Image(); p.src = new URL(`./hinh/${file}.webp?v=3`, import.meta.url).href; return p; });
 const nameOfLevel = ({ name, w, h, falls }) => `${name} · ${falls.length > 1 ? falls.length + ' màn ' : ''}${w}×${h}`;
 
 // ---------------- Bàn của máy này ----------------
@@ -21,14 +21,20 @@ let tiles = new Map(); // ô → nút
 const board = el('div', { class: 'thu-board' });
 const lines = el('div', { 'aria-hidden': 'true' }), note = el('div', { class: 'thu-note', role: 'status' }), left = el('span'), where = el('span'), points = el('span');
 const fill = el('i'), secsLeft = el('b'), bar = el('div', { class: 'thu-time', role: 'timer', 'aria-label': 'Thời gian còn lại của màn' }, fill, secsLeft);
-const wide = window.matchMedia('(min-aspect-ratio: 1/1)'); // màn hình ngang: Cổ điển hiện bàn 16×9
+const wide = window.matchMedia('(min-aspect-ratio: 1/1)'); // màn hình ngang: Cổ điển, Siêu khó hiện bàn 16×9
 // Tắt xong thì gỡ hẳn: runTable gắn lại bàn vào trang làm hiệu ứng CSS chạy lại từ đầu.
 board.addEventListener('animationend', (e) => e.target.closest('.thu-line, .thu-note span')?.remove());
 const remain = () => cur.cells.filter(Boolean).length;
 // Bàn ngang là bàn dọc đổi hàng thành cột: luật và bàn chia giữ nguyên, chỉ chỗ vẽ và tên hướng đổi theo.
 const FLIP = { 'xuống': 'phải', 'phải': 'xuống', 'lên': 'trái', 'trái': 'lên' };
 const spot = (i) => { const x = i % cur.W, y = Math.floor(i / cur.W); return cur.flip ? [y, x] : [x, y]; }; // [cột, hàng] trên màn hình
-const stageName = () => { const d = cur.falls[cur.stage]; return `Màn ${cur.stage + 1}/${cur.falls.length}: ${d ? 'dồn ' + (cur.flip ? FLIP[d] : d) : 'đứng yên'}`; };
+const MUI = { 'xuống': '↓', 'lên': '↑', 'trái': '←', 'phải': '→', 'xuống phải': '↘', 'xuống trái': '↙', 'lên trái': '↖', 'lên phải': '↗' };
+const TEN = { '': 'đứng yên', 'giữa': 'dồn vào giữa', 'đổi': 'đổi hướng', 'đổi góc': 'đổi góc', 'xuống phải': 'dồn góc' };
+function stageName() {
+  const kind = cur.falls[cur.stage], d = turnDir(cur.cells, cur.W, kind);
+  const seen = cur.flip ? d.split(' ').map((x) => FLIP[x] || x).reverse().join(' ') : d; // hướng nhìn thấy trên màn hình
+  return `Màn ${cur.stage + 1}/${cur.falls.length}: ${TEN[kind] ? [TEN[kind], MUI[seen]].filter(Boolean).join(' ') : 'dồn ' + seen}`;
+}
 const say = (text) => note.replaceChildren(el('span', {}, text));
 
 const whole = (n) => Number.isInteger(n) && n >= 0;
@@ -107,7 +113,7 @@ function tap(i) {
   if (!live || !cur.cells[i] || timeUp()) return;
   const path = sel != null && sel !== i ? link(cur.cells, cur.W, sel, i) : null;
   if (!path) { play(sel == null || sel === i ? 'tap' : 'wrong'); sel = sel === i ? null : i; return paint(); } // không nối được: con vừa chạm thành con đang chọn
-  const dir = cur.falls[cur.stage], gone = cur.cells.with(sel, 0).with(i, 0), cells = fall(gone, cur.W, dir);
+  const dir = turnDir(cur.cells, cur.W, cur.falls[cur.stage]), gone = cur.cells.with(sel, 0).with(i, 0), cells = fall(gone, cur.W, dir);
   const clear = !cells.some(Boolean), next = clear && cur.stage < cur.falls.length - 1, stuck = !clear && !hint(cells, cur.W);
   sel = null;
   if (cur.secs) {
@@ -117,7 +123,7 @@ function tap(i) {
     if (clear) cur.score += Math.floor((cur.until - now) / 1000);
     if (next) cur.until = now + cur.secs[cur.stage + 1] * 1000;
   }
-  cur.cells = next ? deal(cur.level, cur.seed, ++cur.stage) : stuck ? mix(cells, cur.W, cur.seed + ++cur.mixes) : cells;
+  cur.cells = next ? deal(cur.level, cur.seed, ++cur.stage) : stuck ? mix(cells, cur.W, cur.seed + ++cur.mixes, LEVELS[cur.level].tries) : cells;
   store.set(KEY, JSON.stringify({ seed: cur.seed, stage: cur.stage, cells: cur.cells, mixes: cur.mixes, score: cur.score, until: cur.until }));
   trace(path);
   play(next ? 'bell' : stuck ? 'dice' : 'coin');
@@ -156,7 +162,7 @@ function renderTable(v, api) {
 
   const ranks = v.done.map((d, i) => `${i + 1}. ${d.id === me ? 'Bạn' : nameOf(d.id)} ${fmt(d.ms)}`).join(' · ');
   const status = mine >= 0 ? `Bạn về thứ ${mine + 1}! Chờ mọi người nối nốt…` : late || v.out[me] ? `Hết giờ! Bạn dừng ở màn ${cur.stage + 1} với ${cur.score} điểm. Chờ mọi người nối nốt…` : v.quit.includes(me) ? 'Bạn đã bỏ cuộc. Chờ mọi người nối nốt…'
-    : cur.secs ? '' : 'Chạm hai con giống nhau để nối.'; // Cổ điển nhường chỗ cho thanh giờ
+    : cur.secs ? '' : 'Chạm hai con giống nhau để nối.'; // mức có thanh giờ thì nhường chỗ cho nó
   return [
     el('div', { class: 'sides' }, where, cur.secs ? points : null, left, cur.secs && mine < 0 ? null : clock),
     api.endPanel || ((status || ranks) && el('div', { class: 'status' + (live ? ' me' : ''), role: 'status' }, status, ranks ? el('div', { class: 'muted' }, '🏁 ' + ranks) : null)),
@@ -181,7 +187,8 @@ const RULES = [
   ['Nối', 'Chạm hai con giống nhau. Nối được khi có đường đi qua ô trống, gấp tối đa 2 lần; được vòng ra ngoài mép bàn.'],
   ['Nối sai', 'Không bị phạt, con vừa chạm thành con đang chọn. Chạm lại con đang chọn thì bỏ chọn.'],
   ['Cổ điển', 'Qua 5 màn liền: đứng yên, dồn xuống, dồn lên, dồn trái, dồn phải (máy tính hiện bàn ngang nên hướng dồn đổi theo). Nối xong một cặp thì các con còn lại trượt về hướng đó. Ai qua hết 5 màn trước thì thắng.'],
-  ['Thanh giờ', `Chỉ có ở Cổ điển, màn sau ngắn hơn màn trước. Nối đúng được cộng ${BONUS} giây và ${POINTS} điểm, qua màn thì mỗi giây còn lại thêm 1 điểm. Hết giờ thì dừng; không ai qua hết 5 màn thì người nhiều điểm nhất thắng.`],
+  ['Siêu khó', '4 màn, giờ ngắn hơn và bàn chia ít cặp nối được hơn Cổ điển: đổi hướng sau mỗi lần nối, đổi góc sau mỗi lần nối, dồn vào giữa, dồn vào góc. Mũi tên ở đầu trang là hướng dồn của lần nối sắp tới.'],
+  ['Thanh giờ', `Có ở Cổ điển và Siêu khó, màn sau ngắn hơn màn trước. Nối đúng được cộng ${BONUS} giây và ${POINTS} điểm, qua màn thì mỗi giây còn lại thêm 1 điểm. Hết giờ thì dừng; không ai qua hết các màn thì người nhiều điểm nhất thắng.`],
   ['Bàn bí', 'Không còn cặp nào nối được thì máy tự xáo các con còn lại.'],
   ['Xếp hạng', 'Có người xong thì những người còn lại nối tiếp để xếp hạng. Không muốn chơi nữa thì bấm Bỏ cuộc.'],
 ];
