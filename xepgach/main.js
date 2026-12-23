@@ -2,7 +2,8 @@ import { el, store } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { play } from '../shared/sound.js';
 import { calm } from '../shared/motion.js';
-import { W, H, PIECES, NONE, start, apply, viewFor, forceSkip, level, pieceAt, save, restore, step, move, turn, drop } from './engine.js?v=3'; // đổi luật thì tăng v cùng lúc với main.js trong index.html, khỏi lẫn bản cũ trong cache
+import { fmt, rankLines } from '../shared/race.js';
+import { W, H, PIECES, TARGET, NONE, start, apply, viewFor, forceSkip, pieceAt, save, restore, step, move, turn, drop } from './engine.js?v=4'; // đổi luật thì tăng v cùng lúc với main.js trong index.html, khỏi lẫn bản cũ trong cache
 
 const KEY = 'bg.xepgach'; // phần lưu của ván gần nhất trên máy này, xem save trong engine.js
 const num = (n) => n.toLocaleString('vi-VN');
@@ -11,14 +12,15 @@ let g = null; // ván của máy này, xem spawn trong engine.js
 let startAt = 0;
 let live = false; // đang được bấm
 let table = null; // api của runTable ở lần vẽ gần nhất
+const home = () => g.score >= TARGET; // đã tới đích
 const clock = () => table.hostNow() - startAt; // ms từ lúc ván bắt đầu, theo đồng hồ chung của phòng
 
 // ---------------- Khung màn chơi ----------------
 // Giữ nguyên các phần tử giữa những lần runTable vẽ lại, nên có tin mới cũng không khựng khối đang rơi.
 const board = el('canvas', { class: 'board', role: 'img', 'aria-label': `Bàn xếp gạch ${W} cột, ${H} hàng` }), ctx = board.getContext('2d');
 const next = el('canvas', { class: 'next', role: 'img', 'aria-label': 'Khối kế tiếp' });
-const score = el('b', { class: 'now' }), lines = el('b'), speed = el('b');
-const quit = el('button', { class: 'btn', onclick: () => { letAllGo(); if (confirm('Bỏ cuộc ván này? Bạn sẽ không được tính điểm.') && live) table.send({ type: 'quit' }); } }, 'Bỏ cuộc');
+const score = el('b', { class: 'now' }), time = el('b');
+const quit = el('button', { class: 'btn', onclick: () => { letAllGo(); if (confirm('Bỏ cuộc ván này? Bạn sẽ không được xếp hạng.') && live) table.send({ type: 'quit' }); } }, 'Bỏ cuộc');
 const keys = Object.fromEntries([
   ['left', 'Sang trái', 'M15 4.5 7.5 12 15 19.5'], ['right', 'Sang phải', 'M9 4.5 16.5 12 9 19.5'],
   ['turn', 'Xoay', 'M19.5 12a7.5 7.5 0 1 1-2.4-5.5M17.5 2.5V7H13'], ['down', 'Thả xuống đáy', 'M12 3v11.5M6.5 9.5 12 15l5.5-5.5M5 20.5h14'],
@@ -30,7 +32,7 @@ const keys = Object.fromEntries([
   return [name, b];
 }));
 const screen = el('div', { class: 'play' }, el('div', { class: 'frame' }, board),
-  el('div', { class: 'side' }, el('div', {}, el('small', {}, 'Kế tiếp'), next), el('div', {}, el('small', {}, 'Điểm'), score), el('div', {}, el('small', {}, 'Số hàng'), lines), el('div', {}, el('small', {}, 'Tốc độ'), speed), quit),
+  el('div', { class: 'side' }, el('div', {}, el('small', {}, 'Kế tiếp'), next), el('div', {}, el('small', {}, 'Điểm'), score), el('div', {}, el('small', {}, 'Đích'), el('b', {}, num(TARGET))), el('div', {}, el('small', {}, 'Giờ'), time), quit),
   keys.down, el('div', { class: 'pad' }, keys.left, keys.right, keys.turn));
 
 // ---------------- Vẽ ----------------
@@ -87,7 +89,7 @@ function draw() {
 // Vẽ cả cột thông tin, chỉ cần khi có khối nằm xuống.
 function paint() {
   if (!g) return;
-  score.textContent = num(g.score); lines.textContent = g.lines; speed.textContent = level(g.born);
+  score.textContent = num(g.score); time.textContent = fmt(g.born);
   const c = next.getContext('2d'), cells = PIECES[pieceAt(g.seed, g.n + 1)][0], xs = cells.map((p) => p[0]), ys = cells.map((p) => p[1]);
   const z = Math.floor(next.width / (Math.max(3, Math.max(...xs) - Math.min(...xs) + 1) + 0.4)), mid = (list, full) => (full - (Math.min(...list) + Math.max(...list) + 1) * z) / 2;
   c.clearRect(0, 0, next.width, next.height);
@@ -99,10 +101,11 @@ function paint() {
 // f(ván, ms) trả ván mới; không truyền thì chỉ cho khối rơi tới giờ này.
 function act(f = step) {
   if (!live) return;
-  const was = g, ms = clock(), name = String(level(ms));
+  const was = g, ms = clock();
   g = f(g, ms);
-  if (speed.textContent !== name) speed.textContent = name;
   if (g.n !== was.n) return landed();
+  const now = fmt(Math.max(0, ms));
+  if (time.textContent !== now) time.textContent = now;
   if (g !== was || flash) draw();
 }
 
@@ -112,7 +115,7 @@ function landed() {
   play('move', -0.18); // tiếng gõ của quân cờ chờ sẵn 0,18 giây cho quân trượt tới, ở đây kêu ngay
   if (g.gone.length) play('coin');
   paint();
-  if (g.over) { play('boom'); table.rerender(); } // renderTable báo cho chủ bàn
+  if (g.over) { play(home() ? 'bell' : 'boom'); table.rerender(); } // renderTable báo cho chủ bàn
 }
 
 let raf = 0, beat = null, held = null; // held: đang giữ nút trái hoặc phải { name, next: lúc đi tiếp một ô }
@@ -169,7 +172,7 @@ function load(v) {
   paint();
 }
 
-const ranked = (v) => Object.entries(v.out).sort(([, a], [, b]) => b.score - a.score);
+const ranked = (v) => Object.entries(v.out).sort(([, a], [, b]) => b.score - a.score); // người hết chỗ, nhiều điểm đứng trước
 
 function renderTable(v, api) {
   table = api;
@@ -177,27 +180,29 @@ function renderTable(v, api) {
   if (g?.seed !== v.seed) load(v);
   const playing = v.waitingOn.includes(me);
   setLive(playing && !g.over);
-  // Đã hết chỗ mà chủ bàn chưa ghi nhận thì báo; nối lại mạng màn vẽ lại nên tự báo lại.
-  if (playing && g.over && !api.pending) setTimeout(() => api.send({ type: 'out', score: g.score, lines: g.lines }));
+  // Đã tới đích hoặc hết chỗ mà chủ bàn chưa ghi nhận thì báo; nối lại mạng màn vẽ lại nên tự báo lại.
+  if (playing && g.over && !api.pending) setTimeout(() => api.send(home() ? { type: 'done' } : { type: 'out', score: g.score }));
 
   if (live) return [screen];
-  const stopped = ranked(v).map(([id, o]) => `${name(id)} ${num(o.score)}`).join(' · ');
+  const mine = v.done.findIndex((d) => d.id === me), stopped = [...v.done.map((d, i) => `${i + 1}. ${name(d.id)} ${fmt(d.ms)}`), ...ranked(v).map(([id, o]) => `${name(id)} ${num(o.score)} điểm`)].join(' · ');
+  if (mine >= 0) time.textContent = fmt(v.done[mine].ms); // khớp với bảng xếp hạng
   return [
-    api.endPanel || el('div', { class: 'status', role: 'status' }, `${g.over ? `Hết chỗ! Bạn được ${num(g.score)} điểm.` : 'Bạn đã bỏ cuộc.'} Chờ ${v.waitingOn.filter((id) => id !== me).map(nameOf).join(', ') || 'chủ bàn ghi nhận'}…`,
+    api.endPanel || el('div', { class: 'status', role: 'status' }, `${mine >= 0 ? `Bạn về thứ ${mine + 1}!` : !g.over ? 'Bạn đã bỏ cuộc.' : home() ? 'Tới đích!' : `Hết chỗ! Bạn được ${num(g.score)} điểm.`} Chờ ${v.waitingOn.filter((id) => id !== me).map(nameOf).join(', ') || 'chủ bàn ghi nhận'}…`,
       stopped ? el('div', { class: 'muted' }, '🏁 ' + stopped) : null),
     screen,
   ];
 }
 
 const RULES = [
-  ['Mục tiêu', 'Cả phòng nhận cùng một chuỗi khối, mỗi người xếp trên máy mình. Ai nhiều điểm nhất thì thắng.'],
+  ['Mục tiêu', `Cả phòng nhận cùng một chuỗi khối, mỗi người xếp trên máy mình. Ai đạt ${num(TARGET)} điểm trước thì thắng.`],
   ['Điều khiển', 'Hai nút mũi tên ở góc trái để dịch, giữ nút thì khối đi liên tục. Nút cam ở góc phải để xoay. Nút cao phía trên nút xoay thả khối rơi thẳng xuống đáy rồi nằm luôn, không sửa được nữa. Máy tính dùng phím ← → để dịch, ↑ để xoay, ↓ để thả.'],
   ['Xoá hàng', 'Đầy một hàng ngang thì hàng đó biến mất, gạch phía trên tụt xuống.'],
   ['Điểm', 'Xoá 1, 2, 3, 4 hàng cùng lúc được 100, 300, 500, 800 điểm.'],
   ['Chạm đáy', 'Khối còn dịch và xoay được nửa giây rồi mới nằm hẳn, trừ khi bấm nút thả.'],
-  ['Tốc độ', 'Cứ 30 giây lại nhanh thêm một nấc, mọi người như nhau. 4 phút đầu tăng nhẹ, sau đó tăng mạnh hơn.'],
-  ['Hết chỗ', 'Gạch chạm nóc, khối mới không còn chỗ thì dừng và giữ điểm. Mọi người dừng hết thì so điểm.'],
-  ['Không có tạm dừng', 'Tắt màn hình, sang app khác hay tải lại trang thì khối vẫn rơi. Bấm Bỏ cuộc thì không được tính điểm.'],
+  ['Tốc độ', 'Khối rơi đều 1 giây một hàng, không nhanh dần. Muốn về đích sớm thì thả khối và xoá nhiều hàng cùng lúc.'],
+  ['Xếp hạng', 'Có người tới đích thì những người còn lại chơi tiếp, ai tới trước xếp trước.'],
+  ['Hết chỗ', 'Gạch chạm nóc, khối mới không còn chỗ thì dừng và giữ điểm, xếp sau những người đã tới đích. Không ai tới đích thì ai nhiều điểm nhất thắng.'],
+  ['Không có tạm dừng', 'Tắt màn hình, sang app khác hay tải lại trang thì khối vẫn rơi. Bấm Bỏ cuộc thì không được xếp hạng.'],
 ];
 
 runTable({
@@ -205,13 +210,14 @@ runTable({
   gameCode: 'R', minPlayers: 1, maxPlayers: 8,
   engine: { start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip },
   renderTable,
-  soundOf: (p, v) => (v.quit.length > p.quit.length ? 'card' : null),
+  soundOf: (p, v) => (v.done.length + v.quit.length > p.done.length + p.quit.length ? 'card' : null),
   resultOf: (v, nameOf) => {
     const outs = ranked(v), alone = v.ids.length < 2;
     return {
-      title: v.winner !== NONE ? `🏆 ${[].concat(v.winner).map(nameOf).join(', ')} nhiều điểm nhất` : alone && outs.length ? `Hết chỗ rồi! ${num(outs[0][1].score)} điểm` : 'Không ai có điểm',
-      lines: [...outs.map(([id, o]) => `${alone ? '' : `Hạng ${1 + outs.filter(([, x]) => x.score > o.score).length}: `}${nameOf(id)} (${num(o.score)} điểm, ${o.lines} hàng)`),
-        ...v.quit.filter((id) => !v.out[id]).map((id) => `Bỏ cuộc: ${nameOf(id)}`)],
+      title: v.done.length ? (alone ? `🏆 Tới ${num(TARGET)} điểm sau ${fmt(v.done[0].ms)}` : `🏆 ${nameOf(v.winner)} tới ${num(TARGET)} điểm đầu tiên`)
+        : v.winner !== NONE ? `🏆 ${[].concat(v.winner).map(nameOf).join(', ')} nhiều điểm nhất` : outs.length ? 'Hết chỗ rồi, chưa tới đích' : 'Không ai tới đích',
+      lines: [...rankLines({ done: v.done, quit: [] }, nameOf), ...outs.map(([id, o]) => `Hết chỗ: ${nameOf(id)} (${num(o.score)} điểm)`),
+        ...rankLines({ done: [], quit: v.quit.filter((id) => !v.out[id]) }, nameOf)],
     };
   },
 });

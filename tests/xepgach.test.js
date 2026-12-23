@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { W, H, PIECES, POINTS, NONE, start, apply, viewFor, forceSkip, pace, level, pieceAt, open, save, restore, step, move, turn, drop } from '../xepgach/engine.js';
+import { W, H, PIECES, POINTS, TARGET, NONE, start, apply, viewFor, forceSkip, pieceAt, open, save, restore, step, move, turn, drop } from '../xepgach/engine.js';
 import { rng } from '../shared/util.js';
 
 const NOW = 1_000_000;
@@ -33,7 +33,7 @@ test('7 kiểu khối, kiểu nào cũng 4 ô ở cả 4 chiều, không kiểu 
 test('khối mới hiện ở hàng trên cùng, giữa bàn, không thò lên nóc', () => {
   for (let seed = 0; seed < 40; seed++) {
     const g = open(seed), xs = spots(g).map(([x]) => x);
-    assert.deepEqual([g.id, g.n, g.score, g.lines, g.over], [pieceAt(seed, 0), 0, 0, 0, false]);
+    assert.deepEqual([g.id, g.n, g.score, g.over], [pieceAt(seed, 0), 0, 0, false]);
     assert.equal(Math.min(...spots(g).map(([, y]) => y)), 0);
     assert.ok(Math.abs(Math.min(...xs) - (W - 1 - Math.max(...xs))) <= 1);
   }
@@ -41,17 +41,13 @@ test('khối mới hiện ở hàng trên cùng, giữa bàn, không thò lên n
 
 test('bàn 11 cột, 20 hàng', () => assert.deepEqual([W, H, open(1).cells.length], [11, 20, 220]));
 
-test('tốc độ: 1 giây một hàng; mỗi 30 giây nhân 0,9 trong 4 phút đầu, sau đó nhân 0,75; tăng mãi', () => {
-  assert.deepEqual([0, 29_999, 30_000, 60_000, 240_000, 269_999, 270_000, 300_000].map((ms) => Math.round(pace(ms))), [1000, 1000, 900, 810, 430, 430, 323, 242]);
-  assert.deepEqual([level(0), level(29_999), level(30_000), level(300_000)], [1, 1, 2, 11]);
-  assert.ok(pace(900_000) < 1);
-});
-
-test('khối rơi đúng nhịp; chưa tới giờ thì trả lại đúng ván cũ', () => {
+test('khối rơi đều 1 giây một hàng, đầu ván hay cuối ván như nhau; chưa tới giờ thì trả lại đúng ván cũ', () => {
   const g = open(1);
   assert.equal(step(g, 999), g);
   assert.equal(step(g, 1000).y, g.y + 1);
   assert.equal(step(g, 3000).y, g.y + 3);
+  const late = put(O, 0, 3, 0, wall(), 1_800_000);
+  assert.deepEqual([step(late, 1_800_999).y, step(late, 1_801_000).y], [0, 1]);
 });
 
 test('dịch: đi một ô, sát tường hay sát gạch thì đứng yên', () => {
@@ -90,13 +86,6 @@ test('chạm đáy còn 0,5 giây; dịch hay xoay không làm giờ chờ tính
   assert.equal(step(m, 500).n, 1);
 });
 
-test('giờ chờ khi chạm đáy không quá 4 lần thời gian rơi một hàng', () => {
-  const ms = 420_000, g = put(O, 0, 3, H - 2, wall(), ms), wait = 4 * pace(ms);
-  assert.ok(wait < 500);
-  assert.equal(step(g, ms + wait - 1).n, 0);
-  assert.equal(step(g, ms + wait).n, 1);
-});
-
 test('trượt khỏi mép gạch thì rơi tiếp, chạm đáy mới thì có giờ chờ mới', () => {
   const g = put(O, 0, 3, H - 5, wall('...##......', '...##......', '...##......'));
   let m = move(move(g, 400, 1), 410, 1); // hết đất đỡ
@@ -106,14 +95,6 @@ test('trượt khỏi mép gạch thì rơi tiếp, chạm đáy mới thì có 
   assert.equal(bottom(step(m, 3000)), H - 1);
   assert.equal(step(m, 3000 + 499).n, 0);
   assert.equal(step(m, 3000 + 500).n, 1);
-});
-
-test('hết đất đỡ khi đã quá nhịp rơi thì rơi ngay, nhịp sau tính từ lúc đó', () => {
-  const ms = 270_000, g = move(put(O, 0, 3, H - 5, wall('....#......', '....#......', '....#......'), ms), ms + 400, 1);
-  const off = step(move(g, ms + 400, 1), ms + 400);
-  assert.deepEqual([off.x, off.y], [5, H - 4]);
-  assert.equal(step(off, ms + 400 + pace(ms) - 1).y, H - 4);
-  assert.equal(step(off, ms + 400 + pace(ms)).y, H - 3);
 });
 
 test('trượt ra ngoài rồi trượt lại sau khi hết giờ chờ thì nằm xuống ngay lúc đó', () => {
@@ -142,7 +123,7 @@ test('xoá 1 tới 4 hàng được 100, 300, 500, 800; gạch phía trên rơi 
   for (let k = 1; k <= 4; k++) {
     const rows = Array.from({ length: 4 }, (_, i) => (i >= 4 - k ? '##########.' : '.#########.'));
     const g = step(put(I, 1, W - 3, H - 4, wall('#..........', ...rows)), 500);
-    assert.deepEqual([g.n, g.score, g.lines, g.gone], [1, POINTS[k], k, Array.from({ length: k }, (_, i) => H - k + i)]);
+    assert.deepEqual([g.n, g.score, g.gone], [1, POINTS[k], Array.from({ length: k }, (_, i) => H - k + i)]);
     assert.equal(g.cells[(H - 5 + k) * W], 1); // viên lẻ ở trên cùng tụt k hàng
     assert.equal(count(g.cells), 1 + (4 - k) * (W - 1));
   }
@@ -150,7 +131,7 @@ test('xoá 1 tới 4 hàng được 100, 300, 500, 800; gạch phía trên rơi 
 
 test('xoá các hàng cách quãng vẫn đúng', () => {
   const g = step(put(I, 1, W - 3, H - 4, wall('##########.', '#.########.', '##########.', '.#########.')), 500);
-  assert.deepEqual([g.score, g.lines, g.gone], [300, 2, [H - 4, H - 2]]);
+  assert.deepEqual([g.score, g.gone], [300, [H - 4, H - 2]]);
   assert.deepEqual(g.cells, wall('#.#########', '.##########'));
 });
 
@@ -164,6 +145,16 @@ test('thua khi khối mới không còn chỗ, hoặc nằm xuống mà còn th�
   for (const f of [(s) => step(s, 1e6), (s) => move(s, 1e6, 1), (s) => turn(s, 1e6), (s) => drop(s, 1e6)]) assert.equal(f(g), g);
   const side = step(put(O, 0, 0, 0, wall(...tower)), 500); // nằm sát nóc nhưng không chắn chỗ khối mới
   assert.deepEqual([side.over, side.n, side.cells.slice(0, W)], [false, 1, [1, 1, ...Array(W - 2).fill(0)]]);
+});
+
+test('đủ 5.000 điểm là tới đích: dừng ngay; thiếu 100 điểm thì chơi tiếp', () => {
+  assert.equal(TARGET, 5000);
+  const from = (score) => ({ ...put(I, 1, W - 3, 0, wall('##########.')), score }); // thả xuống là xoá 1 hàng
+  const near = drop(from(4800), 200), done = drop(from(4900), 200);
+  assert.deepEqual([near.score, near.over], [4900, false]);
+  assert.deepEqual([done.score, done.over, done.born], [5000, true, 200]);
+  assert.equal(step(done, 1e6), done);
+  assert.equal(restore(1, save(done)).over, true); // mở lại vẫn là đã tới đích
 });
 
 // Bấm ngẫu nhiên theo hạt giống, mỗi lần bấm cách nhau vài chục ms
@@ -189,7 +180,7 @@ test('xem giờ một lần hay nhiều lần giữa các lần bấm đều ra 
 
 test('ván nào cũng tự hết: không ai bấm gì, hoặc bấm liên tục để câu giờ', () => {
   for (let seed = 0; seed < 20; seed++) assert.equal(step(open(seed), 300_000).over, true);
-  for (let seed = 0; seed < 10; seed++) { const { g, ms } = mash(seed, 20, false); assert.ok(g.over && ms < 600_000, `hạt giống ${seed}: ${ms}ms`); }
+  for (let seed = 0; seed < 10; seed++) { const { g, ms } = mash(seed, 20, false); assert.ok(g.over && ms < 900_000, `hạt giống ${seed}: ${ms}ms`); }
   assert.equal(step(open(1), 1e9).over, true); // bỏ máy cả ngày rồi quay lại
 });
 
@@ -197,29 +188,42 @@ test('lưu rồi mở lại: bàn, điểm, khối đang rơi như cũ; dữ li�
   let g = open(7), ms = 0;
   while (g.n < 6) g = step(g, ms += 100);
   const data = JSON.parse(JSON.stringify(save(g))), back = restore(7, data);
-  assert.deepEqual([back.n, back.cells, back.score, back.lines, back.id], [g.n, g.cells, g.score, g.lines, g.id]);
+  assert.deepEqual([back.n, back.cells, back.score, back.id], [g.n, g.cells, g.score, g.id]);
   assert.deepEqual(step(back, 1e6), step(g, 1e6)); // không bấm gì thì chạy tới cuối giống hệt nhau
   const over = step(g, 1e6);
   assert.equal(restore(7, save(over)).over, true);
-  for (const bad of [null, 5, {}, { ...data, cells: [1] }, { ...data, cells: data.cells.map(() => 2) }, { ...data, n: -1 }, { ...data, score: 'x' }, { ...data, lines: null }, { ...data, born: null }]) assert.deepEqual(restore(7, bad), open(7));
+  for (const bad of [null, 5, {}, { ...data, cells: [1] }, { ...data, cells: data.cells.map(() => 2) }, { ...data, n: -1 }, { ...data, score: 'x' }, { ...data, born: null }]) assert.deepEqual(restore(7, bad), open(7));
   assert.deepEqual(restore(8, data), open(8));
 });
 
-test('cả phòng: hết chỗ thì giữ điểm, mọi người dừng hết thì ai nhiều điểm nhất thắng', () => {
-  const out = (score, lines = 1) => ({ type: 'out', score, lines }), run = (s, ...steps) => steps.reduce((t, [id, a]) => apply(t, id, a, NOW + 5000).state, s);
-  let s = run(start(['A', 'B', 'C'], {}, NOW), ['A', out(300)], ['B', out(500, 4)]);
-  assert.deepEqual([s.startAt, s.winner, viewFor(s, 'C').waitingOn, s.out.B], [NOW, null, ['C'], { score: 500, lines: 4 }]);
+const out = (score) => ({ type: 'out', score });
+const run = (s, ...steps) => steps.reduce((t, [id, a, ms = 5000]) => apply(t, id, a, NOW + ms).state, s);
+
+test('cả phòng: ai tới đích trước thì thắng, người còn lại chơi tiếp để xếp hạng', () => {
+  let s = run(start(['A', 'B', 'C'], {}, NOW), ['A', out(4900)], ['B', { type: 'done' }, 90_000]);
+  assert.deepEqual([s.startAt, s.winner, viewFor(s, 'C').waitingOn, s.done], [NOW, null, ['C'], [{ id: 'B', ms: 90_000 }]]);
+  assert.equal(apply(s, 'B', { type: 'done' }, NOW + 95_000).state, s); // gửi lại vì chưa thấy trả lời thì không đổi gì
+  assert.equal(apply(s, 'B', out(100), NOW + 95_000).state, s); // đã về đích thì không thành hết chỗ được nữa
+  s = run(s, ['C', { type: 'done' }, 120_000]);
+  assert.deepEqual([s.winner, s.done.map((d) => d.id)], ['B', ['B', 'C']]);
+  assert.equal(run(start(['A'], {}, NOW), ['A', { type: 'done' }]).winner, 'A');
+});
+
+test('cả phòng: không ai tới đích thì ai nhiều điểm nhất thắng', () => {
+  const s = run(start(['A', 'B', 'C'], {}, NOW), ['A', out(300)], ['B', out(500)]);
+  assert.deepEqual([s.winner, viewFor(s, 'C').waitingOn, s.out.B], [null, ['C'], { score: 500 }]);
   assert.equal(apply(s, 'A', out(900), NOW + 6000).ok, false); // đã dừng thì không sửa điểm được
+  assert.equal(apply(s, 'A', { type: 'done' }, NOW + 6000).ok, false);
   assert.equal(run(s, ['C', out(800)]).winner, 'C');
   assert.deepEqual(run(s, ['C', out(500)]).winner, ['B', 'C']);
   assert.equal(run(s, ['C', { type: 'quit' }]).winner, 'B');
   assert.equal(forceSkip(s, ['C']).winner, 'B');
   assert.equal(run(start(['A'], {}, NOW), ['A', out(900)]).winner, NONE);
-  assert.equal(run(start(['A', 'B'], {}, NOW), ['A', out(0, 0)], ['B', { type: 'quit' }]).winner, NONE);
+  assert.equal(run(start(['A', 'B'], {}, NOW), ['A', out(0)], ['B', { type: 'quit' }]).winner, NONE);
 });
 
 test('báo dừng sai dữ liệu hoặc thao tác lạ bị từ chối', () => {
   const s = start(['A', 'B'], {}, NOW);
-  for (const a of [null, { type: 'done' }, { type: 'x' }, { type: 'out' }, { type: 'out', score: -1, lines: 0 }, { type: 'out', score: 1.5, lines: 0 }, { type: 'out', score: '9', lines: 0 }, { type: 'out', score: 9 }]) assert.equal(apply(s, 'A', a, NOW).ok, false);
+  for (const a of [null, { type: 'x' }, { type: 'out' }, out(-1), out(1.5), out('9'), out(5000)]) assert.equal(apply(s, 'A', a, NOW).ok, false);
   assert.equal(apply(s, 'Z', { type: 'quit' }, NOW).ok, false);
 });
