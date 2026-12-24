@@ -2,7 +2,7 @@ import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { validate, start, apply, viewFor, forceSkip, nextTimer, onTimer, CHARS, ONESHOT, DODGE_EQ, defaultRoles, MAX_PLAYERS } from './engine.js';
 import { botAction } from './bot.js';
-import { art, CARD, EQUIP } from './art.js?v=7';
+import { art, charPic, CARD, EQUIP } from './art.js?v=8';
 import { roundTable, sideLayout, seatFace } from '../shared/roundtable.js';
 
 const ROLE = { cst: ['⭐', 'Sheriff'], pho: ['🎖️', 'Deputy'], cuop: ['🦹', 'Outlaw'], phanboi: ['🐍', 'Renegade'] };
@@ -128,7 +128,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
       ? [el('b', {}, `${ROLE[r][0]} ${ROLE[r][1]}`), el('small', { class: 'muted' }, GOAL[r])]
       : el('div', { class: 'muted' }, 'Vai của bạn đang được che.'),
     r === 'cst' ? null : el('button', { class: 'btn btn-small', onclick: () => { showRole = !showRole; rerender(); } }, showRole ? '🙈 Che vai' : '👁 Xem vai'),
-    charsOf(v.me).map((c) => el('small', {}, `🎭 ${charName(c)} – ${CHARS[c]?.text || ''}`)));
+    charsOf(v.me).map((c) => el('small', {}, charPic(c), ` ${charName(c)} – ${CHARS[c]?.text || ''}`)));
 
   // Hai bảng bên: ý nghĩa lá bài / nhân vật trong ván
   const left = { icon: '📖', title: 'Lá bài', body: Object.entries(CARD).map(([t, [n, d]]) => el('div', { class: 'gl' + (EQUIP.has(t) ? ' eq' : '') }, art(t), el('div', {}, el('b', {}, n), el('small', {}, d)))) };
@@ -136,7 +136,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     icon: '🎭', title: 'Nhân vật',
     body: v.phase === 'pick'
       ? [el('p', { class: 'muted' }, 'Chức năng của mọi người sẽ hiện khi cả bàn chọn xong.')]
-      : v.players.map((p) => el('div', { class: 'chr' }, el('b', {}, `${who(p.id)}: ${charsLabel(p)}`),
+      : v.players.map((p) => el('div', { class: 'chr' }, el('span', { class: 'pics' }, charsOf(p).map(charPic)), el('b', {}, `${who(p.id)}: ${charsLabel(p)}`),
         charsOf(p).map((c) => el('small', {}, (charsOf(p).length > 1 ? `${charName(c)}: ` : '') + (CHARS[c]?.text || ''))))),
   };
 
@@ -145,7 +145,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     if (v.me.offer) {
       main.push(el('h3', {}, '🎭 Chọn 1 trong 2 chức năng (công khai khi cả bàn chọn xong):'),
         ...v.me.offer.map((c) => el('div', { class: 'card-tile stack', style: 'gap:6px' },
-          el('b', {}, `${CHARS[c].name} · ${'❤️'.repeat(CHARS[c].hp)}`), el('div', {}, CHARS[c].text),
+          el('div', { class: 'offer' }, charPic(c), el('div', {}, el('b', {}, CHARS[c].name), el('div', { class: 'hp' }, '❤️'.repeat(CHARS[c].hp)), el('div', {}, CHARS[c].text))),
           el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'pick', char: c }) }, 'Chọn chức năng này'))));
     } else main.push(el('div', { class: 'status' }, `✓ Bạn đã chọn ${charsLabel(v.me)}. Đang chờ: ${v.waitingOn.map(who).join(', ')}`));
     return [sideLayout({ left, right, main: [el('div', { class: 'lz stack', style: 'overflow:auto;padding-bottom:48px' }, main)] })]; // .lz: khít màn hình như lúc chơi, bảng hai bên tự cuộn; chừa đáy cho 2 nút nổi khi xoay ngang

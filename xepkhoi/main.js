@@ -36,18 +36,12 @@ function again() {
 const WOOD = [null, '#b5613a', '#e3b673', '#d99a4e', '#c98242', '#efd09a', '#bd7a55']; // đều tương phản với ô trống từ 3:1 trở lên
 const VOID = '#3d2614', VANISH = 250, RISE = 900; // ms
 
+// Ô trống và khối gỗ là ảnh dựng 3D trong hinh/ (nguồn: shared/ve/do3d.py, lấy màu từ WOOD). Ảnh chưa tải xong thì tạm tô màu trơn.
+const pics = ['o', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6'].map((name) => { const i = new Image(); i.onload = () => paint(); i.src = `hinh/${name}.webp?v=1`; return i; });
 function tile(c, x, y, z, color, alpha = 1) {
-  const r = z * 0.14, p = z * 0.02;
   c.globalAlpha = alpha;
-  c.fillStyle = WOOD[color];
-  c.beginPath(); c.roundRect(x + p, y + p, z - 2 * p, z - 2 * p, r); c.fill();
-  c.strokeStyle = 'rgb(90 47 16 / .35)'; c.lineWidth = Math.max(1, z * 0.045); // vân gỗ
-  c.beginPath();
-  c.moveTo(x + z * 0.14, y + z * 0.42); c.quadraticCurveTo(x + z * 0.45, y + z * 0.28, x + z * 0.86, y + z * 0.42);
-  c.moveTo(x + z * 0.14, y + z * 0.64); c.quadraticCurveTo(x + z * 0.52, y + z * 0.76, x + z * 0.86, y + z * 0.64);
-  c.stroke();
-  c.fillStyle = 'rgb(255 255 255 / .4)'; c.fillRect(x + r, y + z * 0.06, z - 2 * r, z * 0.08);
-  c.fillStyle = 'rgb(0 0 0 / .28)'; c.fillRect(x + r, y + z * 0.86, z - 2 * r, z * 0.09);
+  if (pics[color].naturalWidth) { c.imageSmoothingQuality = 'high'; c.drawImage(pics[color], x, y, z, z); }
+  else { c.fillStyle = WOOD[color] ?? VOID; c.beginPath(); c.roundRect(x + 1, y + 1, z - 2, z - 2, z * 0.13); c.fill(); }
   c.globalAlpha = 1;
 }
 // Vẽ riêng một khối vào canvas của nó, mỗi ô cạnh z px.
@@ -67,7 +61,7 @@ function draw(now) {
   g.fillStyle = '#2b1a0d'; g.fillRect(0, 0, board.width, board.height);
   s.cells.forEach((color, i) => {
     const x = at(i % SIZE), y = at(i >> 3), z = at(1);
-    g.fillStyle = VOID; g.beginPath(); g.roundRect(x + 1, y + 1, z - 2, z - 2, z * 0.12); g.fill();
+    tile(g, x, y, z, 0);
     if (color) tile(g, x, y, z, color);
   });
   if (hold?.x != null) shade(u, at);

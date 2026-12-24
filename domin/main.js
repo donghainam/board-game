@@ -27,15 +27,17 @@ const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 
 let mode = 'open';
 let clock = null, tick = null, lastType = 'mouse';
 
+const pic = (name) => el('img', { class: 'pic', src: `hinh/${name}.webp?v=1`, alt: '' }); // ảnh dựng 3D, nguồn: shared/ve/do3d.py
+
 function boardNode(v, canPlay, send) {
   const mines = new Set(v.mines || []);
   const html = v.cells.map((c, i) => {
-    let cls = 'c', txt = '';
+    let cls = `c g${i * 7919 % 13 === 0 ? 2 : i * 31 % 5 < 3 ? 1 : 3}`, txt = '', label = '';
     if (c >= 0) { cls += ' o n' + c; txt = c || ''; }
-    else if (mines.has(i)) { cls += i === v.hit ? ' o boom' : ' o'; txt = c === -2 ? '🚩' : '💣'; }
-    else if (c === -2) { cls += ' h'; txt = v.mines ? '❌' : '🚩'; } // hết ván: cờ cắm sai hiện ❌
+    else if (mines.has(i)) { if (c === -2) { cls += ' h f'; label = 'cờ'; } else { cls += i === v.hit ? ' o m boom' : ' o m'; label = 'mìn'; } }
+    else if (c === -2) { cls += v.mines ? ' h f sai' : ' h f'; label = v.mines ? 'cờ cắm sai' : 'cờ'; } // hết ván: cờ cắm sai bị gạch chéo
     else cls += ' h';
-    return `<div class="${cls}" data-i="${i}">${txt}</div>`;
+    return `<div class="${cls}" data-i="${i}"${label && ` aria-label="${label}"`}>${txt}</div>`;
   }).join('');
   const grid = el('div', { class: 'mines', role: 'grid', 'aria-label': 'Bàn dò mìn', style: `grid-template-columns:repeat(${v.w},1fr);--w:${v.w}` });
   grid.innerHTML = html;
@@ -80,12 +82,12 @@ function renderTable(v, { me, nameOf, send, pending, rerender, hostNow, endPanel
   clearInterval(tick);
   if (v.startAt != null && !v.winner) tick = setInterval(() => { clock.textContent = '⏱ ' + fmt(elapsed()); }, 500);
   const info = el('div', { class: 'sides' },
-    el('span', {}, `Màn ${v.level + 1}/${LEVELS.length}`), el('span', {}, `💣 ${v.n - v.flags}`), clock,
+    el('span', {}, `Màn ${v.level + 1}/${LEVELS.length}`), el('span', {}, pic('min'), ` ${v.n - v.flags}`), clock,
     el('span', { class: 'muted' }, v.best != null ? `Kỷ lục ${fmt(v.best)}` : 'Chưa có kỷ lục'));
   const tools = v.me && !v.winner ? el('div', { class: 'tools' },
-    [['open', '⛏️ Mở ô'], ['flag', '🚩 Cắm cờ']].map(([m, label]) => el('button', {
+    [['open', ['⛏️ Mở ô']], ['flag', [pic('lacco'), ' Cắm cờ']]].map(([m, label]) => el('button', {
       class: 'btn btn-small' + (mode === m ? ' btn-primary' : ''), 'aria-pressed': String(mode === m), onclick: () => { mode = m; rerender(); },
-    }, label))) : null;
+    }, ...label))) : null;
   const who = v.player === me ? 'Bạn' : nameOf(v.player);
   const status = !v.me ? `Bạn đang xem ${who} chơi`
     : v.startAt == null ? 'Chạm 1 ô bất kỳ để bắt đầu (ô đầu luôn an toàn).' : mode === 'flag' ? 'Chạm để cắm / bỏ cờ.' : 'Chạm để mở · chạm giữ để cắm cờ · chạm ô số đủ cờ để mở nhanh.';

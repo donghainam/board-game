@@ -7,7 +7,7 @@ import { start, apply, viewFor, forceSkip, COLORS } from './engine.js';
 import * as engineNs from './engine.js'; // canPlay lấy kiểu namespace: engine.js bản cũ trong cache chưa có thì không vỡ trang
 const canPlay = engineNs.canPlay || (() => true);
 import { botAction } from './bot.js';
-import { cardSvg } from './art.js?v=2';
+import { cardSvg } from './art.js?v=3';
 
 const COLOR_NAME = { r: 'Đỏ', y: 'Vàng', g: 'Lục', b: 'Lam' };
 const NAME = { '+2': 'Draw Two', '+4': 'Wild Draw Four', chan: 'Skip', dao: 'Reverse', doi: 'Wild' };

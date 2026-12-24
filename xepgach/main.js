@@ -36,6 +36,7 @@ const screen = el('div', { class: 'play' }, el('div', { class: 'frame' }, board)
   keys.down, el('div', { class: 'pad' }, keys.left, keys.right, keys.turn));
 
 // ---------------- Vẽ ----------------
+const brick = new Image(); brick.onload = () => size(); brick.src = 'hinh/gach.webp?v=1'; // viên gạch bông dựng 3D, nguồn: shared/ve/do3d.py; chưa tải xong thì vẽ tạm bằng nét
 const FLOWER = new Path2D('M13 13Q7 11 5 5Q11 7 13 13Q15 7 21 5Q19 11 13 13Q19 15 21 21Q15 19 13 13Q11 19 5 21Q7 15 13 13Z'); // hoa bốn cánh, vẽ trong ô 26×26
 const tile = document.createElement('canvas'); // viên gạch vẽ sẵn, đổi cỡ hoặc đổi sáng tối mới vẽ lại
 let colors = {}, flash = null; // flash: các hàng vừa xoá đang loé { t0, rows }
@@ -47,6 +48,7 @@ function size() {
   board.width = Math.round(width * dpr); board.height = Math.round((width * dpr * H) / W);
   next.width = Math.round(next.clientWidth * dpr); next.height = Math.round(next.clientHeight * dpr);
   const z = tile.width = tile.height = Math.max(1, Math.ceil(board.width / W)), c = tile.getContext('2d');
+  if (brick.naturalWidth) { c.imageSmoothingQuality = 'high'; c.drawImage(brick, 0, 0, z, z); return paint(); }
   c.scale(z / 26, z / 26);
   c.fillStyle = colors.gach; c.beginPath(); c.roundRect(0.75, 0.75, 24.5, 24.5, 2); c.fill();
   c.fillStyle = colors.hoa; c.fill(FLOWER);

@@ -931,7 +931,7 @@ Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `run
 
 ## Vẽ lại các bộ bài (ANam yêu cầu "vẽ lại các lá bài cho đẹp hơn")
 
-Tất cả là SVG tự vẽ, hướng chibi. *(em tự quyết phần hình)*
+Tất cả là SVG tự vẽ, hướng chibi. *(em tự quyết phần hình)* **Hình đã thay ngày 24/12/2026**, xem mục "Các game còn lại: vẽ lại cho đồng bộ" ở cuối tài liệu; phần cỡ số, màu theo công dụng bên dưới vẫn đúng.
 - **Bài tây** (`shared/playingcard.js`, thay bộ SVG-cards): số và chất to ở góc trái để đọc được khi bài xòe chồng sát, một chất lớn ở giữa thay cho xếp nhiều chấm; J là lính nón dấu, Q hoàng hậu đội mấn, K vua; áo đỏ cho ♥♦, chàm cho ♠♣; A có vòng nguyệt quế. Đã xoá file hình cũ `shared/svg-cards.svg` (~960KB) và file bản quyền đi kèm.
 - **Mặt sau** dùng chung mọi bộ: đỏ son, viền vàng, sao trống đồng (`--card-back` trong `shared/cards.css`).
 - **Sắc Bài** (`sacbai/art.js`): nền một màu có sóng, số trong hình tròn trắng, 6 và 9 có gạch chân; ký hiệu riêng cho +2, +4, Chặn, Đổi màu. `tests/cardart.test.js` kiểm mọi lá trong bộ đều có hình.
@@ -1440,3 +1440,29 @@ Trên Chrome giả lập điện thoại:
 
 ### Không làm
 Hàng rác, bóng khối, rơi nhanh khi giữ nút, giữ khối để dành, xoay ngược chiều, tạm dừng, chọn mức khó, bot, bảng kỷ lục.
+
+## Các game còn lại: vẽ lại cho đồng bộ (ANam giao làm hết, xong 24/12/2026)
+
+**Vì sao:** bìa trang chủ, 12 nhân vật, Cờ Tỷ Phú, Cờ cá ngựa, Cờ vua đã có khối và vật liệu thật, còn bên trong vài game vẫn là nét phẳng, emoji hoặc ô trơn. Luật, engine, bot, bố cục giữ nguyên.
+
+| Game | Hình mới | Nguồn vẽ |
+|---|---|---|
+| 6 game bài tây | J, Q, K là Áo dài khăn đóng, Áo dài, Ông Địa như trên bìa, áo đỏ cho ♥♦, xanh cho ♠♣; dùng thẳng ảnh `shared/nhanvat/` nên đổi nhân vật thì lá bài đổi theo | `shared/playingcard.js` |
+| Ma Sói | 16 chân dung vai thay emoji: thẻ vai, bảng luật, cài đặt, kết quả | `masoi/ve.js` |
+| Dò mìn | Ô cỏ, ô đất, mìn, cờ đuôi nheo, khung gỗ | `shared/ve/do3d.py` |
+| Cờ ca rô | Tập giấy ô ly, X và O viết tay, gạch ngang 5 quân thắng; vẽ ngay trong trang, không có ảnh | `caro/main.js`, `caro/index.html` |
+| BANG! | 59 lá có khối, 36 chân dung nhân vật (trước đây chỉ có chữ) ở bước chọn, bảng Nhân vật và khung của mình | `loanda/ve.js` |
+| Cờ tướng | Bàn gỗ khắc nét, 14 quân gỗ | `shared/ve/do3d.py` |
+| Xếp khối, Xếp gạch | Khối gỗ 6 màu, ô trống lõm, viên gạch bông | `shared/ve/do3d.py` |
+| Exploding Kittens, UNO | 13 lá mèo có lông; 54 lá UNO có khối | `bomxit/ve.js`, `sacbai/ve.js` |
+
+### Sửa hình
+- **Vẽ bằng code SVG** (`ve.js`): chạy `node typhu/ve/xuat.mjs masoi` (hoặc `loanda`, `bomxit`, `sacbai`; thêm `/tên` để xuất một hình, ví dụ `loanda/nv-belle`), rồi tăng `VAI_V` (Ma Sói) hoặc `PIC_V` (3 game kia).
+- **Dựng bằng Blender** (`shared/ve/do3d.py`): chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/do3d.py -- domin` (hoặc `cotuong`, `xepkhoi`, `xepgach`, thêm `/tên` cho một hình), rồi tăng `?v=` của ảnh trong game đó. Script đọc cỡ bàn từ `cotuong/board.js` và màu gỗ từ `WOOD` trong `xepkhoi/main.js`.
+- `tests/hinh.test.js` báo nếu thiếu ảnh.
+
+### Cách làm *(em tự quyết)*
+- `shared/ve/khoi.js` nhận hình nét phẳng khung 64×64, bỏ viền đen, chiếu sáng từng mảnh và đổ bóng, nên hình cũ của BANG!, Exploding Kittens được dùng lại. `shared/ve/chandung.js` là đồ nghề chân dung chung của Ma Sói và BANG!.
+- Lật gương (`scale(-1 1)`) một hình có bộ lọc chiếu sáng thì Chrome tô đen; xoay kèm một góc rất nhỏ là hết.
+- **Dung lượng đã đo:** BANG! 688KB (chỉ tải lá đang hiện), UNO 444KB (tải trước từ phòng chờ vì số nằm trong ảnh), Ma Sói 148KB, Exploding Kittens 108KB, bốn game dựng 3D cộng lại khoảng 420KB.
+- **Giữ nguyên, không vẽ lại:** Cờ Tỷ Phú, Cờ cá ngựa, Cờ vua, Nối thú, Gom thú, Ghép ảnh, 12 nhân vật, tranh bìa, mặt bàn đánh bài.

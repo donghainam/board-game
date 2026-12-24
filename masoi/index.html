@@ -20,7 +20,8 @@
   .pbtn.dead { opacity:.45; text-decoration: line-through; }
   .pbtn small { font-weight:400; color: var(--muted); }
   .rolecard { text-align:center; }
-  .rolecard .big { font-size:42px; }
+  .vai { width:28px; height:28px; border-radius:7px; vertical-align:middle; }
+  .vai-to { width:min(200px, 56vw); aspect-ratio:1; border-radius:18px; margin:0 auto; border:2px solid #d9a63c; box-shadow:0 6px 18px rgb(0 0 0 / .35); }
   .countdown { font: 800 40px/1 ui-monospace, Menlo, Consolas, monospace; text-align:center; }
   .tag { font-size:12px; padding:1px 6px; border-radius:999px; background: var(--surface-2); color: var(--text); }
 </style>
@@ -30,6 +31,6 @@
   <div class="top"><a href="../">← Trang chủ</a><b>Ma Sói</b><span class="net muted" id="net"></span></div>
   <div id="app" class="stack"></div>
 </main>
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js?v=2"></script>
 </body>
 </html>

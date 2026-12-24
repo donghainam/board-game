@@ -2,15 +2,8 @@
 .sides { display:flex; justify-content:space-between; gap:8px; font-weight:600; }
   .sides .on { color: var(--accent); }
   .board { width:100%; max-width:460px; margin:0 auto; display:block; touch-action:manipulation; user-select:none; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .35)); }
-  .board line, .board .grid { stroke:#6b4a1f; stroke-width:1.2; fill:none; }
-  .board .river { font: 600 18px serif; fill:#6b4a1f; }
-  .board .disc { stroke:#7a5426; stroke-width:1.2; } .board .ring { stroke-width:1.6; }
-  .board .pc text { font: 700 20px "Noto Serif SC","Songti SC","SimSun",serif; text-anchor:middle; dominant-baseline:central; }
-  .board .r .ring { stroke:#c0392b; } .board .r text { fill:#c0392b; }
-  .board .b .ring { stroke:#222; } .board .b text { fill:#222; }
-  .board .sel .disc { fill:#ffe08a; stroke:#2f9e44; stroke-width:3; }
   .board .dot { fill: rgb(40 140 70 / .7); }
-  .board .last { fill: rgb(232 89 12 / .25); }
+  .board .last { fill: rgb(232 89 12 / .34); }
   .check { color: var(--danger); font-weight:800; text-align:center; font-size:20px; }
   .actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
   .board .hint { fill: rgb(40 120 220 / .45); }

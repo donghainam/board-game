@@ -3,24 +3,26 @@ import { runTable } from '../shared/table.js';
 import { validate, start, apply, viewFor, forceSkip, nextTimer, onTimer, SPECIAL } from './engine.js';
 
 const ROLE = {
-  soi: ['🐺', 'Sói', 'Mỗi đêm cùng bầy chọn 1 người để cắn (phải thống nhất).'],
-  soinguyen: ['🐺🩸', 'Sói nguyền', 'Là Sói. Một lần cả ván: biến người bị cắn thành Sói thay vì giết.'],
-  soigayme: ['🐺💤', 'Sói gây mê', 'Là Sói. Mỗi đêm gây mê 1 người: ngày hôm sau họ không được bỏ phiếu.'],
-  soicon: ['🐺🍼', 'Sói con', 'Là Sói. Khi Sói con chết, đêm kế tiếp cả bầy được cắn 2 người (đêm đó không nguyền được).'],
-  taysai: ['🦊', 'Tay sai', 'Theo phe Sói và biết ai là Sói, nhưng Sói không biết bạn. Bạn không phải Sói: Tiên tri soi không ra.'],
-  dan: ['🧑‍🌾', 'Dân làng', 'Không có khả năng đặc biệt. Tìm ra Sói và treo cổ chúng!'],
-  tientri: ['🔮', 'Tiên tri', 'Mỗi đêm soi 1 người: biết người đó có phải Sói không.'],
-  baove: ['🛡️', 'Bảo vệ', 'Mỗi đêm che 1 người khỏi bị Sói cắn (không che 1 người 2 đêm liền).'],
-  phuthuy: ['🧪', 'Phù thuỷ', '1 bình cứu + 1 bình độc, mỗi bình dùng 1 lần cả ván.'],
-  thamtu: ['🕵️', 'Thám tử', 'Mỗi đêm chọn 2 người: biết họ cùng phe hay khác phe.'],
-  truonglao: ['🧓', 'Già làng', 'Bị Sói cắn lần đầu thì vẫn sống. Bình độc, treo cổ, Thợ săn thì chết ngay.'],
-  khongoc: ['🤪', 'Thằng ngốc', 'Bị làng treo lần đầu thì lộ mặt và sống tiếp, nhưng mất quyền bỏ phiếu.'],
-  bansoi: ['🌗', 'Bán Sói', 'Ban đầu theo phe Dân. Bị Sói cắn thì không chết mà thành Sói.'],
-  chandoi: ['🥀', 'Kẻ chán đời', 'Một mình một phe: bị làng treo cổ thì thắng ngay. Chết kiểu khác thì thua.'],
-  thosan: ['🏹', 'Thợ săn', 'Khi chết được bắn kéo theo 1 người.'],
-  cupid: ['💘', 'Cupid', 'Đêm đầu ghép đôi 2 người: 1 người chết thì người kia chết theo.'],
+  soi: ['Sói', 'Mỗi đêm cùng bầy chọn 1 người để cắn (phải thống nhất).'],
+  soinguyen: ['Sói nguyền', 'Là Sói. Một lần cả ván: biến người bị cắn thành Sói thay vì giết.'],
+  soigayme: ['Sói gây mê', 'Là Sói. Mỗi đêm gây mê 1 người: ngày hôm sau họ không được bỏ phiếu.'],
+  soicon: ['Sói con', 'Là Sói. Khi Sói con chết, đêm kế tiếp cả bầy được cắn 2 người (đêm đó không nguyền được).'],
+  taysai: ['Tay sai', 'Theo phe Sói và biết ai là Sói, nhưng Sói không biết bạn. Bạn không phải Sói: Tiên tri soi không ra.'],
+  dan: ['Dân làng', 'Không có khả năng đặc biệt. Tìm ra Sói và treo cổ chúng!'],
+  tientri: ['Tiên tri', 'Mỗi đêm soi 1 người: biết người đó có phải Sói không.'],
+  baove: ['Bảo vệ', 'Mỗi đêm che 1 người khỏi bị Sói cắn (không che 1 người 2 đêm liền).'],
+  phuthuy: ['Phù thuỷ', '1 bình cứu + 1 bình độc, mỗi bình dùng 1 lần cả ván.'],
+  thamtu: ['Thám tử', 'Mỗi đêm chọn 2 người: biết họ cùng phe hay khác phe.'],
+  truonglao: ['Già làng', 'Bị Sói cắn lần đầu thì vẫn sống. Bình độc, treo cổ, Thợ săn thì chết ngay.'],
+  khongoc: ['Thằng ngốc', 'Bị làng treo lần đầu thì lộ mặt và sống tiếp, nhưng mất quyền bỏ phiếu.'],
+  bansoi: ['Bán Sói', 'Ban đầu theo phe Dân. Bị Sói cắn thì không chết mà thành Sói.'],
+  chandoi: ['Kẻ chán đời', 'Một mình một phe: bị làng treo cổ thì thắng ngay. Chết kiểu khác thì thua.'],
+  thosan: ['Thợ săn', 'Khi chết được bắn kéo theo 1 người.'],
+  cupid: ['Cupid', 'Đêm đầu ghép đôi 2 người: 1 người chết thì người kia chết theo.'],
 };
-const roleName = (r) => (ROLE[r] ? ROLE[r][1] : '?');
+const roleName = (r) => (ROLE[r] ? ROLE[r][0] : '?');
+const VAI_V = 1; // tăng khi xuất lại hình; nguồn vẽ ở ve.js
+const rolePic = (r, cls = 'vai') => el('img', { class: cls, src: `hinh/${r}.webp?v=${VAI_V}`, alt: '' });
 
 let showRole = false;
 let draft = { curse: false, cupid: [], save: false, poison: null };
@@ -42,9 +44,9 @@ function setupPanel(config, set) {
     el('label', { class: 'row' }, 'Số Sói thường: ',
       el('input', { type: 'number', min: 0, max: 5, value: c.wolves ?? 1, class: 'input', style: 'width:90px',
         onchange: (e) => upd({ wolves: Math.max(0, Math.min(5, parseInt(e.target.value, 10) || 0)) }) })),
-    el('div', { class: 'stack', style: 'gap:6px' }, SPECIAL.map((r) => el('label', { class: 'row', title: ROLE[r][2] },
+    el('div', { class: 'stack', style: 'gap:6px' }, SPECIAL.map((r) => el('label', { class: 'row', title: ROLE[r][1] },
       el('input', { type: 'checkbox', checked: !!c[r], onchange: (e) => upd({ [r]: e.target.checked }) }),
-      `${ROLE[r][0]} ${ROLE[r][1]}`))),
+      rolePic(r), roleName(r)))),
     el('label', { class: 'row' }, 'Thời gian thảo luận: ',
       el('select', { class: 'input', style: 'width:auto', onchange: (e) => upd({ talkMin: Number(e.target.value) }) },
         [2, 3, 5].map((m) => el('option', { value: m, selected: (c.talkMin ?? 3) === m }, `${m} phút`)))));
@@ -63,8 +65,8 @@ function renderTable(v, api) {
   // Thẻ vai: mặc định che để người ngồi cạnh không nhìn thấy. Hết ván thì khung Kết quả đã ghi vai của mọi người.
   if (!endPanel) out.push(el('div', { class: 'card-tile rolecard stack', style: 'gap:6px' },
     showRole
-      ? [el('div', { class: 'big' }, ROLE[r]?.[0] || ''), el('b', {}, roleName(r) + (v.me.converted ? ' – bạn đã bị cắn và hoá Sói!' : '')),
-        el('small', { class: 'muted' }, ROLE[r]?.[2] || ''),
+      ? [ROLE[r] ? rolePic(r, 'vai-to') : null, el('b', {}, roleName(r) + (v.me.converted ? ' – bạn đã bị cắn và hoá Sói!' : '')),
+        el('small', { class: 'muted' }, ROLE[r]?.[1] || ''),
         v.me.scarred ? el('small', {}, '🩹 Bạn đã bị cắn 1 lần, lần sau sẽ chết.') : null,
         v.masters ? el('small', {}, '🐺 Sói là: ', v.masters.map(who).join(', ')) : null,
         v.wolves ? el('small', {}, '🐺 Bầy Sói: ', v.wolves.ids.map(who).join(', ')) : null,
@@ -205,7 +207,7 @@ function renderTable(v, api) {
   }
 
   if (showRole && v.roles) out.push(el('div', { class: 'card-tile' }, el('b', {}, 'Vai của mọi người:'),
-    el('ul', {}, Object.entries(v.roles).map(([id, rr]) => el('li', {}, `${who(id)}: ${ROLE[rr]?.[0] || ''} ${roleName(rr)}`)))));
+    el('ul', {}, Object.entries(v.roles).map(([id, rr]) => el('li', {}, `${who(id)}: `, ROLE[rr] ? rolePic(rr) : null, ` ${roleName(rr)}`)))));
   return out;
 }
 
@@ -214,7 +216,7 @@ const RULES = [
   ['Ban đêm', 'Ai cũng bấm 👁 Xem vai rồi làm việc của mình trên máy; người không có việc bấm "Tôi đã sẵn sàng". Đủ mọi người thì trời sáng.'],
   ['Ban ngày', 'Máy báo ai chết, không lật vai. Ngày đầu bầu Trưởng làng, sau đó thảo luận rồi bỏ phiếu treo cổ. Hoà phiếu thì Trưởng làng quyết.'],
   ['Trưởng làng chết', 'Trưởng làng chỉ định người kế nhiệm trong số người còn sống.'],
-  ...Object.values(ROLE).map(([icon, name, text]) => [`${icon} ${name}`, text]),
+  ...Object.entries(ROLE).map(([r, [name, text]]) => [el('span', {}, rolePic(r), ' ', name), text]),
 ];
 
 runTable({

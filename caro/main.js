@@ -10,24 +10,32 @@ import { startRun, playRun } from '../shared/motion.js'; // quân mới đặt n
 const cam = { cx: 0, cy: 0, n: 15 };
 let ghost = null, seen = -1;
 
+// Quân viết tay bằng bút trên giấy ô ly: mỗi ô lệch tay một chút, cố định theo toạ độ nên vẽ lại không nhảy nét.
+const STROKE = {
+  x: (a, b, c, d) => `M${-.29 + a} ${-.3 + b}Q${.04 + c} ${-.03 + d} ${.29 + b} ${.3 + a}M${.3 + c} ${-.29 + a}Q${-.03 + d} ${.05 + b} ${-.29 + d} ${.29 + c}`,
+  o: (a, b, c, d) => `M${.09 + a} ${-.31 + b}C${-.4 + c} ${-.36 + d} ${-.42 + a} ${.3 + b} ${a} ${.31 + c}C${.43 + b} ${.32 + d} ${.4 + c} ${-.31 + a} ${-.05 + d} ${-.29 + b}`,
+};
+const mark = (m, x, y, cls = '') => {
+  const j = (k) => ((Math.imul(x * 73 + y * 179 + k * 283, 2654435761) >>> 24) / 255 - .5) * .07, d = STROKE[m](j(1), j(2), j(3), j(4));
+  return `<g class="m${m} ${cls}" transform="translate(${x} ${y}) scale(1.14)"><path d="${d}"/><path class="hi" d="${d}" transform="translate(-.018 -.022)"/></g>`;
+};
+const markPic = (m) => { const e = el('span', { class: 'mpic' }); e.innerHTML = `<svg viewBox="-.5 -.5 1 1" aria-hidden="true">${mark(m, 0, 0)}</svg>`; return e; };
+
 function boardNode(v, canMove, send, rerender) {
   const half = cam.n / 2;
   // Vẽ lưới rộng gấp 3 khung nhìn để khi kéo vẫn thấy lưới; thả tay thì vẽ lại quanh tâm mới.
   const x0 = Math.floor(cam.cx - 1.5 * cam.n), x1 = Math.ceil(cam.cx + 1.5 * cam.n);
   const y0 = Math.floor(cam.cy - 1.5 * cam.n), y1 = Math.ceil(cam.cy + 1.5 * cam.n);
   const out = [];
-  for (let x = x0; x <= x1; x++) out.push(`<line class="grid" x1="${x - 0.5}" y1="${y0 - 0.5}" x2="${x - 0.5}" y2="${y1 + 0.5}"/>`);
-  for (let y = y0; y <= y1; y++) out.push(`<line class="grid" x1="${x0 - 0.5}" y1="${y - 0.5}" x2="${x1 + 0.5}" y2="${y - 0.5}"/>`);
-  out.push('<circle class="origin" cx="0" cy="0" r=".06"/>');
+  out.push(`<defs><pattern id="oly" x="-.5" y="-.5" width="1" height="1" patternUnits="userSpaceOnUse"><path class="fine" d="M.2 0V1M.4 0V1M.6 0V1M.8 0V1M0 .2H1M0 .4H1M0 .6H1M0 .8H1"/><path class="grid" d="M0 0H1M0 0V1"/></pattern></defs><rect x="${x0 - 0.5}" y="${y0 - 0.5}" width="${x1 - x0 + 1}" height="${y1 - y0 + 1}" fill="url(#oly)"/>`);
+  out.push('<circle class="origin" cx="0" cy="0" r=".07"/>');
   if (v.line) for (const [x, y] of v.line) out.push(`<rect class="win" x="${x - 0.5}" y="${y - 0.5}" width="1" height="1"/>`);
   else if (v.last) out.push(`<rect class="last" x="${v.last.x - 0.5}" y="${v.last.y - 0.5}" width="1" height="1"/>`);
-  const mark = (m, x, y, cls = '') => (m === 'x'
-    ? `<path class="xx ${cls}" d="M${x - 0.28} ${y - 0.28}L${x + 0.28} ${y + 0.28}M${x + 0.28} ${y - 0.28}L${x - 0.28} ${y + 0.28}"/>`
-    : `<circle class="oo ${cls}" cx="${x}" cy="${y}" r=".3"/>`);
   for (const [k, m] of Object.entries(v.stones)) {
     const [x, y] = k.split(',').map(Number);
     if ((m === 'x' || m === 'o') && Number.isFinite(x) && Number.isFinite(y)) out.push(`<g data-m="${x},${y}">${mark(m, x, y)}</g>`); // chỉ vẽ dữ liệu hợp lệ từ host
   }
+  if (v.line) { const p = [...v.line].sort((a, b) => a[0] - b[0] || a[1] - b[1]), [a, b] = [p[0], p.at(-1)]; out.push(`<path class="strike" d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}"/>`); }
   if (ghost && canMove) out.push(mark(v.myMark, ghost.x, ghost.y, 'ghost'));
   const wrap = el('div');
   const box = () => `${cam.cx - half} ${cam.cy - half} ${cam.n} ${cam.n}`;
@@ -79,8 +87,8 @@ function renderTable(v, { me, nameOf, send, pending, rerender, endPanel }) {
   const myTurn = v.turn === me && !v.winner;
   const canMove = myTurn && !pending;
   if (!canMove) ghost = null;
-  const side = (id, label) => el('span', { class: v.turn === id && !v.winner ? 'on' : '' }, `${label}: ${id === me ? 'Bạn' : nameOf(id)}`);
-  const sides = el('div', { class: 'sides' }, side(v.x, '❌ X'), side(v.o, '⭕ O'));
+  const side = (id, m) => el('span', { class: v.turn === id && !v.winner ? 'on' : '' }, markPic(m), ` ${m.toUpperCase()}: ${id === me ? 'Bạn' : nameOf(id)}`);
+  const sides = el('div', { class: 'sides' }, side(v.x, 'x'), side(v.o, 'o'));
   let statusText;
   if (!v.myMark) statusText = `Bạn đang xem · Lượt của ${nameOf(v.turn)}`;
   else if (myTurn) statusText = ghost ? 'Chạm lại ô đó để đi, hoặc chạm ô khác.' : 'Tới lượt bạn! Chạm 1 ô để đặt thử.';

@@ -10,14 +10,20 @@
 <style>
   .sides { display:flex; justify-content:space-between; gap:8px; font-weight:600; }
   .sides .on { color: var(--accent); }
-  .caro { width:100%; max-width:520px; aspect-ratio:1; margin:0 auto; display:block; touch-action:none; user-select:none; border-radius:8px; background:#fbf6ea; cursor:pointer; }
-  .caro .grid { stroke:#c9bfa6; stroke-width:.03; }
-  .caro .xx { stroke:#d23a2a; stroke-width:.14; stroke-linecap:round; }
-  .caro .oo { stroke:#1f5fbf; stroke-width:.13; fill:none; }
-  .caro .last { fill: rgb(255 214 30 / .45); }
-  .caro .win { fill: rgb(40 170 80 / .4); }
+  /* Tập giấy ô ly: mép vài tờ dưới lộ ra bằng box-shadow xếp lớp. */
+  .caro { width:100%; max-width:520px; aspect-ratio:1; margin:0 auto 6px; display:block; touch-action:none; user-select:none; border-radius:4px; cursor:pointer;
+    background:radial-gradient(circle at 32% 24%, #fffef8, #fbf5e4 62%, #efe5cb); box-shadow:0 2px 0 #d9cfb4, 0 3px 0 #fffdf4, 0 5px 0 #cfc4a6, 0 6px 0 #f7f0dc, 0 14px 26px rgb(0 0 0 / .4); }
+  .caro .grid { stroke:#5f8ac6; stroke-width:.042; stroke-opacity:.9; fill:none; }
+  .caro .fine { stroke:#8fb2de; stroke-width:.014; stroke-opacity:.5; fill:none; }
+  .mx, .mo { fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-width:.135; }
+  .mx { stroke:#c9211e; } .mo { stroke:#1b4fae; }
+  .mx .hi, .mo .hi { stroke-width:.035; stroke:#fff; stroke-opacity:.42; }
+  .mpic svg { width:20px; height:20px; vertical-align:-4px; } .mpic { display:inline-block; background:#fffdf4; border-radius:5px; padding:0 2px; }
+  .caro .last { fill: rgb(255 214 30 / .5); }
+  .caro .win { fill: rgb(255 226 60 / .55); }
+  .caro .strike { stroke:#1f9d4d; stroke-width:.13; stroke-opacity:.75; stroke-linecap:round; fill:none; }
   .caro .ghost { opacity:.4; }
-  .caro .origin { fill:#c9bfa6; }
+  .caro .origin { fill:#6f97cf; }
   .tools { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
 </style>
 </head>
@@ -26,6 +32,6 @@
   <div class="top"><a href="../">← Trang chủ</a><b>Cờ ca rô</b><span class="net muted" id="net"></span></div>
   <div id="app" class="stack"></div>
 </main>
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js?v=2"></script>
 </body>
 </html>
