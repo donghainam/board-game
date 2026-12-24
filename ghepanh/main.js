@@ -1,5 +1,6 @@
 import { el, store } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
+import { confirmBox } from '../shared/confirm.js';
 import { play } from '../shared/sound.js';
 import { fmt, rankLines } from '../shared/race.js';
 import { start, apply, viewFor, forceSkip, deal, drop, turn, pieceAt, boardSize, homeOf, outline, LEVELS, IMAGES, NONE } from './engine.js';
@@ -287,7 +288,7 @@ function renderTable(v, api) {
       el('button', { class: 'btn btn-small', 'aria-label': 'Phóng to', onclick: () => zoom(1.5) }, '➕'),
       el('button', { class: 'btn btn-small', 'aria-label': 'Thu nhỏ', onclick: () => zoom(1 / 1.5) }, '➖'),
       el('button', { class: 'btn btn-small', onclick: fit }, '⌖ Trọn khung'),
-      playing ? el('button', { class: 'btn btn-small', onclick: () => confirm('Bỏ cuộc ván này? Bạn sẽ không được xếp hạng.') && send({ type: 'quit' }) }, '🏳️ Bỏ cuộc') : null),
+      playing ? el('button', { class: 'btn btn-small', onclick: async () => await confirmBox('Bỏ cuộc ván này? Bạn sẽ không được xếp hạng.') && send({ type: 'quit' }) }, '🏳️ Bỏ cuộc') : null),
     ranks && !v.winner ? el('div', { class: 'muted', role: 'status', style: 'text-align:center' }, '🏁 ' + ranks) : null, // để dưới bàn: hiện ra không đẩy khung đi chỗ khác
   ];
 }
@@ -295,10 +296,10 @@ function renderTable(v, api) {
 // Chủ bàn đổi mức ngay trên bàn. Mức khác là cắt lại ảnh nên phải vào ván mới; hỏi lại trước vì cả phòng mất phần đang ghép.
 function levelPick(v, { newRound }) {
   if (!newRound) return el('span', {}, levelName(v.level));
-  return el('select', { class: 'input level', 'aria-label': 'Đổi mức khó', onchange: (e) => {
+  return el('select', { class: 'input level', 'aria-label': 'Đổi mức khó', onchange: async (e) => {
     const level = Number(e.target.value);
-    if (confirm(`Vào ván mới ở mức ${levelName(level)}?${v.winner ? '' : ' Cả phòng sẽ mất phần đang ghép, ván này không ai được tính thắng.'}`)) newRound({ level, img: v.img });
-    e.target.value = v.level; // không đổi thì trả lại mức đang chơi
+    e.target.value = v.level; // chưa đồng ý thì vẫn hiện mức đang chơi
+    if (await confirmBox(`Vào ván mới ở mức ${levelName(level)}?${v.winner ? '' : ' Cả phòng sẽ mất phần đang ghép, ván này không ai được tính thắng.'}`)) newRound({ level, img: v.img });
   } }, LEVELS.map((_, i) => el('option', { value: i, selected: i === v.level }, levelName(i))));
 }
 

@@ -54,6 +54,8 @@ shared/             phần dùng chung
   lobby.js          biệt danh, phòng chờ, mã QR
   table.js          vòng lặp chủ bàn: gửi góc nhìn, bảng điểm, hẹn giờ, bỏ lượt hộ
   sound.js          âm thanh tổng hợp + nút tắt tiếng
+  redraw.js         có tin mới lúc đang bấm thì chờ bấm xong mới vẽ lại
+  confirm.js        hộp hỏi Đồng ý / Huỷ (không dùng confirm() của trình duyệt)
   motion.js         quân cờ trượt / nhảy
   race.js           ván đua (Ghép ảnh, Nối thú, Xếp gạch): ai xong, bỏ cuộc, xếp hạng
   covers.js         tranh bìa các game ở trang chủ; ảnh ở bia/, nguồn vẽ ở ve/bia.js và ve/bia3d.py

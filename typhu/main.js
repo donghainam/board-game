@@ -1,5 +1,6 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
+import { confirmBox } from '../shared/confirm.js';
 import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, remoteOk } from './engine.js?v=13'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 import { THEMES } from './scenes.js?v=13';
@@ -225,6 +226,12 @@ function screenOf(r, c) {
   return [(x - y) * Math.SQRT1_2, (x + y) * Math.SQRT1_2 * Math.cos((55 * Math.PI) / 180)];
 }
 
+// Chỗ đứng của nhà / quân ở ô i: [thứ tự xa → gần, x, y], lùi vào trong bàn một chút để chừa dải tên.
+function spotOf(i) {
+  const [r, c] = cellOf(i), inn = i % 8 ? 0.15 : 0;
+  return [r + c, ...(Math.floor(i / 8) % 2 ? screenOf(r, c - inn) : screenOf(r - inn, c))];
+}
+
 function cellOf(i) {
   if (i <= 8) return [8, 8 - i];
   if (i <= 16) return [16 - i, 0];
@@ -276,8 +283,9 @@ function renderTable(v, api) {
   const busy = t < animEnd(v);
   const seg = busy ? animAt(v, t) : null;
   clearTimeout(animTimer);
-  // Vẽ lại đúng mốc bước kế tiếp của đoạn đang chạy (không cộng dồn độ trễ, nên không nhảy cóc ô).
-  if (busy) animTimer = setTimeout(rerender, Math.min(seg.start + (Math.floor((t - seg.start) / ANIM.step) + 1) * ANIM.step, animEnd(v)) - t + 5);
+  // Đúng mốc bước kế tiếp của đoạn đang chạy (không cộng dồn độ trễ, nên không nhảy cóc ô).
+  const nextStep = (ms) => Math.min(seg.start + (Math.floor((ms - seg.start) / ANIM.step) + 1) * ANIM.step, animEnd(v)) - ms + 5;
+  if (busy) animTimer = setTimeout(step, nextStep(t));
   const rolling = seg?.g.t === 'roll', spinning = seg?.g.t === 'spin';
   const walking = seg?.g.t === 'walk' ? seg.g.id : null;
   // Thông báo: chỉ người vừa đi thấy, hiện khi quân đã tới nơi.
@@ -318,13 +326,13 @@ function renderTable(v, api) {
     el('span', { class: 'in' }, corner ? (b.t === 'start' ? null : el('span', { class: 'nm' }, b.name))
       : el('span', { class: `strip ${b.g ? `g${b.g}` : `t-${b.t}`}${o && !o.mort ? ' two' : ''}` }, el('span', { class: 'nm' }, shortName(b)),
         o && !o.mort ? el('span', { class: 'rent' }, fmt(rentOf(v, i))) : null)))]);
-    const toks = v.players.filter((p) => !p.out && shownPos(v, p, t) === i);
+    const toks = v.players.filter((p) => !p.out && p.id !== walking && shownPos(v, p, t) === i);
     const beachN = b.t === 'beach' && o ? BEACHES.filter((k) => v.own[k]?.owner === o.owner).length : 0;
     const seat = o && v.players.findIndex((p) => p.id === o.owner); // ảnh nhà xuất sẵn 6 màu, theo số ghế như --p0..--p5
     const bld = o?.level ? el('span', { class: 'bld' }, img(i, `nha/${o.level}-${seat}`)) : beachN ? el('span', { class: 'bld' }, img(i, `nghi/${beachN}-${seat}`)) : null;
     const art = beachN ? null : STAND_ART[b.t]; // bãi đã có chủ: khu nghỉ thay cho chiếc dù
     if (bld || toks.length || v.festival === i || hot || art || mono[i] || b.t === 'start') {
-      const inn = corner ? 0 : 0.15, [sx, sy] = side % 2 ? screenOf(r - inn, c) : screenOf(r, c - inn); // lùi vào để chừa dải tên
+      const [, sx, sy] = spotOf(i);
       const badges = [v.festival === i ? el('span', { class: 'flag' }, `🎉×${v.festLv || 2}`) : null, mono[i] ? stand(i, 'crown', 'crown') : null];
       const roofH = o?.level ? ROOF[o.level] : RESORT_ROOF[beachN];
       standing.push([r + c, el('div', { class: 'stand', style: `--x:${sx.toFixed(2)};--y:${sy.toFixed(2)}` + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, bld,
@@ -333,7 +341,7 @@ function renderTable(v, api) {
         hot ? el('div', { class: 'up side' }, stand(i, 'hot', 'banners')) : null,
         v.festival === i ? el('span', { class: 'fw' }, el('i'), el('i'), el('i')) : null, el('div', { class: 'up' },
         roofH ? null : badges,
-        toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(avatarOf?.(p.id), v.players.indexOf(p), color(p.id), p.id === walking ? 'walking' : p.id === v.turn && !busy ? 'now' : ''))) : null),
+        toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(avatarOf?.(p.id), v.players.indexOf(p), color(p.id), p.id === v.turn && !busy ? 'now' : ''))) : null),
         roofH ? el('div', { class: 'up roof', style: `--h:${roofH}` }, badges) : null,
         b.t === 'start' ? stand(i, 'start', 'sign') : null)]); // biển Xuất phát đứng trước quân cờ
     }
@@ -342,7 +350,23 @@ function renderTable(v, api) {
   const nen = (part, cls) => el('div', { class: cls, 'aria-hidden': 'true' }, img('nen', `nen/${theme}-${part}`)); // cảnh quanh bàn, chân bàn + thành gỗ, mặt giữa bàn có trống đồng
   const board = el('div', { class: 'board3d' }, nen('giua', 'field'), tiles.sort((a, b) => a[0] - b[0]).map(([, e]) => e)); // nền giữa vẽ trước để thành ô hiện lên trên
   // Vẽ từ xa tới gần (r + c tăng dần) để nhà phía trước che nhà phía sau.
-  const standLayer = el('div', { class: 'standing' }, standing.sort((a, b) => a[0] - b[0]).map(([, e]) => e));
+  standing.sort((a, b) => a[0] - b[0]);
+  const standLayer = el('div', { class: 'standing' }, standing.map(([, e]) => e));
+  // Quân đang đi đứng riêng một chỗ: mỗi bước chỉ dời nó, không vẽ lại cả bàn. Hết đoạn đi mới vẽ lại.
+  const walker = walking && v.players.find((p) => p.id === walking);
+  const mover = walker && el('div', { class: 'stand', 'aria-hidden': 'true' }, el('div', { class: 'up' }, el('span', { class: 'toks' }, chibi(avatarOf?.(walking), v.players.indexOf(walker), color(walking), 'walking'))));
+  const place = (ms) => {
+    const [depth, x, y] = spotOf(shownPos(v, walker, ms));
+    mover.style.cssText = `--x:${x.toFixed(2)};--y:${y.toFixed(2)}`;
+    standLayer.insertBefore(mover, standing.find(([d]) => d > depth)?.[1] ?? null); // sau mọi thứ xa hơn và cùng ô, trước thứ gần hơn
+  };
+  if (walker) place(t);
+  function step() {
+    const ms = hostNow() - v.anim.at;
+    if (animAt(v, ms)?.g !== seg.g) return rerender(); // sang đoạn khác hoặc đã xong
+    if (walker) place(ms);
+    animTimer = setTimeout(step, nextStep(ms));
+  }
 
   // ----- Thẻ người chơi ở 4 góc -----
   const cards = v.players.map((p, k) => el('div', { class: `pcard c${k}${p.id === v.turn ? ' turn' : ''}${p.out ? ' out' : ''}`, style: `--c:${color(p.id)}` },
@@ -370,7 +394,7 @@ function renderTable(v, api) {
   // ----- Hành động -----
   const actions = el('div', { class: 'actions' });
   // ask: câu hỏi xác nhận trước khi gửi (bán ô không lấy lại được).
-  const btn = (label, action, primary = false, ask = null) => el('button', { class: 'btn' + (primary ? ' btn-primary' : ''), disabled: !can, onclick: () => (!ask || confirm(ask)) && send(action) }, label);
+  const btn = (label, action, primary = false, ask = null) => el('button', { class: 'btn' + (primary ? ' btn-primary' : ''), disabled: !can, onclick: async () => (!ask || await confirmBox(ask)) && send(action) }, label);
   const sellBtn = (pos, label) => {
     const lv = v.own[pos].level;
     const what = lv ? `đất + ${LEVEL_NAME[lv]}` : 'đất';
@@ -420,10 +444,10 @@ function renderTable(v, api) {
       }));
       actions.append(list,
         el('button', { class: 'btn btn-primary', disabled: !can || !picked.length || !enough,
-          onclick: () => confirm(`Bán ${picked.length} ô (${picked.map((q) => BOARD[q].name).join(', ')}) cho ngân hàng, nhận ${fmt(gain)} rồi trả nợ ${fmt(v.debt.amount)}? Các ô sẽ thành đất trống.`) && (sellPick.clear(), send({ type: 'sell', pos: picked })) },
+          onclick: async () => await confirmBox(`Bán ${picked.length} ô (${picked.map((q) => BOARD[q].name).join(', ')}) cho ngân hàng, nhận ${fmt(gain)} rồi trả nợ ${fmt(v.debt.amount)}? Các ô sẽ thành đất trống.`) && (sellPick.clear(), send({ type: 'sell', pos: picked })) },
           !picked.length ? 'Chọn ô để bán' : enough ? `✅ Bán ${picked.length} ô (+${fmt(gain)}) và trả nợ` : `Còn thiếu ${fmt(v.debt.amount - meP.cash - gain)}`));
       mineNow.filter(([, o]) => !o.mort && !o.level).forEach(([pos]) => actions.append(btn(`Thế chấp ${shortName(BOARD[pos])} (+${fmt(BOARD[pos].price / 2)})`, { type: 'mortgage', pos })));
-      actions.append(el('button', { class: 'btn', disabled: !can, onclick: () => confirm('Phá sản? Bạn sẽ bị loại khỏi ván.') && send({ type: 'bankrupt' }) }, '💀 Phá sản'));
+      actions.append(el('button', { class: 'btn', disabled: !can, onclick: async () => await confirmBox('Phá sản? Bạn sẽ bị loại khỏi ván.') && send({ type: 'bankrupt' }) }, '💀 Phá sản'));
     } else if (v.phase === 'act') {
       const here = BOARD[meP.pos];
       status = `Bạn đang ở ${here.name}.`;

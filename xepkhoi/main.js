@@ -2,6 +2,7 @@
 import { el, store, toast } from '../shared/lobby.js';
 import { play, soundButton } from '../shared/sound.js';
 import { calm } from '../shared/motion.js';
+import { confirmBox } from '../shared/confirm.js';
 import { SHAPES, SIZE, EASY, start, fits, hasRoom, land, put, restore } from './engine.js';
 
 // ---------------- Lưu trên máy ----------------
@@ -22,7 +23,7 @@ const tray = el('div', { class: 'tray', role: 'group', 'aria-label': 'Khay 3 kh�
 const stage = el('div', { class: 'stage' }, el('div', { class: 'frame' }, board), tray), held = el('canvas', { class: 'held', 'aria-hidden': 'true' });
 const live = el('div', { class: 'muted', role: 'status', style: 'text-align:center;min-height:1.45em' });
 document.getElementById('app').append(el('div', { class: 'play stack' },
-  el('div', { class: 'head' }, el('div', {}, el('small', {}, 'Kỷ lục'), bestBox), el('button', { class: 'btn btn-small', onclick: () => (s.over || !s.score || confirm('Bỏ ván đang chơi dở?')) && again() }, '↻ Chơi lại'), el('div', { class: 'now' }, el('small', {}, 'Điểm'), scoreBox)),
+  el('div', { class: 'head' }, el('div', {}, el('small', {}, 'Kỷ lục'), bestBox), el('button', { class: 'btn btn-small', onclick: async () => (s.over || !s.score || await confirmBox('Bỏ ván đang chơi dở?')) && again() }, '↻ Chơi lại'), el('div', { class: 'now' }, el('small', {}, 'Điểm'), scoreBox)),
   stage, live));
 
 function again() {

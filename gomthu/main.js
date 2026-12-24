@@ -2,6 +2,7 @@
 import { el, store, toast } from '../shared/lobby.js';
 import { play, soundButton } from '../shared/sound.js';
 import { calm } from '../shared/motion.js';
+import { confirmBox } from '../shared/confirm.js';
 import { LEVELS, THU, TRAY, HELPS, layout, start, take, undo, takeOut, mix, hint, drop, isFree, stars, unlocked, restore } from './engine.js';
 
 const pics = THU.map(({ file }) => { const p = new Image(); p.src = new URL(`../noithu/hinh/${file}.webp?v=3`, import.meta.url).href; return p; });
@@ -266,7 +267,7 @@ function finish(of) {
 
 // ---------------- Danh sách cấp ----------------
 function menu() {
-  const pick = (i) => { if (!touched() || confirm(`Bỏ ván cấp ${s.level + 1} đang chơi dở?`)) begin(i); };
+  const pick = async (i) => { if (!touched() || await confirmBox(`Bỏ ván cấp ${s.level + 1} đang chơi dở?`)) begin(i); };
   app.replaceChildren(...[
     s.over ? null : el('button', { class: 'btn btn-primary', onclick: () => { app.replaceChildren(screen); place(true); } }, `▶ Chơi tiếp cấp ${s.level + 1}`),
     el('div', { class: 'lvs' }, LEVELS.map(({ n }, i) => el('button', { class: 'lv' + (i === s.level ? ' now' : ''), disabled: i > open, 'aria-label': i > open ? `Cấp ${i + 1}, chưa mở` : `Cấp ${i + 1}, ${n} ô, ${best[i]} sao`, onclick: () => pick(i) },

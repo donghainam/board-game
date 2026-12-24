@@ -1,5 +1,6 @@
 import { el, store } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
+import { confirmBox } from '../shared/confirm.js';
 import { play } from '../shared/sound.js';
 import { calm } from '../shared/motion.js';
 import { fmt, rankLines } from '../shared/race.js';
@@ -20,7 +21,7 @@ const clock = () => table.hostNow() - startAt; // ms từ lúc ván bắt đầu
 const board = el('canvas', { class: 'board', role: 'img', 'aria-label': `Bàn xếp gạch ${W} cột, ${H} hàng` }), ctx = board.getContext('2d');
 const next = el('canvas', { class: 'next', role: 'img', 'aria-label': 'Khối kế tiếp' });
 const score = el('b', { class: 'now' }), time = el('b');
-const quit = el('button', { class: 'btn', onclick: () => { letAllGo(); if (confirm('Bỏ cuộc ván này? Bạn sẽ không được xếp hạng.') && live) table.send({ type: 'quit' }); } }, 'Bỏ cuộc');
+const quit = el('button', { class: 'btn', onclick: async () => { letAllGo(); if (await confirmBox('Bỏ cuộc ván này? Bạn sẽ không được xếp hạng.') && live) table.send({ type: 'quit' }); } }, 'Bỏ cuộc');
 const keys = Object.fromEntries([
   ['left', 'Sang trái', 'M15 4.5 7.5 12 15 19.5'], ['right', 'Sang phải', 'M9 4.5 16.5 12 9 19.5'],
   ['turn', 'Xoay', 'M19.5 12a7.5 7.5 0 1 1-2.4-5.5M17.5 2.5V7H13'], ['down', 'Thả xuống đáy', 'M12 3v11.5M6.5 9.5 12 15l5.5-5.5M5 20.5h14'],

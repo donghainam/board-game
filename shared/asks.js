@@ -1,6 +1,7 @@
 // Hàng nút xin đi lại / xin hoà / đầu hàng dùng chung cho cờ vua và cờ tướng.
 // v cần: undoAsk, drawAsk (id người xin hoặc null), myColor (null = người xem), turn, canUndo.
 import { el } from './lobby.js';
+import { confirmBox } from './confirm.js';
 
 export function askActions(v, { me, nameOf, send, pending }) {
   const btn = (text, onclick, cls = 'btn') => el('button', { class: cls, disabled: pending, onclick }, text);
@@ -16,5 +17,5 @@ export function askActions(v, { me, nameOf, send, pending }) {
   return el('div', { class: 'actions' },
     v.turn !== me && v.canUndo ? btn('Xin đi lại', () => send({ type: 'undo-ask' })) : null,
     btn('Xin hoà', () => send({ type: 'draw-ask' })),
-    btn('Đầu hàng', () => confirm('Đầu hàng ván này?') && send({ type: 'resign' })));
+    btn('Đầu hàng', async () => await confirmBox('Đầu hàng ván này?') && send({ type: 'resign' })));
 }

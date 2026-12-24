@@ -111,6 +111,12 @@ Phần này (`runTable`) lo mọi việc không phụ thuộc luật game:
 - chống bấm 2 lần;
 - nút "Bỏ lượt hộ" khi người đang tới lượt bị offline, nếu game đó có hỗ trợ.
 
+**Phòng đông không giật (ANam duyệt 24/12/2026).** Mỗi lần có người thao tác, mọi máy nhận góc nhìn mới và dựng lại cả bàn, nên phòng càng đông càng dễ khựng. Đo thấy gói tin nhỏ (tối đa 4,5KB), nặng là phần dựng lại. Vì vậy:
+- Đang trong ván mà góc nhìn y hệt lần trước (vd Ma Sói ban đêm, người khác làm việc riêng) thì không vẽ lại, để ô đang chọn dở không bị đóng. Phòng chờ thì luôn vẽ, vì cài đặt của chủ bàn không nằm hết trong gói tin.
+- Có tin mới đúng lúc đang bấm thì chờ bấm xong mới vẽ, tối đa 0,3 giây (`shared/redraw.js`). Việc do chính máy mình làm thì vẽ ngay.
+- Bảng bên dài thì truyền `body` là hàm cho `sideLayout`: chỉ dựng khi bảng đang hiện (BANG! đang dùng).
+- Hỏi lại trước khi làm thì dùng `confirmBox` (`shared/confirm.js`), **không dùng `confirm()` của trình duyệt**: nó dừng cả trang, chủ bàn để yên khoảng 10 giây là cả phòng mất kết nối. Test báo nếu có file dùng lại.
+
 `net.js`, `lobby.js`, `table.js` **không biết luật của game nào**. Mỗi game cung cấp hàm **vẽ bàn chơi** từ `view` và một **engine** thuần (không DOM, không mạng, có test bằng `node:test`) gồm:
 - `start(ids, ctx)`: tạo ván mới. `ctx` gồm `{lastWinner, round, config}`.
 - `apply(state, id, action)`: trả `{ok, state}` hoặc `{ok:false, error}`.
@@ -548,7 +554,8 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 - `tests/typhu-hinh.test.js` báo nếu thiếu ảnh.
 
 ### Cách làm hình *(em tự quyết)*
-- **Xuất sẵn thành ảnh** vì vẽ SVG có vân vật liệu ngay trên trình duyệt có hình mất hơn 1 giây, mà bàn cờ vẽ lại ở mỗi bước quân đi. `main.js` giữ lại node ảnh giữa các lần vẽ nên hình không nháy.
+- **Xuất sẵn thành ảnh** vì vẽ SVG có vân vật liệu ngay trên trình duyệt có hình mất hơn 1 giây, mà bàn cờ phải vẽ lại nhiều lần trong ván. `main.js` giữ lại node ảnh giữa các lần vẽ nên hình không nháy.
+- **Quân đang đi** đứng riêng một chỗ (`mover` trong `main.js`): mỗi bước chỉ dời quân đó, hết đoạn đi mới vẽ lại bàn.
 - **Tranh ô có 2 cỡ:** 320×240 cho bàn, 640×480 chỉ tải khi mở bảng thông tin. Nhà chỉ tải khi có người xây.
 - **Dung lượng đã đo:** cả thư mục hình khoảng 5,2MB; một ván tải khoảng 1,1–1,5MB.
 - Không dùng ảnh chụp, không thêm thư viện vào trang.

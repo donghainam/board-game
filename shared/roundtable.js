@@ -9,6 +9,9 @@ if (![...document.styleSheets].some((x) => x.href?.includes('/shared/fit.css')) 
 }
 
 let openSide = null; // bảng bên nào đang mở trên điện thoại (giữ qua các lần vẽ lại)
+const wide = matchMedia('(min-width: 1024px)'); // màn rộng: hai bảng luôn hiện (cards.css)
+let fillSides = () => {};
+wide.addEventListener('change', () => fillSides());
 const sideTop = {}; // vị trí cuộn của từng bảng (giữ qua các lần vẽ lại, đang đọc dở không bị nhảy về đầu)
 
 // Vị trí ghế theo % khung bàn: người thứ i tính từ mình theo chiều ngồi.
@@ -57,19 +60,22 @@ export function roundTable({ order, me, seat, seatAttrs = () => ({}), center = [
   return stage;
 }
 
-// Khung trang: [bảng trái] [nội dung] [bảng phải]. left/right: {icon, title, body: Node[]} hoặc null.
+// Khung trang: [bảng trái] [nội dung] [bảng phải]. left/right: {icon, title, body} hoặc null.
+// body: Node[], hoặc hàm trả Node[] cho bảng dài: chỉ gọi khi bảng đang hiện, khỏi dựng lại cả bảng khuất ở mỗi lần vẽ bàn.
 export function sideLayout({ left = null, right = null, main }) {
   const close = () => { openSide = null; wrap.querySelectorAll('.rt-side').forEach((x) => x.classList.remove('open')); scrim.classList.remove('on'); };
-  const open = (which) => { openSide = which; wrap.querySelector('.rt-side.' + which)?.classList.add('open'); scrim.classList.add('on'); };
+  const fill = (which, p) => { const box = wrap.querySelector('.rt-side.' + which); if (typeof p?.body === 'function' && box.children.length < 2 && (wide.matches || openSide === which)) box.append(...p.body()); };
+  const open = (which) => { openSide = which; fillSides(); wrap.querySelector('.rt-side.' + which)?.classList.add('open'); scrim.classList.add('on'); };
   const panel = (which, p) => p && el('aside', { class: `rt-side ${which}${openSide === which ? ' open' : ''}`, onscroll: (e) => { sideTop[which] = e.target.scrollTop; } },
     el('div', { class: 'rt-side-head' }, el('h3', {}, `${p.icon} ${p.title}`), el('button', { class: 'btn btn-small rt-close', onclick: close, 'aria-label': 'Đóng' }, '✕')),
-    p.body);
+    typeof p.body === 'function' ? null : p.body);
   const scrim = el('div', { class: 'rt-scrim' + (openSide ? ' on' : ''), onclick: close });
   const toggles = el('div', { class: 'rt-toggles' },
     left ? el('button', { class: 'btn btn-small', onclick: () => open('left') }, `${left.icon} ${left.title}`) : el('span'),
     right ? el('button', { class: 'btn btn-small', onclick: () => open('right') }, `${right.icon} ${right.title}`) : el('span'));
   const wrap = el('div', { class: 'rt-layout' + (left ? ' has-left' : '') + (right ? ' has-right' : '') },
     panel('left', left), el('div', { class: 'rt-main stack' }, toggles, ...main), panel('right', right), scrim);
+  (fillSides = () => { fill('left', left); fill('right', right); })();
   queueMicrotask(() => wrap.querySelectorAll('.rt-side').forEach((x) => { x.scrollTop = sideTop[x.classList.contains('left') ? 'left' : 'right'] || 0; })); // đợi gắn vào trang rồi mới cuộn được
   return wrap;
 }

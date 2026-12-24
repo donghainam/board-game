@@ -65,6 +65,9 @@ export const EQUIP = new Set(['sung2', 'sung3', 'sung4', 'sung5', 'lienthanh', '
 
 const PIC_V = 4; // tăng khi xuất lại hình
 // Bọc ảnh trong <svg> để giữ nguyên khung và cỡ trong cards.css. Chỉ nhận mã có trong CARD (dữ liệu từ máy khác).
-const pic = (file) => { const s = document.createElement('span'); s.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${file ? `<image href="${new URL(`./hinh/${file}.webp?v=${PIC_V}`, import.meta.url).href}" width="64" height="64"/>` : ''}</svg>`; return s.firstChild; };
+const url = (file) => new URL(`./hinh/${file}.webp?v=${PIC_V}`, import.meta.url).href;
+const pic = (file) => { const s = document.createElement('span'); s.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${file ? `<image href="${url(file)}" width="64" height="64"/>` : ''}</svg>`; return s.firstChild; };
+// Tải trước từ phòng chờ: lá mới lên bàn là có hình ngay.
+if (typeof Image !== 'undefined') for (const t in CARD) new Image().src = url(t);
 export const art = (t) => pic(Object.hasOwn(CARD, t) && t);
 export const charPic = (c) => pic(Object.hasOwn(CHARS, c) && `nv-${c}`);

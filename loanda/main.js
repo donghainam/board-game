@@ -2,8 +2,8 @@ import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { validate, start, apply, viewFor, forceSkip, nextTimer, onTimer, CHARS, ONESHOT, DODGE_EQ, defaultRoles, MAX_PLAYERS } from './engine.js';
 import { botAction } from './bot.js';
-import { art, charPic, CARD, EQUIP } from './art.js?v=9';
-import { roundTable, sideLayout, seatFace } from '../shared/roundtable.js';
+import { art, charPic, CARD, EQUIP } from './art.js?v=10';
+import { roundTable, sideLayout, seatFace } from '../shared/roundtable.js?v=2'; // ?v: body dạng hàm cần bản mới, không lấy bản cũ trong cache
 
 const ROLE = { cst: ['⭐', 'Sheriff'], pho: ['🎖️', 'Deputy'], cuop: ['🦹', 'Outlaw'], phanboi: ['🐍', 'Renegade'] };
 const GOAL = {
@@ -131,13 +131,13 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     charsOf(v.me).map((c) => el('small', {}, charPic(c), ` ${charName(c)} – ${CHARS[c]?.text || ''}`)));
 
   // Hai bảng bên: ý nghĩa lá bài / nhân vật trong ván
-  const left = { icon: '📖', title: 'Lá bài', body: Object.entries(CARD).map(([t, [n, d]]) => el('div', { class: 'gl' + (EQUIP.has(t) ? ' eq' : '') }, art(t), el('div', {}, el('b', {}, n), el('small', {}, d)))) };
+  const left = { icon: '📖', title: 'Lá bài', body: () => Object.entries(CARD).map(([t, [n, d]]) => el('div', { class: 'gl' + (EQUIP.has(t) ? ' eq' : '') }, art(t), el('div', {}, el('b', {}, n), el('small', {}, d)))) };
   const right = {
     icon: '🎭', title: 'Nhân vật',
-    body: v.phase === 'pick'
+    body: () => (v.phase === 'pick'
       ? [el('p', { class: 'muted' }, 'Chức năng của mọi người sẽ hiện khi cả bàn chọn xong.')]
       : v.players.map((p) => el('div', { class: 'chr' }, el('span', { class: 'pics' }, charsOf(p).map(charPic)), el('b', {}, `${who(p.id)}: ${charsLabel(p)}`),
-        charsOf(p).map((c) => el('small', {}, (charsOf(p).length > 1 ? `${charName(c)}: ` : '') + (CHARS[c]?.text || ''))))),
+        charsOf(p).map((c) => el('small', {}, (charsOf(p).length > 1 ? `${charName(c)}: ` : '') + (CHARS[c]?.text || '')))))),
   };
 
   if (v.phase === 'pick') {

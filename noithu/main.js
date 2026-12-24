@@ -1,5 +1,6 @@
 import { el, store } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
+import { confirmBox } from '../shared/confirm.js';
 import { play } from '../shared/sound.js';
 import { calm } from '../shared/motion.js';
 import { fmt, rankLines } from '../shared/race.js';
@@ -168,7 +169,7 @@ function renderTable(v, api) {
     api.endPanel || ((status || ranks) && el('div', { class: 'status' + (live ? ' me' : ''), role: 'status' }, status, ranks ? el('div', { class: 'muted' }, '🏁 ' + ranks) : null)),
     cur.secs && live ? bar : null,
     board,
-    live ? el('div', { class: 'tools' }, el('button', { class: 'btn btn-small', onclick: () => confirm('Bỏ cuộc ván này? Bạn sẽ không được xếp hạng.') && send({ type: 'quit' }) }, '🏳️ Bỏ cuộc')) : null,
+    live ? el('div', { class: 'tools' }, el('button', { class: 'btn btn-small', onclick: async () => await confirmBox('Bỏ cuộc ván này? Bạn sẽ không được xếp hạng.') && send({ type: 'quit' }) }, '🏳️ Bỏ cuộc')) : null,
   ];
 }
 

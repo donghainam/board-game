@@ -2,6 +2,8 @@
 // Mỗi game chỉ cung cấp engine thuần và hàm vẽ bàn chơi.
 import { mountLobby, roomInfo, el, toast, store } from './lobby.js';
 import { play, soundButton } from './sound.js';
+import { confirmBox, closeConfirm } from './confirm.js';
+import { gentleDraw } from './redraw.js';
 
 // Bảng Luật nổi giữa màn hình: mở được cả ở phòng chờ lẫn giữa ván, bàn vẽ lại phía sau không làm đóng.
 function rulesButton(rules) {
@@ -49,9 +51,9 @@ export async function runTable({
     el('summary', { title: 'Tuỳ chọn chủ phòng', 'aria-label': 'Tuỳ chọn chủ phòng' }, '⚙️'),
     el('div', { class: 'host-menu-body' },
       // Lối thoát khi người chơi bỏ đi hẳn (vd Cờ tướng không có bỏ lượt hộ): huỷ ván, không tính điểm.
-      el('button', { class: 'btn btn-small', onclick: () => {
+      el('button', { class: 'btn btn-small', onclick: async () => {
         hostMenu.open = false;
-        if (state && confirm('Huỷ ván này? Không ai được tính thắng.')) { state = null; sync(); }
+        if (inGame() && await confirmBox('Huỷ ván này? Không ai được tính thắng.') && inGame()) { state = null; sync(); }
       } }, 'Huỷ ván'))) : null;
   // Mã phòng thu gọn ở góc phải thanh tiêu đề: chạm 🔑 mới hiện, để mời thêm người giữa ván mà không chiếm chỗ.
   const roomCode = el('details', { class: 'room-code' }, el('summary', { title: 'Mã phòng', 'aria-label': 'Xem mã phòng' }, '🔑'), el('b', {}, session.code));
@@ -195,15 +197,22 @@ export async function runTable({
     else if (maxPlayers > 2 && !v.winner && v.turn === me && p?.turn !== me) play('turn', s ? 0.3 : 0);
   }
 
+  const playing = (m) => m.t === 'view' && !m.view.winner;
+  let last = ''; // tin trong ván nhận lần trước, trừ giờ
   function receive(m) {
+    if (m.now) offset = m.now - Date.now();
+    // Người khác làm việc riêng (vd Ma Sói ban đêm) thì góc nhìn của mình y nguyên: không vẽ lại, kẻo ô đang chọn dở bị đóng.
+    const key = playing(m) ? JSON.stringify({ ...m, now: 0 }) : '';
+    if (key && key === last && !pending) return;
+    last = key;
+    if (playing(screen) && !playing(m)) closeConfirm(); // ván đã xong hoặc bị huỷ: câu hỏi của ván đó hết nghĩa
     const prevTurn = screen.view?.turn;
     if (m.t === 'view') try { sounds(screen.view, m.view); } catch (e) { console.error(e); } // lỗi tiếng không được chặn ván
     screen = m;
     pending = false;
     if (m.t === 'view' && !m.view.winner) showLobby = false; // ván mới: về lại bàn
-    if (m.now) offset = m.now - Date.now();
     if (m.t === 'view' && m.view.turn === me && prevTurn !== me && navigator.userActivation?.hasBeenActive && navigator.vibrate) navigator.vibrate(60);
-    render();
+    gate.draw();
   }
 
   // ---------------- Vẽ ----------------
@@ -232,7 +241,7 @@ export async function runTable({
         el('p', { class: 'muted' }, minPlayers === maxPlayers
           ? `Cần ${minPlayers} người ${queue ? 'vào chơi' : 'online'} (đang có ${n}).`
           : `Cần ${minPlayers}–${maxPlayers} người online (đang có ${n}).`),
-        el('button', { class: 'btn', onclick: () => confirm('Đóng phòng? Bảng điểm sẽ mất.') && session.closeRoom() }, 'Đóng phòng'));
+        el('button', { class: 'btn', onclick: async () => await confirmBox('Đóng phòng? Bảng điểm sẽ mất.') && session.closeRoom() }, 'Đóng phòng'));
     } else {
       // Người chơi khác chỉ xem cài đặt (set = null), không chỉnh được
       if (setup?.public && screen.config !== undefined) parts.push(setup.render(screen.config, null, { players: players().length }));
@@ -279,8 +288,15 @@ export async function runTable({
     newRound: isHost ? (c) => { config = c; startRound(); } : null,
   };
 
+  // Tin từ mạng thì vẽ qua gate; việc do chính máy này làm thì gọi thẳng render(), vẽ ngay.
+  const gate = gentleDraw(() => render());
+  addEventListener('pointerdown', gate.press, true);
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, gate.release, true);
+  addEventListener('click', gate.click, true);
+
   // Lỗi khi vẽ không được chặn vòng chơi (host còn phải gửi trạng thái, chạy bot): báo lỗi rồi bỏ qua lần vẽ này.
   function render() {
+    gate.done();
     try { draw(); } catch (e) { console.error(e); toast('Lỗi hiển thị: ' + e.message); }
   }
 
@@ -315,7 +331,7 @@ export async function runTable({
       else if (m.t === 'sync') session.host.send(id, payload(id));
       else if (m.t === 'seat') seatOp(id, m.op);
     });
-    session.onSeats(() => { if (queue) tidy(); sync(); });
+    session.onSeats(() => { if (queue) tidy(); last = ''; sync(); }); // tên, chấm online không nằm trong góc nhìn: luôn vẽ lại
     if (queue) tidy();
     sync();
     schedule();
@@ -328,7 +344,7 @@ export async function runTable({
       if (m.t === 'err') { pending = false; toast(m.error); render(); }
       else if (m.t === 'view' || m.t === 'wait' || m.t === 'lobby') receive(m);
     });
-    session.onSeats(() => render());
+    session.onSeats(() => gate.draw());
   }
   render();
 }
