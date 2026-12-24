@@ -1,98 +1,181 @@
 # Thiết kế Board Game Hội Bạn
 
-Tài liệu gộp các quyết định thiết kế của dự án, theo thứ tự các đợt làm. Phần ghi *(em tự quyết)* là quyết định của người viết code, chưa được chủ dự án nêu rõ.
+Tài liệu ghi luật và quyết định thiết kế **đang dùng** của dự án. Quyết định nào bị thay thì sửa thẳng vào mục của nó, không giữ bản cũ; cần xem lại thì tra lịch sử git. Phần ghi *(em tự quyết)* là quyết định của người viết code, chưa được chủ dự án nêu rõ.
 
 ## Mục lục
 
-1. Thiết kế đợt 1: Trang chủ + lớp mạng + Tiến Lên
-2. Thiết kế đợt 2: Cờ tướng + Cờ cá ngựa
-3. Thiết kế đợt 3 – phần 1: Sắc Bài + Bom Xịt
-4. Thiết kế đợt 3 – phần 2: Ma Sói
-5. Thiết kế đợt 6: Tiến Lên miền Bắc, Phỏm, Tấn, Sâm Lốc
-6. Thiết kế đợt 7: Ba Cây (Bài cào)
+- [Nền tảng chung](#nền-tảng-chung)
+- [Trang chủ, âm thanh, chuyển động](#trang-chủ-âm-thanh-chuyển-động)
+- [Các game bài: phần dùng chung](#các-game-bài-phần-dùng-chung)
+- [Tiến Lên miền Nam](#tiến-lên-miền-nam)
+- [Cờ tướng](#cờ-tướng)
+- [Cờ cá ngựa](#cờ-cá-ngựa)
+- [UNO](#uno)
+- [Exploding Kittens](#exploding-kittens)
+- [Ma Sói](#ma-sói)
+- [Cờ Tỷ Phú](#cờ-tỷ-phú)
+- [BANG!](#bang)
+- [Cờ vua](#cờ-vua)
+- [Bot cờ vua, cờ tướng 3 mức](#bot-cờ-vua-cờ-tướng-3-mức)
+- [Học thế cờ (cờ vua, cờ tướng)](#học-thế-cờ-cờ-vua-cờ-tướng)
+- [Tiến Lên miền Bắc](#tiến-lên-miền-bắc)
+- [Phỏm (Tá lả)](#phỏm-tá-lả)
+- [Tấn](#tấn)
+- [Sâm Lốc](#sâm-lốc)
+- [Ba Cây (Bài cào)](#ba-cây-bài-cào)
+- [Cờ ca rô](#cờ-ca-rô)
+- [Dò mìn](#dò-mìn)
+- [Ghép ảnh](#ghép-ảnh)
+- [Nối thú](#nối-thú)
+- [Gom thú](#gom-thú)
+- [Xếp khối](#xếp-khối)
+- [Xếp gạch](#xếp-gạch)
+- [Hình ảnh](#hình-ảnh)
 
-## Thiết kế đợt 1: Trang chủ + lớp mạng + Tiến Lên
-### 1. Mục đích
+## Nền tảng chung
 
-ANam muốn một trang board game tiếng Việt của riêng mình, theo kiểu boardgamevui.com, để **chơi với hội bạn khi ngồi chung một phòng, mỗi người dùng điện thoại riêng**. Mở link là chơi được: không cần đăng nhập, không cần cài app.
+### Mục đích
 
-Toàn dự án gồm 8 game, chia thành 4 đợt:
-1. **Đợt 1 (tài liệu này):** trang chủ, lớp mạng dùng chung, Tiến Lên miền Nam.
-2. Cờ tướng, Cờ cá ngựa.
-3. Sắc Bài, Bom Xịt, Ma Sói.
-4. Loạn Đả Viễn Tây, Cờ Tỷ Phú.
+ANam muốn một trang board game tiếng Việt của riêng mình, để **chơi với hội bạn khi ngồi chung một phòng, mỗi người dùng điện thoại riêng**. Mở link là chơi được: không cần đăng nhập, không cần cài app.
 
-Mục tiêu của đợt 1: hội bạn chơi trọn một buổi Tiến Lên mà không gặp lỗi. Phần mạng và phần giao diện làm ở đợt này phải dùng lại được cho các đợt sau.
+Trang có 21 game; danh sách, số người và mã phòng nằm ở [README](../README.md).
 
-### 2. Mục tiêu / Không làm / Thất bại nếu
+### Thất bại nếu
 
-**Mục tiêu**
-- Một người tạo phòng, những người khác vào bằng mã 5 ký tự, quét QR hoặc mở link.
-- Chơi Tiến Lên 2–4 người, đúng luật miền Nam phổ biến (mục 5).
-- Đếm số ván thắng của từng người trong suốt buổi chơi. *(Tiến Lên miền Nam đổi sang cộng điểm, xem mục 5 "Tính điểm".)*
-- Ai rớt mạng thì mở lại trang là vào đúng chỗ cũ.
-
-**Không làm (đã chốt với ANam)**
-- Bot.
-- Đăng nhập, tài khoản, lưu lịch sử lên server.
-- Chip ảo, tiền cược. *(Tính điểm phạt: ANam chốt lại sau, Tiến Lên miền Nam có điểm theo hạng và phạt thối/cóng.)*
-- Màn hình chung (TV/laptop).
-- Code lấy từ repo gốc `mangomint1805/bgvn`. Toàn bộ viết lại từ đầu.
-- Các game ở đợt 2–4 (trang chủ chỉ hiện chúng ở dạng "Sắp có").
-
-**Thất bại nếu** (dù về kỹ thuật vẫn chạy)
+(dù về kỹ thuật vẫn chạy)
 - Người chơi nhìn được bài của người khác, kể cả khi mở DevTools hoặc đọc network. Bài chỉ được gửi tới đúng máy người cầm bài đó.
 - Vào phòng mất hơn khoảng 30 giây hoặc phải thao tác rối.
 - Đang chơi mà một người rớt mạng thì cả ván hỏng.
 - Trên điện thoại dọc, bài bị tràn màn hình hoặc nút quá nhỏ, khó bấm.
+- Có nước đi sai luật mà máy vẫn chấp nhận, kể cả khi máy người chơi bị sửa code.
+- Máy người chơi tự gieo xúc xắc, tự trộn hoặc tự bốc bài. Các việc này chỉ xảy ra trên máy chủ bàn.
+- Người xem đi được quân của người đang chơi.
 
-### 3. Ràng buộc
+### Không làm (đã chốt với ANam)
+
+- Đăng nhập, tài khoản, lưu lịch sử lên server.
+- Chip ảo, tiền cược. Điểm chỉ để xếp hạng trong buổi chơi.
+- Màn hình chung (TV/laptop).
+- Code lấy từ repo gốc `mangomint1805/bgvn`. Toàn bộ viết lại từ đầu.
+- Sảnh chung, chat, thống kê online, thử thách hằng ngày.
+
+### Ràng buộc
 
 - **Hosting:** GitHub Pages, chỉ có file tĩnh, không có server riêng.
 - **Mạng:** PeerJS (WebRTC P2P). Dùng broker miễn phí mặc định của PeerJS (`0.peerjs.com`) để các máy tìm thấy nhau.
 - **Thiết bị:** điện thoại, màn hình dọc, Chrome/Safari bản mới. Máy tính chỉ cần dùng được, không cần đẹp.
 - **Ngôn ngữ giao diện:** tiếng Việt.
+- **Code:** HTML, CSS, JavaScript thuần, không framework, không bước build. PeerJS và thư viện QR nạp từ CDN, ghi rõ phiên bản. *(em tự quyết)*
 
-### 4. Kiến trúc đã chốt
+### Mô hình "chủ bàn"
 
-#### 4.1 Mô hình "chủ bàn"
 - Người tạo phòng là **chủ bàn (host)**, đồng thời là một người chơi bình thường.
 - Máy chủ bàn giữ toàn bộ trạng thái ván và chạy engine luật. Các máy khác chỉ gửi **ý định** (ví dụ "đánh các lá X, Y" hoặc "bỏ lượt"). Chủ bàn kiểm tra hợp lệ rồi gửi lại trạng thái.
 - Mỗi máy chỉ nhận **góc nhìn của riêng mình**: bài trên tay mình, số lá còn lại của người khác, các lá đã đánh trên bàn.
-- Chủ bàn bị rớt mạng hoặc đóng trang thì cả phòng dừng. Không làm cơ chế chuyển chủ bàn sang máy khác. Khi chủ bàn mở lại trang thì phòng tiếp tục (xem 4.3).
+- Chủ bàn bị rớt mạng hoặc đóng trang thì cả phòng dừng. Không làm cơ chế chuyển chủ bàn sang máy khác. Khi chủ bàn mở lại trang thì phòng tiếp tục (xem "Rớt mạng và vào lại").
 
-#### 4.2 Vào phòng
+### Vào phòng
+
 - Lần đầu mở trang, người chơi nhập **biệt danh** và **chọn nhân vật** (ANam chốt: dùng chung mọi game, cho phép trùng). Cả hai lưu trong `localStorage` (`bg.name`, `bg.avatar`); đổi lại bằng link "đổi tên / nhân vật" ở màn chọn phòng, hoặc nút **"Đổi nhân vật"** cạnh tên mình trong danh sách ghế ở sảnh chờ (mở lưới 12 nhân vật ngay trong sảnh; chủ bàn sửa ghế mình, người khác gửi tin `{ t: 'avatar' }`, chủ bàn kiểm tra id rồi cập nhật ghế; nối lại mạng thì `hello` gửi nhân vật mới nhất). Máy đã có tên nhưng chưa chọn nhân vật thì được hỏi 1 lần, tên điền sẵn.
-  - 12 nhân vật nét Việt (`shared/avatars.js`): tóc ngắn, mũ lưỡi trai, búi hai bên, nón lá, tóc dài kẹp nơ, kính cận, áo dài khăn đóng, áo dài, mũ bảo hiểm, khăn rằn, tóc tết, Ông Địa. Hình là ảnh xuất sẵn, xem mục "Nhân vật: vẽ lại phong cách Việt Nam" ở cuối tài liệu. Cờ Tỷ Phú và Cờ cá ngựa tô áo theo màu người chơi; game khác dùng màu áo riêng của nhân vật.
+  - 12 nhân vật nét Việt (`shared/avatars.js`): tóc ngắn, mũ lưỡi trai, búi hai bên, nón lá, tóc dài kẹp nơ, kính cận, áo dài khăn đóng, áo dài, mũ bảo hiểm, khăn rằn, tóc tết, Ông Địa. Hình là ảnh xuất sẵn, xem mục [Hình ảnh](#hình-ảnh). Cờ Tỷ Phú và Cờ cá ngựa tô áo theo màu người chơi; game khác dùng màu áo riêng của nhân vật.
   - Nhân vật gửi kèm `hello` (`avatar`); chủ bàn chỉ nhận id có trong danh sách rồi lưu vào ghế. Bot được gán ngẫu nhiên 1 nhân vật chưa ai chọn. Ghế chưa có nhân vật (máy bản cũ) lấy theo số ghế.
   - Danh sách ghế ở màn chờ hiện mặt nhân vật cạnh tên. Game lấy nhân vật qua `avatarOf(id)` của `runTable`; Cờ Tỷ Phú dùng làm quân cờ trên bàn và ảnh trên thẻ người chơi.
 - Chủ bàn bấm "Tạo phòng" và nhận **mã 5 ký tự** (chữ in hoa và số, bỏ các ký tự dễ nhầm như 0/O, 1/I). Mã này cũng chính là PeerJS id của chủ bàn, có thêm tiền tố riêng của dự án.
 - Màn chờ của chủ bàn hiện mã phòng, **mã QR** và nút copy link `…/tienlen/?phong=ABCDE`.
 - Người khác vào phòng bằng một trong ba cách: nhập mã, quét QR hoặc mở link.
-- Chủ bàn bấm "Bắt đầu" khi có 2–4 người.
+- Chủ bàn bấm "Bắt đầu" khi đủ số người của game.
+- **Mã phòng:** ký tự đầu là mã game (`T` = Tiến Lên miền Nam). Nhờ vậy trang chủ biết phải chuyển tới game nào mà không cần hỏi mạng. *(em tự quyết)*
+- **Vào phòng giữa ván:** người mới chỉ được ngồi vào từ ván sau. Phòng đủ người thì từ chối người mới. *(em tự quyết)*
+- **Rời phòng hẳn:** chủ bàn có nút "Mời ra" giữa hai ván để giải phóng ghế.
 
-#### 4.3 Rớt mạng và vào lại
+### Rớt mạng và vào lại
+
 - Mỗi máy có một `playerId` ngẫu nhiên lưu trong `localStorage`. Khi vào lại phòng với cùng `playerId` thì người đó ngồi lại đúng ghế cũ và nhận lại đúng bài.
-- Đến lượt một người đang rớt mạng thì cả bàn **chờ**. Chủ bàn có nút "Bỏ lượt hộ" để ván không bị kẹt.
+- Đến lượt một người đang rớt mạng thì cả bàn **chờ**. Chủ bàn có nút "Bỏ lượt hộ" để ván không bị kẹt. Cờ tướng, Cờ vua, Cờ ca rô, Dò mìn không có nút này, chủ bàn dùng **Huỷ ván** trong menu ⚙️.
 - Chủ bàn lưu trạng thái ván vào `localStorage` sau mỗi nước đi. Nếu chủ bàn tải lại trang thì phòng mở lại với cùng mã và các máy khác tự kết nối lại.
+- Không đặt giới hạn thời gian cho mỗi lượt, vì ngồi chung phòng, giục nhau trực tiếp được. *(em tự quyết)*
 
-#### 4.4 Giữ màn hình sáng
+### Giữ màn hình sáng
+
 - Trong lúc chơi, trang dùng Screen Wake Lock API trên mọi máy. Trình duyệt không hỗ trợ thì bỏ qua, không báo lỗi.
 
-#### 4.5 Cấu trúc thư mục (dự kiến)
-```
-index.html            trang chủ
-shared/net.js         lớp mạng: tạo/vào phòng, gửi/nhận, vào lại
-shared/ui.css         design token, nút, thẻ, bố cục điện thoại
-shared/lobby.js       màn nhập tên, tạo/vào phòng, màn chờ, QR
-tienlen/index.html
-tienlen/engine.js     luật thuần (không DOM, không mạng), chạy được bằng Node
-tienlen/main.js       giao diện + nối engine với net
-tests/tienlen.test.js test engine bằng node:test
-```
-`net.js` và `lobby.js` **không biết gì về Tiến Lên**. Mỗi game chỉ cung cấp engine và giao diện riêng, phần mạng dùng chung.
+### Phần dùng chung `shared/table.js`
 
-### 5. Luật Tiến Lên (đã chốt: "luật chung")
+Phần này (`runTable`) lo mọi việc không phụ thuộc luật game:
+- host gửi góc nhìn riêng cho từng người;
+- lưu trạng thái vào `localStorage`;
+- bảng điểm cả buổi (số ván thắng, hoặc điểm game tự tính qua `state.points`); đóng phòng thì mất;
+- phòng chờ: mã phòng, QR, cài đặt trước ván, thêm bot, nút "Bắt đầu" và "Đóng phòng";
+- khung Kết quả hiện ngay trên bàn khi hết ván;
+- màn "Chờ ván sau";
+- chống bấm 2 lần;
+- nút "Bỏ lượt hộ" khi người đang tới lượt bị offline, nếu game đó có hỗ trợ.
+
+`net.js`, `lobby.js`, `table.js` **không biết luật của game nào**. Mỗi game cung cấp hàm **vẽ bàn chơi** từ `view` và một **engine** thuần (không DOM, không mạng, có test bằng `node:test`) gồm:
+- `start(ids, ctx)`: tạo ván mới. `ctx` gồm `{lastWinner, round, config}`.
+- `apply(state, id, action)`: trả `{ok, state}` hoặc `{ok:false, error}`.
+- `viewFor(state, id)`: góc nhìn của một người. Trả `null` thì người đó thấy màn "Chờ ván sau".
+- `forceSkip(state)`: không bắt buộc, dùng cho nút "Bỏ lượt hộ".
+- `validate(ids, config)`: không bắt buộc. Trả về câu lỗi thì không bắt đầu ván và hiện câu lỗi đó.
+- `nextTimer(state)` và `onTimer(state, now)`: không bắt buộc. Host tự đặt `setTimeout` theo `nextTimer`, đến giờ thì gọi `onTimer` rồi gửi lại góc nhìn cho mọi người; tải lại trang thì đặt lại hẹn giờ từ state đã lưu.
+
+Các field chung của `view`, còn lại do từng game tự quyết:
+- `turn`: id người đang tới lượt. `waitingOn: [ids]`: chờ nhiều người cùng lúc; ai trong đó offline thì host thấy nút "Bỏ qua người đang offline".
+- `winner`: một id, một mảng id (cả phe thắng, mỗi người +1), hoặc `[]` là ván hoà. `resultOf` trả thêm `title` để đổi dòng "X thắng", ví dụ "🐺 Phe Sói thắng!".
+- `busyUntil`: bot chờ hiệu ứng hoặc cửa sổ phản ứng chạy xong mới đi tiếp.
+
+Gói tin gửi cho từng máy có thêm `now` (giờ của host), để tính thời gian còn lại mà không bị lệch giờ giữa các điện thoại. **Cài đặt trước ván** (`runTable({ setup })`): host thấy bảng cài đặt ở phòng chờ, cài đặt được lưu lại và truyền vào `start`.
+
+### Tên gốc và nhãn hiệu
+
+UNO, Exploding Kittens, BANG! hiện tên game, lá bài, nhân vật, vai theo bản gốc (ANam chốt); phần giải thích vẫn là tiếng Việt. Id trong code, thư mục (`sacbai`, `bomxit`, `loanda`), link và ký tự đầu mã phòng giữ theo tên ban đầu (Sắc Bài, Bom Xịt, Loạn Đả Viễn Tây). Hình lá bài là hình tự vẽ, không chép tranh gốc. Chân trang chủ và README ghi rõ dự án không liên kết với nhà phát hành và 3 tên này là nhãn hiệu của chủ sở hữu.
+
+### Rủi ro đã biết
+
+- **Broker miễn phí của PeerJS** có thể chậm hoặc chập chờn, và không có cam kết chất lượng dịch vụ. Nếu hay lỗi, có thể tự host PeerServer, nhưng việc đó cần một server.
+- **Mạng Wi-Fi có cách ly máy (client isolation) hoặc NAT chặt** có thể làm WebRTC không kết nối được nếu không có TURN server. Ngồi chung một Wi-Fi nhà thì thường không gặp. Chưa kiểm chứng.
+
+## Trang chủ, âm thanh, chuyển động
+
+- **Trang chủ:** game chia 3 nhóm (Bài tây / Cờ và trí tuệ / Vui cả hội), mỗi game một tranh bìa. Điện thoại hiện 2 cột: tranh, tên, số người; máy tính hiện thêm mô tả. *(em tự quyết cách chia nhóm và thứ tự)*
+- **Ô "Vào phòng bằng mã":** nhập mã thì chuyển thẳng tới đúng game của phòng đó, dựa vào ký tự đầu của mã.
+- **Thêm game mới:** thẻ trong `GROUPS` của `index.html` (`code` là ký tự đầu mã phòng, game không có phòng thì dùng `bia`), tranh bìa (xem [Tranh bìa và mặt bàn đánh bài](#tranh-bìa-và-mặt-bàn-đánh-bài)), dòng trong bảng game của `README.md`, số game trong `tests/covers.test.js`. Test báo nếu thiếu thẻ hoặc bìa.
+- **Âm thanh** (`shared/sound.js`): tiếng tự tổng hợp bằng Web Audio, không có file nhạc. Nút **🔊 / 🔇** ở góc phải thanh tiêu đề của mọi game và trang Học thế cờ; mặc định bật, lưu trên máy (`bg.mute`), dùng chung mọi game. Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên; tab đang ẩn thì im.
+  - `shared/table.js` so góc nhìn cũ / mới: tới lượt mình (bàn trên 2 người), mình thắng, hết ván. Tiếng riêng do game khai qua `runTable({ soundOf })`: cờ vua / cờ tướng (đi, ăn quân, chiếu), ca rô, cá ngựa (xúc xắc, ngựa chạy, đá), Tỷ Phú (xúc xắc, tiền), Dò mìn, Exploding Kittens (nổ). Game bài không khai thì có tiếng lá bài mỗi khi nhật ký có dòng mới.
+  - **Ma Sói:** chỉ kêu khi cả làng đổi pha (đêm / ngày), mọi máy kêu giống nhau, để tiếng không làm lộ ai có việc ban đêm.
+- **Quân cờ chuyển động** (`shared/motion.js`): cờ vua, cờ tướng trượt từ ô cũ sang ô mới (~0,24 giây, nhập thành thì xe trượt theo); ca rô nảy quân mới; cá ngựa nhảy từng ô, tới nơi thì ngựa bị đá mới bay về chuồng. Vẽ lại giữa chừng thì chạy tiếp. Máy bật "giảm chuyển động" thì bỏ qua.
+- **Mục Luật:** `runTable({ rules: [[tên mục, nội dung], …] })` thêm nút 📖 trên thanh tiêu đề, mở được từ phòng chờ và giữa ván. Có ở Cờ tướng, Cờ vua, Ca rô, Dò mìn, Cá ngựa, Tỷ Phú, Ma Sói, Ghép ảnh, Nối thú, Xếp gạch. Các game bài tây có bảng Luật ngay trên bàn; UNO, Exploding Kittens, BANG! có bảng Lá bài.
+
+## Các game bài: phần dùng chung
+
+Tiến Lên miền Nam, Tiến Lên miền Bắc, Sâm Lốc, Phỏm, Tấn, Ba Cây, UNO, Exploding Kittens cùng một khung: `engine.js` thuần logic, `main.js` dùng `runTable` và bàn tròn, `bot.js`, `index.html`. Phần giao diện chung ở `shared/fit.css`, `shared/roundtable.js`; BANG! cũng dùng bàn tròn này.
+
+- **Khít màn hình**: không cuộn trang, bàn tròn co theo chỗ trống; màn dọc thì bàn trên, bài + nút dưới; màn ngang thì bàn trái, bài + nút phải (`fitTable`). Sảnh chờ vẫn cuộn bình thường.
+- **Bài trên tay cầm thành vòng cung** (`fanHand`, ANam chốt): các lá nằm trên một cung tròn (bán kính 260px, tổng góc xòe tối đa 50°), lá giữa cao nhất, lá bên phải đè lá bên trái; nhiều lá thì xếp sát hơn và chừa mép cho cung khỏi bị cắt. Lá đang chọn rút hẳn lên 22px theo chiều của chính lá. Số và chất nằm ở góc trên trái để vẫn đọc được khi xếp chồng.
+- **Chạm lá để xem, bấm Đánh mới đánh** (ANam chốt): chạm 1 lá thì lá rút lên, nút đánh chỉ bật khi hợp luật (kiểm bằng đúng hàm của engine), không thì ghi lý do. UNO, Exploding Kittens hiện thêm tên và tác dụng của lá đang chọn.
+- **Nhật ký nổi** ở góc trái bàn (`logOverlay`): bấm xổ danh sách nước đi mới nhất ở trên. Engine ghi `logs` (12 dòng gần nhất) bằng id người chơi, giao diện thay bằng tên.
+- **Ghế quanh bàn hiện mặt nhân vật** người chơi đã chọn (`seatFace`), số lá ở góc. UNO có cờ 📣 khi còn 1 lá chưa hô, Exploding Kittens có 💥 khi đã nổ.
+- **Khung bấm gấp** (nút UNO! và chọn màu của UNO, nút Nope! 3 giây của Exploding Kittens) là **khung nổi** đè lên vùng điều khiển, bàn không co lại khi chúng hiện ra.
+
+**Kéo thả xếp bài (ANam chốt):** ở 5 game bài tây (Tiến Lên miền Nam, Tiến Lên miền Bắc, Phỏm, Tấn, Sâm Lốc) người chơi giữ một lá và kéo ngang để đổi chỗ trên tay; chạm rồi thả tại chỗ vẫn là chọn lá. Code ở `shared/handsort.js` (các game import trực tiếp). *(em tự quyết:)* thứ tự chỉ lưu trên máy người chơi, không gửi lên chủ bàn, mất khi tải lại trang; lá mới về (bốc, ăn, bốc bài trên bàn) nằm cuối; kéo quá 8px mới tính là kéo. **Hiệu ứng khi kéo**: lá được nhấc lên thành lá bay đi theo tay (to hơn, nghiêng nhẹ, viền cam, có bóng; điện thoại rung nhẹ khi nhấc); chỗ lá sẽ rơi xuống trên tay hiện lá mờ; các lá khác trượt nhường chỗ; thả tay thì lá bay trượt về đúng chỗ rồi biến mất. Ba Cây, UNO, Exploding Kittens không có.
+
+**Hết ván ở lại bàn, lộ bài mọi người (ANam chốt):** 8 game bài ở trên truyền `reveal(v, nameOf)` cho `runTable`. Các game còn lại hết ván cũng ở lại bàn, khung Kết quả thay chỗ dòng trạng thái và nút; không cần truyền `reveal`. Tỷ Phú chờ quân đi tới nơi mới hiện khung. Game có hàng chờ thì hiện thêm khung Vào chơi / Xếp hàng ở dưới. Hết ván, bàn giữ nguyên, chỗ bài trên tay thay bằng khung Kết quả (`api.endPanel` do `shared/table.js` dựng): ai thắng + lý do, nút **Chơi tiếp** (chủ bàn, bắt đầu ván mới ngay trên bàn) / chữ "Chờ chủ bàn chơi tiếp…" (người khác) và nút **Phòng chờ** (chỉ máy đó chuyển sang phòng chờ để thêm bot, mời người; ván mới bắt đầu thì tự về bàn), bài còn lại của từng người (lá thu nhỏ, `shared/endview.js`), các dòng ghi chú (thối heo, xếp hạng, đền…), bảng số ván thắng. Phỏm: mỗi người hiện từng phỏm có viền xanh rồi tới rác; người ù hiện các phỏm ù. Engine thêm `left` (bài mọi người) vào view **chỉ khi đã có người thắng**.
+
+**Chồng bài giữa bàn + hiệu ứng chia / bốc bài (ANam chốt):** cả 8 game bài ở trên. Code ở `shared/deal.js` (tự gắn CSS). Phỏm, Tấn, UNO, Exploding Kittens: giữa bàn vẽ chồng lá úp, càng ít lá càng mỏng (tối đa 5 lớp), số lá ghi trên mặt, hết bài thì khung nét đứt; Tấn có lá chủ nằm ngang ló ra dưới chồng. Đầu ván, lá úp bay từ chồng bài (hoặc giữa bàn với Tiến Lên, Sâm Lốc, Ba Cây) tới từng ghế lần lượt theo vòng, cả bàn ~1,5 giây; mỗi lần ai bốc, lá úp bay từ chồng tới ghế người đó (mình thì bay vào bài trên tay), ~0,4 giây. *(em tự quyết:)* so số lá mỗi người giữa 2 lần vẽ để biết ai được thêm lá; lá không lấy từ chồng (Tấn bốc bài trên bàn) thì bay từ giữa bàn; nhận ra ván mới khi nhật ký bắt đầu lại; tab đang ẩn hoặc máy bật "giảm chuyển động" thì bỏ qua hiệu ứng; bài trên tay vẫn hiện ngay, hiệu ứng chỉ để nhìn, không làm chậm lượt chơi hay bot.
+
+**Nút xếp bài (ANam chốt):** ở 5 game bài tây có nút nhỏ "⇅ Xếp theo …" cạnh dòng trạng thái, bấm lần lượt đổi kiểu: theo số (nhỏ → lớn, cùng số thì theo chất) → theo chất (♠ ♣ ♦ ♥, trong mỗi chất nhỏ → lớn) → theo bộ (bộ trước, lá rác sau). Theo bộ: Tiến Lên, Sâm Lốc gom đôi / sám / tứ quý trước, rồi sảnh dài nhất trong các lá còn lại (kiểm tra bằng `classify` của engine, nên miền Bắc chỉ gom sảnh đồng chất); Phỏm gom phỏm theo cách ít điểm rác nhất (`arrange` của engine, giữ lá đã ăn). **Phỏm (ANam chốt):** nút Xếp bấm lần đầu là "theo phỏm" luôn (thứ tự phỏm → số → chất); lá đang nằm trong phỏm (theo cách xếp ít điểm rác nhất) có viền xanh; khi mỗi phỏm nằm liền một cụm thì hở ra một khoảng giữa các phỏm và giữa phỏm với phần rác (xếp theo số thì phỏm rải rác nên không hở). Tấn không đánh theo bộ nên chỉ có 2 kiểu, và khi xếp theo chất thì chất chủ nằm cuối. Xếp xong vẫn kéo thả từng lá được. *(em tự quyết:)* Sâm Lốc chưa gom sảnh có A-2 ở đầu (A-2-3); các game import nút kiểu namespace (`import * as handsort`) để máy còn `shared/handsort.js` bản cũ trong cache chỉ không thấy nút, không bị trắng trang.
+
+**Dòng trạng thái khi tới lượt (ANam chốt):** Tiến Lên miền Nam, miền Bắc, Sâm Lốc ghi rõ "Lượt bạn · bạn đi trước" hoặc "Lượt bạn · chặn đôi 3♠ 3♣" (`shared/turntext.js`), vì "Tới lượt bạn!" làm người chơi tưởng mình đi trước khi trên bàn đang có bộ của người khác. Bộ đang chọn không đánh được thì hiện lý do dưới tay bài ("Bộ bài không hợp lệ.", "Lượt đầu phải có lá 3♠.", "Không chặn được bộ trên bàn.") và nút Đánh bị khoá; cùng hàm kiểm tra dùng cho gợi ý chọn bài.
+
+**Gợi ý chọn bài (ANam chốt):** ở Tiến Lên miền Nam, Tiến Lên miền Bắc, Sâm Lốc, lần chạm đầu tiên (chưa chọn lá nào) máy tự rút cả bộ: đi trước thì rút bộ cùng số lớn nhất có lá đó mà đánh được (cả nhóm, hoặc đôi cùng màu ở miền Bắc), không có thì rút sảnh dài nhất có lá đó (muốn đánh sảnh có lá đang có đôi thì chạm một lá lẻ trong sảnh; miền Bắc chỉ sảnh đồng chất, Sâm Lốc có cả A-2-3); đang chặn thì rút bộ nhỏ nhất có lá vừa chạm mà chặn được, cùng số lá với bộ trên bàn trước, không có mới tới bộ chặt (tứ quý, đôi thông). Không có bộ hợp lệ thì chỉ chọn lá đó. Sau lần chạm đầu, chạm từng lá như cũ để tự sửa. Code ở `shared/suggest.js`, kiểm tra hợp lệ bằng đúng hàm của engine từng game. Phỏm, Tấn mỗi lần đánh 1 lá nên không có. Test: `tests/tienlenbac.test.js`, `tests/phom.test.js`, `tests/tan.test.js`, `tests/samloc.test.js` (luật chính + 200–300 ván toàn bot có seed: mọi hành động bot hợp lệ, ván luôn kết thúc).
+
+**Hình lá bài tây** (`shared/playingcard.js`, vẽ ngay trong trang): số và chất to ở góc trái để đọc được khi bài xoè chồng sát, một chất lớn ở giữa thay cho xếp nhiều chấm, A có vòng nguyệt quế; J, Q, K là ảnh nhân vật (xem [Hình trong từng game](#hình-trong-từng-game)). **Mặt sau** dùng chung mọi bộ: đỏ son, viền vàng, sao trống đồng (`--card-back` trong `shared/cards.css`). `tests/cardart.test.js` kiểm mọi lá trong bộ đều có hình.
+
+## Tiến Lên miền Nam
+
+Mã phòng `T` · 2–4 người · thư mục `tienlen/`
+
+### Luật (đã chốt: "luật chung")
 
 - 52 lá, mỗi người 13 lá. Thứ tự từ nhỏ đến lớn: 3 < 4 < … < K < A < 2. Chất: ♠ < ♣ < ♦ < ♥.
 - Ván đầu, ai có 3♠ thì đánh trước, và lượt đầu bắt buộc có lá 3♠. Từ ván sau, người thắng ván trước đánh trước, đánh gì cũng được.
@@ -105,116 +188,48 @@ tests/tienlen.test.js test engine bằng node:test
   - 4 đôi thông chặt được 1 heo, đôi heo, 3 đôi thông và tứ quý.
   - Đôi thông hoặc tứ quý lớn hơn chặt lại được bộ cùng loại nhỏ hơn.
 - **Tới trắng** (thắng ngay khi vừa chia bài): sảnh rồng 3 đến A, tứ quý 2, 6 đôi bất kỳ, 5 đôi thông.
-- **Kết thúc ván:** người đầu tiên đánh hết bài là người thắng, ván kết thúc ngay.
+- **Kết thúc ván:** ván dừng khi người đầu tiên đánh hết bài.
 
-**Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `tienlen/bot.js`): được đi trước thì đánh cả nhóm lá nhỏ nhất (rác / đôi / sám / tứ quý cùng số nhỏ nhất, nên luôn có lá bắt buộc của lượt đầu). Phải chặn thì chọn bộ nhỏ nhất chặn được, ưu tiên cùng loại, không có mới chặt bằng tứ quý / đôi thông; không chặn được thì bỏ lượt. Bot không giữ heo hay bom lại để dành.
-
-### 6. Tính điểm (đã chốt: "tính điểm thắng thôi")
-
-- Mỗi ván, người thắng được **+1 ván thắng**. Không có điểm âm.
-- Bảng điểm hiện suốt buổi, xếp theo số ván thắng. Bảng thuộc về phòng: đóng phòng thì mất.
-- **Tính điểm (ANam chốt, thay luật cũ "chỉ đếm ván thắng"):** ván vẫn dừng khi người đầu tiên hết bài. Nhất +4; người còn lại xếp theo số lá còn trên tay (ít lá xếp trên) được Nhì +3, Ba +2, Bét +1 (bàn 2–3 người lấy từ 4 trở xuống). Bằng số lá thì ai ngồi gần người Nhất hơn theo chiều đánh xếp trên. Thối heo đen (♠♣) −1, heo đỏ (♦♥) −2 mỗi lá; thối 3♠ −1. Cóng: xếp bét, không có điểm hạng, −6. Tới trắng: người tới +8, người khác 0. Phạt bị trừ đi, không cộng cho ai. **Chặt (ANam chốt):** tứ quý / đôi thông đè heo thì người bị chặt trả người chặt: heo đen 2, heo đỏ 4 mỗi lá (đôi heo cộng cả 2 lá); chặt chồng (đè tiếp bộ vừa chặt) thì người bị chặt sau cùng trả giá bộ của mình, người trước thoát, không cộng dồn; 3 đôi thông = 4 (bằng heo đỏ), tứ quý 5, 4 đôi thông 6. *(em tự quyết: đánh tứ quý / đôi thông lúc đi trước rồi bị đè thì không tính chặt.)* Điểm chặt cộng vào điểm ván lúc hết ván, huỷ ván thì không tính. Bảng cả buổi hiện **Tổng điểm** (`state.points` khi hết ván, `runTable({ scoreTitle })`); các game khác vẫn đếm ván thắng.
-
-### 7. Trang chủ
-
-- Có đủ 8 thẻ game: tên, mô tả một dòng, số người chơi. Riêng Tiến Lên bấm vào được. 7 game còn lại hiện nhãn "Sắp có".
-- Có ô "Vào phòng bằng mã". Nhập mã thì chuyển thẳng tới đúng game của phòng đó, dựa vào ký tự đầu của mã (xem mục 8).
-- Không làm: sảnh chung, chat, thống kê online, thử thách hằng ngày.
-
-### 8. Những phần em tự quyết (ANam xem lại)
-
-- HTML/CSS/JS thuần, không framework, không bước build. PeerJS và thư viện QR nạp từ CDN, ghi rõ phiên bản.
-- Không đặt giới hạn thời gian cho mỗi lượt (vì ngồi chung phòng, giục nhau trực tiếp được).
-- **Mã phòng:** 5 ký tự, ký tự đầu là mã game (`T` = Tiến Lên). Nhờ vậy trang chủ biết phải chuyển tới game nào mà không cần hỏi mạng.
+*(em tự quyết:)*
 - **2–3 người:** vẫn chia mỗi người 13 lá, phần bài thừa bỏ ra ngoài. Nếu không ai có 3♠ thì người cầm lá nhỏ nhất đánh trước, và lượt đầu phải có lá đó.
 - **Chặt:** chỉ được chặt đúng lượt của mình. Người đã bỏ lượt thì không chặt được trong vòng đó.
 - **Nhiều người cùng tới trắng:** người ngồi gần chủ bàn nhất, tính theo chiều đánh, được thắng.
-- **Vào phòng giữa ván:** người mới chỉ được ngồi vào từ ván sau. Phòng đủ 4 người thì từ chối người thứ 5.
-- **Rời phòng hẳn:** chủ bàn có nút "Mời ra" giữa hai ván để giải phóng ghế.
-- Cóng, thối heo, thối 3♠ bị trừ điểm (xem mục "Tính điểm").
-- Engine Tiến Lên có bộ test bằng `node:test`, không cần cài gì thêm.
 
-### 9. Để builder tự quyết
+### Tính điểm (ANam chốt)
 
-- Bố cục chi tiết của bàn chơi và cách chọn lá (chạm để nhấc lá, nút Đánh / Bỏ lượt).
-- Màu sắc, font, hiệu ứng, âm thanh (có thể không có).
-- Định dạng message giữa các máy.
-- Cách lưu trạng thái của chủ bàn.
+- **Theo hạng:** Nhất +4; người còn lại xếp theo số lá còn trên tay (ít lá xếp trên) được Nhì +3, Ba +2, Bét +1 (bàn 2–3 người lấy từ 4 trở xuống). Bằng số lá thì ai ngồi gần người Nhất hơn theo chiều đánh xếp trên. Thối heo đen (♠♣) −1, heo đỏ (♦♥) −2 mỗi lá; thối 3♠ −1. Cóng: xếp bét, không có điểm hạng, −6. Tới trắng: người tới +8, người khác 0. Phạt bị trừ đi, không cộng cho ai.
+- **Chặt:** tứ quý / đôi thông đè heo thì người bị chặt trả người chặt: heo đen 2, heo đỏ 4 mỗi lá (đôi heo cộng cả 2 lá); chặt chồng (đè tiếp bộ vừa chặt) thì người bị chặt sau cùng trả giá bộ của mình, người trước thoát, không cộng dồn; 3 đôi thông = 4 (bằng heo đỏ), tứ quý 5, 4 đôi thông 6. *(em tự quyết: đánh tứ quý / đôi thông lúc đi trước rồi bị đè thì không tính chặt.)* Điểm chặt cộng vào điểm ván lúc hết ván, huỷ ván thì không tính.
+- Bảng cả buổi hiện **Tổng điểm** (`state.points` khi hết ván, `runTable({ scoreTitle })`); Ba Cây cũng cộng điểm như vậy, các game khác đếm ván thắng.
 
-### 10. Rủi ro đã biết
+**Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `tienlen/bot.js`): được đi trước thì đánh cả nhóm lá nhỏ nhất (rác / đôi / sám / tứ quý cùng số nhỏ nhất, nên luôn có lá bắt buộc của lượt đầu). Phải chặn thì chọn bộ nhỏ nhất chặn được, ưu tiên cùng loại, không có mới chặt bằng tứ quý / đôi thông; không chặn được thì bỏ lượt. Bot không giữ heo hay bom lại để dành.
 
-- **Broker miễn phí của PeerJS** có thể chậm hoặc chập chờn, và không có cam kết chất lượng dịch vụ. Nếu hay lỗi, có thể tự host PeerServer, nhưng việc đó cần một server và nằm ngoài đợt này.
-- **Mạng Wi-Fi có cách ly máy (client isolation) hoặc NAT chặt** có thể làm WebRTC không kết nối được nếu không có TURN server. Ngồi chung một Wi-Fi nhà thì thường không gặp. Chưa kiểm chứng.
+## Cờ tướng
 
----
-
-## Thiết kế đợt 2: Cờ tướng + Cờ cá ngựa
-### 1. Mục đích
-
-Thêm 2 game vào trang cho hội bạn (ngồi chung phòng, mỗi người một điện thoại). Hạ tầng giữ nguyên như đợt 1: GitHub Pages, PeerJS, máy chủ bàn giữ luật, không bot, bảng điểm chỉ đếm số ván thắng.
-
-### 2. Mục tiêu / Không làm / Thất bại nếu
-
-**Mục tiêu**
-- Cờ tướng: 2 người đánh, những người khác trong phòng vào xem. Có nút "Xin đi lại".
-- Cờ cá ngựa: 2–4 người, 1 xúc xắc, luật như mục 5.
-- **Tách phần "chủ bàn" dùng chung** từ Tiến Lên ra `shared/table.js`, để 3 game không phải chép lại cùng một đoạn code. Tiến Lên phải chạy y như cũ sau khi tách.
-
-**Không làm (đã chốt)**
-- Bot hoặc AI chơi cùng.
-- Đồng hồ đếm giờ. *(Xin hoà, đầu hàng: ANam chốt thêm sau, xem mục 4.)*
-- Luật chiếu dai hoặc đuổi dai.
-- Bàn 3D, hiệu ứng nặng.
-
-**Thất bại nếu**
-- Có nước đi sai luật mà máy vẫn chấp nhận, kể cả khi client bị sửa code.
-- Client tự gieo xúc xắc. Xúc xắc chỉ được gieo trên máy chủ bàn.
-- Người xem đi được quân cờ tướng.
-- Sau khi tách code dùng chung, Tiến Lên bị lỗi.
-
-### 3. Phần dùng chung `shared/table.js` (tách từ `tienlen/main.js`)
-
-Phần này lo mọi việc không phụ thuộc luật game:
-- host gửi góc nhìn riêng cho từng người;
-- lưu trạng thái vào `localStorage`;
-- bảng điểm số ván thắng;
-- màn giữa các ván: phòng, QR, kết quả, nút "Ván mới" và "Đóng phòng";
-- màn "Chờ ván sau";
-- chống bấm 2 lần;
-- nút "Bỏ lượt hộ" khi người đang tới lượt bị offline, nếu game đó có hỗ trợ.
-
-Mỗi game cung cấp một **engine** thuần (không DOM, không mạng) gồm:
-- `start(ids, ctx)`: tạo ván mới. `ctx` gồm `{lastWinner, round}`.
-- `apply(state, id, action)`: trả `{ok, state}` hoặc `{ok:false, error}`.
-- `viewFor(state, id)`: góc nhìn của một người. Trả `null` thì người đó thấy màn "Chờ ván sau".
-- `forceSkip(state)`: không bắt buộc, dùng cho nút "Bỏ lượt hộ".
-
-Mỗi game cũng cung cấp hàm **vẽ bàn chơi** từ `view`.
-
-Mỗi `view` có các field chung: `turn` (id người đang tới lượt), `winner`, cùng phần mô tả kết quả. Các field còn lại do từng game tự quyết.
-
-### 4. Cờ tướng
+Mã phòng `X` · 2 người + người xem · thư mục `cotuong/`
 
 - **Luật:** cờ tướng chuẩn.
   - Đủ 7 loại quân với nước đi đúng luật, gồm cả cản mã, cản tượng, tượng không qua sông, sĩ và tướng chỉ đi trong cung, tốt qua sông được đi ngang, pháo phải có ngòi khi ăn quân.
   - Không được để hai tướng đối mặt trên cùng cột mà không có quân nào ở giữa.
   - Không được đi nước khiến tướng mình bị chiếu.
 - **Kết thúc ván:** bên đến lượt mà không còn nước đi hợp lệ thì **thua**, dù đang bị chiếu (chiếu bí) hay không (hết nước).
-- **Ai được đánh (ANam chốt, thay cách "2 người online đầu tiên"):** hàng chờ Vào chơi / Xếp hàng / Rời ghế như Cờ vua (`runTable({ queue: true })`), hết ván người thua nhường ghế cho người đầu hàng chờ. Phòng tối đa 10 người.
+- **Ai được đánh (ANam chốt):** hàng chờ Vào chơi / Xếp hàng / Rời ghế như Cờ vua (`runTable({ queue: true })`), hết ván người thua nhường ghế cho người đầu hàng chờ. Phòng tối đa 10 người.
 - **Màu quân:** người mới ngồi cầm Đỏ; cặp ngồi lại thì mỗi ván đổi màu. Đỏ đi trước.
-- **Xin hoà, đầu hàng (ANam chốt thêm, như Cờ vua):** xin hoà lúc nào cũng được, đối thủ đồng ý thì hoà, không ai được điểm; mỗi lúc chỉ có một lời xin và chưa trả lời thì chưa ai đi tiếp được. Đầu hàng thì đối thủ thắng ngay. Hàng nút dùng chung với Cờ vua ở `shared/asks.js`. Không có hoà tự động khi lặp thế cờ, vì cờ tướng xử lặp nước theo luật chiếu dai / đuổi dai, repo chưa có luật này.
+- **Xin hoà, đầu hàng (ANam chốt, như Cờ vua):** xin hoà lúc nào cũng được, đối thủ đồng ý thì hoà, không ai được điểm; mỗi lúc chỉ có một lời xin và chưa trả lời thì chưa ai đi tiếp được. Đầu hàng thì đối thủ thắng ngay. Hàng nút dùng chung với Cờ vua ở `shared/asks.js`. Không có hoà tự động khi lặp thế cờ, vì cờ tướng xử lặp nước theo luật chiếu dai / đuổi dai, repo chưa có luật này.
 - **Xin đi lại:** chỉ người vừa đi nước cuối mới được xin. Đối thủ chọn đồng ý (bàn cờ trở về như trước nước đó) hoặc từ chối. Xin xong mà đối thủ chưa trả lời thì chưa ai đi tiếp được. Ván đã kết thúc thì không xin được.
 - **Giao diện:**
   - Quân cờ hiện **chữ Hán**: Đỏ 帥 仕 相 傌 俥 炮 兵, Đen 將 士 象 馬 車 砲 卒.
-  - Bàn cờ vẽ bằng SVG, có sông và cung. Mỗi người thấy quân của mình ở phía dưới; người xem thấy quân Đỏ ở dưới.
+  - Bàn gỗ khắc nét và 14 quân gỗ là ảnh dựng 3D xuất sẵn (`cotuong/hinh/`), trang Học thế cờ dùng chung. Mỗi người thấy quân của mình ở phía dưới; người xem thấy quân Đỏ ở dưới.
   - Đánh dấu nước vừa đi. Chạm quân thì hiện các ô đi được.
   - Báo "Chiếu!" khi tướng đang bị chiếu.
-- **Bot** (`cotuong/bot.js`): xem mục "Bot cờ vua, cờ tướng 3 mức" (ANam chốt, thay bot nhìn 1 nước cũ). Người chơi xin đi lại thì bot luôn đồng ý, xin hoà thì luôn từ chối.
+- **Bot** (`cotuong/bot.js`): xem mục "Bot cờ vua, cờ tướng 3 mức" (ANam chốt). Người chơi xin đi lại thì bot luôn đồng ý, xin hoà thì luôn từ chối.
+- **Không làm:** đồng hồ đếm giờ, luật chiếu dai hoặc đuổi dai.
 
-### 5. Cờ cá ngựa
+## Cờ cá ngựa
+
+Mã phòng `N` · 2–4 người · thư mục `cangua/`
 
 - 2–4 người, mỗi người 4 ngựa, dùng 1 xúc xắc. Xúc xắc **do chủ bàn gieo**.
-- **Bàn cờ:** hình chữ thập 15×15 kiểu thường gặp, đường chạy 52 ô *(em tự quyết; trước đó em nói 48 ô, nay đổi sang 52 để vẽ được bàn hình chữ thập)*.
+- **Bàn cờ:** hình chữ thập 15×15 kiểu thường gặp, đường chạy 52 ô *(em tự quyết, để vẽ được bàn hình chữ thập)*.
   - Mỗi màu có ô xuất phát riêng, cách nhau 13 ô.
   - **Cửa chuồng** là ô thứ 51 tính từ ô xuất phát (ô cuối ở đầu cánh của mình).
   - Mỗi màu có 6 bậc chuồng.
@@ -234,170 +249,95 @@ Mỗi `view` có các field chung: `turn` (id người đang tới lượt), `wi
 - **Người đi trước:** ván đầu là chủ bàn, các ván sau là người thắng ván trước. *(em tự quyết)*
 - **Có "Bỏ lượt hộ":** khi người đang tới lượt bị offline.
 
-**Hình (ANam chốt 24/12/2026, thay hình vẽ SVG):** bàn, ngựa 4 màu và 6 mặt xúc xắc dựng 3D bằng Blender, xuất sẵn ra ảnh WebP ở `cangua/hinh/` (tổng khoảng 210KB, tải trước từ phòng chờ). `cangua/board.js` chỉ ghép ảnh bàn, mặt nhân vật, đường đi và ngựa.
+**Hình (ANam chốt 24/12/2026):** bàn, ngựa 4 màu và 6 mặt xúc xắc dựng 3D bằng Blender, xuất sẵn ra ảnh WebP ở `cangua/hinh/` (tổng khoảng 210KB, tải trước từ phòng chờ). `cangua/board.js` chỉ ghép ảnh bàn, mặt nhân vật, đường đi và ngựa.
 - **Khớp ô:** `cangua/ve/hinh.py` hỏi thẳng `board.js` để lấy tâm từng ô, và bù độ nghiêng của máy quay nên ô trên ảnh vẫn vuông. Đổi vị trí ô, cạnh ô hoặc viền trong `board.js` thì phải xuất lại bàn.
 - **Xúc xắc:** script tự đếm chấm trên ảnh vừa xuất, sai số chấm thì dừng.
 - **Sửa hình:** sửa `cangua/ve/hinh.py`, chạy `blender -b --factory-startup --python-exit-code 1 -P cangua/ve/hinh.py` (thêm `-- ban` để chỉ xuất bàn; `h0`..`h3` là ngựa, `x1`..`x6` là mặt xúc xắc), rồi tăng `?v=` trong `cangua/board.js`. Cần Blender 5.3 và Node. Script mượn khối dựng hình và đầu ngựa của `covua/ve/quan.py`, nên sửa phần chung thì xem lại cả quân cờ vua. File này cũng theo GPL-3.0-or-later.
 
-**Chơi trên bàn:** gieo xong thì máy của người tới lượt hiện đường đi và ô sẽ tới của từng con đi được, ô đỏ là đá được; bấm vào ngựa hoặc vào ô sẽ tới đều đi. Ô tới lấy từ `target` của engine, không tính lại ở phần vẽ. Ngựa chibi cũ (`HORSE`) chỉ còn dùng cho tranh bìa và lá bài Loạn Đả.
+**Chơi trên bàn:** gieo xong thì máy của người tới lượt hiện đường đi và ô sẽ tới của từng con đi được, ô đỏ là đá được; bấm vào ngựa hoặc vào ô sẽ tới đều đi. Ô tới lấy từ `target` của engine, không tính lại ở phần vẽ. Chạm gần con ngựa đi được (trong 1,3 ô) là chọn con đó. Xúc xắc lăn 0,6 giây rồi mới hiện số; engine có `rolls` (số lần gieo) để máy khách biết có lần gieo mới khi ra trùng số.
 
 **Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `cangua/bot.js`): gieo xúc xắc; trong các con đi được, ưu tiên con **đá được ngựa đối thủ**, rồi tới xuất ngựa (ra 6), rồi con đã chạy xa nhất. Bot không tính chuyện né bị đá.
 
-### 6. Trang chủ
+## UNO
 
-Thẻ Cờ tướng và Cờ cá ngựa bấm vào được, bỏ nhãn "Sắp có". Thêm ký tự đầu của mã phòng cho mỗi game: `X` là Cờ tướng, `N` là Cờ cá ngựa.
+Mã phòng `S` · 2–10 người · thư mục `sacbai/` · số lá và tác dụng theo tờ luật của Mattel (ANam chốt)
 
-### 7. Để builder tự quyết
+**Bộ bài** (108 lá):
+- Mỗi màu (Đỏ, Vàng, Lục, Lam) có số 0 một lá, số 1–9 mỗi số 2 lá, và **Draw Two (+2)**, **Skip**, **Reverse** mỗi loại 2 lá.
+- Lá đen: **Wild** × 4 và **Wild Draw Four (+4)** × 4. Đánh lá đen thì chọn màu mới.
 
-- Bố cục chi tiết, màu sắc, hoạt ảnh xúc xắc (có thể không có).
-- Định dạng state nội bộ của từng engine.
-- Cách vẽ bàn cá ngựa, miễn là trên điện thoại dọc nhìn rõ và bấm được ngựa.
-
-### 8. Rủi ro
-
-- Việc tách `shared/table.js` có thể làm hỏng Tiến Lên. Biện pháp: giữ nguyên toàn bộ test engine và chơi lại một ván Tiến Lên sau khi tách.
-- Luật cờ tướng có nhiều trường hợp hiếm. Biện pháp: viết test cho từng quân, cho luật lộ mặt tướng và cho chiếu bí.
-
----
-
-## Thiết kế đợt 3 – phần 1: Sắc Bài + Bom Xịt
-### 1. Mục đích và phạm vi
-
-Thêm 2 game bài cho hội bạn (ngồi chung phòng, mỗi người một điện thoại). Mọi luật đều do máy chủ bàn xử lý. Không có bot. Bảng điểm chỉ đếm số ván thắng.
-
-Hai game có **hình lá bài và giao diện riêng**, không dùng hình ảnh của game thương mại nào. *(Ban đầu tên cũng đặt riêng; sau ANam chốt đổi về tên gốc, xem mục "Đổi tên về bản gốc" cuối tài liệu.)* Luật chơi thuộc thể loại game bài phổ biến.
-
-**Không làm:** bot, chip hoặc tiền ảo, hiệu ứng nặng.
-
-**Thất bại nếu:**
-- Có người thấy bài trên tay người khác, hoặc thấy thứ tự chồng bài. Riêng người vừa đánh lá **Soi** được thấy 3 lá trên cùng.
-- Client tự trộn bài hoặc tự bốc bài. Việc trộn và bốc bài chỉ xảy ra trên máy chủ bàn.
-- Có nước đi sai luật mà máy vẫn chấp nhận.
-
-### 2. Thay đổi ở phần dùng chung `shared/table.js`
-
-- **Hẹn giờ:** engine được thêm 2 hàm không bắt buộc:
-  - `nextTimer(state) -> ms tuyệt đối | null`
-  - `onTimer(state, now) -> state`
-
-  Host tự đặt `setTimeout` theo `nextTimer`, đến giờ thì gọi `onTimer` rồi gửi lại góc nhìn cho mọi người.
-  - Dùng cho: cửa sổ phản ứng 3 giây của lá **Chặn** trong Bom Xịt.
-  - Phần 2 (Ma Sói) sẽ dùng cùng cơ chế này cho đồng hồ thảo luận.
-  - Host tải lại trang thì đặt lại hẹn giờ từ state đã lưu.
-- Tiến Lên, Cờ tướng, Cờ cá ngựa không bị ảnh hưởng, vì engine của chúng không có `nextTimer`.
-
-### 3. 🌈 UNO (tên cũ: Sắc Bài) (2–10 người), mã phòng bắt đầu bằng `S`
-
-**Bộ bài** (108 lá; ban đầu 96, ANam yêu cầu bổ sung lá còn thiếu):
-- Mỗi màu (Đỏ, Vàng, Lục, Lam) có:
-  - số 0 một lá, số 1–9 mỗi số 2 lá;
-  - **Phạt +2** × 2;
-  - **Chặn** × 2;
-  - **Đảo chiều** × 2.
-- Lá đen: **Đổi màu** × 4 và **Phạt +4** × 4. Phạt +4 kèm chọn màu.
-
-**Chia bài:** mỗi người 6 lá. Lật 1 lá làm lá mở đầu. Nếu lá lật ra không phải lá số thì lật lại cho tới khi được lá số. *(em tự quyết)*
+**Chia bài:** mỗi người 7 lá. Lật 1 lá làm lá mở đầu. Nếu lá lật ra không phải lá số thì lật lại cho tới khi được lá số. *(em tự quyết)*
 
 **Đánh:**
 - Được đánh lá **cùng màu**, hoặc **cùng số / cùng loại lá đặc biệt** với lá trên cùng.
-- Lá đen đánh lúc nào cũng được, trừ lúc đang bị phạt (xem phần cộng dồn bên dưới). Đánh lá đen thì chọn màu mới.
+- Wild đánh lúc nào cũng được. Wild Draw Four chỉ đánh được khi trên tay không còn lá nào đúng màu trên bàn. *(em tự quyết: máy chặn luôn nước sai, nên không có bước "thách" như bản gốc; không tính điểm 500.)*
 - Mỗi lượt chỉ được đánh 1 lá. Không có luật xả nhiều lá cùng lúc.
 
-**Phạt cộng dồn:**
-- Đang bị phạt từ một lá +2: được chặn bằng +2 (bất kỳ màu nào) hoặc +4.
-- Đang bị phạt từ một lá +4: chỉ chặn được bằng +4.
-- Không chặn được thì phải bốc **tổng số lá phạt** đang dồn lại và mất lượt.
+**Draw Two / Wild Draw Four:** người kế bốc ngay 2 / 4 lá và mất lượt, không cộng dồn.
+- **Tuỳ chọn ở phòng chờ** (mặc định tắt): cộng dồn kiểu Progressive Uno (luật nhà có trong tờ luật). +2 chồng +2, +4 chồng +4, không lẫn nhau. Không chồng được thì bốc **tổng số lá phạt** đang dồn lại và mất lượt.
 
-**Đảo chiều:** vòng đánh quay ngược lại. Khi chỉ có 2 người thì như Chặn. Giữa bàn ghi chiều đang đi.
+**Reverse:** vòng đánh quay ngược lại. Khi chỉ có 2 người thì như Skip. Giữa bàn ghi chiều đang đi.
 
-**Chặn:** người kế tiếp mất lượt. Khi chỉ có 2 người thì người đánh lá Chặn được đi tiếp.
+**Skip:** người kế tiếp mất lượt. Khi chỉ có 2 người thì người đánh lá Skip được đi tiếp.
 
 **Bốc bài:**
 - Khi không đánh, người chơi bốc 1 lá. Có lá đánh được mà vẫn muốn bốc cũng được. *(em tự quyết)*
 - Lá vừa bốc đánh được thì có thể đánh luôn; không thì bấm "Qua".
 - Chồng bài hết thì trộn lại phần bài đã đánh, chừa lá trên cùng.
 
-**BÁO:**
-- Đánh xong mà còn đúng 1 lá thì người đó có nút **BÁO**.
-- Những người khác có nút **Bắt**, bấm được cho tới khi người đó báo hoặc người kế tiếp đi nước tiếp theo.
-- Bị Bắt trước khi kịp báo thì phải bốc 2 lá. *(em tự quyết)*
+**Hô UNO:**
+- Đánh xong mà còn đúng 1 lá thì người đó có nút **UNO!**.
+- Ghế người đó hiện "Chạm để BẮT!" trên máy những người khác, bấm được cho tới khi người đó hô hoặc người kế tiếp đi nước tiếp theo.
+- Bị Bắt trước khi kịp hô thì phải bốc 2 lá.
 
 **Thắng:** người đầu tiên đánh hết bài.
 
-**Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `sacbai/bot.js`): còn 1 lá thì BÁO (sau khoảng 0,9 giây, người khác vẫn kịp Bắt); đang bị phạt thì chặn bằng +2 / +4 nếu có, không thì bốc phạt; còn lại đánh lá màu trước, lá đen sau (chọn màu có nhiều lá nhất trên tay); không đánh được thì bốc, lá vừa bốc đánh được thì đánh luôn, không thì Qua. Bot không Bắt người khác. Để bot được gọi BÁO khi chưa tới lượt, engine báo `waitingOn` = người đang chờ BÁO.
+**Giao diện:** giữa bàn hiện lá trên cùng, màu đang hiệu lực, chiều đang đi, số lá phạt đang dồn. Lá đen bấm Đánh thì mới hiện bảng chọn màu, có nút Huỷ. Hình lá (`sacbai/ve.js`): nền một màu có sóng, số trong hình tròn trắng, 6 và 9 có gạch chân.
 
-### 4. 💣 Exploding Kittens (tên cũ: Bom Xịt) (2–5 người), mã phòng bắt đầu bằng `B`
+**Bot** (`sacbai/bot.js`): còn 1 lá thì hô UNO (sau khoảng 0,9 giây, người khác vẫn kịp Bắt); đang bị phạt (chơi cộng dồn) thì chồng lá cùng loại nếu có, không thì bốc phạt; còn lại đánh lá màu trước, lá đen sau (chọn màu có nhiều lá nhất trên tay); không đánh được thì bốc, lá vừa bốc đánh được thì đánh luôn, không thì Qua. Bot không Bắt người khác. Để bot được hô UNO khi chưa tới lượt, engine báo `waitingOn` = người đang chờ hô.
 
-**Bộ bài:**
-- Bài chức năng 36 lá: **Soi**, **Né**, **Chặn**, **Trộm** × 6; **Dồn**, **Xáo**, **Xin** × 4. Bàn 2–3 người bớt ngẫu nhiên còn 24 lá. *(ban đầu 24 lá Soi / Né / Chặn; ANam yêu cầu bổ sung lá còn thiếu, số lượng em tự quyết)*
-- Chia mỗi người 4 lá bài chức năng và **1 lá Kéo**.
-- Sau khi chia, thêm vào chồng bài **1 lá Kéo** và **(số người − 1) quả Bom**, rồi trộn lại. *(số lượng từng loại: em tự quyết)*
+## Exploding Kittens
+
+Mã phòng `B` · 2–5 người · thư mục `bomxit/` · số lá và tác dụng theo tờ luật 2023 (ANam chốt)
+
+**Bộ bài** (56 lá): Exploding Kitten 4, Defuse 6, Attack 4, Skip 4, Favor 4, Shuffle 4, See the Future 5, Nope 5, năm loại mèo mỗi loại 4.
+
+**Chia bài:** mỗi người 1 Defuse + 7 lá; chồng bài thêm (số người − 1) Exploding Kitten và 2 Defuse (5 người thì 1), rồi trộn lại.
 
 **Lượt chơi:**
 - Trong lượt của mình, người chơi đánh bao nhiêu lá chức năng cũng được.
-- Kết thúc lượt bằng cách **bốc 1 lá**, trừ khi đã đánh Né.
+- Kết thúc lượt bằng cách **bốc 1 lá**, trừ khi đã đánh Skip hoặc Attack.
 
 **Lá chức năng:**
-- **Soi:** xem riêng 3 lá trên cùng của chồng bài.
-- **Né:** kết thúc lượt mà không phải bốc. Đang bị Dồn thì chỉ bớt 1 lượt.
-- **Dồn:** hết lượt mà không bốc, người kế phải đi 2 lượt. Đang bị Dồn mà Dồn tiếp thì người sau đi 2 lượt cộng các lượt mình chưa đi. Nổ thì mất luôn các lượt còn lại.
-- **Xáo:** trộn lại chồng bài, kết quả Soi trước đó bị xoá.
-- **Xin:** chọn 1 người, họ tự chọn 1 lá để đưa; trong lúc chờ không ai đi tiếp. Người đó offline thì "Bỏ lượt hộ" đưa 1 lá ngẫu nhiên.
-- **Trộm:** đánh cả đôi, chọn 1 người, lấy ngẫu nhiên 1 lá trên tay họ. Bị Chặn thì mất cả đôi.
-- **Chặn:** hủy lá chức năng vừa được đánh.
-  - Được đánh trong **cửa sổ 3 giây** sau mỗi lá chức năng. Ai cũng đánh được, không cần tới lượt.
-  - Chặn một lá Chặn khác thì lá bị hủy được phục hồi tác dụng, và cửa sổ 3 giây được tính lại.
-  - Chặn **không** hủy được Bom và Kéo.
-  - Trong cửa sổ 3 giây, người đang tới lượt phải chờ, chưa đánh tiếp hay bốc được. Hết 3 giây thì lá được thi hành (hoặc bị hủy).
+- **See the Future:** xem riêng 3 lá trên cùng của chồng bài. 3 lá hiện ngay giữa bàn cạnh chồng bài, chỉ máy mình thấy.
+- **Skip:** kết thúc lượt mà không phải bốc. Đang bị Attack thì chỉ bớt 1 lượt.
+- **Attack:** hết lượt mà không bốc, người kế phải đi 2 lượt. Đang bị Attack mà Attack tiếp thì người sau đi 2 lượt cộng các lượt mình chưa đi. Nổ thì mất luôn các lượt còn lại.
+- **Shuffle:** trộn lại chồng bài, kết quả See the Future trước đó bị xoá.
+- **Favor:** chọn 1 người, họ tự chọn 1 lá để đưa; trong lúc chờ không ai đi tiếp. Người đó offline thì "Bỏ lượt hộ" đưa 1 lá ngẫu nhiên.
+- **Combo** (hành động `{ type: 'combo', cards, target, want }`): 2 lá cùng tên bất kỳ lấy ngẫu nhiên 1 lá; 3 lá cùng tên thì gọi tên 1 lá, người kia có thì phải đưa. Bị Nope được. Trên máy: chạm lá đầu, chạm thêm lá cùng tên để ghép.
+- **Nope:** huỷ lá chức năng hoặc combo vừa được đánh.
+  - Được đánh trong **cửa sổ 3 giây** sau mỗi lá. Ai cũng đánh được, không cần tới lượt.
+  - Nope một lá Nope khác thì lá bị huỷ được phục hồi tác dụng, và cửa sổ 3 giây được tính lại.
+  - Nope **không** huỷ được Exploding Kitten và Defuse.
+  - Trong cửa sổ 3 giây, người đang tới lượt phải chờ, chưa đánh tiếp hay bốc được. Hết 3 giây thì lá được thi hành (hoặc bị huỷ).
 
-**Bốc trúng Bom:**
-- Có Kéo trên tay: tự động dùng Kéo để gỡ. Quả bom được máy **xáo vào vị trí ngẫu nhiên** trong chồng bài, sau đó hết lượt.
-- Không có Kéo: **nổ ngay**, người đó bị loại và bài trên tay bị bỏ đi.
+**Bốc trúng Exploding Kitten:**
+- Có Defuse trên tay: tự động dùng để gỡ, rồi người chơi **tự chọn chỗ đặt lại** vào chồng (`{ type: 'place', pos }`, `pos` = số lá nằm trên nó); cả bàn biết là đã đặt, không biết ở đâu. Offline thì đặt ngẫu nhiên. Đặt xong thì hết lượt.
+- Không có Defuse: **nổ ngay**, người đó bị loại và bài trên tay bị bỏ đi.
 
 **Thắng:** người cuối cùng còn sống.
 
-**Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `bomxit/bot.js`): có đôi Trộm hoặc lá Xin thì lấy bài của người nhiều lá nhất; hết Kéo thì Soi (nếu có); Soi thấy lá trên cùng là Bom, hoặc hết Kéo mà không soi được, thì Dồn, Né hoặc Xáo (nếu có); bị Xin thì đưa lá ít cần nhất; còn lại bốc. Bot không đánh Chặn. Trong cửa sổ Chặn 3 giây, engine báo `busyUntil` để bot chờ hết cửa sổ rồi mới đi tiếp.
-
 **Bỏ lượt hộ** (người đang tới lượt bị offline): tính như người đó bốc 1 lá. *(em tự quyết: nếu chỉ cho bỏ qua mà không bốc thì người offline sẽ không bao giờ bị loại)*
 
-### 5. Giao diện
+**Bot** (`bomxit/bot.js`): có 2 lá mèo giống nhau hoặc Favor thì lấy bài của người nhiều lá nhất; hết Defuse thì See the Future (nếu có); thấy lá trên cùng là Exploding Kitten, hoặc hết Defuse mà không xem được, thì Attack, Skip hoặc Shuffle (nếu có); gỡ được bom thì đặt lại chỗ ngẫu nhiên; bị Favor thì đưa lá ít cần nhất; còn lại bốc. Bot không đánh Nope. Trong cửa sổ Nope 3 giây, engine báo `busyUntil` để bot chờ hết cửa sổ rồi mới đi tiếp.
 
-Hai game dùng chung kiểu lá bài vẽ bằng CSS: thẻ bo góc, màu nền, ký hiệu ở giữa. Không dùng hình hay kiểu dáng của game thương mại nào.
-- **Sắc Bài:** hiện lá trên cùng, màu đang hiệu lực, số lá phạt đang dồn, các nút BÁO / Bắt, số lá còn lại của từng người. Chọn màu bằng 4 nút màu.
-- **Bom Xịt:** hiện số lá còn trong chồng bài, người đang tới lượt, người đã bị loại.
-  - Khi có lá chức năng vừa được đánh: hiện thanh đếm 3 giây và nút Chặn.
-  - Khi mình đánh Soi: hiện 3 lá trên cùng, chỉ máy mình thấy.
-- **Giao diện kiểu Loạn Đả cho Tiến Lên, Sắc Bài, Bom Xịt** (ANam chốt; phần dùng chung `shared/fit.css` + helper trong `shared/roundtable.js`, Loạn Đả dùng chung CSS, nhìn không đổi):
-  - **Khít màn hình**: không cuộn trang, bàn tròn co theo chỗ trống; màn dọc thì bàn trên, bài + nút dưới; màn ngang thì bàn trái, bài + nút phải (`fitTable`). Sảnh chờ vẫn cuộn bình thường.
-  - **Bài trên tay cầm thành vòng cung** (`fanHand`, ANam chốt): các lá nằm trên một cung tròn (bán kính 260px, tổng góc xòe tối đa 50°), lá giữa cao nhất, lá bên phải đè lá bên trái; nhiều lá thì xếp sát hơn và chừa mép cho cung khỏi bị cắt. Lá đang chọn rút hẳn lên 22px theo chiều của chính lá. Số / chất của lá Tiến Lên, số của lá Sắc Bài đưa lên góc trên trái để vẫn đọc được khi xếp chồng.
-  - **Chạm lá để xem, bấm Đánh mới đánh** (ANam chốt; Tiến Lên vốn đã vậy): ở Bom Xịt và Sắc Bài, chạm 1 lá thì lá rút lên, dưới bài hiện tên + tác dụng (Bom Xịt) hoặc tên + màu (Sắc Bài); nút "Đánh …" chỉ bật khi lá đánh được, không thì ghi lý do (vd "Kéo không đánh ra được", "không hợp màu / số với lá trên bàn"). Sắc Bài khoá nút bằng đúng hàm `canPlay` của engine; lá đen bấm Đánh thì mới hiện bảng chọn màu, có nút Huỷ.
-  - **Nhật ký nổi** ở góc trái bàn (`logOverlay`): bấm xổ danh sách nước đi mới nhất ở trên. Engine 3 game ghi `logs` (12 dòng gần nhất) bằng id người chơi, giao diện thay bằng tên.
-  - **Ghế quanh bàn hiện mặt chibi** người chơi đã chọn (`seatFace`), số lá ở góc; Sắc Bài có cờ 📣 khi còn 1 lá chưa báo, Bom Xịt có 💥 khi đã nổ.
-  - Khung bấm gấp (nút BÁO và chọn màu của Sắc Bài, nút Chặn 3 giây của Bom Xịt) là **khung nổi** đè lên vùng điều khiển, bàn không co lại khi chúng hiện ra. **3 lá Soi** của Bom Xịt hiện ngay giữa bàn cạnh chồng bài (chỉ máy mình thấy), không làm khung nổi, vì khung nổi trên điện thoại che mất nút Bốc.
-  - `roundtable.js` tự gắn `fit.css` nếu `index.html` bản cũ trong cache chưa có link.
+**Rủi ro:** cửa sổ Nope 3 giây phụ thuộc mạng, máy nào mạng chậm có thể không kịp bấm. Chấp nhận được, vì cả hội ngồi chung một Wi-Fi.
 
-### 6. Đã chốt cho phần 2 (Ma Sói), chưa làm ở phần này
+## Ma Sói
 
-- **Các vai:** Sói, Dân làng, Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Cupid, **Sói nguyền**, **Sói gây mê**.
-  - Sói nguyền: một lần trong cả ván, thay vì cắn chết thì biến nạn nhân thành Sói từ đêm sau.
-  - Sói gây mê: mỗi đêm chọn 1 người; ngày hôm sau người đó không được bỏ phiếu.
-- **Chia vai:** chủ bàn chọn số Sói và bật/tắt từng vai.
-- **Già làng:** do dân bầu vào sáng ngày đầu. Khi hòa phiếu, già làng chọn người bị treo. Già làng chết thì chỉ định người kế nhiệm.
-- **Đồng hồ thảo luận:** chủ bàn chọn độ dài mỗi ván. Có nút "Bỏ phiếu luôn" để vào bỏ phiếu sớm.
+Mã phòng `M` · 5–16 người · thư mục `masoi/`
 
-### 7. Để builder tự quyết
-
-Bố cục và màu sắc cụ thể, định dạng state, hoạt ảnh (có thể không có).
-
-### 8. Rủi ro
-
-- **Cửa sổ Chặn 3 giây phụ thuộc mạng:** máy nào mạng chậm có thể không kịp bấm Chặn. Chấp nhận được, vì cả hội ngồi chung một Wi-Fi.
-- **Thay đổi `table.js` có thể ảnh hưởng 3 game cũ.** Biện pháp: chạy lại toàn bộ test và chơi thử lại một game cũ.
-
----
-
-## Thiết kế đợt 3 – phần 2: Ma Sói
-### 1. Mục đích
+### Mục đích
 
 Hội bạn ngồi chung một phòng, mỗi người dùng điện thoại riêng. **Máy làm quản trò**: chia vai, gọi từng vai dậy ban đêm, đếm giờ thảo luận, đếm phiếu. Ban đêm mọi người thao tác lặng lẽ trên máy của mình, ban ngày thì nói chuyện trực tiếp với nhau.
 
@@ -406,7 +346,7 @@ Hội bạn ngồi chung một phòng, mỗi người dùng điện thoại riê
 - Một người rớt mạng làm cả ván bị kẹt.
 - Màn hình làm lộ việc ai đang có hành động ban đêm. Ví dụ chỉ điện thoại của Sói hiện nút bấm, nhìn qua là biết ai là Sói.
 
-### 2. Vai chơi (đã chốt)
+### Vai chơi (đã chốt)
 
 | Vai | Phe | Khả năng |
 |---|---|---|
@@ -418,20 +358,20 @@ Hội bạn ngồi chung một phòng, mỗi người dùng điện thoại riê
 | Bảo vệ | Dân | Mỗi đêm che 1 người khỏi bị Sói cắn, được che chính mình. Không che cùng một người 2 đêm liền. Không chặn được bình độc. |
 | Phù thủy | Dân | Biết ai bị cắn đêm đó. Có 1 bình cứu và 1 bình độc, mỗi bình dùng 1 lần trong cả ván. **Được tự cứu và được dùng cả 2 bình trong cùng một đêm.** |
 | Thợ săn | Dân | Khi chết vì bất kỳ lý do nào thì được bắn kéo theo 1 người. Có thể chọn không bắn. |
-| Thám tử *(thêm sau)* | Dân | Mỗi đêm chọn 2 người khác mình: biết họ cùng phe hay khác phe (tính theo phe thật, Tay sai là phe Sói). |
-| Trưởng lão *(thêm sau)* | Dân | Bị Sói cắn lần đầu thì vẫn sống, chỉ mình biết. Bình độc, treo cổ, Thợ săn thì chết ngay. |
-| Kẻ ngốc *(thêm sau)* | Dân | Bị làng treo lần đầu thì lộ mặt cho cả làng, sống tiếp nhưng mất quyền bỏ phiếu. |
-| Bán Sói *(thêm sau)* | Dân → Sói | Bị Sói cắn (không được che / cứu) thì hoá Sói thay vì chết. |
-| Kẻ chán đời *(thêm sau)* | Riêng | Bị làng treo cổ thì một mình thắng ngay. Không thắng cùng phe nào khác. |
-| Tay sai *(thêm sau)* | Sói | Biết ai là Sói, Sói không biết mình. Không tính là Sói khi soi và khi đếm số Sói; thắng cùng phe Sói. |
-| Sói con *(thêm sau)* | Sói | Là Sói. Sói con chết thì đêm kế tiếp cả bầy phải thống nhất cắn 2 người; đêm đó không nguyền được, bình cứu chỉ cứu 1 người. |
+| Thám tử | Dân | Mỗi đêm chọn 2 người khác mình: biết họ cùng phe hay khác phe (tính theo phe thật, Tay sai là phe Sói). |
+| Già làng | Dân | Bị Sói cắn lần đầu thì vẫn sống, chỉ mình biết. Bình độc, treo cổ, Thợ săn thì chết ngay. |
+| Thằng ngốc | Dân | Bị làng treo lần đầu thì lộ mặt cho cả làng, sống tiếp nhưng mất quyền bỏ phiếu. |
+| Bán Sói | Dân → Sói | Bị Sói cắn (không được che / cứu) thì hoá Sói thay vì chết. |
+| Kẻ chán đời | Riêng | Bị làng treo cổ thì một mình thắng ngay. Không thắng cùng phe nào khác. |
+| Tay sai | Sói | Biết ai là Sói, Sói không biết mình. Không tính là Sói khi soi và khi đếm số Sói; thắng cùng phe Sói. |
+| Sói con | Sói | Là Sói. Sói con chết thì đêm kế tiếp cả bầy phải thống nhất cắn 2 người; đêm đó không nguyền được, bình cứu chỉ cứu 1 người. |
 | Cupid | Dân | Đêm đầu ghép đôi 2 người (có thể gồm chính mình). Hai người đó biết nhau. Một người chết thì người kia chết theo. Nếu cặp đôi **khác phe** thì họ thành **phe thứ 3**. |
 
 **Chia vai:** chủ bàn chọn số Sói thường và bật/tắt từng vai đặc biệt (một vai bật thì có đúng 1 người). Những người còn lại là Dân làng.
-- Điều kiện hợp lệ: tổng số Sói (gồm Sói thường, Sói nguyền, Sói gây mê) phải lớn hơn hoặc bằng 1 và **nhỏ hơn nửa số người**; tổng số vai không vượt quá số người. *(em tự quyết)*
+- Điều kiện hợp lệ: tổng số Sói (gồm Sói thường, Sói nguyền, Sói gây mê, Sói con) phải lớn hơn hoặc bằng 1 và **nhỏ hơn nửa số người**; tổng số vai không vượt quá số người. *(em tự quyết)*
 - Các Sói biết nhau ngay từ đầu.
 
-### 3. Diễn biến một ván
+### Diễn biến một ván
 
 **Đêm:**
 - Mọi người cùng thao tác một lúc, mỗi người trên máy mình. Phù thủy phải chờ Sói chọn xong mới biết ai bị cắn.
@@ -446,14 +386,14 @@ Hội bạn ngồi chung một phòng, mỗi người dùng điện thoại riê
 
 **Ngày:**
 1. Công bố những người chết trong đêm. **Không lật vai.** Công bố cả người bị gây mê.
-2. **Sáng ngày 1:** cả làng bầu **Già làng**. Già làng vẫn giữ vai bí mật của mình. Nếu hòa phiếu thì máy chọn ngẫu nhiên trong số những người hòa. *(em tự quyết)*
+2. **Sáng ngày 1:** cả làng bầu **Trưởng làng**. Trưởng làng vẫn giữ vai bí mật của mình. Nếu hòa phiếu thì máy chọn ngẫu nhiên trong số những người hòa. *(em tự quyết)*
 3. **Thảo luận:** có đồng hồ đếm ngược, chủ bàn chọn 2, 3 hoặc 5 phút lúc bắt đầu ván. Chủ bàn có nút "Bỏ phiếu luôn".
 4. **Bỏ phiếu treo cổ:**
    - Người còn sống và không bị gây mê được bỏ phiếu cho 1 người, hoặc chọn "Không treo ai".
    - Người nhiều phiếu nhất bị treo.
-   - **Hòa phiếu** thì Già làng chọn 1 người trong số những người hòa.
+   - **Hòa phiếu** thì Trưởng làng chọn 1 người trong số những người hòa.
    - Không ai có phiếu thì không ai bị treo.
-5. Xử lý người chết như ban đêm: người yêu chết theo, Thợ săn bắn. **Già làng chết** thì chỉ định người kế nhiệm trong số người còn sống.
+5. Xử lý người chết như ban đêm: người yêu chết theo, Thợ săn bắn. **Trưởng làng chết** thì chỉ định người kế nhiệm trong số người còn sống.
 6. Kiểm tra thắng thua. Chưa ai thắng thì sang đêm tiếp theo.
 
 **Thắng:**
@@ -468,24 +408,19 @@ Hội bạn ngồi chung một phòng, mỗi người dùng điện thoại riê
 - Sói không thống nhất được thì đêm đó không ai bị cắn.
 - Phiếu còn thiếu tính là không bỏ phiếu.
 - Thợ săn thì không bắn.
-- Già làng chưa chọn người kế nhiệm thì máy chọn ngẫu nhiên.
+- Trưởng làng chưa chọn người kế nhiệm thì máy chọn ngẫu nhiên.
 
-### 4. Thay đổi ở `shared/table.js`
+### Giao diện
 
-- **Phe thắng nhiều người:** `state.winner` có thể là một mảng id. Mỗi người trong mảng được +1. `resultOf` được trả thêm `title`, ví dụ "🐺 Phe Sói thắng!".
-- **Cài đặt trước ván:** `runTable({setup})`. Host thấy bảng cài đặt ở màn chờ. Cài đặt được lưu lại và truyền vào `start(ids, {config})`. Nếu `engine.validate(ids, config)` trả về câu lỗi thì không bắt đầu ván, và hiện câu lỗi đó.
-- **Chờ nhiều người:** view có thể có `waitingOn: [ids]`. Nếu một người trong danh sách đó offline thì host thấy nút "Bỏ qua người đang offline", bấm thì gọi `engine.forceSkip`.
-- **Đồng hồ:** gói tin gửi cho từng máy có thêm `now` (giờ của host), để client tính thời gian còn lại mà không bị lệch giờ giữa các điện thoại.
+- 16 chân dung vai (`masoi/hinh/`) hiện ở thẻ vai, bảng luật, cài đặt và kết quả. Danh sách người chơi hiện mặt nhân vật đã chọn cạnh tên.
 
-### 5. Không làm
+### Không làm
 
 Giọng đọc quản trò, chat, các vai ngoài bảng trên (vd Thổi sáo, Ăn trộm, Cô bé).
 
----
+## Cờ Tỷ Phú
 
-## Thiết kế đợt 4 – phần 1: Cờ Tỷ Phú
-
-Mã phòng bắt đầu bằng `P` · 2–6 người · tiền ảo tính bằng **$**
+Mã phòng `P` · 2–6 người · thư mục `typhu/` · tiền ảo tính bằng **$**
 
 ### Mục đích
 Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên các tỉnh thành và bãi biển Việt Nam. Luật theo kiểu cờ tỷ phú phổ biến ở Việt Nam: 4 nhà + Khách sạn, Mua lại, Lễ hội, Sân bay, Độc quyền.
@@ -510,14 +445,14 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 - **4 bãi biển:** Trà Cổ, Mỹ Khê, Mũi Né, Phú Quốc (giá 200K$ mỗi bãi, không xây nhà được).
 - **3 ô Cơ hội.**
 - **1 ô Thuế:** nộp 10% tổng giá trị đất đang sở hữu (đất + nhà, tính cả ô thế chấp); chưa có đất thì không mất gì. Bấm ô Thuế xem số tiền mình đang phải nộp.
-- **Các khoản phí** theo game Business Tour trên Steam (ANam chốt; chỉ tìm được phí từ hướng dẫn của người chơi, không có bảng giá ô nên giá đất giữ nguyên): Đảo hoang 200K$, Sân bay 50K$, ô tăng giá ×2, Thuế 10% giá trị đất. Bot đánh thử 300 ván 4 người: trung vị ~181 lần gieo (trước ~193), phá sản 126/300 ván (trước 82).
+- **Các khoản phí** theo game Business Tour trên Steam (ANam chốt; chỉ tìm được phí từ hướng dẫn của người chơi, không có bảng giá ô nên giá đất giữ nguyên): Đảo hoang 200K$, Sân bay 50K$, ô tăng giá ×2, Thuế 10% giá trị đất.
 
 *(Danh sách tỉnh, cách chia nhóm và mọi mức giá nằm trong `BOARD` ở `typhu/engine.js`)*
 
 ### Tiền
 - Mỗi người bắt đầu với **2.000.000$**.
 - Đi qua hoặc dừng ở ô Xuất phát được nhận lương **300.000$**.
-- **Xây từ xa** (ANam chốt, kiểu các game "Marble"): **dừng đúng** ô Xuất phát (gieo xúc xắc hoặc thẻ "Về ô Xuất phát") thì được chọn 1 ô đất của mình ở bất kỳ đâu để xây thêm 1 cấp, trả tiền xây như thường, hoặc bỏ qua. Giới hạn cấp như khi dừng ở ô đó (vòng đầu tối đa 3 nhà, Khách sạn chỉ khi đã đủ 4 nhà); không có ô nào xây được / không đủ tiền thì không hỏi. Xây xong là hết lượt. Bot chọn ô giá cao nhất vẫn giữ được 200K$ dự phòng; "Bỏ lượt hộ" thì bỏ qua. Tìm hiểu bản online (Business Tour, ZingPlay): các hướng dẫn công khai chỉ ghi lương khi qua Xuất phát, không ghi sự kiện riêng khi dừng đúng ô. Bot đánh thử 300 ván 4 người: trung vị ~178 lần gieo (trước ~181).
+- **Xây từ xa** (ANam chốt, kiểu các game "Marble"): **dừng đúng** ô Xuất phát (gieo xúc xắc hoặc thẻ "Về ô Xuất phát") thì được chọn 1 ô đất của mình ở bất kỳ đâu để xây thêm 1 cấp, trả tiền xây như thường, hoặc bỏ qua. Giới hạn cấp như khi dừng ở ô đó (vòng đầu tối đa 3 nhà, Khách sạn chỉ khi đã đủ 4 nhà); không có ô nào xây được / không đủ tiền thì không hỏi. Xây xong là hết lượt. Bot chọn ô giá cao nhất vẫn giữ được 200K$ dự phòng; "Bỏ lượt hộ" thì bỏ qua. Tìm hiểu bản online (Business Tour, ZingPlay): các hướng dẫn công khai chỉ ghi lương khi qua Xuất phát, không ghi sự kiện riêng khi dừng đúng ô. Bot đánh thử 300 ván 4 người: trung vị ~178 lần gieo.
 - Mỗi ván chủ bàn bốc ngẫu nhiên **3 ô tăng giá** (đất hoặc bãi biển): tiền thuê ô đó ×2. Trên bàn cờ, ô tăng giá có cờ treo.
 
 ### Lượt chơi
@@ -535,7 +470,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 6. **Tự qua lượt:** khi không còn gì để chọn (không mua / mua lại / xây được, kể cả vì không đủ tiền), chủ bàn chờ **2 giây** (tính từ lúc quân đi tới nơi) rồi tự chuyển sang người sau, để cả bàn kịp nhìn (bot cũng chờ như người). Người vừa đi chỉ nhận thông báo khi có chuyện đáng báo, ví dụ "Đã mua Huế." hoặc "Không đủ tiền mua Hà Nội."; đi vào ô không có gì thì không báo. Nếu vừa đổ đôi thì không chờ mà về bước gieo luôn, kèm "Đổ đôi! Gieo tiếp 🎲". Trong 2 giây chờ vẫn bấm "Kết thúc lượt" để qua nhanh được.
 
 ### Tiền thuê
-- Tính theo giá đất P: 1 nhà 35% P; 2 nhà 75% P; 3 nhà 130% P; 4 nhà 200% P; Khách sạn 300% P. Tăng đều, 3 nhà khoảng một nửa giá mua (đất + 3 nhà). *(ANam chốt phương án A sau khi cho bot đánh thử; ván ~152 lần gieo so với ~98 ở bảng cũ)*
+- Tính theo giá đất P: 1 nhà 35% P; 2 nhà 75% P; 3 nhà 130% P; 4 nhà 200% P; Khách sạn 300% P. Tăng đều, 3 nhà khoảng một nửa giá mua (đất + 3 nhà). *(ANam chốt phương án A sau khi cho bot đánh thử)*
 - Sở hữu **đủ cả nhóm màu** không nhân tiền thuê (luật "đất trống ×2" bỏ vì đất luôn mua kèm nhà); trọn nhóm vẫn có hiệu ứng vương miện và tính vào điều kiện thắng Độc quyền.
 - **Bãi biển:** chủ có 1/2/3/4 bãi thì thu 50K$ / 100K$ / 200K$ / 400K$.
 - **Ô tăng giá ×2**, **Lễ hội ×2** (nhân dồn nếu trùng).
@@ -582,7 +517,7 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 
 ### Giao diện
 - Bàn cờ lưới 9×9 (vòng 32 ô quanh viền), **xoay nghiêng 45°**: Xuất phát ở dưới cùng, Đảo hoang bên trái, Sân bay bên phải. Ô góc có hình riêng; nhà, cờ treo, cờ Lễ hội và quân cờ **dựng đứng** trên ô.
-- **Hình kiểu thật, nhiều chi tiết** (ANam chốt 22/12/2026, thay kiểu chibi cũ): không viền đen, ánh sáng từ trên-trái, có bóng đổ và vân vật liệu (ngói, gạch, đá, gỗ, nước). Mọi hình là **ảnh WebP xuất sẵn** trong `typhu/hinh/`, nguồn vẽ là SVG viết bằng code trong `typhu/ve/` (cách sửa hình: mục "Vẽ lại toàn bộ hình ảnh" ở cuối tài liệu). Riêng nhân vật người chơi giữ chibi vì dùng chung mọi game.
+- **Hình kiểu thật, nhiều chi tiết** (ANam chốt 22/12/2026): không viền đen, ánh sáng từ trên-trái, có bóng đổ và vân vật liệu (ngói, gạch, đá, gỗ, nước). Mọi hình là **ảnh WebP xuất sẵn** trong `typhu/hinh/`, nguồn vẽ là SVG viết bằng code trong `typhu/ve/` (xem "Sửa hình" bên dưới).
 - **Bộ nền chọn được** (ANam chọn): chủ phòng chọn ở sảnh chờ, dưới ô "Giới hạn thời gian"; mặc định **Ngẫu nhiên mỗi ván**. Cả bàn thấy cùng một nền (lưu ở `state.theme`). Mỗi nền có 3 hình nối tiếp nhau: cảnh quanh bàn, chân bàn kèm thành gỗ, mặt giữa bàn (`ve/nen.js`):
   - **Biển đảo**: trời có mặt trời, đảo đá vôi, thuyền buồm nâu, thuyền câu; bàn đặt trên đảo cát viền bọt sóng; giữa bàn là phá nước xanh ngọc có san hô, rùa biển, cá, vệt nắng dưới nước.
   - **Phố cổ đêm đèn lồng**: dãy nhà cổ sáng đèn soi bóng xuống sông, đèn lồng nhiều màu, hoa đăng trôi, thuyền có mui; bàn đặt trên bến gỗ có cọc buộc dây thừng, 3 đèn lồng đứng; giữa bàn là mặt sông đêm trong kè đá 2 bậc, có sen, cá koi, hoa đăng.
@@ -595,7 +530,7 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 - **Nhà** rộng khoảng 72% ô và lùi vào trong để không che dải tên. **Bãi biển đã có chủ** có khu nghỉ tô màu chủ, nâng cấp theo số bãi người đó đang có (đúng mức tiền thuê bãi): 1 bãi dù và ghế nằm; 2 bãi thêm quầy nước dừa; 3 bãi thêm nhà gỗ mái lá; 4 bãi khu nghỉ có hồ bơi, 2 nhà gỗ, cây dừa.
 - **Hình đứng trên ô** (`ve/dung.js`): Đảo hoang cây dừa và chai thư, Lễ hội cổng tam quan, Sân bay máy bay, bãi biển chưa có chủ dù sọc đỏ trắng, ô tăng giá cột cờ đuôi nheo, độc quyền vương miện, Xuất phát tấm biển xanh "⬅ XUẤT PHÁT" chạy dọc cạnh Xuất phát → Hà Giang. Hình có chỗ riêng **phía sau quân cờ**: quân vào ô thì hình đứng yên, không bị đẩy lên. Vương miện và nhãn Lễ hội "🎉×n" nằm trên nóc nhà.
 - **Chạm vào một ô** để xem chi tiết: bảng nổi giữa màn hình có tranh lớn, giá, chủ, cấp nhà, tiền thuê, có phải ô tăng giá không; đóng bằng nút ✕, bấm ra ngoài hoặc phím Esc. Lúc đang chọn ô cho Lễ hội / Sân bay / thẻ nâng cấp thì không hiện bảng, để không che nút hành động. Trên lớp nhà không có nhãn tên nổi (ANam bỏ vì che hình).
-- **Quân cờ** là nhân vật chibi người chơi đã chọn, áo tô màu của người đó.
+- **Quân cờ** là nhân vật người chơi đã chọn, áo tô màu của người đó.
 - **Thẻ người chơi** ở 4 góc (người thứ 5, 6 xếp tầng hai): nền kem viền vàng, ảnh tròn viền màu người chơi; người đang tới lượt có viền sáng.
 - **Rút Cơ hội** có vòng quay 8 múi trong vành vàng gắn đèn.
 - Ô đang tổ chức **Lễ hội** có pháo hoa bắn lên liên tục. Ai sở hữu **trọn một nhóm màu** thì các ô nhóm đó viền vàng nhấp nháy, có vương miện, và cả bàn nhận thông báo lúc nhóm vừa trọn.
@@ -604,14 +539,34 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 - Nút **📜 Nhật ký** bấm để xổ xuống: máy tính nằm dưới thẻ góc trái trên (để không che cổng Lễ hội), điện thoại nằm giữa cạnh trên.
 - Phía dưới bàn cờ: tiền của mọi người, đồng hồ đếm ngược nếu có giới hạn thời gian, các nút hành động của lượt hiện tại; lúc nợ hiện sẵn danh sách ô của mình để đánh dấu bán (kèm nút thế chấp đất trống).
 
----
+### Sửa hình
+1. Sửa code SVG trong `typhu/ve/`: `o.js` tranh ô, `nha.js` nhà và khu nghỉ, `dung.js` hình đứng và vòng quay, `nen.js` bộ nền, `chung.js` đồ nghề dùng chung (vân vật liệu, nước, núi, cây, mái ngói).
+2. Chạy `node typhu/ve/xuat.mjs` (xuất hết) hoặc thêm tên để xuất riêng, ví dụ `o/1 nha/3 nen/tet`. Cần Chrome; để chỗ khác thì đặt biến môi trường `CHROME`.
+3. Tăng `PIC_V` trong `typhu/main.js` để trình duyệt tải ảnh mới.
 
-## Thiết kế đợt 4 – phần 2: BANG! (tên cũ: Loạn Đả Viễn Tây)
+- Màu nhà và màu áo nhân vật lấy từ `AVATAR_COLORS` trong `shared/avatars.js`, phải trùng `--p0`..`--p5` trong `main.js` (có test báo lệch). Đổi màu người chơi thì sửa cả hai chỗ rồi xuất lại.
+- `tests/typhu-hinh.test.js` báo nếu thiếu ảnh.
 
-Mã phòng bắt đầu bằng `W` · 4–8 người · có vai trò bí mật + chức năng (nhân vật) công khai
+### Cách làm hình *(em tự quyết)*
+- **Xuất sẵn thành ảnh** vì vẽ SVG có vân vật liệu ngay trên trình duyệt có hình mất hơn 1 giây, mà bàn cờ vẽ lại ở mỗi bước quân đi. `main.js` giữ lại node ảnh giữa các lần vẽ nên hình không nháy.
+- **Tranh ô có 2 cỡ:** 320×240 cho bàn, 640×480 chỉ tải khi mở bảng thông tin. Nhà chỉ tải khi có người xây.
+- **Dung lượng đã đo:** cả thư mục hình khoảng 5,2MB; một ván tải khoảng 1,1–1,5MB.
+- Không dùng ảnh chụp, không thêm thư viện vào trang.
+
+### Tạm hoãn: phóng gần trên điện thoại (ANam hoãn 22/12/2026)
+Trên điện thoại 375px, bàn đã chiếm khoảng 93% bề ngang mà ô chỉ rộng 24px, chữ 5px; muốn đọc thì bấm vào ô. Hướng đã bàn nếu làm lại: phóng bàn khoảng ×2,4, khung nhìn trượt theo quân đang đi, có nút **Cả bàn / Lại gần**, tự hiện cả bàn khi phải chọn ô; thẻ người chơi chuyển xuống dưới khung. Còn phải hỏi ANam: khung đi theo quân của mọi người hay chỉ theo quân của mình.
+
+## BANG!
+
+Mã phòng `W` · 4–8 người · thư mục `loanda/` · có vai trò bí mật + nhân vật công khai
+
+Số lá, chất và số trên lá, tác dụng theo bản gốc (ANam chốt): **136 lá** = 80 lá cơ bản + 40 lá Dodge City + 16 lá Valley of Shadows. Nguồn: ultraboardgames.com, rulespal.com, repo `albertoxamin/bang`, tờ hỏi đáp Dodge City của hãng (dV Giochi); vài chi tiết các nguồn nói khác nhau, phần dưới ghi rõ cách đã chọn. Bảng lá và bảng nhân vật bên dưới lấy từ `DECK`, `CHARS` trong `loanda/engine.js` và `CARD` trong `loanda/art.js`.
+
+**Giữ khác bản gốc:** không thưởng / phạt khi hạ gục; bảng vai 4 người là Sheriff, Deputy, 2 Outlaw (bản gốc là Renegade thay Deputy, chủ phòng chỉnh được ở phòng chờ).
 
 ### Vai trò
-| Số người | Cảnh sát trưởng | Phó cảnh sát | Băng cướp | Kẻ phản bội |
+
+| Số người | Sheriff | Deputy | Outlaw | Renegade |
 |---|---|---|---|---|
 | 4 | 1 | 1 | 2 | 0 |
 | 5 | 1 | 1 | 2 | 1 |
@@ -619,159 +574,207 @@ Mã phòng bắt đầu bằng `W` · 4–8 người · có vai trò bí mật +
 | 7 | 1 | 2 | 3 | 1 |
 | 8 | 1 | 2 | 3 | 2 |
 
-- Bảng trên là **mặc định**. Ở sảnh chờ cả bàn thấy số lượng từng vai; **chủ phòng bấm +/− để chỉnh** Phó / Băng cướp / Kẻ phản bội (Cảnh sát trưởng luôn đúng 1). Tổng số vai phải bằng số người mới bắt đầu được; có nút "Về mặc định".
-- Tối đa 8 người (theo bảng vai). Có 27 chức năng: mỗi người được chia 2 để chọn, Kẻ đa tài lấy thêm 2 từ phần chưa chia.
-
-- **Cảnh sát trưởng** lộ mặt ngay từ đầu và đi trước. Các vai khác được giữ bí mật, kể cả khi đã chết (chỉ lật hết khi ván kết thúc).
-- **Máu:** theo chức năng (3 hoặc 4), Cảnh sát trưởng +1. Máu cũng là số lá tối đa được giữ trên tay khi kết thúc lượt.
+- Bảng trên là **mặc định**. Ở sảnh chờ cả bàn thấy số lượng từng vai; **chủ phòng bấm +/− để chỉnh** Deputy / Outlaw / Renegade (Sheriff luôn đúng 1). Tổng số vai phải bằng số người mới bắt đầu được; có nút "Về mặc định".
+- **Sheriff** được chọn ngẫu nhiên, lộ mặt ngay từ đầu và đi trước. Các vai khác được giữ bí mật, kể cả khi đã chết (chỉ lật hết khi ván kết thúc).
+- **Máu:** theo nhân vật, Sheriff +1. Máu cũng là số lá tối đa được giữ trên tay khi kết thúc lượt.
 - **Thắng:**
-  - **Phe Luật** (Cảnh sát trưởng và Phó) thắng khi toàn bộ Băng cướp và Kẻ phản bội đã chết.
-  - **Băng cướp** thắng khi Cảnh sát trưởng chết, trừ trường hợp Kẻ phản bội là người duy nhất còn sống.
-  - **Kẻ phản bội** thắng khi chỉ còn một mình mình sống.
-- **Không có thưởng/phạt** khi hạ gục người khác (đã chốt).
+  - **Phe Luật** (Sheriff và Deputy) thắng khi toàn bộ Outlaw và Renegade đã chết.
+  - **Outlaw** thắng khi Sheriff chết, trừ trường hợp Renegade là người duy nhất còn sống.
+  - **Renegade** thắng khi chỉ còn một mình mình sống.
 
-### Chức năng (cập nhật theo yêu cầu ANam)
-- Đầu ván mỗi người được chia **2 lá chức năng** ngẫu nhiên (không trùng nhau), chọn bí mật giữ 1.
-- Khi **cả bàn chọn xong** thì chức năng được công khai, rồi mới chia bài và bắt đầu lượt Cảnh sát trưởng.
-- Người chưa chọn mà offline: chủ bàn bấm bỏ qua, máy chọn lá đầu.
-- 6 kỹ năng do ANam chọn (đặt tên riêng) + 10 kỹ năng tự thiết kế:
+### Nhân vật
 
-| Chức năng | Máu | Kỹ năng |
-|---|---|---|
-| Gã gặp thời | 4 | Bốc đầu lượt: lật lá thứ 2 cho cả bàn xem, ra ♥/♦ thì bốc thêm 1 lá |
-| Cô nàng hai súng | 4 | Dùng Bắn thay Né và Né thay Bắn |
-| Kẻ móc túi | 4 | Lá bốc đầu tiên mỗi lượt được rút ngẫu nhiên từ tay một người tự chọn |
-| Ông lang vườn | 4 | Bỏ 2 lá bất kỳ để hồi 1 máu, lúc nào cũng được (máy tự dùng khi sắp gục) |
-| Tay súng thép | 4 | Muốn né Bắn của người này phải 2 lần Né (Thùng gỗ tính 1 lần) |
-| Kẻ lang thang | 4 | Hết bài trên tay thì bốc ngay 1 lá |
-| Tay súng lão luyện | 3 | Bắn không giới hạn số lần mỗi lượt (vẫn phải trong tầm bắn) |
-| Kẻ liều mạng | 4 | Trong lượt mình: chịu mất 1 máu để bốc 2 lá, dùng được tới khi còn 1 máu |
-| Thợ rèn súng | 4 | Tầm bắn +1 (cộng với súng) |
-| Bác sĩ làng | 4 | Khi người khác hồi máu: bỏ 1 lá để hồi 1 máu theo (trong 3 giây) |
-| Người có Trái tim | 4 | Sắp mất máu vì Bắn / Bắn loạt: lật 1 lá, ra ♥ thì không mất máu (không áp dụng Thuốc nổ, Đấu tay đôi, Phục kích) |
-| Cao bồi nhanh tay | 4 | Bị người khác Phá/Cướp thì được bắn trả ngay 1 phát miễn phí vào người đó |
-| Thám tử | 4 | Bốc đầu lượt: xem 3 lá trên cùng, giữ 2 lá, trả 1 lá về đầu chồng bài |
-| Phu xe ngựa | 4 | Tiếp tế và Tiếp tế lớn bốc thêm 1 lá |
-| Thầy bói | 4 | Lật bài kiểm tra Nhà tù, Thuốc nổ, Đầu độc: lật 2 lá, chọn lá có lợi (máy tự chọn; cả bàn thấy cả 2 lá) |
-| Gã khổng lồ | 9 | Không dùng được lá Né (Thùng gỗ vẫn được); trên tay giữ tối đa 5 lá |
-| Kẻ nhặt rác | 4 | Người khác phải bỏ bài thừa cuối lượt thì mình nhặt hết số bài đó về tay |
-| Kẻ nhặt đồ cúng | 4 | Có người gục thì lấy hết bài trên tay người đó về tay mình |
-| Kẻ lẩn khuất | 4 | Người khác nhìn mình xa thêm 1 (cộng dồn với Ngựa) |
-| Mắt diều hâu | 4 | Mình nhìn người khác gần lại 1 (cộng dồn với Ống nhòm) |
-| Tay buôn bài | 4 | Mỗi lượt 1 lần: đưa 1 lá trên tay cho một người bất kỳ, rút ngẫu nhiên 2 lá trên tay người đó |
-| Gã tích trữ | 4 | Trên tay giữ tối đa 10 lá, không phụ thuộc máu |
-| Kẻ lì đòn *(thêm sau)* | 4 | Mỗi lần mất máu mà còn sống: bốc 1 lá cho mỗi máu vừa mất (kể cả Thuốc nổ, Đầu độc; không tính tự chịu mất máu của Kẻ liều mạng) |
-| Kẻ trả đũa *(thêm sau)* | 3 | Mất máu vì đòn của ai thì rút ngẫu nhiên 1 lá trên tay người đó (tự thách đấu rồi thua thì không tính) |
-| Kẻ nấp giỏi *(thêm sau)* | 4 | Như luôn có sẵn 1 Thùng gỗ; có thêm Thùng gỗ thật thì được lật 2 lần |
-| Kẻ bới bài *(thêm sau)* | 4 | Bốc đầu lượt: lá đầu tiên được lấy lá trên cùng chồng bài bỏ thay vì bốc |
-| Kẻ đa tài | theo chức năng nhiều máu nhất | Chọn xong được thêm 2 chức năng ngẫu nhiên chưa chia cho ai (có 3 chức năng) |
+- Đầu ván mỗi người được chia **2 nhân vật** ngẫu nhiên (không trùng nhau), chọn bí mật giữ 1.
+- Khi **cả bàn chọn xong** thì nhân vật được công khai, rồi mới chia bài (mỗi người số lá bằng số máu) và bắt đầu lượt Sheriff.
+- Người chưa chọn mà offline: chủ bàn bấm bỏ qua, máy chọn nhân vật đầu.
+
+| Nhân vật | Bộ | Máu | Kỹ năng |
+|---|---|---|---|
+| Black Jack | Cơ bản | 4 | Bốc đầu lượt: lật lá thứ 2 cho cả bàn xem, ra ♥/♦ thì bốc thêm 1 lá. |
+| Calamity Janet | Cơ bản | 4 | Dùng Bang! thay Missed! và Missed! thay Bang! |
+| Jesse Jones | Cơ bản | 4 | Lá bốc đầu tiên mỗi lượt được rút ngẫu nhiên từ tay một người tự chọn. |
+| Sid Ketchum | Cơ bản | 4 | Bỏ 2 lá bất kỳ để hồi 1 máu, lúc nào cũng được. |
+| Slab the Killer | Cơ bản | 4 | Muốn né Bang! của người này phải đánh 2 lá Missed! |
+| Suzy Lafayette | Cơ bản | 4 | Hết bài trên tay thì bốc ngay 1 lá. |
+| Willy the Kid | Cơ bản | 4 | Bắn không giới hạn số lần mỗi lượt (vẫn phải trong tầm bắn). |
+| Kit Carlson | Cơ bản | 4 | Bốc đầu lượt: xem 3 lá trên cùng, giữ 2 lá, trả 1 lá về đầu chồng bài. |
+| Lucky Duke | Cơ bản | 4 | Mỗi lần phải lật bài kiểm tra (Jail, Dynamite, Rattlesnake, Barrel…): lật 2 lá, chọn lá có lợi. |
+| Vulture Sam | Cơ bản | 4 | Có người gục thì lấy hết bài của người đó về tay mình, cả trên tay lẫn trang bị. |
+| Paul Regret | Cơ bản | 3 | Người khác nhìn mình xa thêm 1 (cộng dồn với Mustang). |
+| Rose Doolan | Cơ bản | 4 | Mình nhìn người khác gần lại 1 (cộng dồn với Scope). |
+| Bart Cassidy | Cơ bản | 4 | Mỗi lần mất máu mà còn sống: bốc 1 lá cho mỗi máu vừa mất. |
+| El Gringo | Cơ bản | 3 | Mất máu vì đòn của ai thì rút ngẫu nhiên 1 lá trên tay người đó. |
+| Jourdonnais | Cơ bản | 4 | Như luôn có sẵn 1 Barrel: bị bắn thì lật bài, ra ♥ là né được. Có thêm Barrel thật thì được lật 2 lần. |
+| Pedro Ramirez | Cơ bản | 4 | Bốc đầu lượt: lá đầu tiên được lấy lá trên cùng của chồng bài bỏ thay vì bốc. |
+| Chuck Wengam | Dodge City | 4 | Trong lượt mình: chịu mất 1 máu để bốc 2 lá (dùng được tới khi còn 1 máu). |
+| Sean Mallory | Dodge City | 3 | Trên tay giữ tối đa 10 lá, không phụ thuộc máu. |
+| Apache Kid | Dodge City | 3 | Lá chất ♦ của người khác không có tác dụng với bạn (trừ Duel). |
+| Belle Star | Dodge City | 4 | Trong lượt mình, mọi trang bị trước mặt người khác đều vô hiệu (Barrel, Mustang, Sombrero…). |
+| Bill Noface | Dodge City | 4 | Bốc đầu lượt: 1 lá, cộng thêm 1 lá cho mỗi máu đang mất. |
+| Doc Holyday | Dodge City | 4 | Mỗi lượt 1 lần: bỏ 2 lá trên tay để bắn 1 người trong tầm súng. Không tính vào lượt Bang! |
+| Elena Fuente | Dodge City | 3 | Dùng lá nào trên tay cũng được thay Missed! |
+| Greg Digger | Dodge City | 4 | Mỗi khi có người khác gục thì hồi 2 máu. |
+| Herb Hunter | Dodge City | 4 | Mỗi khi có người khác gục thì bốc 2 lá. |
+| José Delgado | Dodge City | 4 | Mỗi lượt tối đa 2 lần: bỏ 1 lá trang bị trên tay (không tính loại dùng 1 lần) để bốc 2 lá. |
+| Molly Stark | Dodge City | 4 | Mỗi lần đánh 1 lá trên tay ngoài lượt mình (Missed!, Bang!, Beer) thì bốc 1 lá. Trong Duel thì đợi đấu xong mới bốc. |
+| Pat Brennan | Dodge City | 4 | Đầu lượt, thay vì bốc 2 lá, được lấy 1 trang bị đang đặt trước mặt bất kỳ ai về tay. |
+| Pixie Pete | Dodge City | 3 | Bốc đầu lượt: 3 lá thay vì 2. |
+| Tequila Joe | Dodge City | 4 | Uống Beer hồi 2 máu thay vì 1. |
+| Vera Custer | Dodge City | 3 | Đầu mỗi lượt của mình chọn 1 người còn sống, có khả năng của người đó tới lượt sau. |
+| Big Spencer | Khác | 9 | 9 máu nhưng chỉ được chia 5 lá lúc đầu và không dùng được lá Missed! (Barrel vẫn được). |
+| Gary Looter | Khác | 5 | Người khác phải bỏ bài thừa cuối lượt thì mình nhặt hết số bài đó về tay. |
+| Flint Westwood | Khác | 4 | Mỗi lượt 1 lần: đưa 1 lá trên tay cho một người bất kỳ, rút ngẫu nhiên 2 lá trên tay người đó. |
+| Greygory Deck | Khác | 4 | Đầu mỗi lượt của mình rút ngẫu nhiên 2 nhân vật bản cơ bản, có khả năng của cả 2 tới đầu lượt sau. |
+| Lemonade Jim | Khác | 4 | Khi người khác đánh Beer: bỏ 1 lá để hồi 1 máu theo (trong 3 giây). |
+
+Chi tiết thêm:
+- **Apache Kid:** máy không cho nhắm lá ♦ vào, lá ♦ đánh cả bàn thì bỏ qua người này.
+- **Belle Star:** tính cả Bounty.
+- **Vera Custer:** chọn sau khi thoát Jail; mượn của Greygory Deck thì được 2 nhân vật Greygory đang cầm. *(em tự quyết)*
+- **Vulture Sam** và Vera Custer đang mượn khả năng này thì chia bài người gục lần lượt từng lá (máy tự chia).
+- **Sid Ketchum** sắp gục mà còn từ 2 lá thì máy tự bỏ bài để hồi máu.
 
 ### Lượt chơi
-1. **Đầu lượt:**
-   - Nếu trước mặt đang có Thuốc nổ thì lật bài kiểm tra trước.
-   - Sau đó, nếu đang bị Nhà tù thì lật bài kiểm tra tiếp.
+
+1. **Đầu lượt**, lật bài kiểm tra theo thứ tự: Dynamite, Jail, Rattlesnake (bị giam thì không kiểm tra Rattlesnake).
 2. **Bốc 2 lá.**
-3. **Đánh bài** tùy ý. Mỗi lượt **chỉ được đánh 1 lá Bắn**, trừ khi đang cầm Súng liên thanh.
+3. **Đánh bài** tùy ý. Mỗi lượt **chỉ được đánh 1 lá Bang!**, trừ khi cầm Volcanic hoặc là Willy the Kid.
 4. **Kết thúc lượt:** bỏ bớt bài cho tới khi số lá trên tay không vượt quá số máu đang có.
 
-**Lật bài kiểm tra:** máy lật lá trên cùng của chồng bài, xem chất (♥ ♦ ♣ ♠). Mỗi lá bài có sẵn một chất. *(em tự quyết)*
+**Lật bài kiểm tra:** máy lật lá trên cùng của chồng bài, xem chất (♥ ♦ ♣ ♠) và số.
 
 ### Khoảng cách
+
 - Mọi người ngồi thành vòng tròn theo thứ tự trong phòng. Khoảng cách giữa hai người là số ghế ít nhất giữa họ, chỉ tính người còn sống.
 - **Tầm bắn** mặc định là 1. Trang bị súng sẽ thay tầm bắn.
-- **Ngựa** (trang bị): người khác nhìn mình xa thêm 1.
-- **Ống nhòm** (trang bị): mình nhìn người khác gần lại 1.
+- **Mustang**, **Hideout**: người khác nhìn mình xa thêm 1. **Scope**, **Binocular**: mình nhìn người khác gần lại 1. Đặt cùng lúc được, cộng dồn.
 
-### Bộ bài (166 lá; mỗi loại 3 lá, loại trùng tác dụng với lá có sẵn 2 lá; tên gọi: em tự quyết)
-Mỗi lá có chất (♥♦♣♠) và số (A–K), hiện ở góc lá.
-Viền nâu = lá đánh ngay, chỉ trong lượt mình (trừ **Né**, **Lách người**, **Băng bó** dùng được ngoài lượt).
-Viền xanh dương = trang bị, đặt ra trước mặt rồi mới có tác dụng.
+### Bộ bài
 
-**Lá dùng ngay (viền nâu):**
-| Lá | Số lượng | Tác dụng |
+Viền nâu = lá đánh ngay, chỉ trong lượt mình (trừ **Missed!**, **Dodge**, **Backfire**, **Escape**, **Saved!**). Viền xanh dương = trang bị, đặt ra trước mặt rồi mới có tác dụng; mỗi loại chỉ đặt được 1 lá, có súng mới thì súng cũ bị bỏ.
+
+**Lá dùng ngay (viền nâu, 92 lá):**
+
+| Lá | Số lá | Tác dụng |
 |---|---|---|
-| Bắn | 22 | Bắn 1 người trong tầm. Người đó phải đánh **Né**, nếu không thì mất 1 máu. |
-| Né | 12 | Chỉ đánh khi bị Bắn hoặc bị Bắn loạt. |
-| Băng bó | 6 | Hồi 1 máu, **dùng bất kỳ lúc nào** (cả lượt người khác). |
-| Rượu mừng | 3 | Trong lượt mình, chọn: mọi người còn sống hồi 1 máu, **hoặc** riêng mình hồi 1 máu. |
-| Cướp | 4 | Lấy 1 lá của người ở khoảng cách 1: hoặc 1 lá ngẫu nhiên trên tay, hoặc 1 trang bị tự chọn. |
-| Phá | 4 | Bỏ 1 lá của bất kỳ ai: hoặc 1 lá ngẫu nhiên trên tay, hoặc 1 trang bị tự chọn. |
-| Đấu tay đôi | 3 | Thách 1 người bất kỳ. Hai bên lần lượt đánh Bắn, người đối thủ đánh trước. Ai không đánh được thì mất 1 máu. |
-| Bắn loạt | 3 | Mọi người khác phải đánh Né, nếu không thì mất 1 máu. |
-| Phục kích | 3 | Mọi người khác phải đánh Bắn, nếu không thì mất 1 máu. |
-| Tiếp tế | 3 | Bốc thêm 2 lá. |
-| Tiếp tế lớn | 3 | Bốc thêm 3 lá. |
-| Chợ phiên | 3 | Lật số lá bằng số người còn sống. Lần lượt từ người đánh, mỗi người lấy 1 lá; người cuối nhận lá còn lại. |
-| Đấm | 3 | Đánh 1 người ở khoảng cách 1: Né hoặc mất 1 máu. Không tính vào giới hạn Bắn. |
-| Lách người | 3 | Dùng như Né, rồi bốc thêm 1 lá. |
-| Rượu mạnh | 3 | Bỏ kèm 1 lá trên tay: 1 người tự chọn (kể cả mình) hồi 1 máu. |
-| Ẩu đả | 3 | Bỏ kèm 1 lá trên tay: mỗi người khác mất ngẫu nhiên 1 lá trên tay. |
-| Bắn tỉa | 3 | Bỏ kèm 1 lá trên tay: bắn 1 người ở bất kỳ khoảng cách nào (Né hoặc mất 1 máu). Không tính giới hạn Bắn. |
-| Tay dài | 3 | Bỏ kèm 1 lá trên tay: lấy 1 lá của bất kỳ ai (trên tay hoặc trang bị), không kể khoảng cách. |
-| Rượu nồng | 3 | Bỏ kèm 1 lá trên tay: mình hồi 2 máu. |
+| Bang! | 29 | Bắn 1 người trong tầm. Họ phải đánh Missed! hoặc mất 1 máu. Mỗi lượt 1 lần. |
+| Missed! | 13 | Chỉ đánh khi bị bắn / bắn loạt: tránh được 1 phát. |
+| Beer | 8 | Trong lượt mình: hồi 1 máu. Sắp gục mà còn lá này thì tự dùng để sống, kể cả lượt người khác. Chỉ còn 2 người thì không có tác dụng. |
+| Saloon | 1 | Mọi người còn sống, cả bạn, hồi 1 máu. |
+| Panic! | 5 | Lấy 1 lá của người ở khoảng cách 1 (trên tay hoặc trang bị). |
+| Cat Balou | 5 | Bỏ 1 lá của bất kỳ ai (trên tay hoặc trang bị). |
+| Duel | 3 | Thách 1 người: hai bên lần lượt đánh Bang!, ai hết thì mất 1 máu. |
+| Gatling | 1 | Mọi người khác phải đánh Missed! hoặc mất 1 máu. |
+| Indians! | 3 | Mọi người khác phải đánh Bang! hoặc mất 1 máu. |
+| Stagecoach | 2 | Bốc thêm 2 lá. |
+| Wells Fargo | 1 | Bốc thêm 3 lá. |
+| General Store | 3 | Lật số lá bằng số người còn sống; lần lượt từ bạn, mỗi người lấy 1 lá. |
+| Punch | 1 | Đánh 1 người ở khoảng cách 1: họ phải đánh Missed! hoặc mất 1 máu. Không tính vào lượt Bang! |
+| Dodge | 2 | Dùng như Missed!, rồi bốc thêm 1 lá. |
+| Tequila | 1 | Bỏ kèm 1 lá trên tay: 1 người tự chọn (cả bạn) hồi 1 máu. |
+| Springfield | 1 | Bỏ kèm 1 lá trên tay: bắn 1 người ở bất kỳ khoảng cách nào (phải đánh Missed! hoặc mất 1 máu). Không tính vào lượt Bang! |
+| Rag Time | 1 | Bỏ kèm 1 lá trên tay: lấy 1 lá của bất kỳ ai (trên tay hoặc trang bị), không kể khoảng cách. |
+| Whisky | 1 | Bỏ kèm 1 lá trên tay: bạn hồi 2 máu. |
+| Brawl | 1 | Bỏ kèm 1 lá trên tay: phá 1 lá của mỗi người khác, trên tay hoặc trang bị, người đánh chọn cho từng người. |
+| Last Call | 1 | Trong lượt mình: hồi 1 máu, kể cả khi chỉ còn 2 người. |
+| Tomahawk | 1 | Đánh 1 người trong khoảng cách 2: họ phải đánh Missed! hoặc mất 1 máu. Không tính vào lượt Bang! |
+| Fanning | 1 | Tính là lá Bang! của lượt: bắn 1 người trong tầm, rồi bắn thêm 1 người ở khoảng cách 1 tính từ người đó. |
+| Bandidos | 1 | Mỗi người khác chọn: bỏ 2 lá trên tay (còn 1 lá thì bỏ 1) hoặc mất 1 máu. |
+| Aim | 1 | Đánh kèm 1 lá Bang!: trúng thì mất 2 máu, vẫn chỉ cần 1 Missed! để né. |
+| Poker | 1 | Mỗi người khác bỏ 1 lá tự chọn. Không ai bỏ lá A thì bạn lấy tối đa 2 lá trong số đó. |
+| Backfire | 1 | Chỉ đánh khi bị bắn: né như Missed!, rồi bắn trả người vừa bắn bạn. |
+| Tornado | 1 | Mọi người, cả bạn, bỏ 1 lá trên tay rồi bốc 2 lá. |
+| Escape | 1 | Đánh khi bị nhắm bằng lá viền nâu không phải Bang! (Panic!, Cat Balou, Duel, Gatling, Indians!…): lá đó không có tác dụng với bạn. |
+| Saved! | 1 | Ngoài lượt mình, khi người khác sắp mất máu vì bị đánh: cứu họ 1 máu. |
 
-**Trang bị (viền xanh dương; mỗi loại chỉ đặt được 1 lá; có súng mới thì súng cũ bị bỏ):**
-| Lá | Số lượng | Tác dụng |
+**Trang bị (viền xanh dương, 30 lá):**
+
+| Lá | Số lá | Tác dụng |
 |---|---|---|
-| Súng ngắn / Súng trường / Súng săn / Súng xa | 3 mỗi loại | Tầm bắn lần lượt 2 / 3 / 4 / 5 |
-| Súng liên thanh | 3 | Tầm bắn 1, mỗi lượt đánh Bắn không giới hạn |
-| Ngựa | 3 | Người khác nhìn mình xa thêm 1 |
-| Ống nhòm | 3 | Mình nhìn người khác gần lại 1 |
-| Thùng gỗ | 3 | Khi bị Bắn, lật bài: ra ♥ thì coi như đã Né |
-| Treo thưởng | 3 | Đặt trước mặt 1 người khác. Ai đánh lá nhắm vào riêng người đó (Bắn, Đấm, Phá, Cướp, Đấu tay đôi…) thì được bốc 1 lá; lá đánh cả bàn không tính. Lá nằm đó tới khi bị Phá/Cướp. |
-| Đầu độc | 3 | Đặt trước mặt 1 người khác. Đầu lượt người đó lật bài: ra ♠ thì mất 1 máu. Lá nằm đó tới khi bị Phá/Cướp. |
-| Nhà tù | 3 | Đặt lên 1 người khác (trừ Cảnh sát trưởng). Đầu lượt người đó lật bài: ra ♥ thì thoát, ngược lại thì **mất lượt**. Lật xong thì bỏ lá Nhà tù. |
-| Kính viễn vọng | 2 | Như Ống nhòm (cùng loại, không đặt cả hai). |
-| Chỗ nấp | 2 | Như Ngựa (cùng loại, không đặt cả hai). |
-| Thuốc nổ | 3 | Đặt trước mặt mình. Đầu lượt của người đang giữ, lật bài: ra **♠ từ 2 đến 9** thì **nổ, mất 3 máu**; ngược lại thì chuyền sang người kế tiếp. |
+| Schofield | 3 | Tầm bắn 2. |
+| Remington | 2 | Tầm bắn 3. |
+| Rev. Carabine | 2 | Tầm bắn 4. |
+| Winchester | 1 | Tầm bắn 5. |
+| Volcanic | 2 | Tầm 1, bắn không giới hạn mỗi lượt. |
+| Mustang | 3 | Người khác nhìn bạn xa thêm 1. |
+| Scope | 1 | Bạn nhìn người khác gần lại 1. |
+| Barrel | 3 | Bị bắn thì lật bài, ra ♥ là né được. |
+| Jail | 3 | Đặt lên người khác (trừ Sheriff): đầu lượt lật ra ♥ mới thoát, không thì mất lượt. |
+| Binocular | 1 | Như Scope, bạn nhìn người khác gần lại 1 (cộng dồn với Scope). |
+| Hideout | 1 | Như Mustang, người khác nhìn bạn xa thêm 1 (cộng dồn với Mustang). |
+| Bounty | 1 | Đặt trước mặt 1 người khác: ai làm người đó mất máu thì được bốc 1 lá. |
+| Rattlesnake | 1 | Đặt trước mặt 1 người khác: đầu lượt người đó lật bài, ra ♠ thì mất 1 máu (lá vẫn nằm đó). |
+| Ghost | 2 | Đặt lên 1 người đã gục: họ quay lại chơi với 0 máu, không mất cũng không hồi máu, cuối lượt phải bỏ hết bài. Lá này bị phá hoặc bị lấy thì họ lại ra khỏi ván. |
+| Lemat | 1 | Tầm bắn 1. Trong lượt mình, lá nào trên tay cũng dùng được như Bang! (vẫn tính vào lượt Bang!). |
+| Shotgun | 1 | Tầm bắn 1. Ai mất máu vì bạn thì phải bỏ thêm 1 lá trên tay, họ tự chọn. |
+| Dynamite | 2 | Đặt trước mặt: đầu lượt lật ra ♠ từ 2 đến 9 thì nổ mất 3 máu, không thì chuyền sang người kế. |
 
-**Trang bị dùng 1 lần (viền xanh dương; đặt ra rồi dùng được ngay, bỏ đi để kích hoạt; người khác Cướp/Phá được):**
-| Lá | Số lượng | Tác dụng |
+**Trang bị dùng 1 lần (viền xanh dương, 14 lá):** đặt ra lượt này, từ lượt sau mới dùng được, bỏ đi để kích hoạt; người khác Panic! / Cat Balou được.
+
+| Lá | Số lá | Tác dụng |
 |---|---|---|
-| Súng giấu | 3 | Bắn 1 người ở khoảng cách 1 (Né hoặc mất 1 máu), rồi bốc 1 lá. Không tính giới hạn Bắn. |
-| Bình nước | 3 | Hồi 1 máu (trong lượt mình). |
-| Mũ rộng vành | 3 | Khi bị Bắn / Bắn loạt / Đấm: bỏ đi để né 1 phát. |
-| Xe thồ | 3 | Lấy 1 lá của bất kỳ ai, không kể khoảng cách. |
-| Dao găm | 3 | Đánh 1 người trong tầm súng (Né hoặc mất 1 máu). Không tính giới hạn Bắn. |
-| Súng ổ quay | 2 | Như Dao găm: bắn 1 người trong tầm súng. |
-| Mũ cao / Tấm thép | 2 / 2 | Như Mũ rộng vành: bị bắn thì bỏ đi để né 1 phát. |
-| Bùa hộ mệnh | 3 | Bị bắn thì bỏ đi để né 1 phát, rồi bốc 1 lá. |
-| Súng săn bò | 3 | Bắn 1 người ở bất kỳ khoảng cách nào. Không tính giới hạn Bắn. |
-| Đại bác | 3 | Bắn loạt: mọi người khác phải Né hoặc mất 1 máu. |
-| Vũ công | 3 | Phá 1 lá của bất kỳ ai (trên tay hoặc trang bị). |
-| Ngựa trạm | 3 | Bốc 3 lá. |
+| Derringer | 1 | Bỏ đi để bắn 1 người ở khoảng cách 1 và bốc 1 lá. |
+| Canteen | 1 | Bỏ đi để hồi 1 máu (trong lượt mình). |
+| Sombrero | 1 | Bị bắn thì bỏ đi để né 1 phát. |
+| Conestoga | 1 | Bỏ đi để lấy 1 lá của bất kỳ ai, không kể khoảng cách. |
+| Knife | 1 | Bỏ đi để đánh 1 người ở khoảng cách 1 (phải đánh Missed! hoặc mất 1 máu). Không tính vào lượt Bang! |
+| Ten Gallon Hat | 1 | Bị bắn thì bỏ đi để né 1 phát. |
+| Iron Plate | 2 | Bị bắn thì bỏ đi để né 1 phát. |
+| Bible | 1 | Bị bắn thì bỏ đi để né 1 phát, rồi bốc 1 lá. |
+| Buffalo Rifle | 1 | Bỏ đi để bắn 1 người ở bất kỳ khoảng cách nào. Không tính vào lượt Bang! |
+| Pepperbox | 1 | Bỏ đi để bắn 1 người trong tầm súng. Không tính vào lượt Bang! |
+| Howitzer | 1 | Bỏ đi để bắn loạt, mọi người khác phải đánh Missed! hoặc mất 1 máu. |
+| Can Can | 1 | Bỏ đi để phá 1 lá của bất kỳ ai (trên tay hoặc trang bị). |
+| Pony Express | 1 | Bỏ đi để bốc 3 lá. |
 
-### Phản ứng (khi bị Bắn, Bắn loạt, Phục kích, Đấu tay đôi)
-- Máy chờ người bị nhắm bấm "Né", "Bắn" (khi Phục kích hoặc Đấu tay đôi) hoặc "Chịu".
+Chi tiết thêm:
+- **Dynamite** chuyền cho người kế tiếp chưa có Dynamite.
+- **Ghost:** 0 máu, không mất / hồi máu, vẫn giữ khả năng nhân vật, tính là còn sống khi xét thắng thua và khoảng cách, cuối lượt bỏ hết bài. Mất lá Ghost thì gục lại (Vulture Sam, Greg Digger, Herb Hunter được tính thêm lần nữa). Đòn gây mất máu bỏ qua hồn ma. *(em tự quyết phần giữ khả năng nhân vật)*
+- **Lemat:** `{ as: 'ban' }`, tính vào lượt Bang!; trong lượt mình mà đấu Duel cũng dùng lá nào cũng được.
+- **Shotgun, Bounty:** tính mọi đòn làm mất máu, không riêng Bang!.
+- **Fanning:** phát thứ hai bắt buộc nếu có người ở khoảng cách 1 tính từ mục tiêu đầu, kể cả khi phát đầu bị né. Khả năng của Slab the Killer không áp dụng.
+- **Poker:** lấy tối đa 2 lá; có bất kỳ lá A nào thì không lấy được. Lá mọi người bỏ được giấu tới khi bỏ xong.
+- **Tornado:** người đánh cũng bỏ 1 bốc 2.
+- **Escape:** huỷ lá nâu không phải Bang! nhắm vào mình, gồm cả lá đánh cả bàn; Duel chỉ huỷ lúc mới bị thách. **Saved!:** cứu 1 máu cho người khác, chỉ ngoài lượt mình. Ván chỉ dừng lại hỏi khi có người đang cầm lá đó, nên cả bàn có thể đoán ra.
+- **Chưa làm:** Saved! chưa cứu được Dynamite và Rattlesnake; bản gốc có nhắc bốc 2 lá sau khi cứu nhưng nguồn không rõ nên bỏ qua.
+
+### Phản ứng (khi bị nhắm)
+
+- Máy chờ người bị nhắm đánh lá đáp trả (Missed!, hoặc Bang! khi gặp Indians! và Duel) hoặc chịu.
 - Nhiều người cùng bị nhắm thì máy hỏi lần lượt theo thứ tự ghế.
 - Người bị nhắm mà offline thì chủ bàn bấm "Bỏ qua", tính là người đó chịu mất máu.
+- **Phản ứng lồng nhau:** `s.pending.back` giữ việc đang dở khi phải hỏi xen ngang (Backfire bắn trả, Saved!, Escape, Shotgun, phát thứ hai của Fanning); xong thì quay lại. Ai offline thì "Bỏ lượt hộ" chọn hộ: chịu đòn, bỏ lá ngẫu nhiên.
 
 ### Hết máu
-- Máu về 0 mà trên tay còn **Băng bó** thì máy tự dùng để sống lại với 1 máu. Không áp dụng khi chỉ còn 2 người sống. *(em tự quyết)*
+
+- Máu về 0 mà trên tay còn **Beer** thì máy tự dùng để sống lại, kể cả ngoài lượt mình. Không áp dụng khi chỉ còn 2 người sống.
 - Chết thì **không lật vai** (vai chỉ lộ khi ván kết thúc); toàn bộ bài trên tay và trang bị bị bỏ đi.
 
 ### Giao diện
-- **Thẻ vai:** mặc định che, bấm mới hiện (như Ma Sói). Riêng Cảnh sát trưởng hiện công khai.
+
+- **Thẻ vai:** mặc định che, bấm mới hiện (như Ma Sói). Riêng Sheriff hiện công khai.
 - **Danh sách người chơi** theo vòng ghế, mỗi người có: máu (❤️), số lá trên tay, trang bị đang đặt, và khoảng cách tính từ mình.
 - **Bài trên tay:** chạm 1 lá → nếu lá đó cần chọn người thì chạm tiếp vào người. Ô người chơi nào đang ngoài tầm bắn thì bị làm mờ.
 - **Khung phản ứng** hiện nổi lên khi mình đang bị nhắm.
+- **Ghế** hiện mặt người chơi đã chọn ở phòng chờ (một trong 12 nhân vật chung); vai đã công khai hiện thành huy hiệu nhỏ ở góc mặt, người gục chưa lộ vai hiện 💀, vai chưa lộ thì không hiện gì.
+- **Nền lá bài theo công dụng:** đỏ cam đánh, xanh dương né / che chắn, xanh lá hồi máu, vàng lấy / bốc bài, tím hại người, xám súng và ống nhòm.
 
----
+## Cờ vua
 
-## Thiết kế đợt 5: Cờ vua
+Mã phòng `V` · 2 người + người xem · thư mục `covua/`
 
-Mã phòng bắt đầu bằng `V`, thư mục `covua/`. Khung giống Cờ tướng: 2 người đánh, những người còn lại xem, phòng tối đa 10 người, mỗi ván hai bên đổi màu, Trắng đi trước. Người xem thấy quân Trắng ở dưới.
+Khung giống Cờ tướng: 2 người đánh, những người còn lại xem, phòng tối đa 10 người, mỗi ván hai bên đổi màu, Trắng đi trước. Người xem thấy quân Trắng ở dưới.
 
-**Hàng chờ (ANam chốt, thay cách "2 người online đầu tiên là người đánh"):** vào phòng là người xem; chủ phòng tạo phòng thì ngồi sẵn. Còn ghế và chưa vào ván thì bấm **Vào chơi**; đủ ghế thì bấm **Xếp hàng** (bấm lại để bỏ). Người đang ngồi bấm **Rời ghế** được khi không trong ván. Ghế trống thì người đầu hàng chờ tự vào. Hết ván, người thua nhường ghế cho người đầu hàng chờ, người thắng ngồi lại; hoà hoặc hàng chờ trống thì cả hai ngồi lại. Người mới ngồi cầm Trắng; cặp ngồi lại thì mỗi ván đổi màu như cũ. Bot chủ phòng thêm vào tự xếp hàng / vào ghế trống. Rớt mạng giữa ván vẫn giữ ghế. Code: tuỳ chọn `queue` của `runTable` (`shared/table.js`), máy khách gửi `{ t: 'seat', op: 'sit' | 'line' | 'leave' }`. Cờ tướng chưa bật.
+**Hàng chờ (ANam chốt):** vào phòng là người xem; chủ phòng tạo phòng thì ngồi sẵn. Còn ghế và chưa vào ván thì bấm **Vào chơi**; đủ ghế thì bấm **Xếp hàng** (bấm lại để bỏ). Người đang ngồi bấm **Rời ghế** được khi không trong ván. Ghế trống thì người đầu hàng chờ tự vào. Hết ván, người thua nhường ghế cho người đầu hàng chờ, người thắng ngồi lại; hoà hoặc hàng chờ trống thì cả hai ngồi lại. Người mới ngồi cầm Trắng; cặp ngồi lại thì mỗi ván đổi màu như cũ. Bot chủ phòng thêm vào tự xếp hàng / vào ghế trống. Rớt mạng giữa ván vẫn giữ ghế. Code: tuỳ chọn `queue` của `runTable` (`shared/table.js`), máy khách gửi `{ t: 'seat', op: 'sit' | 'line' | 'leave' }`. Cờ tướng, Cờ ca rô, Dò mìn cũng dùng.
 
-**Hình quân (ANam chốt 24/12/2026, thay quân vẽ SVG):** 12 quân dựng 3D bằng Blender, xuất sẵn ra ảnh WebP 192×192 nền trong ở `covua/hinh/` (tổng khoảng 84KB, tải trước từ phòng chờ). Bàn chơi, trang Học thế cờ và nút phong cấp dùng chung `pieceSvg` trong `board.js`.
+**Hình quân (ANam chốt 24/12/2026):** 12 quân dựng 3D bằng Blender, xuất sẵn ra ảnh WebP 192×192 nền trong ở `covua/hinh/` (tổng khoảng 84KB, tải trước từ phòng chờ). Bàn chơi, trang Học thế cờ và nút phong cấp dùng chung `pieceSvg` trong `board.js`.
 - **Để đọc được ở ô 39px trên điện thoại** *(em tự quyết)*: dáng mập hơn quân thật 20%, viền tối mảnh, quân trắng màu ngà cho khác ô gỗ sáng, vương miện Hậu xoè 5 gai cho khác Vua.
 - **Sửa hình:** sửa `covua/ve/quan.py`, chạy `blender -b --factory-startup --python-exit-code 1 -P covua/ve/quan.py` (thêm `-- wQ bQ` để chỉ xuất Hậu, `-- w` là cả bên trắng), rồi tăng `?v=` trong `covua/board.js`. Cần Blender 5.3 (Windows không tự thêm vào PATH, gọi bằng `"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"`); card NVIDIA thì nhanh, không có thì tự chạy bằng CPU.
 - **Giấy phép:** riêng `quan.py` theo GPL-3.0-or-later vì gọi API của Blender. Ảnh xuất ra thì không bị ràng buộc.
 
-**Bàn cờ (ANam chốt):** bàn vân gỗ (gradient + `feTurbulence`), khung gỗ sẫm, toạ độ a–h / 1–8 nằm trên khung; ô nước vừa đi tô vàng đậm hơn cho nổi trên nền gỗ. Không dùng bộ quân ngoài nên không vướng license. 3D để sau.
+**Bàn cờ (ANam chốt):** bàn vân gỗ (gradient + `feTurbulence`), khung gỗ sẫm, toạ độ a–h / 1–8 nằm trên khung; ô nước vừa đi tô vàng đậm hơn cho nổi trên nền gỗ.
 
-**ANam đã chốt:** không có đồng hồ; có Xin đi lại, Xin hoà, Đầu hàng; phong cấp có bảng chọn 4 quân; có bot đơn giản.
+**ANam đã chốt:** không có đồng hồ; có Xin đi lại, Xin hoà, Đầu hàng; phong cấp có bảng chọn 4 quân; có bot.
 
 - **Luật:** cờ vua chuẩn, gồm nhập thành (vua không đang bị chiếu, không đi qua hoặc tới ô bị khống chế; mất quyền khi vua hoặc xe đó đã đi, hoặc xe bị ăn ở góc), bắt tốt qua đường (chỉ ngay nước sau), phong cấp thành Hậu, Xe, Tượng hoặc Mã.
 - **Kết thúc:**
@@ -780,37 +783,27 @@ Mã phòng bắt đầu bằng `V`, thư mục `covua/`. Khung giống Cờ tư�
   - Hoà thoả thuận: một bên xin, bên kia đồng ý.
   - Ván hoà lưu là `winner: []`: `shared/table.js` vẫn coi là hết ván, và không cộng điểm cho ai. *(em tự quyết)*
 - **Xin đi lại / Xin hoà:** Xin đi lại giống Cờ tướng. Xin hoà gửi được bất cứ lúc nào. Mỗi lúc chỉ có một lời xin, và chưa trả lời thì chưa ai đi tiếp được.
-- **Bot** (`covua/bot.js`): xem mục "Bot cờ vua, cờ tướng 3 mức" bên dưới; phong cấp luôn lên Hậu. Luôn cho đi lại, luôn từ chối hoà. *(em tự quyết phần trả lời lời xin, ANam chốt giữ)*
+- **Bot** (`covua/bot.js`): xem mục "Bot cờ vua, cờ tướng 3 mức"; phong cấp luôn lên Hậu. Luôn cho đi lại, luôn từ chối hoà. *(em tự quyết phần trả lời lời xin, ANam chốt giữ)*
+- **Giao diện:** đánh dấu nước vừa đi, ô vua đang bị chiếu, chấm các ô đi được. Đi tốt tới hàng cuối thì hiện hàng nút chọn quân phong cấp.
 
-**Bot cờ vua, cờ tướng 3 mức (ANam chốt, đợt 1 của "thế cờ cho bot"):** phòng chờ có 3 nút **🤖 Thêm bot Dễ / Vừa / Khó**, tên bot ghi kèm mức. Bot đi theo **sổ khai cuộc** khi thế cờ còn trong sổ (mỗi ván chọn ngẫu nhiên một nhánh; cờ vua: Ý, Tây Ban Nha, Scotch, Sicilian, Pháp, Caro-Kann, Gambit Hậu chấp nhận / từ chối, Ấn Độ của Vua, Anh; cờ tướng: Pháo đầu đối Bình phong mã / Thuận pháo / Nghịch pháo, Phi tượng, Tiến tốt, Khởi mã). Hết sổ thì tìm nước (`shared/search.js`): negamax cắt tỉa alpha-beta, đào sâu dần tới khi hết giờ, tìm tiếp nước ăn quân ở lá; chấm điểm theo giá quân + vị trí (quân giữa bàn, tốt qua sông, vua trú ẩn…). **Dễ:** nhìn 1 nước, không theo sổ, 20% đi ngẫu nhiên, chọn ngẫu nhiên trong các nước kém nước tốt nhất ≤ 1,5 tốt. **Vừa:** nghĩ 1 giây, chọn ngẫu nhiên trong các nước gần tốt nhất. **Khó:** nghĩ 2 giây, nước tốt nhất (ANam hỏi mức tối ưu; em đề xuất 0,3 / 1 / 2 giây vì người chơi chờ quá 2–3 giây thấy sốt ruột). Bot nghĩ trong **Web Worker** (`shared/botworker.js`, `<game>/ai-worker.js`) để máy chủ bàn không đứng hình; không tạo được Worker thì nghĩ ngay trên trang. Trong lúc bot nghĩ mà ván đổi (đầu hàng, xin đi lại, huỷ ván) thì bỏ nước đó. *(em tự quyết:)* trong cây tìm nước bỏ qua nhập thành (chỉ xét ở nước gốc), luật lặp thế / 50 nước, luật cấm đuổi dai của cờ tướng. Chơi với máy dùng phòng + bot như hiện nay (ANam chốt).
+## Bot cờ vua, cờ tướng 3 mức
 
-**Học thế cờ (ANam chốt, đợt 2):** ở màn chọn phòng của Cờ vua / Cờ tướng có thẻ **📚 Học thế cờ** (`runTable({ lobbyExtra })` → `chooseRoom` trong `shared/lobby.js`), mở trang `hoc.html` của game: chơi một mình với máy, không cần phòng. Phần chung `shared/learn.js` (giao diện) + `shared/mate.js` (kiểm "chiếu bí trong n nước"); mỗi game có `lessons.js` (bài + giải thích, phần thuần logic để test), `hoc.js`, và `board.js` / `board.css` (vẽ bàn, tách từ `main.js` / `index.html` để bàn chơi và trang học dùng chung).
+(ANam chốt) Phòng chờ có 3 nút **🤖 Thêm bot Dễ / Vừa / Khó**, tên bot ghi kèm mức. Bot đi theo **sổ khai cuộc** khi thế cờ còn trong sổ (mỗi ván chọn ngẫu nhiên một nhánh; cờ vua: Ý, Tây Ban Nha, Scotch, Sicilian, Pháp, Caro-Kann, Gambit Hậu chấp nhận / từ chối, Ấn Độ của Vua, Anh; cờ tướng: Pháo đầu đối Bình phong mã / Thuận pháo / Nghịch pháo, Phi tượng, Tiến tốt, Khởi mã). Hết sổ thì tìm nước (`shared/search.js`): negamax cắt tỉa alpha-beta, đào sâu dần tới khi hết giờ, tìm tiếp nước ăn quân ở lá; chấm điểm theo giá quân + vị trí (quân giữa bàn, tốt qua sông, vua trú ẩn…). **Dễ:** nhìn 1 nước, không theo sổ, 20% đi ngẫu nhiên, chọn ngẫu nhiên trong các nước kém nước tốt nhất ≤ 1,5 tốt. **Vừa:** nghĩ 1 giây, chọn ngẫu nhiên trong các nước gần tốt nhất. **Khó:** nghĩ 2 giây, nước tốt nhất (ANam hỏi mức tối ưu; em đề xuất 0,3 / 1 / 2 giây vì người chơi chờ quá 2–3 giây thấy sốt ruột). Bot nghĩ trong **Web Worker** (`shared/botworker.js`, `<game>/ai-worker.js`) để máy chủ bàn không đứng hình; không tạo được Worker thì nghĩ ngay trên trang. Trong lúc bot nghĩ mà ván đổi (đầu hàng, xin đi lại, huỷ ván) thì bỏ nước đó. *(em tự quyết:)* trong cây tìm nước bỏ qua nhập thành (chỉ xét ở nước gốc), luật lặp thế / 50 nước, luật cấm đuổi dai của cờ tướng. Chơi với máy dùng phòng + bot như hiện nay (ANam chốt).
+
+## Học thế cờ (cờ vua, cờ tướng)
+
+(ANam chốt) Ở màn chọn phòng của Cờ vua / Cờ tướng có thẻ **📚 Học thế cờ** (`runTable({ lobbyExtra })` → `chooseRoom` trong `shared/lobby.js`), mở trang `hoc.html` của game: chơi một mình với máy, không cần phòng. Phần chung `shared/learn.js` (giao diện) + `shared/mate.js` (kiểm "chiếu bí trong n nước"); mỗi game có `lessons.js` (bài + giải thích, phần thuần logic để test), `hoc.js`, và `board.js` / `board.css` (vẽ bàn, bàn chơi và trang học dùng chung).
 - **Giải thế cờ:** bài chia cấp (Chiếu hết / Sát cục 1 nước, 2 nước); giải được 2/3 số bài cấp trước thì mở cấp sau *(em tự quyết tỉ lệ 2/3)*; bài đã giải lưu trên máy (`bg.hoc.<game>`). Đi sai: báo "chưa đúng", cho thử lại. **Gợi ý** tô xanh ô quân cần đi; **Xem lời giải** tự đi hết lời giải (không tính là đã giải). Nước khác lời giải mà vẫn chiếu bí kịp số nước cũng tính đúng; máy đỡ theo lời giải, ra khỏi lời giải thì đỡ bằng nước hợp lệ bất kỳ. Bài tự soạn từ các đòn kinh điển (cờ vua 11 bài: hàng cuối, mã ngạt thở, Scholar, Fool's mate, Ả Rập, phong cấp…; cờ tướng 9 bài: song xe, pháo trùng, mã ngọa tào, mã hậu pháo…), test `tests/covua-lessons.test.js`, `tests/cotuong-lessons.test.js` kiểm lời giải đúng luật, đúng số nước, không có cách nhanh hơn, máy đỡ kiểu nào cũng không thoát. *(em tự quyết: chưa lấy kho bài Lichess vì phải tải file rất lớn (hàng triệu bài); bài cờ tướng mới có 9, ít hơn mức 20–30 đã đề xuất.)*
 - **Học khai cuộc:** chọn khai cuộc (cùng sổ với bot) và màu quân; máy đi bên kia theo sổ, mỗi nước (của mình và của máy) kèm 1 câu giải thích tiếng Việt (cờ tướng gọi theo kiểu "Pháo 2 bình 5"). Đi lệch sổ: báo, tô ô quân cần đi, không đi. Hết sổ: đánh tiếp với bot Vừa tới hết ván.
-- **Giao diện:** bàn 8×8 vẽ SVG, có toạ độ a–h, 1–8. Quân là hình SVG tự vẽ, không dùng ký tự ♔♟ vì iPhone hiện ♟ thành emoji. Đánh dấu nước vừa đi, ô vua đang bị chiếu, chấm các ô đi được. Đi tốt tới hàng cuối thì hiện hàng nút chọn quân phong cấp.
 
-## Thiết kế đợt 6: Tiến Lên miền Bắc, Phỏm, Tấn, Sâm Lốc
+## Tiến Lên miền Bắc
 
-Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên miền Nam (`engine.js` thuần logic, `main.js` dùng `runTable` + giao diện bàn tròn khít màn hình, `bot.js`, `index.html`). Bài trên tay cầm thành vòng cung, chạm lá để chọn (lá rút lên), bấm nút mới đánh; nút đánh chỉ bật khi hợp luật, kèm một dòng lý do khi chưa hợp. Engine ghi `logs` (12 dòng, viết bằng id). Trang chủ có thêm 4 thẻ.
-
-**Kéo thả xếp bài (ANam chốt):** ở 5 game bài tây (Tiến Lên miền Nam, Tiến Lên miền Bắc, Phỏm, Tấn, Sâm Lốc) người chơi giữ một lá và kéo ngang để đổi chỗ trên tay; chạm rồi thả tại chỗ vẫn là chọn lá. Code ở `shared/handsort.js` (file mới, các game import trực tiếp). *(em tự quyết:)* thứ tự chỉ lưu trên máy người chơi, không gửi lên chủ bàn, mất khi tải lại trang; lá mới về (bốc, ăn, bốc bài trên bàn) nằm cuối; kéo quá 8px mới tính là kéo. **Hiệu ứng khi kéo** (ANam yêu cầu thêm): lá được nhấc lên thành lá bay đi theo tay (to hơn, nghiêng nhẹ, viền cam, có bóng; điện thoại rung nhẹ khi nhấc); chỗ lá sẽ rơi xuống trên tay hiện lá mờ; các lá khác trượt nhường chỗ; thả tay thì lá bay trượt về đúng chỗ rồi biến mất. Sắc Bài, Bom Xịt không có.
-
-**Hết ván ở lại bàn, lộ bài mọi người (ANam chốt):** 7 game bài (Tiến Lên miền Nam, miền Bắc, Sâm Lốc, Phỏm, Tấn, Sắc Bài, Bom Xịt) truyền `reveal(v, nameOf)` cho `runTable`. **Các game còn lại (ANam chốt sau):** cờ, cá ngựa, Tỷ Phú, Loạn Đả, Ma Sói hết ván cũng ở lại bàn, khung Kết quả thay chỗ dòng trạng thái và nút; không cần truyền `reveal`. Tỷ Phú chờ quân đi tới nơi mới hiện khung. Game có hàng chờ thì hiện thêm khung Vào chơi / Xếp hàng ở dưới. Hết ván, bàn giữ nguyên, chỗ bài trên tay thay bằng khung Kết quả (`api.endPanel` do `shared/table.js` dựng): ai thắng + lý do, nút **Chơi tiếp** (chủ bàn, bắt đầu ván mới ngay trên bàn) / chữ "Chờ chủ bàn chơi tiếp…" (người khác) và nút **Phòng chờ** (chỉ máy đó chuyển sang phòng chờ để thêm bot, mời người; ván mới bắt đầu thì tự về bàn), bài còn lại của từng người (lá thu nhỏ, `shared/endview.js` — file mới), các dòng ghi chú cũ (thối heo, xếp hạng, đền…), bảng số ván thắng. Phỏm: mỗi người hiện từng phỏm có viền xanh rồi tới rác; người ù hiện các phỏm ù. Engine thêm `left` (bài mọi người) vào view **chỉ khi đã có người thắng**. *(em tự quyết:)* máy còn `shared/table.js` cũ trong cache thì hết ván về phòng chờ như trước, không lỗi (đã thử).
-
-**Chồng bài giữa bàn + hiệu ứng chia / bốc bài (ANam chốt):** cả 7 game bài (Tiến Lên miền Nam, miền Bắc, Sâm Lốc, Phỏm, Tấn, Sắc Bài, Bom Xịt). Code ở `shared/deal.js` (file mới, tự gắn CSS). Phỏm, Tấn, Sắc Bài, Bom Xịt: giữa bàn vẽ chồng lá úp, càng ít lá càng mỏng (tối đa 5 lớp), số lá ghi trên mặt, hết bài thì khung nét đứt; Tấn có lá chủ nằm ngang ló ra dưới chồng. Đầu ván, lá úp bay từ chồng bài (hoặc giữa bàn với Tiến Lên / Sâm Lốc) tới từng ghế lần lượt theo vòng, cả bàn ~1,5 giây; mỗi lần ai bốc, lá úp bay từ chồng tới ghế người đó (mình thì bay vào bài trên tay), ~0,4 giây. *(em tự quyết:)* so số lá mỗi người giữa 2 lần vẽ để biết ai được thêm lá; lá không lấy từ chồng (Tấn bốc bài trên bàn) thì bay từ giữa bàn; nhận ra ván mới khi nhật ký bắt đầu lại; tab đang ẩn hoặc máy bật "giảm chuyển động" thì bỏ qua hiệu ứng; bài trên tay vẫn hiện ngay, hiệu ứng chỉ để nhìn, không làm chậm lượt chơi hay bot.
-
-**Nút xếp bài (ANam chốt):** ở 5 game bài tây có nút nhỏ "⇅ Xếp theo …" cạnh dòng trạng thái, bấm lần lượt đổi kiểu: theo số (nhỏ → lớn, cùng số thì theo chất) → theo chất (♠ ♣ ♦ ♥, trong mỗi chất nhỏ → lớn) → theo bộ (bộ trước, lá rác sau). Theo bộ: Tiến Lên, Sâm Lốc gom đôi / sám / tứ quý trước, rồi sảnh dài nhất trong các lá còn lại (kiểm tra bằng `classify` của engine, nên miền Bắc chỉ gom sảnh đồng chất); Phỏm gom phỏm theo cách ít điểm rác nhất (`arrange` của engine, giữ lá đã ăn). **Phỏm (ANam chốt thêm):** nút Xếp bấm lần đầu là "theo phỏm" luôn (thứ tự phỏm → số → chất); lá đang nằm trong phỏm (theo cách xếp ít điểm rác nhất) có viền xanh; khi mỗi phỏm nằm liền một cụm thì hở ra một khoảng giữa các phỏm và giữa phỏm với phần rác (xếp theo số thì phỏm rải rác nên không hở). Tấn không đánh theo bộ nên chỉ có 2 kiểu, và khi xếp theo chất thì chất chủ nằm cuối. Xếp xong vẫn kéo thả từng lá được. *(em tự quyết:)* Sâm Lốc chưa gom sảnh có A-2 ở đầu (A-2-3); các game import nút kiểu namespace (`import * as handsort`) để máy còn `shared/handsort.js` bản cũ trong cache chỉ không thấy nút, không bị trắng trang.
-
-**Dòng trạng thái khi tới lượt (ANam chốt):** Tiến Lên miền Nam, miền Bắc, Sâm Lốc ghi rõ "Lượt bạn · bạn đi trước" hoặc "Lượt bạn · chặn đôi 3♠ 3♣" (`shared/turntext.js`, file mới), vì "Tới lượt bạn!" làm người chơi tưởng mình đi trước khi trên bàn đang có bộ của người khác. **Miền Nam báo lý do + khoá nút Đánh như miền Bắc:** bộ đang chọn không đánh được thì hiện lý do dưới tay bài ("Bộ bài không hợp lệ.", "Lượt đầu phải có lá 3♠.", "Không chặn được bộ trên bàn.") và nút Đánh bị khoá; cùng hàm kiểm tra dùng cho gợi ý chọn bài.
-
-**Gợi ý chọn bài (ANam chốt):** ở Tiến Lên miền Nam, Tiến Lên miền Bắc, Sâm Lốc, lần chạm đầu tiên (chưa chọn lá nào) máy tự rút cả bộ: đi trước thì rút bộ cùng số lớn nhất có lá đó mà đánh được (cả nhóm, hoặc đôi cùng màu ở miền Bắc), không có thì rút sảnh dài nhất có lá đó (ANam chốt thêm; muốn đánh sảnh có lá đang có đôi thì chạm một lá lẻ trong sảnh; miền Bắc chỉ sảnh đồng chất, Sâm Lốc có cả A-2-3); đang chặn thì rút bộ nhỏ nhất có lá vừa chạm mà chặn được, cùng số lá với bộ trên bàn trước, không có mới tới bộ chặt (tứ quý, đôi thông). Không có bộ hợp lệ thì chỉ chọn lá đó. Sau lần chạm đầu, chạm từng lá như cũ để tự sửa. Code ở `shared/suggest.js` (file mới), kiểm tra hợp lệ bằng đúng hàm của engine từng game. Phỏm, Tấn mỗi lần đánh 1 lá nên không có. Test: `tests/tienlenbac.test.js`, `tests/phom.test.js`, `tests/tan.test.js`, `tests/samloc.test.js` (luật chính + 200–300 ván toàn bot có seed: mọi hành động bot hợp lệ, ván luôn kết thúc).
-
-### 1. 🎴 Tiến Lên miền Bắc (2–4 người), mã phòng `K`, thư mục `tienlenbac/`
+Mã phòng `K` · 2–4 người · thư mục `tienlenbac/`
 
 **ANam đã chốt:**
 - Rác chặn bằng lá **cùng chất** lớn hơn; heo đè được mọi rác (heo đè heo theo chất).
-- **Đôi phải cùng màu** (ANam chốt, sửa lại): 2 lá đỏ hoặc 2 lá đen; 1 đỏ 1 đen không phải đôi (kể cả đôi heo). Đôi chặn bằng đôi lớn hơn cùng màu (đỏ–đỏ, đen–đen). Đôi heo đè mọi đôi. *(em tự quyết: đôi heo được miễn cùng màu với đôi trên bàn như heo lẻ)*
-- **Sám chặn bằng sám lớn hơn cùng bộ chất** (ANam chốt, sửa lại): vd 5♠ 5♣ 5♦ chỉ chặn được bằng X♠ X♣ X♦ lớn hơn. *(em tự quyết: sám heo đè mọi sám, như đôi heo)*
+- **Đôi phải cùng màu**: 2 lá đỏ hoặc 2 lá đen; 1 đỏ 1 đen không phải đôi (kể cả đôi heo). Đôi chặn bằng đôi lớn hơn cùng màu (đỏ–đỏ, đen–đen). Đôi heo đè mọi đôi. *(em tự quyết: đôi heo được miễn cùng màu với đôi trên bàn như heo lẻ)*
+- **Sám chặn bằng sám lớn hơn cùng bộ chất**: vd 5♠ 5♣ 5♦ chỉ chặn được bằng X♠ X♣ X♦ lớn hơn. *(em tự quyết: sám heo đè mọi sám, như đôi heo)*
 - Sảnh phải **đồng chất**, từ 3 lá, không có heo; chặn bằng sảnh cùng chất, cùng số lá, lớn hơn.
 - Không có đôi thông. Chỉ **tứ quý** chặt heo, đôi heo, và tứ quý nhỏ hơn.
 - **Không được về bằng heo** (bộ đánh cuối có heo). Không có tới trắng. Ai hết bài trước về Nhất (xem "Chơi tiếp xếp hạng" bên dưới).
@@ -818,11 +811,13 @@ Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên mi
 **Em tự quyết:**
 - Ván đầu: người có lá nhỏ nhất đi trước và phải đánh lá đó (như miền Nam); ván sau người thắng đi trước.
 - **Chơi tiếp xếp hạng + cháy (ANam chốt):** ai hết bài trước về Nhất (được cộng 1 ván thắng), cả bàn đánh tiếp để xếp Nhì, Ba…; người cuối còn bài xếp sau cùng. Lúc người đầu tiên về, ai chưa đánh được lá nào thì **cháy**: úp bài, về bét, thôi chơi. Thối 2 và cháy đều xếp bét. Khung Kết quả xếp theo hạng kèm bài còn lại. *(em tự quyết: người đã về mà cả bàn bỏ lượt thì người kế tiếp còn chơi mở vòng mới; bảng điểm chỉ cộng cho người Nhất)*
-- **Thối 2 (ANam chốt, thay luật "nhường đi trước" cũ):** đánh xong mà trên tay chỉ còn heo (một hay nhiều lá 2) thì không bao giờ về được, máy báo ngay "thối 2", người đó về bét và thôi chơi (mọi lượt bỏ qua, ghế mờ đi). *(em tự quyết:)* ván tiếp tục với những người còn lại; người thối đánh lá cuối thường mà cả bàn bỏ thì người kế tiếp còn chơi mở vòng mới; chỉ còn 1 người chưa thối thì người đó thắng luôn.
+- **Thối 2 (ANam chốt):** đánh xong mà trên tay chỉ còn heo (một hay nhiều lá 2) thì không bao giờ về được, máy báo ngay "thối 2", người đó về bét và thôi chơi (mọi lượt bỏ qua, ghế mờ đi). *(em tự quyết:)* ván tiếp tục với những người còn lại; người thối đánh lá cuối thường mà cả bàn bỏ thì người kế tiếp còn chơi mở vòng mới; chỉ còn 1 người chưa thối thì người đó thắng luôn.
 - Kết quả ghi ai thối heo.
 - **Bot:** liệt kê mọi bộ lấy được, giữ bộ hợp luật; đi trước thì xả lá nhỏ nhất kèm bộ dài nhất của nó; chặn thì bộ nhỏ nhất, tứ quý để sau cùng.
 
-### 2. 🀄 Phỏm / Tá lả (2–4 người), mã phòng `F`, thư mục `phom/`
+## Phỏm (Tá lả)
+
+Mã phòng `F` · 2–4 người · thư mục `phom/`
 
 **ANam đã chốt:**
 - Mỗi người 9 lá, người đi trước 10 lá (đánh luôn). Mỗi lượt: **ăn** lá người trước vừa đánh (nếu ghép thành phỏm) hoặc **bốc** 1 lá, rồi đánh 1 lá.
@@ -830,7 +825,7 @@ Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên mi
 - Sau 4 vòng đánh thì hạ phỏm, gửi lá vào phỏm người khác, đếm điểm lá rác (A = 1 … K = 13): ít điểm nhất thắng. Không có phỏm là **Móm** (xếp cuối).
 - **Ù:** cả 9 lá đều nằm trong phỏm thì thắng ngay. **Ù khan** (chia ra không có cạ nào) thắng ngay.
 - **Đền** chỉ là dòng ghi chú trong kết quả (trang chỉ đếm số ván thắng).
-- **Bài trên bàn:** lá đánh ra nằm ngay ở chỗ người kế tiếp, giữ đó tới hết ván (không còn hiện giữa bàn). Người đó ăn thì lá ăn nằm ngửa tại chỗ, 2 lá phỏm úp lên trên; chỉ là hiển thị, các lá úp vẫn trên tay và vẫn đổi phỏm được. Hạ bài thì mọi phỏm lật ngửa tại chỗ (kể cả lá được gửi). Luôn vẽ 2 lá úp dù phỏm dài hơn, để không lộ bài.
+- **Bài trên bàn:** lá đánh ra nằm ngay ở chỗ người kế tiếp, giữ đó tới hết ván. Người đó ăn thì lá ăn nằm ngửa tại chỗ, 2 lá phỏm úp lên trên; chỉ là hiển thị, các lá úp vẫn trên tay và vẫn đổi phỏm được. Hạ bài thì mọi phỏm lật ngửa tại chỗ (kể cả lá được gửi). Luôn vẽ 2 lá úp dù phỏm dài hơn, để không lộ bài.
 
 **Em tự quyết:**
 - Lá đã ăn (viền vàng) không được đánh, phải nằm trong phỏm, 2 lá ăn không chung 1 phỏm; đánh lá nào làm vỡ phỏm chứa lá ăn thì bị từ chối. Ăn thì lá đó rời khỏi hàng bài đã đánh của người kia. Không làm luật chuyển bài.
@@ -842,7 +837,9 @@ Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên mi
 - Ván đầu chọn ngẫu nhiên người đi trước, ván sau người thắng đi trước. 4 người: nọc còn 15 lá, vừa đủ 15 lần bốc.
 - **Bot:** ăn được thì ăn, không thì bốc; đánh lá làm bài còn lại ít điểm rác nhất.
 
-### 3. 🛡️ Tấn (2–6 người), mã phòng `D`, thư mục `tan/`
+## Tấn
+
+Mã phòng `D` · 2–6 người · thư mục `tan/`
 
 **ANam mô tả và chốt:**
 - Bộ 52 lá (2 nhỏ nhất, A to nhất), mỗi người 8 lá. Lá cuối chồng bài lật ngửa làm **chất chủ**; ai cầm lá 2 chủ được đổi lấy lá đó.
@@ -854,13 +851,15 @@ Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên mi
 - Chồng bài hết, ai hết bài trước thắng (cộng 1 ván thắng); chơi tiếp tới người cầm bài cuối cùng, ghi "thua" trong kết quả. Không có luật cúng.
 
 **Em tự quyết:**
-- Mỗi lần chỉ tấn 1 lá; người đỡ đỡ xong lá đó thì mọi người mới tấn thêm được. Lúc mọi lá đã được đỡ, ai được tấn thêm thì phải bấm **Tấn thêm** hoặc **Xong**; tất cả bấm Xong thì hết lượt tấn. **Không giới hạn số lá mỗi lượt** (ANam chốt, bỏ giới hạn 8 lá em đặt lúc đầu): người đỡ hết bài mà chồng bài còn thì bốc ngay đủ 8 lá và vẫn bị tấn tiếp; chỉ khi chồng bài đã hết thì người đỡ hết bài là thoát, lượt kết thúc.
-- Bấm **Bốc** là **chịu bốc** (ANam chốt, sửa lại quyết định cũ "bấm Bốc là hết lượt tấn ngay"): người đỡ chưa bốc ngay; những người còn lại được ném thêm lá cùng số với bài trên bàn (không phải đỡ), không giới hạn số lá; ai cũng bấm Xong thì người đỡ bốc hết bài trên bàn.
+- Mỗi lần chỉ tấn 1 lá; người đỡ đỡ xong lá đó thì mọi người mới tấn thêm được. Lúc mọi lá đã được đỡ, ai được tấn thêm thì phải bấm **Tấn thêm** hoặc **Xong**; tất cả bấm Xong thì hết lượt tấn. **Không giới hạn số lá mỗi lượt** (ANam chốt): người đỡ hết bài mà chồng bài còn thì bốc ngay đủ 8 lá và vẫn bị tấn tiếp; chỉ khi chồng bài đã hết thì người đỡ hết bài là thoát, lượt kết thúc.
+- Bấm **Bốc** là **chịu bốc** (ANam chốt): người đỡ chưa bốc ngay; những người còn lại được ném thêm lá cùng số với bài trên bàn (không phải đỡ), không giới hạn số lá; ai cũng bấm Xong thì người đỡ bốc hết bài trên bàn.
 - Đổi 2 chủ làm tự động lúc chia (luôn có lợi).
 - Người offline: đang đỡ thì chịu bốc hộ, đang mở lượt tấn thì tấn hộ lá nhỏ nhất, đang được tấn thêm thì bấm Xong hộ.
 - **Bot:** mở tấn bằng lá thường nhỏ nhất; đỡ bằng lá nhỏ nhất đỡ được (lá thường trước, chủ sau), không có thì bốc; tấn thêm lá thường nhỏ nhất cùng số, không tấn thêm bằng chủ.
 
-### 4. 🔥 Sâm Lốc (2–5 người), mã phòng `L`, thư mục `samloc/`
+## Sâm Lốc
+
+Mã phòng `L` · 2–5 người · thư mục `samloc/`
 
 **ANam đã chốt:**
 - 10 lá mỗi người, không xét chất. Bộ: rác, đôi, sám, sảnh (từ 3 lá, có thể A-2-3), tứ quý. Chặn bằng bộ cùng loại, cùng số lá, lớn hơn (bằng số thì không chặn được).
@@ -876,11 +875,11 @@ Bốn game bài dân gian, mỗi game một thư mục theo khung Tiến Lên mi
 - Người offline: lúc hỏi Sâm thì chọn "Không" hộ; đi trước thì đánh hộ lá nhỏ nhất; đang chặn thì bỏ lượt.
 - **Bot:** không báo Sâm; đánh bộ hợp luật nhỏ nhất như bot Tiến Lên miền Bắc.
 
-## Thiết kế đợt 7: Ba Cây (Bài cào)
+## Ba Cây (Bài cào)
 
-### 🎰 Ba Cây (2–8 người), mã phòng `C`, thư mục `bacay/`
+Mã phòng `C` · 2–8 người · thư mục `bacay/`
 
-Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `runTable` + bàn tròn, `bot.js`, `index.html`; test ở `tests/bacay.test.js` (luật chính + 300 ván toàn bot có seed: ván luôn kết thúc, tổng điểm cả bàn bằng 0). Chỉ tính điểm, không tiền thật.
+Test ở `tests/bacay.test.js` (luật chính + 300 ván toàn bot có seed: ván luôn kết thúc, tổng điểm cả bàn bằng 0). Chỉ tính điểm, không tiền thật.
 
 **ANam đã chốt (theo các gợi ý mặc định):**
 - Mỗi người 3 lá. **Nút:** A = 1, 2–9 theo số, 10/J/Q/K = 0; cộng 3 lá lấy hàng đơn vị (9 to nhất, 0 là "bù").
@@ -897,14 +896,18 @@ Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `run
 - Ván không có "người thắng" thật: `winner` (để `runTable` biết hết ván) là người được nhiều điểm nhất ván, bằng nhau thì là cái. Khung kết quả ghi "🎰 Lật bài!" và tên cái thay cho "X thắng".
 - 2–8 người cho vừa bàn tròn trên điện thoại (bộ bài đủ cho 17 người).
 
-## Cờ ca rô (ANam chốt), mã phòng `O`, thư mục `caro/`
+## Cờ ca rô
+
+Mã phòng `O` · 2 người + người xem · thư mục `caro/`
 
 - **Luật:** X đi trước, hai bên lần lượt đặt quân vào ô trống. **5 quân liền nhau** (ngang, dọc, chéo) là thắng, nhưng **bị quân đối phương chặn cả 2 đầu thì không tính**. *(em tự quyết: 6 quân trở lên vẫn thắng; không có hoà — bàn không giới hạn, muốn dừng thì chủ phòng Huỷ ván.)* Không có xin đi lại, xin hoà, đầu hàng.
 - **Bàn tự mở rộng:** quân lưu theo toạ độ `"x,y"` (giới hạn ±1000 để dữ liệu lạ không làm phình bàn). Màn hình vẽ một khung nhìn: kéo để xem chỗ khác, ➕ ➖ hoặc lăn chuột để phóng to / thu nhỏ (9–31 ô), nút **⌖ Nước vừa đi**; nước mới nằm ngoài khung thì khung tự về đó. *(em tự quyết:)* chạm 1 ô thì hiện quân mờ, chạm lại đúng ô đó mới đi, tránh bấm nhầm trên điện thoại. Hết ván ở lại bàn, hàng thắng tô xanh.
 - **Người chơi:** 2 người + người xem, hàng chờ "Vào chơi / Xếp hàng" như Cờ vua (`runTable({ queue: true })`); mỗi ván đổi bên đi trước.
 - **Bot (chỉ mức Khó):** `caro/bot.js` chấm các ô trống gần quân theo hàng quân tạo ra (tấn công) và chặn được (phòng thủ), giữ 10 ô tốt nhất rồi tìm sâu dần bằng `shared/search.js` trong 2 giây, nghĩ trong Web Worker. Thắng ngay được thì đi, đối thủ có ô thắng thì buộc chặn. *(em tự quyết: chỉ đếm hàng quân liền nhau, chưa hiểu thế có ô trống ở giữa như X X _ X X.)*
 
-## Dò mìn (ANam chốt), mã phòng `E`, thư mục `domin/`
+## Dò mìn
+
+Mã phòng `E` · 1 người + người xem · thư mục `domin/`
 
 - **Người chơi:** tạm thời **1 người**, vẫn đi qua phòng như các game khác. Người khác vào xem và xếp hàng (`runTable({ queue: true })`, 1 ghế). Thua thì nhường ghế cho người đầu hàng chờ, qua màn thì ngồi lại chơi màn sau.
 - **Màn chơi:** 10 màn khó dần. Qua màn thì chơi màn sau, thua thì chơi lại đúng màn đó với bàn mới. *(em tự quyết: kích thước, cột × hàng / mìn: 8×8/8, 9×9/10, 9×12/15, 10×14/22, 10×16/28, 12×16/34, 12×18/40, 14×20/52, 16×22/66, 16×30/99. Bàn dọc cho vừa điện thoại, mật độ mìn tăng từ 12% lên 21%. Qua màn 10 thì vẫn chơi lại màn 10.)*
@@ -914,175 +917,9 @@ Theo khung các game bài khác: `engine.js` thuần logic, `main.js` dùng `run
 - **Bảo mật:** vị trí mìn chỉ nằm trong state ở máy chủ bàn. `viewFor` chỉ gửi ô đã mở và cờ, hết ván mới gửi vị trí mìn để cả bàn xem.
 - **Không làm:** bot, chế độ nhiều người cùng chơi, chọn lại màn đã qua.
 
-## Nâng cấp cảm giác chơi, đợt 1 (ANam chốt: "làm luôn đợt 1")
+## Ghép ảnh
 
-- **Âm thanh** (`shared/sound.js`): tiếng tự tổng hợp bằng Web Audio, không có file nhạc. Nút **🔊 / 🔇** ở góc phải thanh tiêu đề của mọi game và trang Học thế cờ; mặc định bật, lưu trên máy (`bg.mute`), dùng chung mọi game. Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên; tab đang ẩn thì im.
-  - `shared/table.js` so góc nhìn cũ / mới: tới lượt mình (bàn trên 2 người), mình thắng, hết ván. Tiếng riêng do game khai qua `runTable({ soundOf })`: cờ vua / cờ tướng (đi, ăn quân, chiếu), ca rô, cá ngựa (xúc xắc, ngựa chạy, đá), Tỷ Phú (xúc xắc, tiền), Dò mìn, Bom Xịt (nổ). Game bài không khai thì có tiếng lá bài mỗi khi nhật ký có dòng mới.
-  - **Ma Sói:** chỉ kêu khi cả làng đổi pha (đêm / ngày), mọi máy kêu giống nhau, để tiếng không làm lộ ai có việc ban đêm.
-- **Quân cờ chuyển động** (`shared/motion.js`): cờ vua, cờ tướng trượt từ ô cũ sang ô mới (~0,24 giây, nhập thành thì xe trượt theo); ca rô nảy quân mới; cá ngựa nhảy từng ô, tới nơi thì ngựa bị đá mới bay về chuồng. Vẽ lại giữa chừng thì chạy tiếp. Máy bật "giảm chuyển động" thì bỏ qua.
-- **Cờ cá ngựa vẽ lại** (`cangua/board.js`, SVG): ngựa chibi tô theo màu, khu chuồng có hàng rào và mặt nhân vật của người chơi, ô xuất phát có ★, cửa chuồng tô nhạt theo màu, xúc xắc lăn 0,6 giây rồi mới hiện số. Chạm gần con ngựa đi được (trong 1,3 ô) là chọn con đó. Engine thêm `rolls` (số lần gieo) để máy khách biết có lần gieo mới khi ra trùng số; luật không đổi.
-
-## Đồng bộ hình ảnh, đợt 2 (ANam chốt làm tiếp; hướng chibi)
-
-- **Trang chủ:** 19 game chia 3 nhóm (Bài tây / Cờ và trí tuệ / Vui cả hội), mỗi game một tranh bìa (`shared/covers.js`, khoá là ký tự đầu mã phòng; cách sửa: mục "Tranh bìa và mặt bàn đánh bài" ở cuối tài liệu). Điện thoại hiện 2 cột: tranh, tên, số người; máy tính hiện thêm mô tả. Thêm game mới thì thêm vào `GROUPS` trong `index.html` và một tranh trong `shared/ve/bia.js`; `tests/covers.test.js` báo nếu thiếu. *(em tự quyết cách chia nhóm và thứ tự)*
-- **Cờ tướng:** bàn vân gỗ có khung, quân có khối và bóng, cùng chất liệu với cờ vua; thêm viền đôi và dấu hoa ở chỗ pháo, tốt. Vẫn dùng chữ Hán. Trang Học thế cờ dùng chung nên đổi theo.
-- **Nhân vật đã chọn** hiện ở ghế Loạn Đả (thay mặt 🤠 giống nhau) và trong danh sách người của Ma Sói. Loạn Đả: vai đã công khai hiện thành huy hiệu nhỏ ở góc mặt, người gục chưa lộ vai hiện 💀; vai chưa lộ thì không hiện gì, như trước.
-- **Mục Luật:** `runTable({ rules: [[tên mục, nội dung], …] })` thêm nút 📖 trên thanh tiêu đề, mở được từ phòng chờ và giữa ván. Có ở Cờ tướng, Cờ vua, Ca rô, Dò mìn, Cá ngựa, Tỷ Phú, Ma Sói. Các game bài tây giữ bảng Luật sẵn có trên bàn; Sắc Bài, Bom Xịt, Loạn Đả giữ bảng Lá bài.
-
-## Vẽ lại các bộ bài (ANam yêu cầu "vẽ lại các lá bài cho đẹp hơn")
-
-Tất cả là SVG tự vẽ, hướng chibi. *(em tự quyết phần hình)* **Hình đã thay ngày 24/12/2026**, xem mục "Các game còn lại: vẽ lại cho đồng bộ" ở cuối tài liệu; phần cỡ số, màu theo công dụng bên dưới vẫn đúng.
-- **Bài tây** (`shared/playingcard.js`, thay bộ SVG-cards): số và chất to ở góc trái để đọc được khi bài xòe chồng sát, một chất lớn ở giữa thay cho xếp nhiều chấm; J là lính nón dấu, Q hoàng hậu đội mấn, K vua; áo đỏ cho ♥♦, chàm cho ♠♣; A có vòng nguyệt quế. Đã xoá file hình cũ `shared/svg-cards.svg` (~960KB) và file bản quyền đi kèm.
-- **Mặt sau** dùng chung mọi bộ: đỏ son, viền vàng, sao trống đồng (`--card-back` trong `shared/cards.css`).
-- **Sắc Bài** (`sacbai/art.js`): nền một màu có sóng, số trong hình tròn trắng, 6 và 9 có gạch chân; ký hiệu riêng cho +2, +4, Chặn, Đổi màu. `tests/cardart.test.js` kiểm mọi lá trong bộ đều có hình.
-- **Bom Xịt:** 5 hình mới, mỗi lá một màu nền.
-- **Loạn Đả** (`loanda/art.js`): vẽ mới 24 trong 46 hình, các hình còn lại giữ nét cũ; nền theo công dụng: đỏ cam đánh, xanh dương né / che chắn, xanh lá hồi máu, vàng lấy / bốc bài, tím hại người, xám súng và ống nhòm. Viền nâu / xanh dương (đánh ngay / trang bị) giữ như cũ.
-
-## Đổi tên về bản gốc (ANam chốt)
-
-Lá bài, nhân vật, vai và tên 3 game hiện theo bản gốc; phần giải thích vẫn là tiếng Việt. Id trong code, thư mục, link và ký tự đầu mã phòng giữ nguyên. Các mục phía trên của tài liệu còn dùng tên cũ, tra theo bảng này. Hình lá bài vẫn là hình tự vẽ. Chân trang chủ và README ghi rõ dự án không liên kết với nhà phát hành và 3 tên này là nhãn hiệu của chủ sở hữu.
-
-- **Game:** Sắc Bài → UNO; Bom Xịt → Exploding Kittens; Loạn Đả Viễn Tây → BANG!
-- **UNO:** Phạt +2 → Draw Two; Phạt +4 → Wild Draw Four; Chặn → Skip; Đảo chiều → Reverse; Đổi màu → Wild; BÁO! → UNO!
-- **Exploding Kittens:** Soi → See the Future; Né → Skip; Dồn → Attack; Xáo → Shuffle; Xin → Favor; Trộm → Cat Card; Chặn → Nope; Kéo → Defuse; Bom → Exploding Kitten.
-- **BANG!, vai:** Cảnh sát trưởng → Sheriff; Phó cảnh sát → Deputy; Băng cướp → Outlaw; Kẻ phản bội → Renegade.
-- **BANG!, lá bài:** Bắn → Bang!; Né → Missed!; Băng bó → Beer; Rượu mừng → Saloon; Cướp → Panic!; Phá → Cat Balou; Đấu tay đôi → Duel; Bắn loạt → Gatling; Phục kích → Indians!; Tiếp tế → Stagecoach; Tiếp tế lớn → Wells Fargo; Chợ phiên → General Store; Đấm → Punch; Lách người → Dodge; Rượu mạnh → Tequila; Bắn tỉa → Springfield; Tay dài → Rag Time; Rượu nồng → Whisky; Ẩu đả → Brawl; Súng ngắn → Schofield; Súng trường → Remington; Súng săn → Rev. Carabine; Súng xa → Winchester; Liên thanh → Volcanic; Ngựa → Mustang; Ống nhòm → Scope; Thùng gỗ → Barrel; Nhà tù → Jail; Súng giấu → Derringer; Bình nước → Canteen; Mũ rộng vành → Sombrero; Xe thồ → Conestoga; Dao găm → Knife; Kính viễn vọng → Binocular; Chỗ nấp → Hideout; Mũ cao → Ten Gallon Hat; Tấm thép → Iron Plate; Bùa hộ mệnh → Bible; Súng săn bò → Buffalo Rifle; Súng ổ quay → Pepperbox; Đại bác → Howitzer; Vũ công → Can Can; Ngựa trạm → Pony Express; Treo thưởng → Bounty; Đầu độc → Rattlesnake; Thuốc nổ → Dynamite.
-- **BANG!, nhân vật:** Gã gặp thời → Black Jack; Cô nàng hai súng → Calamity Janet; Kẻ móc túi → Jesse Jones; Ông lang vườn → Sid Ketchum; Tay súng thép → Slab the Killer; Kẻ lang thang → Suzy Lafayette; Tay súng lão luyện → Willy the Kid; Kẻ liều mạng → Chuck Wengam; Bác sĩ làng → Lemonade Jim; Thám tử → Kit Carlson; Thầy bói → Lucky Duke; Gã khổng lồ → Big Spencer; Kẻ nhặt rác → Gary Looter; Kẻ nhặt đồ cúng → Vulture Sam; Kẻ lẩn khuất → Paul Regret; Mắt diều hâu → Rose Doolan; Tay buôn bài → Flint Westwood; Gã tích trữ → Sean Mallory; Kẻ lì đòn → Bart Cassidy; Kẻ trả đũa → El Gringo; Kẻ nấp giỏi → Jourdonnais; Kẻ bới bài → Pedro Ramirez; Kẻ đa tài → Greygory Deck. Máu giữ theo bản của mình, có thể khác bản gốc.
-- **Đã bỏ hẳn vì không có trong bản gốc (ANam chốt):** Thợ rèn súng, Người có Trái tim, Cao bồi nhanh tay, Phu xe ngựa.
-- **Ma Sói:** Trưởng lão → Già làng; người được làng bầu trước gọi là Già làng → Trưởng làng; Kẻ ngốc → Thằng ngốc.
-
-## Số lá và tác dụng theo bản gốc (ANam chốt), thay phần tương ứng ở các mục trên
-
-Nguồn: tờ luật UNO của Mattel, tờ luật Exploding Kittens 2023, dữ liệu lá BANG! ở repo `albertoxamin/bang` và ultraboardgames.com. Hình tự vẽ theo chủ đề của tên lá (mục dưới), không chép tranh gốc.
-
-**UNO**
-- Chia 7 lá. Draw Two / Wild Draw Four: người kế bốc ngay và mất lượt, không cộng dồn. Wild Draw Four chỉ đánh được khi trên tay không còn lá nào đúng màu trên bàn. *(em tự quyết: máy chặn luôn nước sai, nên không có bước "thách" như bản gốc; không tính điểm 500.)*
-- **Tuỳ chọn ở phòng chờ:** cộng dồn kiểu Progressive Uno (luật nhà có trong tờ luật): +2 chồng +2, +4 chồng +4, không lẫn nhau. Mặc định tắt.
-
-**Exploding Kittens** (56 lá)
-- Exploding Kitten 4, Defuse 6, Attack 4, Skip 4, Favor 4, Shuffle 4, See the Future 5, Nope 5, năm loại mèo mỗi loại 4. Mỗi người 1 Defuse + 7 lá; chồng thêm (số người − 1) Exploding Kitten và 2 Defuse (5 người thì 1).
-- Gỡ được bom thì tự chọn chỗ đặt lại (`{ type: 'place', pos }`, pos = số lá nằm trên nó); cả bàn biết là đã đặt, không biết ở đâu. Offline thì đặt ngẫu nhiên.
-- **Combo** (`{ type: 'combo', cards, target, want }`): 2 lá cùng tên bất kỳ lấy ngẫu nhiên 1 lá; 3 lá cùng tên thì gọi tên 1 lá, người kia có thì phải đưa. Bị Nope được. Trên máy: chạm lá đầu, chạm thêm lá cùng tên để ghép.
-
-**BANG!** (136 lá: 80 lá cơ bản + 40 lá Dodge City + 16 lá Valley of Shadows, xem mục cuối)
-- Số lá từng loại, chất và số trên lá đúng bản gốc (`DECK` trong `loanda/engine.js`).
-- Beer: chỉ trong lượt mình, hoặc tự dùng khi sắp gục; còn 2 người thì vô dụng. Saloon: cả bàn hồi 1 máu (bỏ kiểu "riêng mình"). Knife: khoảng cách 1. Trang bị dùng 1 lần: đặt ra lượt này, từ lượt sau mới dùng được. Bounty: ai làm người bị treo thưởng mất máu thì bốc 1 lá.
-- Máu: Willy the Kid 4, Paul Regret 3, Sean Mallory 3, Gary Looter 5, El Gringo 3, Big Spencer 9 (chia 5 lá lúc đầu, giữ bài theo máu), còn lại 4.
-- Lucky Duke lật 2 lá ở mọi lần kiểm tra, cả Barrel. Vulture Sam lấy cả trang bị. Lemonade Jim chỉ theo Beer. Greygory Deck rút lại 2 nhân vật cơ bản ở đầu mỗi lượt.
-- **Giữ khác bản gốc:** không thưởng / phạt khi hạ gục (ANam đã chốt trước); bảng vai 4 người vẫn là Sheriff, Deputy, 2 Outlaw (bản gốc là Renegade thay Deputy, chủ phòng chỉnh được ở phòng chờ).
-
-## Hình lá bài theo chủ đề tên gốc (ANam chốt)
-
-Tự vẽ SVG chibi, chỉ bám chủ đề của tên lá; **không chép, không nhái bố cục hay nhân vật trong tranh gốc** (tranh gốc có bản quyền, trang đang công khai). Thêm lá mới thì giữ nguyên tắc này.
-- **Exploding Kittens:** cả 13 loại lá đều là mèo (`cat(màu lông)` trong `bomxit/main.js` là đầu mèo dùng chung).
-- **BANG!:** vẽ lại 11 lá cho khớp tên: Gatling, Volcanic, Cat Balou, Wells Fargo, Rag Time, Tequila, Whisky, Binocular, Pony Express, Bounty, Sombrero.
-- **UNO:** giữ thiết kế riêng (sóng, vòng tròn trắng), thêm số ở góc dưới bên phải. Tranh bìa Exploding Kittens ở trang chủ có tai và ria mèo.
-
-## BANG!: đủ nhân vật Dodge City, bỏ nhân vật tự chế (ANam chốt)
-
-Còn **36 nhân vật**: 16 cơ bản, 15 Dodge City, và 5 của bản mở rộng khác (Big Spencer, Gary Looter, Flint Westwood, Greygory Deck, Lemonade Jim). Nguồn: ultraboardgames.com, repo `albertoxamin/bang`, tờ hỏi đáp Dodge City của hãng (dV Giochi).
-
-| Nhân vật mới | Máu | Khả năng |
-|---|---|---|
-| Apache Kid | 3 | Lá ♦ của người khác vô hiệu. Không áp dụng cho Duel. Máy không cho nhắm vào, lá đánh cả bàn thì bỏ qua. |
-| Belle Star | 4 | Trong lượt mình, trang bị trước mặt người khác vô hiệu (kể cả Bounty) |
-| Bill Noface | 4 | Đầu lượt bốc 1 + số máu đang mất |
-| Doc Holyday | 4 | Mỗi lượt 1 lần bỏ 2 lá để bắn trong tầm, không tính vào lượt Bang! |
-| Elena Fuente | 3 | Lá nào cũng thay được Missed! |
-| Greg Digger / Herb Hunter | 4 / 4 | Có người khác gục: hồi 2 máu / bốc 2 lá |
-| José Delgado | 4 | Mỗi lượt tối đa 2 lần bỏ 1 trang bị thường trên tay để bốc 2 |
-| Molly Stark | 4 | Đánh lá trên tay ngoài lượt mình thì bốc 1; Duel thì đấu xong mới bốc |
-| Pat Brennan | 4 | Đầu lượt lấy 1 trang bị trên bàn (của ai cũng được) thay cho bốc 2 |
-| Pixie Pete | 3 | Đầu lượt bốc 3 |
-| Tequila Joe | 4 | Beer hồi 2 |
-| Vera Custer | 3 | Đầu lượt (sau khi thoát Jail) chọn 1 người còn sống, có khả năng của họ tới lượt sau; mượn của Greygory Deck thì được 2 nhân vật Greygory đang cầm *(em tự quyết)* |
-
-Sửa theo tờ hỏi đáp của hãng: Mustang + Hideout và Scope + Binocular đặt cùng lúc được, cộng dồn; Dynamite chuyền cho người kế tiếp chưa có Dynamite; Vulture Sam và Vera Custer đang mượn khả năng này thì chia bài người gục lần lượt từng lá (máy tự chia).
-
-## BANG!: đủ 16 lá Valley of Shadows (ANam chốt)
-
-Bộ bài thành **136 lá**. Bounty và Rattlesnake có sẵn; thêm 14 lá: Ghost (2 lá), Lemat, Shotgun, Last Call, Tomahawk, Fanning, Bandidos, Aim, Poker, Backfire, Tornado, Escape, Saved!. Nguồn: rulespal.com, repo `albertoxamin/bang`; vài chi tiết các nguồn nói khác nhau, phần dưới ghi rõ cách đã chọn.
-
-- **Phản ứng lồng nhau:** `s.pending.back` giữ việc đang dở khi phải hỏi xen ngang (Backfire bắn trả, Saved!, Escape, Shotgun, phát thứ hai của Fanning); xong thì quay lại. Ai offline thì "Bỏ lượt hộ" chọn hộ: chịu đòn, bỏ lá ngẫu nhiên.
-- **Ghost:** 0 máu, không mất / hồi máu, vẫn giữ khả năng nhân vật, tính là còn sống khi xét thắng thua và khoảng cách, cuối lượt bỏ hết bài. Mất lá Ghost thì gục lại (Vulture Sam, Greg Digger, Herb Hunter được tính thêm lần nữa). Đòn gây mất máu bỏ qua hồn ma. *(em tự quyết phần giữ khả năng)*
-- **Lemat:** `{ as: 'ban' }`, tính vào lượt Bang!; trong lượt mình đấu Duel cũng dùng lá nào cũng được.
-- **Shotgun, Bounty:** tính mọi đòn làm mất máu, không riêng Bang!.
-- **Fanning:** phát thứ hai bắt buộc nếu có người ở khoảng cách 1 tính từ mục tiêu đầu, kể cả khi phát đầu bị né. Khả năng của Slab the Killer không áp dụng.
-- **Poker:** lấy tối đa 2 lá; có bất kỳ lá A nào thì không lấy được. Lá mọi người bỏ được giấu tới khi bỏ xong.
-- **Tornado:** người đánh cũng bỏ 1 bốc 2.
-- **Escape:** huỷ lá nâu không phải Bang! nhắm vào mình, gồm cả lá đánh cả bàn; Duel chỉ huỷ lúc mới bị thách. **Saved!:** cứu 1 máu cho người khác, chỉ ngoài lượt mình. Ván chỉ dừng lại hỏi khi có người đang cầm lá đó, nên cả bàn có thể đoán ra.
-- **Chưa làm:** Saved! chưa cứu được Dynamite và Rattlesnake; bản gốc có nhắc bốc 2 lá sau khi cứu nhưng nguồn không rõ nên bỏ qua.
-- **Sửa lá có sẵn:** Brawl phá được cả trang bị, người đánh chọn cho từng người; Rattlesnake kiểm tra sau Jail (bị giam thì không kiểm tra).
-
-## Cờ Tỷ Phú: vẽ lại toàn bộ hình ảnh (ANam chốt, xong 22/12/2026)
-
-**Vì sao:** ANam muốn hình thật hơn, rõ ràng, chi tiết hơn. Mô tả từng hình nằm ở mục Giao diện của Cờ Tỷ Phú. Luật, engine, bot, tên ô, giá và nhân vật chibi giữ nguyên.
-
-### Sửa hình
-1. Sửa code SVG trong `typhu/ve/`: `o.js` tranh ô, `nha.js` nhà và khu nghỉ, `dung.js` hình đứng và vòng quay, `nen.js` bộ nền, `chung.js` đồ nghề dùng chung (vân vật liệu, nước, núi, cây, mái ngói).
-2. Chạy `node typhu/ve/xuat.mjs` (xuất hết) hoặc thêm tên để xuất riêng, ví dụ `o/1 nha/3 nen/tet`. Cần Chrome; để chỗ khác thì đặt biến môi trường `CHROME`.
-3. Tăng `PIC_V` trong `typhu/main.js` để trình duyệt tải ảnh mới.
-
-- Màu nhà và màu áo nhân vật lấy từ `AVATAR_COLORS` trong `shared/avatars.js`, phải trùng `--p0`..`--p5` trong `main.js` (có test báo lệch). Đổi màu người chơi thì sửa cả hai chỗ rồi xuất lại.
-- `tests/typhu-hinh.test.js` báo nếu thiếu ảnh.
-
-### Cách làm *(em tự quyết)*
-- **Xuất sẵn thành ảnh** vì vẽ SVG có vân vật liệu ngay trên trình duyệt có hình mất hơn 1 giây, mà bàn cờ vẽ lại ở mỗi bước quân đi. `main.js` giữ lại node ảnh giữa các lần vẽ nên hình không nháy.
-- **Tranh ô có 2 cỡ:** 320×240 cho bàn, 640×480 chỉ tải khi mở bảng thông tin. Nhà chỉ tải khi có người xây.
-- **Dung lượng đã đo:** cả thư mục hình khoảng 5,2MB; một ván tải khoảng 1,1–1,5MB.
-- Không dùng ảnh chụp, không thêm thư viện vào trang.
-
-### Tạm hoãn: phóng gần trên điện thoại (ANam hoãn 22/12/2026)
-Trên điện thoại 375px, bàn đã chiếm khoảng 93% bề ngang mà ô chỉ rộng 24px, chữ 5px; muốn đọc thì bấm vào ô. Hướng đã bàn nếu làm lại: phóng bàn khoảng ×2,4, khung nhìn trượt theo quân đang đi, có nút **Cả bàn / Lại gần**, tự hiện cả bàn khi phải chọn ô; thẻ người chơi chuyển xuống dưới khung. Còn phải hỏi ANam: khung đi theo quân của mọi người hay chỉ theo quân của mình.
-
-## Nhân vật: vẽ lại phong cách Việt Nam (ANam chốt, xong 22/12/2026)
-
-**Vì sao:** hình cũ đơn giản, 12 người chung một khuôn mặt. ANam muốn nhiều chi tiết hơn và đậm chất Việt. Đã thử kiểu shonen anime nhưng ANam không ưng. Không vẽ lại nhân vật có bản quyền (Goku, Luffy, Zoro) vì trang đang công khai.
-
-Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọn lại:
-
-| Tên | Hình tượng |
-|---|---|
-| Tóc ngắn | Cậu bé chăn trâu, sáo trúc |
-| Mũ lưỡi trai | Cổ động viên, cờ đỏ sao vàng |
-| Búi hai bên | Bé rước đèn ông sao, kiềng vàng |
-| Nón lá | Cô gái hái sen, áo bà ba |
-| Tóc dài kẹp nơ | Liền chị quan họ, áo tứ thân, nón quai thao |
-| Kính cận | Ông đồ trẻ, bút lông, chữ Phúc |
-| Áo dài khăn đóng | Áo ngũ thân, khăn vấn, quạt giấy |
-| Áo dài | Áo dài hoa sen, đội mấn, cành đào |
-| Mũ bảo hiểm | Anh xe ôm bưng bát phở |
-| Khăn rằn | Anh Hai Nam Bộ, trái dừa |
-| Tóc tết | Cô gái vùng cao, thổ cẩm, vòng bạc (hình tượng chung, không đại diện một dân tộc cụ thể) |
-| Ông Địa | Quạt lá, thỏi vàng |
-
-### Sửa hình
-**Dựng 3D (ANam chốt 24/12/2026, thay hình vẽ SVG):** cả 12 người dựng bằng Blender, giữ nguyên id, tên và hình tượng ở bảng trên. Mỗi người có dáng đầu, màu da, nét mặt và tư thế riêng (Khăn rằn nháy mắt, Ông Địa cười híp mắt, Kính cận nghiêm nghị) để ở phòng chờ, ảnh mặt chỉ 30px, vẫn phân biệt được.
-1. Sửa `shared/ve/nguoi3d.py` (bảng `CAST`: hàm dựng, màu áo riêng, khung cắt).
-2. Chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/nguoi3d.py` (cả 12) hoặc thêm `-- non-la ong-dia` (vài người). Cần Blender 5.3 và Node. Script tự xuất đủ màu người chơi ra `shared/nhanvat/`.
-3. Tăng `AVA_V` trong `shared/avatars.js` để trình duyệt tải ảnh mới.
-4. Đổi Áo dài khăn đóng, Áo dài hoặc Ông Địa thì xuất lại các bìa có họ (`node typhu/ve/xuat.mjs bia/C bia/F bia/L bia/P`), xem lại khung cắt `FACE` trong `shared/playingcard.js`.
-
-`shared/ve/nguoi.js` chỉ còn đồ nghề vẽ người bằng SVG cho tranh bìa, Ma Sói, BANG! và Exploding Kittens.
-
-- Mỗi người có ảnh cả người và ảnh mặt (`-dau`), theo màu riêng và theo từng màu người chơi (`-0`..`-6`). Mỗi máy chỉ tải ảnh đang hiện.
-- `avatarSvg()` vẫn trả về thẻ `<svg>` (bọc ảnh bên trong) để đặt được vào bàn cờ SVG và để máy còn cache file cũ không lỗi.
-
-## Tranh bìa và mặt bàn đánh bài: vẽ lại (ANam chốt, xong 22/12/2026)
-
-**Vì sao:** bìa cũ phần lớn là nền một màu và vài lá bài, mặt bàn là hình bầu dục xanh trơn, lệch hẳn với Cờ Tỷ Phú và nhân vật đã vẽ lại.
-
-- **19 tranh bìa** 640×400 (`shared/bia/<ký tự đầu mã phòng>.webp`, Gom thú không có phòng nên là `gomthu.webp`), mỗi game một cảnh riêng. Lá J, Q, K trên bìa dùng nhân vật Áo dài khăn đóng, Áo dài, Ông Địa. Hình UNO, BANG!, Exploding Kittens tự vẽ, không có logo hay nhân vật gốc.
-- **Mặt bàn** (`shared/bia/ban.webp`) cho mọi game dùng `roundTable`: nỉ xanh có hoa văn trống đồng, vành gỗ khảm, nền gạch bông, ấm trà, đĩa hạt dưa, quạt nan. Ảnh đặt ở `.rt-felt`, đúng tỉ lệ 1:1,02 của `.rt-stage`. Tên và dòng phụ của ghế có nhãn nền tối để đọc được ở cả giao diện sáng và tối.
-
-### Sửa hình
-1. Sửa `shared/ve/bia.js`. Thêm game mới thì thêm một mục trong `BIA`. Riêng **Cờ vua (`V`) và Cờ cá ngựa (`N`)** (ANam chốt 24/12/2026) dựng 3D từ chính quân cờ, ngựa, bàn, xúc xắc trong game: sửa `shared/ve/bia3d.py`, chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/bia3d.py` (thêm `-- V` hoặc `-- N` để xuất một bìa), rồi làm bước 3. Mỗi bìa chỉ để ở một nguồn, có test báo.
-2. Chạy `node typhu/ve/xuat.mjs bia` (hoặc `bia/T` cho một bìa), `node typhu/ve/xuat.mjs ban` cho mặt bàn. Bìa Cờ Tỷ Phú ghép từ ảnh trong `typhu/hinh/` nên xuất sau khi đổi ảnh Tỷ Phú.
-3. Tăng `BIA_V` trong `shared/covers.js`; mặt bàn thì tăng `?v=` của `ban.webp` trong `shared/cards.css` và `cards.css?v=` trong các `index.html`.
-
-- **Dung lượng:** 16 bìa khoảng 470KB, mặt bàn khoảng 200KB (tải một lần, các game dùng chung).
-
-## Ghép ảnh (ANam chốt, xong 22/12/2026; khung 3×4 và khay: 23/12/2026), mã phòng `G`, thư mục `ghepanh/`
+Mã phòng `G` · 1–8 người · thư mục `ghepanh/` · xong 22/12/2026, khung 3×4 và khay 23/12/2026
 
 **Mục đích:** cả hội đua ghép cùng một ảnh. Mọi người nhận ảnh giống nhau, cắt giống nhau, xáo giống nhau; mỗi người ghép trên bàn riêng ở máy mình.
 
@@ -1091,7 +928,7 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 ### ANam đã chốt
 - **Người chơi:** 1–8 người, 1 người là tự luyện.
 - **Ảnh:** ANam tự chép ảnh vào `ghepanh/anh/`, ảnh không vừa khung thì cắt bớt. Tải ảnh từ điện thoại lên ngay trong game để đợt sau.
-- **Khung ghép dọc 3×4, đứng yên ở trên; mảnh rời xếp ngăn nắp trong khay nhỏ bên dưới.** (Thay cho bàn rộng, mảnh rải khắp bàn của bản đầu.)
+- **Khung ghép dọc 3×4, đứng yên ở trên; mảnh rời xếp ngăn nắp trong khay nhỏ bên dưới.**
 - **Mức khó:** Dễ, Vừa, Khó, Siêu khó có xoay mảnh, **Siêu siêu khó trên 1024 mảnh**.
 - **Trong khung thả đâu nằm đó.**
 - **Có người xong thì những người còn lại ghép tiếp để xếp hạng.**
@@ -1099,7 +936,7 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 - **Ảnh gốc chỉ được xem lúc đầu ván.**
 
 ### Luật chi tiết *(em tự quyết)*
-- **Số mảnh:** 12 (3×4), 48 (6×8), 108 (9×12), 108 + xoay, 1200 (30×40, lưới 3×4 nhỏ nhất vượt 1024). Lưới 3×4 để mảnh vẫn vuông, xoay được; vì vậy khác số 16/36/64/64/1089 của khung vuông cũ.
+- **Số mảnh:** 12 (3×4), 48 (6×8), 108 (9×12), 108 + xoay, 1200 (30×40, lưới 3×4 nhỏ nhất vượt 1024). Lưới 3×4 để mảnh vẫn vuông, xoay được.
 - **Dính mảnh:** thả một mảnh sát đúng mảnh hàng xóm (lệch dưới 1/5 cạnh mảnh) thì hai mảnh dính lại, từ đó kéo cả cụm. Đặt cạnh mảnh sai thì không dính, cũng không báo lỗi. Không báo mảnh nằm đúng hay sai chỗ trong khung, vì báo thì chỉ cần thử từng ô là ra.
 - **Khay:** 2 hàng (mức 1200 là 3 hàng), thứ tự xáo giống nhau ở mọi máy. Lấy mảnh ra thì các mảnh sau dồn lại. Mảnh lẻ thả xuống khay thì chen vào đúng chỗ thả, nên tự gom mảnh giống nhau lại được. Cụm đã dính không cất vào khay.
 - **Xong** khi khay trống và mọi mảnh thành một cụm.
@@ -1128,9 +965,8 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
   - Giữ lại canvas giữa các lần `runTable` vẽ lại, nghe con trỏ ở `window` để đang kéo không bị đứt.
 - **Vị trí mảnh lưu trên máy từng người** (`localStorage`, một khoá, kèm hạt giống của ván), ghi mỗi lần thả. Không gửi lên mạng, vì không ai xem tiến độ của ai. Rớt mạng giữa chừng vẫn ghép tiếp được, miễn là chưa đóng trang; đã đóng thì phải chờ phòng mở lại mới vào bàn được.
 - **Báo xong:** nếu bàn đã xong mà góc nhìn từ chủ bàn chưa ghi nhận thì gửi lại, nên rớt mạng đúng lúc xong cũng không mất kết quả.
-- **Hàm số ngẫu nhiên theo hạt giống** `rng` chuyển từ `typhu/ve/chung.js` sang `shared/util.js`; `chung.js` dùng lại từ đó.
+- **Hàm số ngẫu nhiên theo hạt giống** `rng` nằm ở `shared/util.js`, `typhu/ve/chung.js` dùng lại từ đó.
 - **Ảnh:** chép ảnh `.jpg`/`.png` vào `ghepanh/anh/`, chạy `node typhu/ve/xuat.mjs ghepanh` để cắt về dọc 3×4 (1536×2048 WebP kèm ảnh thu nhỏ), rồi thêm tên vào `IMAGES` trong `engine.js`; test báo nếu quên bước nào. Mặc định giữ phần giữa ảnh, chỉnh ở `CAT` trong `xuat.mjs`. Ảnh nên từ 1000×1300 trở lên, nhỏ hơn thì mờ. Mỗi ván chỉ tải ảnh được chọn. Chủ bàn chọn ảnh và mức ở phòng chờ, các máy tải trước ảnh từ lúc đó.
-- **Nối vào dự án:** thẻ ở nhóm "Cờ và trí tuệ" trong `index.html`, bìa `G` trong `shared/ve/bia.js`, bảng game trong `README.md`, số game trong `tests/covers.test.js` từ 16 lên 17. Không sửa `shared/table.js`.
 
 ### Rủi ro
 - **Thời gian:** bộ 1000 mảnh giấy thường mất khoảng 5–20 giờ (số liệu từ các shop bán puzzle, chưa có số đo cho bản điện thoại). Một ván như vậy phải chơi nhiều buổi. Chủ bàn mở lại game thì vào lại đúng phòng cũ, người khác mở lại link phòng là ghép tiếp. Máy chủ bàn phải đang mở thì mới vào lại được bàn và mới ghi nhận ai xong; chủ bàn bấm Đóng phòng là mất ván.
@@ -1142,7 +978,9 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 ### Không làm
 Bot, chat, ghép chung một bàn, bảng kỷ lục, tải ảnh lên, gợi ý, lọc mảnh viền.
 
-## Nối thú (ANam chốt, xong 22/12/2026), mã phòng `H`, thư mục `noithu/`
+## Nối thú
+
+Mã phòng `H` · 1–8 người · thư mục `noithu/` · xong 22/12/2026
 
 **Mục đích:** thêm một game ghép ô động vật ai cũng biết chơi (kiểu Pikachu / Onet). Cả hội đua dọn cùng một bàn: mọi người nhận bàn giống nhau, mỗi người nối trên máy mình.
 
@@ -1153,7 +991,7 @@ Bot, chat, ghép chung một bàn, bảng kỷ lục, tải ảnh lên, gợi ý
 - **Người chơi:** 1–8 người, 1 người là tự luyện.
 - **Cỡ bàn (ngang × dọc):** Dễ 6×8, Vừa 8×10, Khó 9×16.
 - **Cổ điển** (ANam muốn gần với kiểu Pikachu xưa): 5 màn 144 con liên tiếp, lần lượt đứng yên, dồn xuống, dồn lên, dồn trái, dồn phải. Cả phòng nhận cùng 5 bàn, ai qua hết trước thì thắng. **Có thanh thời gian**, hết giờ là dừng. Máy tính hiện **bàn ngang 16×9**, điện thoại là 9×16.
-- **Đỡ rối mắt:** mọi ô chung một nền kem phẳng, không viền nổi, hở nhau 1,5px; chỉ con vật có màu. Trước đó mỗi con một màu nền, ANam thấy rối.
+- **Đỡ rối mắt:** mọi ô chung một nền kem phẳng, không viền nổi, hở nhau 1,5px; chỉ con vật có màu.
 - **Giao diện:** nền tối, đường nối mảnh, có điểm và tiếng đúng, sai. Thiết kế riêng kiểu sơn mài đỏ đen viền vàng, không chép giao diện, hình hay tiếng của game khác.
 - **Hình:** vẽ riêng 24 con vật, không dùng emoji, không dùng hình Pokémon.
 - **Dễ, Vừa, Khó không giới hạn giờ**, chỉ bấm giờ để xếp hạng.
@@ -1182,12 +1020,12 @@ Bot, chat, ghép chung một bàn, bảng kỷ lục, tải ảnh lên, gợi ý
 - Nối đúng thì đường nối hiện khoảng 0,3 giây rồi mất. Hai ô mất ngay lúc chạm, không phải chờ đường nối tắt mới chạm tiếp được. Khi máy xáo lại thì báo ngay trên bàn, vì đầu trang có thể đã cuộn khuất.
 - **Cỡ ô** = `min(vừa bề ngang, max(vừa bề dọc, 40px))`, bàn được rộng hơn khung trang như bàn Ghép ảnh. Quanh bàn chừa 0,35 ô cho đường nối vòng ra ngoài. Mức Khó trên điện thoại rộng 360px: ô khoảng 36px, bàn cao khoảng 605px, vừa trọn màn cao 740px; máy thấp hơn thì phải cuộn.
 - Mỗi ô là một nút có tên con vật cho trình đọc màn hình, bấm được bằng bàn phím.
-- **24 con** (vẽ lại 23/12/2026 vì ANam thấy khó nhìn, nhiều con na ná): vịt, cá voi, ong, rùa, ốc sên, cua, hươu cao cổ, hồng hạc, chim cánh cụt, mèo, cú, gà, heo, cáo, gấu trúc, sư tử, thỏ, ếch, voi, bạch tuộc, bướm, rắn, bọ rùa, sao biển.
-  - Bộ cũ có hơn nửa là khuôn mặt tròn nhìn thẳng, nên bỏ chó, trâu, bò, hổ, khỉ, chuột, cá. Bộ mới mỗi con một dáng (nằm ngang, đứng cao, cổ dài, hình sao…); hai con gần màu thì dáng phải khác hẳn, để người mù màu cũng chơi được.
+- **24 con:** vịt, cá voi, ong, rùa, ốc sên, cua, hươu cao cổ, hồng hạc, chim cánh cụt, mèo, cú, gà, heo, cáo, gấu trúc, sư tử, thỏ, ếch, voi, bạch tuộc, bướm, rắn, bọ rùa, sao biển.
+  - Mỗi con một dáng (nằm ngang, đứng cao, cổ dài, hình sao…), không dùng loạt khuôn mặt tròn nhìn thẳng vì dễ na ná nhau; hai con gần màu thì dáng phải khác hẳn, để người mù màu cũng chơi được.
   - Kiểu **cắt giấy** (ANam chọn trong 5 phong cách vẽ thử): màu phẳng, không nét viền, mỗi mảnh đổ bóng mỏng lên mảnh dưới.
 
 ### Cách làm
-- **`shared/race.js`** (mới): phần ván đua (`startRace`, `apply`, `viewFor`, `forceSkip`, `NONE`, định dạng giờ, các dòng xếp hạng) chuyển từ Ghép ảnh ra đây, hai game dùng chung. `tests/ghepanh.test.js` không phải sửa.
+- **`shared/race.js`**: phần ván đua (`startRace`, `apply`, `viewFor`, `forceSkip`, `NONE`, định dạng giờ, các dòng xếp hạng), Ghép ảnh, Nối thú, Xếp gạch dùng chung.
 - **`noithu/engine.js`** (thuần, có test): `LEVELS`, `THU`, `start`, và phần chơi trên máy từng người. Bàn là mảng số kể cả một vòng viền trống, 0 là ô trống.
   - `deal(level, seed, stage)`: chia bàn từ hạt giống, mỗi màn một bàn. `mix(cells, W, seed)`: xáo các con còn lại tới khi có nước đi; lần xáo thứ k dùng hạt giống + k.
   - `fall(cells, W, dir)`: dồn các con theo một kiểu. `turnDir` cho biết hướng sắp tới của màn đổi hướng, tính từ số con đã dọn. `LEVELS[].falls` là danh sách màn, thêm màn thì thêm hướng vào đó.
@@ -1198,7 +1036,6 @@ Bot, chat, ghép chung một bàn, bảng kỷ lục, tải ảnh lên, gợi ý
 - **Lưu chỗ đang chơi** trên máy từng người (`localStorage`, khoá `bg.noithu`), ghi sau mỗi cặp. Dữ liệu hỏng hoặc khác ván thì bỏ, chia lại từ hạt giống.
 - **Báo hết giờ:** máy người chơi gửi `out` kèm điểm và màn. Người hết giờ cũng nằm trong `quit` của `shared/race.js`, phần điểm nằm ở `out` trong `noithu/engine.js`.
 - **Báo xong:** gửi lại nếu chủ bàn chưa ghi nhận, như Ghép ảnh.
-- **Nối vào dự án:** thẻ ở nhóm "Cờ và trí tuệ" trong `index.html`, bìa `H` trong `shared/ve/bia.js`, bảng game trong `README.md`, số game trong `tests/covers.test.js` từ 17 lên 18. Không sửa `shared/table.js`.
 
 ### Đã thử trước
 Mô phỏng 300 ván mỗi mức, nối ngẫu nhiên (chưa phải người chơi thật):
@@ -1220,7 +1057,9 @@ Mỗi lần bí chỉ cần xáo thử tối đa 3 lượt là có cặp. Cả 9
 ### Không làm
 Bot, chat, gợi ý, nút xáo, bảng kỷ lục.
 
-## Gom thú (ANam chốt, xong 23/12/2026), thư mục `gomthu/`, không có phòng
+## Gom thú
+
+Không có phòng · 1 người · thư mục `gomthu/` · xong 23/12/2026
 
 **Mục đích:** game một người kiểu xếp chồng, gom 3 ô giống nhau (hay gọi là Triple Tile, Tile Master). ANam gửi ảnh mẫu. Đây là game riêng, khác Nối thú.
 
@@ -1228,7 +1067,7 @@ Bot, chat, gợi ý, nút xáo, bảng kỷ lục.
 
 ### ANam đã chốt
 - **Chơi một mình, không cần phòng.** Mở ra là chơi, tiến độ lưu trên máy người chơi. Không có người xem.
-- **50 cấp** (lúc đầu 20, ANam muốn nhiều màn hơn), từ 18 ô chồng 2 lớp tới 192 ô chồng 8 lớp. Qua cấp này mới mở cấp sau. Thua thì chơi lại cấp đó với bàn mới.
+- **50 cấp**, từ 18 ô chồng 2 lớp tới 192 ô chồng 8 lớp. Qua cấp này mới mở cấp sau. Thua thì chơi lại cấp đó với bàn mới.
 - **Khay 7 ô**, đủ 3 con giống nhau thì biến mất, đầy khay là thua. Bàn nào chia ra cũng có ít nhất một cách dọn hết.
 - **4 trợ giúp mỗi ván:** hoàn tác 3, đưa 3 ô ra khỏi khay 1, gợi ý 2, xáo 3. Không mua thêm, không quảng cáo.
 - **Sao:** không dùng trợ giúp 3 sao, dùng 1–3 lần 2 sao, nhiều hơn 1 sao. Thanh tiến độ chạy theo số ô đã dọn.
@@ -1277,9 +1116,11 @@ Hình bàn ảnh hưởng nhiều tới độ khó nên hai cấp liền nhau c�
 ### Không làm
 Phòng, người xem, bảng xếp hạng, giới hạn giờ, cứu ván sau khi thua.
 
-## Xếp khối (ANam chốt, xong 23/12/2026), thư mục `xepkhoi/`, không có phòng
+## Xếp khối
 
-**Mục đích:** game một người kiểu kéo khối vào lưới (hay gọi là Block Blast, block puzzle). Thong thả nghĩ, chơi tới khi hết chỗ, cố phá kỷ lục của mình. Khác Ghép ảnh (ghép mảnh thành ảnh) và khác Tetris (khối rơi, sẽ là game riêng làm sau).
+Không có phòng · 1 người · thư mục `xepkhoi/` · xong 23/12/2026
+
+**Mục đích:** game một người kiểu kéo khối vào lưới (hay gọi là Block Blast, block puzzle). Thong thả nghĩ, chơi tới khi hết chỗ, cố phá kỷ lục của mình. Khác Ghép ảnh (ghép mảnh thành ảnh) và khác Xếp gạch (khối rơi).
 
 **Thất bại nếu:** thả khối mà rơi lệch ô mình nhắm; ngón tay che mất chỗ sắp đặt; nhìn lẫn ô có khối với ô trống; còn chỗ đặt mà máy báo thua; tải lại trang là mất ván, mất kỷ lục hoặc được đổi khối khác; điện thoại phải cuộn mới thấy khay.
 
@@ -1304,7 +1145,7 @@ Phòng, người xem, bảng xếp hạng, giới hạn giờ, cứu ván sau kh
 - **Kéo khối** từ khay lên bàn. Khối đang kéo to bằng cỡ thật trên bàn; trên điện thoại nằm cao hơn ngón tay để không bị che.
 - **Bóng mờ** hiện ở chỗ khối sẽ rơi vào, hàng và cột sắp xoá có viền cam. Chỗ không đặt được thì không có bóng; thả ra thì khối về lại khay, không mất gì.
 - **Khối trong khay hiện không đặt vừa chỗ nào thì mờ đi**, để biết mình sắp thua vì khối nào.
-- **Gỗ:** ô trống là lòng bàn tối màu, khối là gỗ sáng, để không nhìn lẫn (bản vẽ thử đầu có ô trống màu sáng nên gỗ sáng bị chìm). 6 màu gỗ theo kiểu khối, chỉ để trang trí. Ô trống `#3d2614`; gỗ `#b5613a`, `#c98242`, `#d99a4e`, `#e3b673`, `#efd09a`, `#bd7a55`, đều tương phản với ô trống từ 3:1 trở lên. Vân gỗ, mép sáng ở trên, mép tối ở dưới.
+- **Gỗ:** ô trống là lòng bàn tối màu, khối là gỗ sáng, để không nhìn lẫn. 6 màu gỗ theo kiểu khối, chỉ để trang trí. Ô trống `#3d2614`; gỗ `#b5613a`, `#c98242`, `#d99a4e`, `#e3b673`, `#efd09a`, `#bd7a55`, đều tương phản với ô trống từ 3:1 trở lên. Ô trống và khối là ảnh dựng 3D xuất sẵn (`xepkhoi/hinh/`), màu lấy từ `WOOD` trong `main.js`.
 - **Chuyển động:** xoá thì các ô thu nhỏ rồi mất trong khoảng 0,25 giây, hiện số điểm vừa được. Đặt khối kế tiếp không phải chờ. Máy bật giảm chuyển động thì bỏ hiệu ứng.
 - **Âm thanh** dùng tiếng có sẵn trong `shared/sound.js`.
 - **Không kéo được thì chạm:** chạm khối để cầm, chạm bàn để đặt, chạm lại khối để bỏ.
@@ -1318,10 +1159,8 @@ Phòng, người xem, bảng xếp hạng, giới hạn giờ, cứu ván sau kh
   - `start(rand)`, `fits(cells, id, x, y)`, `hasRoom(cells, id)`, `land(cells, id, x, y)` (bàn sau khi đặt và các ô bị xoá, màn chơi dùng để vẽ viền cam), `put(s, slot, x, y, rand)`, `solvable(cells, ids)`, `deal(cells, turn, rand)`, `restore(data)`. Hàm trả ván mới, không sửa ván cũ; đặt sai chỗ thì trả lại đúng ván cũ, như `take` của Gom thú.
   - `rand` mặc định là `Math.random`, test truyền `rng(seed)` của `shared/util.js`.
   - `deal` trong 50 lượt đầu: bốc 3 khối rồi thử mọi cách đặt, không được thì bốc lại, tối đa 60 lần. Quá 60 lần thì phát ba khối 1 ô: chắc chắn đặt được, vì hàng nào cũng còn ít nhất một ô trống nên bàn luôn còn từ 8 ô.
-- **`xepkhoi/main.js`:** không dùng `runTable`. Bàn vẽ trên một canvas, chỉ vẽ lại khi bóng đổi chỗ hoặc có hiệu ứng; mỗi lần vẽ khoảng 0,2ms trên máy tính nên không cần vẽ sẵn từng màu gỗ thành ảnh. Khối đang kéo là một canvas riêng nằm trên cùng, chỉ dời chỗ chứ không vẽ lại. Kéo bằng pointer events, nghe ở `window` như Ghép ảnh. Gỗ vẽ bằng code, không thêm file ảnh.
+- **`xepkhoi/main.js`:** không dùng `runTable`. Bàn vẽ trên một canvas, chỉ vẽ lại khi bóng đổi chỗ hoặc có hiệu ứng. Khối đang kéo là một canvas riêng nằm trên cùng, chỉ dời chỗ chứ không vẽ lại. Kéo bằng pointer events, nghe ở `window` như Ghép ảnh. Ảnh gỗ chưa tải xong thì tạm tô màu trơn.
 - **Lưu** ở `localStorage`, khoá `bg.xepkhoi`: `{ best, was, game }`, ghi sau mỗi lần đặt; `was` là kỷ lục trước ván này, để tải lại trang vẫn báo đúng kỷ lục mới. Khay cũng được lưu nên tải lại trang không đổi được khối. `restore` bỏ ván hỏng.
-- **Nối vào dự án:** thẻ ở nhóm "Cờ và trí tuệ" trong `index.html` với `bia: 'xepkhoi'`; bìa `xepkhoi` trong `shared/ve/bia.js`, xuất bằng `node typhu/ve/xuat.mjs bia/xepkhoi`; bảng game trong `README.md`; số game trong `tests/covers.test.js` và chú thích trong `xuat.mjs` từ 19 lên 20.
-- **Không tách phần dùng chung với Tetris từ bây giờ.** Lúc làm Tetris thấy phần nào trùng thật thì mới chuyển sang `shared/`.
 
 ### Test
 `tests/xepkhoi.test.js`: xoá hàng, xoá cột, xoá cả hai cùng lúc; điểm và chuỗi; đặt sai chỗ thì ván giữ nguyên; thua đúng lúc và không thua khi còn chỗ; khay chỉ phát lại khi đã trống; 50 lượt đầu khối phát ra luôn đặt hết được; từ lượt 51 không còn kiểm tra; `restore` nhận ván đúng và bỏ ván hỏng.
@@ -1345,7 +1184,9 @@ Máy chơi, không phải người thật, chỉ dùng để so các cách với
 ### Không làm
 Chia cấp, trợ giúp, hoàn tác, xoay khối, phòng, người xem, bảng xếp hạng, giới hạn giờ.
 
-## Xếp gạch (ANam chốt, xong 23/12/2026; bàn to hơn, nút mới, đua tới điểm đích: cùng ngày; đích 10.000: 24/12/2026), mã phòng `R`, thư mục `xepgach/`
+## Xếp gạch
+
+Mã phòng `R` · 1–8 người · thư mục `xepgach/` · xong 23/12/2026, đích 10.000 điểm 24/12/2026
 
 **Mục đích:** game khối rơi kiểu Tetris để cả hội đua. Mọi người nhận cùng một chuỗi khối, mỗi người xếp trên máy mình, ai đạt 10.000 điểm trước thì thắng.
 
@@ -1353,10 +1194,10 @@ Chia cấp, trợ giúp, hoàn tác, xoay khối, phòng, người xem, bảng x
 
 ### ANam đã chốt
 - **Cả hội đua, 1–8 người**, 1 người là tự luyện.
-- **Đua tới 10.000 điểm** (bản đầu 5.000, ANam thấy hơi thấp), **khối rơi đều một nhịp cả ván, không tăng tốc.** Hai bản trước tăng tốc dần và so điểm, ANam chơi thử thấy tăng quá nhanh nên đổi. Không có hàng rác gửi sang người khác.
+- **Đua tới 10.000 điểm, khối rơi đều một nhịp cả ván, không tăng tốc.** Không có hàng rác gửi sang người khác.
 - **Không có bóng khối** (hình mờ báo chỗ khối sẽ rơi vào). **Có ô xem khối kế tiếp.**
 - **Điều khiển bằng nút bấm** trên điện thoại, không vuốt.
-- **Sau khi chơi thử:** bàn nhiều hàng, nhiều cột hơn 9×18; **nút xuống là rơi thẳng xuống đáy** (bản đầu là rơi nhanh khi giữ); nút đẹp hơn, đặt thuận tay người chơi điện thoại.
+- **Nút xuống là rơi thẳng xuống đáy**; nút đặt thuận tay người chơi điện thoại.
 - **Mọi khối cùng một màu, tông tối.** Nền trang và bàn theo chế độ sáng, tối của web.
 
 ### Luật chi tiết *(em đề xuất, ANam đã duyệt)*
@@ -1380,15 +1221,15 @@ Chia cấp, trợ giúp, hoàn tác, xoay khối, phòng, người xem, bảng x
 - **Cỡ ô** to nhất có thể mà không phải cuộn: khoảng 25px ở màn 360×640, 26px ở 390×664, 21px ở 320×568. Điện thoại xoay ngang thì trái, phải nằm bên trái bàn, thả và xoay nằm bên phải; ô chỉ còn khoảng 15px nên chơi dọc hợp hơn.
 - **Nút ăn ngay lúc chạm xuống**, không chờ nhấc tay. Giữ nút trái hoặc phải thì sau 0,25 giây khối đi tiếp, 0,08 giây một ô. Bấm được hai nút cùng lúc.
 - **Bàn phím:** ← → dịch, ↑ xoay, ↓ thả.
-- **Gạch bông:** mọi khối chung một màu xanh ngọc đậm và một hoa văn bốn cánh nhạt hơn. Viên gạch dựng 3D được làm tối lại (ANam chốt 24/12/2026, bản đầu chói mắt); màu trung bình so với nền là 4,2:1 ở giao diện tối và 3,6:1 ở giao diện sáng, làm tối thêm thì chìm vào nền tối. Các kiểu khối phân biệt bằng hình dáng. **Khối đang rơi có viền nổi**, vì trùng màu với gạch đã xếp; nằm xuống thì mất viền.
+- **Gạch bông:** mọi khối chung một màu xanh ngọc đậm và một hoa văn bốn cánh nhạt hơn. Viên gạch là ảnh dựng 3D (`xepgach/hinh/`), tông tối cho đỡ chói (ANam chốt 24/12/2026); màu trung bình so với nền là 4,2:1 ở giao diện tối và 3,6:1 ở giao diện sáng, làm tối thêm thì chìm vào nền tối. Các kiểu khối phân biệt bằng hình dáng. **Khối đang rơi có viền nổi**, vì trùng màu với gạch đã xếp; nằm xuống thì mất viền.
 - **Sáng, tối** theo máy người chơi như `shared/ui.css`; đổi giữa ván thì bàn vẽ lại ngay. Màu khai báo bằng biến CSS trong `index.html`, canvas đọc từ đó:
 
-| | Nền bàn | Gạch | Hoa văn | Viền khối đang rơi | Gạch so với nền |
-|---|---|---|---|---|---|
-| Sáng | `#eadfcb` | `#1f4f4a` | `#8fc0b5` | `#c2470a` | 7,0:1 |
-| Tối | `#0f0c0a` | `#26695f` | `#7fb5a9` | `#fff6e0` | 3,0:1 |
+  | | Nền bàn | Gạch | Hoa văn | Viền khối đang rơi |
+  |---|---|---|---|---|
+  | Sáng | `#eadfcb` | `#1f4f4a` | `#8fc0b5` | `#c2470a` |
+  | Tối | `#0f0c0a` | `#26695f` | `#7fb5a9` | `#fff6e0` |
 
-  Chế độ tối không làm gạch đậm hơn mức này được nữa, sẽ chìm vào nền.
+  Màu gạch và hoa văn trong bảng dùng cho nút bấm và để vẽ tạm khi ảnh gạch chưa tải xong.
 - **Không giống Tetris về hình thức:** tên riêng, bàn không phải 10×20, hoa văn tự vẽ, các khối không chia màu theo kiểu.
 - **Xoá hàng** thì các ô loé lên rồi mất trong khoảng 0,2 giây, khối sau vẫn rơi, không phải chờ. Máy bật giảm chuyển động thì bỏ hiệu ứng.
 - **Không hiện điểm người khác khi mình còn chơi**, chỉ có tiếng báo khi có người về đích hoặc dừng. Dừng rồi thì thấy ai đã về đích sau bao lâu, ai hết chỗ, còn chờ ai.
@@ -1398,11 +1239,10 @@ Chia cấp, trợ giúp, hoàn tác, xoay khối, phòng, người xem, bảng x
 - **`xepgach/engine.js`** (thuần, có test):
   - Phần ván: `start`, `apply`, `viewFor`, `forceSkip` trên `shared/race.js`. Thao tác `done` khi về đích, `out` kèm điểm khi hết chỗ, như Nối thú. Điểm đích là `TARGET`, nhịp rơi là `FALL`.
   - Phần chơi trên máy từng người: `pieceAt(seed, n)` cho khối thứ `n`; `open(seed)`, `move`, `turn`, `drop`, `step(game, ms)`. `step` tính một lần mọi hàng đã rơi tới giờ `ms`, nên vẽ nhanh hay chậm, tắt màn hình hay tải lại trang đều ra cùng kết quả. Hàm trả ván mới, không sửa ván cũ.
-- **`shared/race.js`:** chuyển `crown` (không ai xong thì người nhiều điểm nhất thắng) từ `noithu/engine.js` sang đây, hai game dùng chung. Luật Nối thú không đổi, `tests/noithu.test.js` không phải sửa.
+- **`shared/race.js`:** `crown` (không ai xong thì người nhiều điểm nhất thắng) dùng chung với Nối thú.
 - **`xepgach/main.js`:** `runTable` như Nối thú. Bàn là một canvas, vẽ theo `requestAnimationFrame`, chỉ vẽ lại khi có gì đổi. Thêm một nhịp 1 giây để máy tính ẩn tab vẫn tự chạy tới hết ván.
 - **Lưu chỗ đang chơi** ở `localStorage`, khoá `bg.xepgach`, ghi mỗi khi một khối nằm xuống. Dữ liệu hỏng hoặc khác ván thì bỏ.
 - **Báo về đích, báo hết chỗ:** gửi lại nếu chủ bàn chưa ghi nhận, như Nối thú.
-- **Nối vào dự án:** thẻ ở nhóm "Cờ và trí tuệ" trong `index.html` với `code: 'R'`; bìa `R` trong `shared/ve/bia.js`, xuất bằng `node typhu/ve/xuat.mjs bia/R`; bảng game trong `README.md`; số game trong `tests/covers.test.js` và chú thích trong `bia.js`, `xuat.mjs` từ 20 lên 21.
 
 ### Test
 `tests/xepgach.test.js`: cùng hạt giống ra cùng chuỗi, 7 khối liền nhau đủ 7 kiểu; rơi đều một nhịp ở đầu và cuối ván; dịch và xoay sát tường, sát gạch; thả thẳng, bấm đúp không mất khối sau; xoá 1 tới 4 hàng và điểm; chạm đáy chờ đúng giờ, dịch không kéo dài giờ chờ; `step` một lần hay nhiều lần nhỏ ra cùng kết quả; đủ điểm đích thì dừng; hết chỗ đúng lúc; ván luôn tự hết khi không ai bấm; về đích trước thì thắng, không ai về đích thì xét điểm, bỏ cuộc, bỏ qua người offline; `out` sai dữ liệu bị từ chối.
@@ -1431,7 +1271,7 @@ Máy chơi giả lập có thời gian nghĩ, nhịp bấm và tỉ lệ đặt 
 Trên Chrome giả lập điện thoại:
 - Bàn và 4 nút vừa một màn, không phải cuộn, ở 320×568, 360×560, 360×672, 375×553, 390×664, 412×760, 1280×800 và xoay ngang 740×360, 844×390. Nút nhỏ nhất rộng 54px.
 - Cảm ứng: giữ nút trái thì khối đi sau 0,02 giây, đi tiếp ở 0,26 rồi 0,34 giây; trượt ngón khỏi nút rồi nhấc thì không kẹt; giữ phải và bấm xoay cùng lúc được; chạm đúp nút thả chỉ thả một khối.
-- Máy tự chơi tới lúc hết chỗ (1.212 khối, luật cũ) và tới lúc về đích (131 khối, đích 5.000), đối chiếu từng khối: hình vẽ, điểm khớp với luật.
+- Máy tự chơi tới lúc hết chỗ và tới lúc về đích (chạy khi đích còn 5.000), đối chiếu từng khối: hình vẽ, điểm khớp với luật.
 - Phòng 3 người: một người về đích, một người hết chỗ, một người tải lại trang rồi bỏ cuộc; xếp hạng đúng. Chủ bàn huỷ ván thì ván dừng hẳn.
 
 ### Rủi ro
@@ -1445,28 +1285,73 @@ Trên Chrome giả lập điện thoại:
 ### Không làm
 Hàng rác, bóng khối, rơi nhanh khi giữ nút, giữ khối để dành, xoay ngược chiều, tạm dừng, chọn mức khó, bot, bảng kỷ lục.
 
-## Các game còn lại: vẽ lại cho đồng bộ (ANam giao làm hết, xong 24/12/2026)
+## Hình ảnh
 
-**Vì sao:** bìa trang chủ, 12 nhân vật, Cờ Tỷ Phú, Cờ cá ngựa, Cờ vua đã có khối và vật liệu thật, còn bên trong vài game vẫn là nét phẳng, emoji hoặc ô trơn. Luật, engine, bot, bố cục giữ nguyên.
+Hình là ảnh WebP xuất sẵn, nguồn vẽ là SVG viết bằng code hoặc cảnh dựng bằng Blender, chỉ chạy khi sửa hình. Cách sửa hình riêng của [Cờ Tỷ Phú](#cờ-tỷ-phú), [Cờ cá ngựa](#cờ-cá-ngựa), [Cờ vua](#cờ-vua), [Nối thú](#nối-thú) nằm ở mục của game đó.
 
-| Game | Hình mới | Nguồn vẽ |
+### 12 nhân vật
+
+Đậm chất Việt, nhiều chi tiết (ANam chốt). Đã thử kiểu shonen anime nhưng ANam không ưng. Không vẽ lại nhân vật có bản quyền (Goku, Luffy, Zoro) vì trang đang công khai.
+
+| Tên | Hình tượng |
+|---|---|
+| Tóc ngắn | Cậu bé chăn trâu, sáo trúc |
+| Mũ lưỡi trai | Cổ động viên, cờ đỏ sao vàng |
+| Búi hai bên | Bé rước đèn ông sao, kiềng vàng |
+| Nón lá | Cô gái hái sen, áo bà ba |
+| Tóc dài kẹp nơ | Liền chị quan họ, áo tứ thân, nón quai thao |
+| Kính cận | Ông đồ trẻ, bút lông, chữ Phúc |
+| Áo dài khăn đóng | Áo ngũ thân, khăn vấn, quạt giấy |
+| Áo dài | Áo dài hoa sen, đội mấn, cành đào |
+| Mũ bảo hiểm | Anh xe ôm bưng bát phở |
+| Khăn rằn | Anh Hai Nam Bộ, trái dừa |
+| Tóc tết | Cô gái vùng cao, thổ cẩm, vòng bạc (hình tượng chung, không đại diện một dân tộc cụ thể) |
+| Ông Địa | Quạt lá, thỏi vàng |
+
+**Dựng 3D bằng Blender (ANam chốt 24/12/2026).** Mỗi người có dáng đầu, màu da, nét mặt và tư thế riêng (Khăn rằn nháy mắt, Ông Địa cười híp mắt, Kính cận nghiêm nghị) để ở phòng chờ, ảnh mặt chỉ 30px, vẫn phân biệt được.
+
+**Sửa hình:**
+1. Sửa `shared/ve/nguoi3d.py` (bảng `CAST`: hàm dựng, màu áo riêng, khung cắt).
+2. Chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/nguoi3d.py` (cả 12) hoặc thêm `-- non-la ong-dia` (vài người). Cần Blender 5.3 và Node. Script tự xuất đủ màu người chơi ra `shared/nhanvat/`.
+3. Tăng `AVA_V` trong `shared/avatars.js` để trình duyệt tải ảnh mới.
+4. Đổi Áo dài khăn đóng, Áo dài hoặc Ông Địa thì xuất lại các bìa có họ (`node typhu/ve/xuat.mjs bia/C bia/F bia/L bia/P`), xem lại khung cắt `FACE` trong `shared/playingcard.js`.
+
+`shared/ve/nguoi.js` là đồ nghề vẽ người bằng SVG cho tranh bìa, Ma Sói, BANG! và Exploding Kittens.
+
+- Mỗi người có ảnh cả người và ảnh mặt (`-dau`), theo màu riêng và theo từng màu người chơi (`-0`..`-6`). Mỗi máy chỉ tải ảnh đang hiện.
+- `avatarSvg()` vẫn trả về thẻ `<svg>` (bọc ảnh bên trong) để đặt được vào bàn cờ SVG và để máy còn cache file cũ không lỗi.
+
+### Tranh bìa và mặt bàn đánh bài
+
+- **21 tranh bìa** 640×400 (`shared/bia/<ký tự đầu mã phòng>.webp`, Gom thú, Xếp khối không có phòng nên là `gomthu.webp`, `xepkhoi.webp`), mỗi game một cảnh riêng. Lá J, Q, K trên bìa dùng nhân vật Áo dài khăn đóng, Áo dài, Ông Địa. Hình UNO, BANG!, Exploding Kittens tự vẽ, không có logo hay nhân vật gốc.
+- **Mặt bàn** (`shared/bia/ban.webp`) cho mọi game dùng `roundTable`: nỉ xanh có hoa văn trống đồng, vành gỗ khảm, nền gạch bông, ấm trà, đĩa hạt dưa, quạt nan. Ảnh đặt ở `.rt-felt`, đúng tỉ lệ 1:1,02 của `.rt-stage`. Tên và dòng phụ của ghế có nhãn nền tối để đọc được ở cả giao diện sáng và tối.
+
+**Sửa hình:**
+1. Sửa `shared/ve/bia.js`. Thêm game mới thì thêm một mục trong `BIA`. Riêng **Cờ vua (`V`) và Cờ cá ngựa (`N`)** (ANam chốt 24/12/2026) dựng 3D từ chính quân cờ, ngựa, bàn, xúc xắc trong game: sửa `shared/ve/bia3d.py`, chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/bia3d.py` (thêm `-- V` hoặc `-- N` để xuất một bìa), rồi làm bước 3. Mỗi bìa chỉ để ở một nguồn, có test báo.
+2. Chạy `node typhu/ve/xuat.mjs bia` (hoặc `bia/T` cho một bìa), `node typhu/ve/xuat.mjs ban` cho mặt bàn. Bìa Cờ Tỷ Phú ghép từ ảnh trong `typhu/hinh/` nên xuất sau khi đổi ảnh Tỷ Phú.
+3. Tăng `BIA_V` trong `shared/covers.js`; mặt bàn thì tăng `?v=` của `ban.webp` trong `shared/cards.css` và `cards.css?v=` trong các `index.html`.
+
+- **Dung lượng:** 21 bìa khoảng 630KB, mặt bàn khoảng 200KB (tải một lần, các game dùng chung).
+
+### Hình trong từng game
+
+| Game | Hình | Nguồn vẽ |
 |---|---|---|
 | 6 game bài tây | J, Q, K là Áo dài khăn đóng, Áo dài, Ông Địa như trên bìa, áo đỏ cho ♥♦, xanh cho ♠♣; dùng thẳng ảnh `shared/nhanvat/` nên đổi nhân vật thì lá bài đổi theo | `shared/playingcard.js` |
-| Ma Sói | 16 chân dung vai thay emoji: thẻ vai, bảng luật, cài đặt, kết quả | `masoi/ve.js` |
+| Ma Sói | 16 chân dung vai: thẻ vai, bảng luật, cài đặt, kết quả | `masoi/ve.js` |
 | Dò mìn | Ô cỏ, ô đất, mìn, cờ đuôi nheo, khung gỗ | `shared/ve/do3d.py` |
 | Cờ ca rô | Tập giấy ô ly, X và O viết tay, gạch ngang 5 quân thắng; vẽ ngay trong trang, không có ảnh | `caro/main.js`, `caro/index.html` |
-| BANG! | 59 lá có khối, 36 chân dung nhân vật (trước đây chỉ có chữ) ở bước chọn, bảng Nhân vật và khung của mình | `loanda/ve.js` |
+| BANG! | 59 lá có khối, 36 chân dung nhân vật ở bước chọn, bảng Nhân vật và khung của mình | `loanda/ve.js` |
 | Cờ tướng | Bàn gỗ khắc nét, 14 quân gỗ | `shared/ve/do3d.py` |
 | Xếp khối, Xếp gạch | Khối gỗ 6 màu, ô trống lõm, viên gạch bông | `shared/ve/do3d.py` |
 | Exploding Kittens, UNO | 13 lá mèo có lông; 54 lá UNO có khối | `bomxit/ve.js`, `sacbai/ve.js` |
 
-### Sửa hình
+**Sửa hình:**
 - **Vẽ bằng code SVG** (`ve.js`): chạy `node typhu/ve/xuat.mjs masoi` (hoặc `loanda`, `bomxit`, `sacbai`; thêm `/tên` để xuất một hình, ví dụ `loanda/nv-belle`), rồi tăng `VAI_V` (Ma Sói) hoặc `PIC_V` (3 game kia).
 - **Dựng bằng Blender** (`shared/ve/do3d.py`): chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/do3d.py -- domin` (hoặc `cotuong`, `xepkhoi`, `xepgach`, thêm `/tên` cho một hình), rồi tăng `?v=` của ảnh trong game đó. Script đọc cỡ bàn từ `cotuong/board.js` và màu gỗ từ `WOOD` trong `xepkhoi/main.js`.
 - `tests/hinh.test.js` báo nếu thiếu ảnh.
 
-### Cách làm *(em tự quyết)*
-- `shared/ve/khoi.js` nhận hình nét phẳng khung 64×64, bỏ viền đen, chiếu sáng từng mảnh và đổ bóng, nên hình cũ của BANG!, Exploding Kittens được dùng lại. `shared/ve/chandung.js` là đồ nghề chân dung chung của Ma Sói và BANG!.
+**Cách làm** *(em tự quyết)*:
+- `shared/ve/khoi.js` nhận hình nét phẳng khung 64×64, bỏ viền đen, chiếu sáng từng mảnh và đổ bóng (BANG!, Exploding Kittens dùng). `shared/ve/chandung.js` là đồ nghề chân dung chung của Ma Sói và BANG!.
 - Lật gương (`scale(-1 1)`) một hình có bộ lọc chiếu sáng thì Chrome tô đen; xoay kèm một góc rất nhỏ là hết.
 - **Dung lượng đã đo:** BANG! 688KB (chỉ tải lá đang hiện), UNO 444KB (tải trước từ phòng chờ vì số nằm trong ảnh), Ma Sói 148KB, Exploding Kittens 108KB, bốn game dựng 3D cộng lại khoảng 420KB.
-- **Giữ nguyên, không vẽ lại:** Cờ Tỷ Phú, Cờ cá ngựa, Cờ vua, Nối thú, Gom thú, Ghép ảnh, 12 nhân vật, tranh bìa, mặt bàn đánh bài.
