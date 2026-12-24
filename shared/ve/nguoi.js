@@ -1,5 +1,5 @@
-// Nguồn vẽ 12 nhân vật (chỉ dùng khi xuất ảnh, game không tải). Sáng từ trên-trái. Khung 480×680, đầu quanh (240,220).
-// Sửa xong thì chạy: node typhu/ve/xuat.mjs nguoi (hoặc nguoi/non-la cho 1 người), rồi tăng AVA_V trong shared/avatars.js.
+// Nguồn vẽ 11 nhân vật, Nón lá dựng 3D ở nguoi3d.py (chỉ dùng khi xuất ảnh, game không tải). Sáng từ trên-trái. Khung 480×680, đầu quanh (240,220).
+// Sửa xong thì chạy: node typhu/ve/xuat.mjs nguoi (hoặc nguoi/ao-dai cho 1 người), rồi tăng AVA_V trong shared/avatars.js.
 import { f, rng, range, blossomBranch, flower } from '../../typhu/ve/chung.js';
 
 let N = 0;
@@ -68,54 +68,6 @@ export const wrap = (body, vb = '0 0 480 680') => `<svg xmlns="http://www.w3.org
 
 const FAIR = ['#ffe9d2', '#fbcfa8', '#eba57c'], TAN = ['#ffe0bd', '#f3bd8c', '#d98f62'], RUDDY = ['#ffdcb8', '#f4b083', '#d67f55'];
 const HAIR = ['#0c0708', '#3a2622', '#6d4a3e', '#1b0f0f'];
-
-// ---------- 1. Cô gái nón lá: áo bà ba (màu người chơi), quần lụa đen, ôm sen ----------
-function lotus(x, y, s, rot = 0) {
-  const petal = (a, L, W, c, k) => { const g = uid(); return `<defs>${linG(g, [[0, '#fff3f4'], [.45, c], [1, '#c22a68']], 'x1="0" y1="1" x2="0" y2="0"')}</defs><g transform="rotate(${a})">` + vol(`M0 6C${-W} ${-L * .25} ${-W * .8} ${-L * .75} 0 ${-L}C${W * .8} ${-L * .75} ${W} ${-L * .25} 0 6Z`, `url(#${g})`, { dk: '#8a1548', a: .4, w: 5, inner: range(7).map((q) => line(`M0 4Q${(q - 3) * W * .28} ${-L * .5} ${(q - 3) * 1.2} ${-L * .94}`, '#b72c66', .9, .4)).join('') }) + '</g>'; };
-  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">` + [[-78, 40, 13], [78, 40, 13], [-56, 50, 15], [56, 50, 15], [-34, 57, 16], [34, 57, 16], [-13, 61, 16], [14, 61, 16]].map(([a, L, W]) => petal(a, L, W, '#f795b4')).join('')
-    + '<ellipse cx="0" cy="-20" rx="15" ry="9" fill="#e6b93a"/>' + range(16).map((k) => { const a = k / 16 * 6.283; return `<path d="M0 -20L${f(Math.cos(a) * 19)} ${f(-20 + Math.sin(a) * 11)}" stroke="#f6d45a" stroke-width="2"/><circle cx="${f(Math.cos(a) * 19)}" cy="${f(-20 + Math.sin(a) * 11)}" r="2.1" fill="#fff2b0"/>`; }).join('') + '<ellipse cx="0" cy="-22" rx="9" ry="5.5" fill="#9ab74a"/>' + range(5).map((k) => `<circle cx="${(k - 2) * 3.2}" cy="${-22 + (k % 2) * 2}" r="1" fill="#4d661d"/>`).join('')
-    + [[-44, 40, 15], [44, 40, 15], [-20, 38, 15], [21, 38, 15]].map(([a, L, W]) => petal(a, L, W, '#fbb3c8')).join('') + '</g>';
-}
-function nonLa() {
-  const T = [240, 8], L = [30, 158], R = [450, 158], sag = 58, hat = `M${T}L${R}Q240 ${158 + sag} ${L}Z`, r = rng(9);
-  const rim = (u) => { const x = lerp(L[0], R[0], u); return [x, 158 + sag * 2 * u * (1 - u)]; };
-  const leaves = range(72).map((k) => { const [a, y0] = rim(k / 72), [b, y1] = rim((k + 1.15) / 72); return `<path d="M${T}L${f(a)} ${f(y0)}L${f(b)} ${f(y1)}Z" fill="${['#f0dcae', '#e6cd97', '#f7e9c4', '#dcc088'][Math.floor(r() * 4)]}"/>`; }).join('')
-    + range(150).map(() => { const u = r(), [a, y0] = rim(u), t = r() * .5; return line(`M${f(lerp(T[0], a, t))} ${f(lerp(T[1], y0, t))}L${f(lerp(T[0], a, t + .4))} ${f(lerp(T[1], y0, t + .4))}`, r() < .5 ? '#a98645' : '#fffbe6', .9, .5); }).join('');
-  const rings = range(16).map((k) => { const t = (k + 1) / 16, x0 = lerp(240, 30, t), x1 = lerp(240, 450, t), y = lerp(8, 158, t), d = `M${f(x0)} ${f(y)}Q240 ${f(y + sag * t)} ${f(x1)} ${f(y)}`; return line(d, '#8f6a2f', 2.2, .5) + `<g transform="translate(0 -2.4)">${line(d, '#fffbe8', 1.5, .6)}</g>` + `<path d="${d}" fill="none" stroke="#6f4f1f" stroke-width="2.6" stroke-dasharray="1.3 6" stroke-opacity=".55"/>`; }).join('');
-  const lt = uid();
-  return `<defs>${linG(lt, [[0, '#fff7da', .5], [.38, '#fff7da', 0], [.62, '#5a3510', .12], [1, '#4a2608', .62]], 'x1="0" y1="0" x2="1" y2="0"')}</defs>`
-    + vol(hat, '#ecd6a4', { dk: '#5a3510', a: .3, w: 12, inner: leaves + rings + `<path d="${hat}" fill="url(#${lt})"/>` })
-    + line(`M${L}Q240 ${158 + sag} ${R}`, '#7c5522', 6) + `<g transform="translate(0 -1.6)">${line(`M${L}Q240 ${158 + sag} ${R}`, '#f8e6b4', 2.4)}</g><path d="M${L}Q240 ${158 + sag} ${R}" fill="none" stroke="#5c3b12" stroke-width="6" stroke-dasharray="1.6 8" stroke-opacity=".6"/>`
-    + ball(240, 11, 6, '#d6b56c');
-}
-export function coNonLa(C) {
-  const sk = FAIR, hairG = uid();
-  const back = vol('M122 170C96 250 112 330 128 372C150 392 176 372 180 340L300 340C304 366 330 376 350 350C372 300 384 240 358 170Z', '#1a0f10', { dk: '#000', a: .5, lt: '#8a6a60', b: .35, w: 12, inner: strands([140, 160, 100, 240, 118, 320, 140, 380], [190, 160, 170, 240, 172, 300, 176, 372], 60, HAIR, 3) + strands([300, 160, 310, 240, 306, 300, 312, 372], [350, 160, 386, 240, 368, 320, 344, 372], 60, HAIR, 4) });
-  const legs = vol('M168 500L158 618Q194 632 230 620L240 545L250 620Q286 632 322 618L312 500Z', '#25202b', { dk: '#000', a: .6, lt: '#b9b2d6', b: .4, w: 12, inner: fold('M190 530Q184 580 192 625', 6) + fold('M285 530Q296 580 286 625', 6) + fold('M240 520V560', 8) });
-  const foot = (x) => vol(`M${x - 23} 632Q${x - 25} 618 ${x} 615Q${x + 25} 618 ${x + 23} 632Z`, sk[1], { dk: '#a23c2a', w: 5 }) + line(`M${x - 6} 621v6M${x + 1} 620v7M${x + 8} 621v6`, '#a5503a', 1.4, .6) + vol(`M${x - 27} 630H${x + 27}L${x + 23} 645H${x - 23}Z`, '#a8683a', { dk: '#3a1a08', w: 4, inner: range(5).map((k) => line(`M${x - 26} ${632 + k * 3}q26 -3 52 0`, '#5a2d10', .9, .5)).join('') }) + vol(`M${x - 24} 628Q${x} 607 ${x + 24} 628L${x + 22} 634Q${x} 616 ${x - 22} 634Z`, '#b3263a', { w: 3 });
-  const seam = `M240 352V516`;
-  const torso = vol('M196 334C168 344 156 360 154 385L146 500Q146 514 160 517Q240 532 320 517Q334 514 334 500L326 385C324 360 312 344 284 334Q240 372 196 334Z', C, { dk: '#14060c', a: .5, w: 15, flt: 'vai',
-    inner: fold('M172 392Q190 430 178 505', 8) + fold('M308 392Q292 440 304 505', 8) + fold('M214 420Q222 470 212 515', 6) + fold('M268 440Q262 480 270 515', 6) + soft('M160 385Q200 376 230 392', '#12060a', .28, 8) + line(seam, '#12060a', 2.4, .55) + line('M244 354V516', '#fff', 1.4, .35)
-      + [172, 262].map((x) => `<g>${line(`M${x} 452H${x + 46}V496Q${x + 23} 506 ${x} 496Z`, '#12060a', 2.4, .5)}${line(`M${x + 3} 455H${x + 43}`, '#fff', 1.6, .5)}<path d="M${x + 3} 462H${x + 43}M${x + 4} 494Q${x + 23} 502 ${x + 42} 494" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" stroke-dasharray="4 3"/></g>`).join('')
-      + '<path d="M150 508Q240 524 330 508" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" stroke-dasharray="4 3"/>' });
-  const neck = vol('M212 310H268V338Q240 372 212 338Z', sk[2], { dk: '#96371f', a: .6, w: 8, inner: soft('M206 330Q240 352 274 330', '#7a2a18', .5, 12) });
-  const collar = line('M196 334Q240 374 284 334', '#12060a', 7, .35) + `<path d="M196 333Q240 372 284 333" fill="none" stroke="${C}" stroke-width="6"/>` + `<g transform="translate(-1 -1.6)">${line('M196 333Q240 372 284 333', '#fff', 1.8, .6)}</g>`;
-  const btn = [378, 408, 438, 470].map((y) => ball(240, y, 4.6, '#f3e4c4') + `<path d="M238 ${y}h4" stroke="#6b4a2a" stroke-width="1"/>`).join('');
-  const armL = hand(114, 470, 14, 1.02, sk, -1) + vol('M176 346C140 358 114 404 96 452Q112 474 142 468C152 436 164 412 178 396Z', C, { dk: '#14060c', a: .5, w: 11, flt: 'vai', inner: fold('M150 380Q142 410 128 440', 6) + fold('M168 384Q150 398 138 402', 5) + '<path d="M100 446Q118 464 144 460" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="4 3"/>' });
-  const stem = (d) => line(d, '#2f5a24', 8) + `<g transform="translate(-1.6 -1)">${line(d, '#8fbf5a', 2.4)}</g>`;
-  const leaf = vol('M352 405C356 368 402 352 436 372C452 398 430 436 392 438C366 438 350 424 352 405Z', '#3f8743', { dk: '#0d2c14', a: .55, w: 11, inner: range(12).map((k) => { const a = k / 12 * 6.283; return line(`M392 402Q${f(392 + Math.cos(a) * 24)} ${f(400 + Math.sin(a) * 22)} ${f(392 + Math.cos(a + .1) * 52)} ${f(402 + Math.sin(a + .1) * 44)}`, '#a7d67c', 1.7, .6); }).join('') });
-  const bouquet = leaf + stem('M290 452Q350 420 386 344') + stem('M288 452Q330 400 334 372') + stem('M290 446Q276 480 262 500') + stem('M294 446Q288 480 280 502') + lotus(392, 340, 1.02, 20) + lotus(338, 372, .74, -16);
-  const armR = { sau: vol('M304 346C344 358 366 398 362 440C352 470 320 472 290 464L286 434C304 434 316 428 318 416L302 392Z', C, { dk: '#14060c', a: .5, w: 11, flt: 'vai', inner: fold('M334 380Q344 412 336 440', 6) + fold('M318 416Q336 428 344 446', 6) + '<path d="M296 436Q292 450 297 463" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="4 3"/>' }), tay: hand(284, 452, 82, 1, sk) };
-  const face = ear(120, 232, 1, sk) + ear(360, 232, -1, sk) + headBase(sk, { shade: soft('M110 176Q240 214 370 176', '#8a2f1c', .5, 30, 8) })
-    + eye(187, 240, { side: -1, rx: 21, ry: 25, iris: ['#7a4628', '#241009'] }) + eye(293, 240, { side: 1, rx: 21, ry: 25, iris: ['#7a4628', '#241009'] }) + nose(272, .9)
-    + `<path d="M221 293Q231 288 240 291Q249 288 259 293Q250 308 240 308Q230 308 221 293Z" fill="#d9465a"/><path d="M221 293Q240 299 259 293" fill="none" stroke="#7d1f2c" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="238" cy="302" rx="7" ry="2.2" fill="#fff" fill-opacity=".55"/>` + soft('M228 314Q240 319 252 314', '#a8412d', .35, 4, 2);
-  const fringe = vol('M118 226C108 150 160 96 240 96C320 96 372 150 362 226C352 214 346 200 342 186C326 204 296 206 270 190C246 212 200 214 176 190C156 204 134 206 118 226Z', '#1a0f10', { dk: '#000', a: .5, lt: '#a07a6c', b: .4, w: 9, inner: strands([200, 100, 160, 130, 130, 170, 122, 222], [240, 100, 236, 140, 224, 180, 206, 204], 70, HAIR, 5) + strands([244, 100, 262, 140, 290, 170, 290, 200], [280, 100, 330, 130, 354, 170, 360, 222], 70, HAIR, 6) })
-    + soft('M150 176Q190 160 232 172', '#d9b2a0', .4, 6, 2);
-  const strap = (d) => line(d, '#5b1140', 11, .5) + line(d, '#d6498a', 8) + `<g transform="translate(-2 0)">${line(d, '#ffc3dc', 2.2, .8)}</g>`;
-  const bow = vol('M240 340C214 322 204 336 210 354C222 358 234 350 240 340C246 350 260 358 272 352C276 334 264 322 240 340Z', '#d6498a', { dk: '#5b1140', w: 5 }) + vol('M238 342C230 362 222 376 214 388L228 386L240 350L254 388L266 384C256 372 248 358 242 342Z', '#d6498a', { dk: '#5b1140', w: 5 }) + ball(240, 341, 6, '#d6498a');
-  return ground + back + legs + foot(194) + foot(286) + neck + torso + collar + btn + armL + face + fringe 
-    + strap('M124 196C122 262 158 322 240 340') + strap('M356 196C358 262 322 322 240 340') + bow + nonLa() + armR.sau + bouquet + armR.tay;
-}
 
 // ---------- 2. Anh áo ngũ thân, khăn vấn: gấm chữ Thọ, cài khuy bên phải người mặc, tay cầm quạt giấy ----------
 const tho = (id, c = '#fff', o = .3) => `<pattern id="${id}" width="58" height="66" patternUnits="userSpaceOnUse"><g fill="none" stroke="${c}" stroke-opacity="${o}" stroke-width="1.8"><circle cx="29" cy="33" r="17"/><path d="M29 18V48M20 23H38M17 29H41M22 29V36H36V29M17 40H41M22 45H36M20 33H17V37M38 33H41V37"/><path d="M0 0q8 8 0 16M58 0q-8 8 0 16M0 66q8 -8 0 -14M58 66q-8 -8 0 -14"/></g></pattern>`;
@@ -325,7 +277,6 @@ export const NGUOI = {
   'toc-ngan': { ve: tocNgan, dau: D0, mau: '#8a5a34' },
   'mu-luoi-trai': { ve: muLuoiTrai, dau: D0, mau: '#e03131' },
   'bui-toc': { ve: buiToc, dau: D0, mau: '#f08c00' },
-  'non-la': { ve: coNonLa, dau: '36 0 408 408', mau: '#ae3ec9' },
   'toc-dai': { ve: tocDaiNo, dau: D0, mau: '#d6336c' },
   'kinh-can': { ve: kinhCan, dau: D0, mau: '#2f6f8f' },
   'khan-dong': { ve: anhAoDai, dau: '74 20 332 332', mau: '#1c7ed6' },

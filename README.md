@@ -57,7 +57,7 @@ shared/             phần dùng chung
   motion.js         quân cờ trượt / nhảy
   race.js           ván đua (Ghép ảnh, Nối thú, Xếp gạch): ai xong, bỏ cuộc, xếp hạng
   covers.js         tranh bìa các game ở trang chủ; ảnh ở bia/, nguồn vẽ ở ve/bia.js và ve/bia3d.py
-  avatars.js        12 nhân vật; ảnh ở nhanvat/, nguồn vẽ ở ve/nguoi.js
+  avatars.js        12 nhân vật; ảnh ở nhanvat/, nguồn vẽ ở ve/nguoi.js và ve/nguoi3d.py
   ui.css, cards.css giao diện chung
 <game>/engine.js    luật thuần (không DOM, không mạng), có test
 <game>/main.js      vẽ bàn chơi

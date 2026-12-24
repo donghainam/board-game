@@ -1058,7 +1058,7 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 
 ### Sửa hình
 1. Sửa `shared/ve/nguoi.js`.
-2. Chạy `node typhu/ve/xuat.mjs nguoi` (cả 12) hoặc `nguoi/non-la` (một người). Ảnh ra `shared/nhanvat/`.
+2. Chạy `node typhu/ve/xuat.mjs nguoi` (cả 11) hoặc `nguoi/ao-dai` (một người). Ảnh ra `shared/nhanvat/`. Riêng **Nón lá** (ANam chốt 24/12/2026) dựng 3D bằng Blender: sửa `shared/ve/nguoi3d.py`, chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/nguoi3d.py`, script tự xuất đủ màu người chơi. Mỗi nhân vật chỉ để ở một nguồn, có test báo.
 3. Tăng `AVA_V` trong `shared/avatars.js` để trình duyệt tải ảnh mới.
 
 - Mỗi người có ảnh cả người và ảnh mặt (`-dau`), theo màu riêng và theo từng màu người chơi (`-0`..`-6`). Mỗi máy chỉ tải ảnh đang hiện.

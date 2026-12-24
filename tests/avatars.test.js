@@ -16,8 +16,9 @@ test('nhân vật: 12 kiểu, id không trùng; id lạ hoặc thiếu thì lấ
 });
 
 test('nhân vật: đủ nguồn vẽ và ảnh cho màu riêng, 6 màu Tỷ Phú (cả người + mặt), màu vàng Cá Ngựa (mặt)', () => {
-  assert.deepEqual(Object.keys(NGUOI).sort(), AVATARS.map((a) => a.id).sort());
-  const has = (id, opt) => { const url = avatarSvg(id, opt).match(/href="([^"?]+)/)[1]; assert.ok(existsSync(new URL(url)), `thiếu ${url}, chạy: node typhu/ve/xuat.mjs nguoi`); };
+  const nguoi3d = readFileSync(new URL('../shared/ve/nguoi3d.py', import.meta.url), 'utf8'); // nhân vật dựng bằng Blender
+  for (const { id } of AVATARS) assert.ok(!!NGUOI[id] !== nguoi3d.includes(`f"${id}{part}`), `${id} phải có đúng một nguồn vẽ`); // hai nguồn thì lệnh xuất này đè mất ảnh của lệnh kia
+  const has = (id, opt) => { const url = avatarSvg(id, opt).match(/href="([^"?]+)/)[1]; assert.ok(existsSync(new URL(url)), `thiếu ${url}, chạy: node typhu/ve/xuat.mjs nguoi (Nón lá: shared/ve/nguoi3d.py)`); };
   for (const { id } of AVATARS) for (const c of [undefined, ...AVATAR_COLORS.keys()]) { has(id, { head: true, c }); if (c !== 6) has(id, { c }); }
 });
 

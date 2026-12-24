@@ -1,5 +1,5 @@
 // 12 nhân vật nét Việt dùng làm ảnh đại diện ở mọi game (ANam chốt), chọn ở màn nhập tên, cho phép trùng.
-// Hình là ảnh xuất sẵn trong shared/nhanvat/, nguồn vẽ ở shared/ve/nguoi.js.
+// Hình là ảnh xuất sẵn trong shared/nhanvat/, nguồn vẽ ở shared/ve/nguoi.js, riêng Nón lá dựng 3D ở shared/ve/nguoi3d.py.
 // 6 kiểu đầu giữ đúng thứ tự quân cờ cũ của Cờ Tỷ Phú: ghế chưa chọn nhân vật thì lấy theo số ghế.
 const LIST = [
   ['toc-ngan', 'Tóc ngắn'],
@@ -15,7 +15,7 @@ const LIST = [
   ['toc-tet', 'Tóc tết'],
   ['ong-dia', 'Ông Địa'],
 ];
-const AVA_V = 1; // tăng khi xuất lại hình
+const AVA_V = 2; // tăng khi xuất lại hình
 // Màu áo có ảnh riêng: 0–5 trùng --p0..--p5 của Cờ Tỷ Phú, 6 là vàng của Cờ cá ngựa (chỉ có ảnh mặt).
 export const AVATAR_COLORS = ['#e03131', '#1c7ed6', '#2f9e44', '#f08c00', '#ae3ec9', '#15aabf', '#f2b200'];
 
