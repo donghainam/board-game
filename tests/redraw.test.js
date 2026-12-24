@@ -4,7 +4,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { gentleDraw } from '../shared/redraw.js';
 
 test('có tin mới đúng lúc đang bấm: chờ nhấc tay và cú bấm xong mới vẽ, giữ lâu thì vẫn vẽ', () => {
-  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1000 });
+  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_798_122_342_063 });
+  const hen = globalThis.setTimeout;
+  globalThis.setTimeout = (f, ms) => { assert.ok(ms >= 0, `hẹn giờ âm (${ms}): trình duyệt ép về 32 bit, có thể thành chờ nhiều ngày`); return hen(f, ms); };
   try {
     let n = 0;
     const g = gentleDraw(() => { n++; });
@@ -21,7 +23,11 @@ test('có tin mới đúng lúc đang bấm: chờ nhấc tay và cú bấm xong
     g.press(); g.draw(); g.done(); g.release(); mock.timers.tick(500); assert.equal(n, 4, 'đã vẽ vì việc khác thì không vẽ thêm');
     g.press(); g.release(); g.draw(); assert.equal(n, 4, 'tin tới ngay sau khi nhấc tay cũng chờ'); mock.timers.tick(60); assert.equal(n, 5);
     g.press(); g.release(); g.click(); g.draw(); assert.equal(n, 6, 'cú bấm đã xử lý: vẽ ngay');
-  } finally { mock.timers.reset(); }
+
+    g.press(); g.pick(); g.draw(); g.release(); g.click(); mock.timers.tick(5000); assert.equal(n, 6, 'đang mở ô chọn: hoãn dù đã nhấc tay');
+    g.picked(); mock.timers.tick(1); assert.equal(n, 7, 'chọn xong: vẽ ngay');
+    g.pick(); g.draw(); mock.timers.tick(29000); assert.equal(n, 7); mock.timers.tick(1100); assert.equal(n, 8, 'mở ra rồi bỏ đó: 30 giây sau vẫn vẽ');
+  } finally { globalThis.setTimeout = hen; mock.timers.reset(); }
 });
 
 test('không file nào dùng confirm / alert / prompt của trình duyệt: chúng dừng cả trang, cả phòng mất kết nối', () => {

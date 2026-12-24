@@ -113,7 +113,8 @@ Phần này (`runTable`) lo mọi việc không phụ thuộc luật game:
 
 **Phòng đông không giật (ANam duyệt 24/12/2026).** Mỗi lần có người thao tác, mọi máy nhận góc nhìn mới và dựng lại cả bàn, nên phòng càng đông càng dễ khựng. Đo thấy gói tin nhỏ (tối đa 4,5KB), nặng là phần dựng lại. Vì vậy:
 - Đang trong ván mà góc nhìn y hệt lần trước (vd Ma Sói ban đêm, người khác làm việc riêng) thì không vẽ lại, để ô đang chọn dở không bị đóng. Phòng chờ thì luôn vẽ, vì cài đặt của chủ bàn không nằm hết trong gói tin.
-- Có tin mới đúng lúc đang bấm thì chờ bấm xong mới vẽ, tối đa 0,3 giây (`shared/redraw.js`). Việc do chính máy mình làm thì vẽ ngay.
+- Có tin mới đúng lúc đang bấm thì chờ bấm xong mới vẽ, tối đa 0,3 giây (`shared/redraw.js`). Việc do chính máy mình làm thì vẽ ngay. Đang mở ô chọn (`select`) hoặc gõ số cũng chờ, tối đa 30 giây: vẽ lại là ô chọn của điện thoại đóng mất.
+- Hiệu ứng chạy lâu chỉ đổi `transform` / `opacity` (vd thanh đếm giờ `.bar`), không đổi `width`: đổi `width` thì máy tính lại bố cục ở mọi khung hình. Hiệu ứng nhiều phần tử thì đo hết vị trí rồi mới gắn (`shared/deal.js`).
 - Bảng bên dài thì truyền `body` là hàm cho `sideLayout`: chỉ dựng khi bảng đang hiện (BANG! đang dùng).
 - Hỏi lại trước khi làm thì dùng `confirmBox` (`shared/confirm.js`), **không dùng `confirm()` của trình duyệt**: nó dừng cả trang, chủ bàn để yên khoảng 10 giây là cả phòng mất kết nối. Test báo nếu có file dùng lại.
 

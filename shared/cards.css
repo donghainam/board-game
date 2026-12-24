@@ -22,8 +22,8 @@
 .swatches { display:flex; gap:8px; justify-content:center; }
 .swatch { width:52px; height:52px; border-radius:50%; border:3px solid #fff; box-shadow: var(--shadow); }
 .bar { height:8px; border-radius:999px; background: rgb(255 255 255 / .25); overflow:hidden; width:100%; max-width:240px; }
-.bar > i { display:block; height:100%; background: var(--accent); animation: shrink linear forwards; }
-@keyframes shrink { from { width:100%; } to { width:0; } }
+.bar > i { display:block; height:100%; background: var(--accent); transform-origin:left; animation: shrink linear forwards; } /* thu bằng transform: đổi width thì máy tính lại bố cục ở mọi khung hình */
+@keyframes shrink { to { transform:scaleX(0); } }
 .alert-big { font-weight:800; font-size:18px; color: var(--danger); text-align:center; }
 
 /* ---------- Bàn tròn (shared/roundtable.js) ---------- */

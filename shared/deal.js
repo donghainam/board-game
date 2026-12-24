@@ -90,10 +90,10 @@ export function dealFx({ order, me, counts, deck = null, logs = [] }) {
     const target = (id) => (id === me && document.querySelector('.fan')) || seats[ring.indexOf(id)];
     const deal = fresh && plan.length > order.length;
     const step = deal ? Math.min(70, 1300 / plan.length) : 90; // chia cả bàn ~1,5 giây; bốc ~0,4 giây mỗi lá
-    plan.forEach((id, i) => {
-      const src = (i < fromDeck && pile) || center;
-      const dst = target(id);
-      if (src && dst) fly(src.getBoundingClientRect(), dst.getBoundingClientRect(), i * step, deal ? 380 : 420);
-    });
+    // Đo hết chỗ rồi mới gắn lá: vừa đo vừa gắn thì trình duyệt phải tính lại bố cục cho từng lá.
+    plan.map((id, i) => {
+      const src = (i < fromDeck && pile) || center, dst = target(id);
+      return src && dst && [src.getBoundingClientRect(), dst.getBoundingClientRect(), i * step, deal ? 380 : 420];
+    }).forEach((a) => a && fly(...a));
   }, 0);
 }

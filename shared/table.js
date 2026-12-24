@@ -3,7 +3,7 @@
 import { mountLobby, roomInfo, el, toast, store } from './lobby.js';
 import { play, soundButton } from './sound.js';
 import { confirmBox, closeConfirm } from './confirm.js';
-import { gentleDraw } from './redraw.js';
+import { gentleDraw } from './redraw.js?v=2'; // ?v: table.js mới không ghép với redraw.js cũ trong cache
 
 // Bảng Luật nổi giữa màn hình: mở được cả ở phòng chờ lẫn giữa ván, bàn vẽ lại phía sau không làm đóng.
 function rulesButton(rules) {
@@ -290,7 +290,10 @@ export async function runTable({
 
   // Tin từ mạng thì vẽ qua gate; việc do chính máy này làm thì gọi thẳng render(), vẽ ngay.
   const gate = gentleDraw(() => render());
-  addEventListener('pointerdown', gate.press, true);
+  const field = (e) => e.target.matches?.('select, input[type=number]');
+  addEventListener('pointerdown', (e) => { gate.press(); if (field(e)) gate.pick(); else gate.picked(); }, true);
+  addEventListener('focusin', (e) => field(e) && gate.pick());
+  for (const t of ['change', 'focusout']) addEventListener(t, gate.picked, true);
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, gate.release, true);
   addEventListener('click', gate.click, true);
 

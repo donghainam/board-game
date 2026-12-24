@@ -179,6 +179,7 @@ const img = (key, file, cls = null) => (pics[key + file] ??= el('img', { src: ne
 const pic = (i, big = false) => img(i, `o/${BOARD[i].t === 'event' ? 12 : i}${big ? '-to' : ''}`, big ? 'pic' : null); // 3 ô Cơ hội dùng chung một tranh
 const stand = (i, name, cls) => el('span', { class: cls }, img(i, `dung/${name}`));
 img('quay', 'dung/wheel'); img('quay', 'dung/rim'); // tải sẵn: vòng quay chỉ hiện hơn 1 giây, tải lúc đó thì không kịp
+BOARD.forEach((_, i) => pic(i)); // tranh ô cũng tải từ phòng chờ, lúc vào ván chỉ còn chờ ảnh nền
 // Độ cao nóc trong khung vẽ .bld, để đặt nhãn lên trên nóc: nhà cấp 1–5, khu nghỉ 1–4 bãi.
 const ROOF = [0, 46, 64, 80, 95, 112], RESORT_ROOF = [0, 40, 42, 48, 48];
 const fmt = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M$` : `${+(n / 1000).toFixed(1)}K$`);
