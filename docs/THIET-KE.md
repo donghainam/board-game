@@ -1072,7 +1072,7 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 - **Mặt bàn** (`shared/bia/ban.webp`) cho mọi game dùng `roundTable`: nỉ xanh có hoa văn trống đồng, vành gỗ khảm, nền gạch bông, ấm trà, đĩa hạt dưa, quạt nan. Ảnh đặt ở `.rt-felt`, đúng tỉ lệ 1:1,02 của `.rt-stage`. Tên và dòng phụ của ghế có nhãn nền tối để đọc được ở cả giao diện sáng và tối.
 
 ### Sửa hình
-1. Sửa `shared/ve/bia.js`. Thêm game mới thì thêm một mục trong `BIA`.
+1. Sửa `shared/ve/bia.js`. Thêm game mới thì thêm một mục trong `BIA`. Riêng **Cờ vua (`V`) và Cờ cá ngựa (`N`)** (ANam chốt 24/12/2026) dựng 3D từ chính quân cờ, ngựa, bàn, xúc xắc trong game: sửa `shared/ve/bia3d.py`, chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/bia3d.py` (thêm `-- V` hoặc `-- N` để xuất một bìa), rồi làm bước 3. Mỗi bìa chỉ để ở một nguồn, có test báo.
 2. Chạy `node typhu/ve/xuat.mjs bia` (hoặc `bia/T` cho một bìa), `node typhu/ve/xuat.mjs ban` cho mặt bàn. Bìa Cờ Tỷ Phú ghép từ ảnh trong `typhu/hinh/` nên xuất sau khi đổi ảnh Tỷ Phú.
 3. Tăng `BIA_V` trong `shared/covers.js`; mặt bàn thì tăng `?v=` của `ban.webp` trong `shared/cards.css` và `cards.css?v=` trong các `index.html`.
 
