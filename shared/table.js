@@ -237,10 +237,10 @@ export async function runTable({
       const n = players().length;
       if (setup) parts.push(setup.render(config, (c) => { config = c; sync(); }, { players: n }));
       if (bot) parts.push(...(botLevels || [undefined]).map((lv) => el('button', { class: 'btn', disabled: session.seats.length >= maxSeats, onclick: () => session.addBot(lv) }, lv ? `🤖 Thêm bot ${lv}` : '🤖 Thêm bot')));
-      parts.push(el('button', { class: 'btn btn-primary', disabled: !canStart(), onclick: startRound }, result ? 'Ván mới' : 'Bắt đầu'),
+      parts.push(el('div', { class: 'stack start-bar' }, el('button', { class: 'btn btn-primary', disabled: !canStart(), onclick: startRound }, result ? 'Ván mới' : 'Bắt đầu'),
         el('p', { class: 'muted' }, minPlayers === maxPlayers
           ? `Cần ${minPlayers} người ${queue ? 'vào chơi' : 'online'} (đang có ${n}).`
-          : `Cần ${minPlayers}–${maxPlayers} người online (đang có ${n}).`),
+          : `Cần ${minPlayers}–${maxPlayers} người online (đang có ${n}).`)),
         el('button', { class: 'btn', onclick: async () => await confirmBox('Đóng phòng? Bảng điểm sẽ mất.') && session.closeRoom() }, 'Đóng phòng'));
     } else {
       // Người chơi khác chỉ xem cài đặt (set = null), không chỉnh được

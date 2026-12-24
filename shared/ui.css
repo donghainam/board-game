@@ -72,6 +72,10 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
 .status { font-weight:700; text-align:center; }
 .status.me { color: var(--accent); }
 .scores li { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--line); }
+/* Phòng chờ đông người dài gần 2 màn hình điện thoại: nút Bắt đầu ghim ở đáy, luôn thấy */
+.start-bar { position:sticky; bottom:0; z-index:5; gap:4px; padding:8px 0 max(8px, env(safe-area-inset-bottom)); background:var(--bg); }
+.start-bar p { margin:0; font-size:14px; text-align:center; }
+html:has(.start-bar) { scroll-padding-bottom:96px; } /* ô nhập đang gõ không bị thanh này che */
 .result h2 { color: var(--accent); }
 .icon-btn { background:none; border:0; color:inherit; font:inherit; font-size:15px; line-height:1; padding:4px 6px; border-radius:8px; cursor:pointer; }
 .rules { width:min(92vw, 480px); max-height:84dvh; padding:0; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--text); box-shadow:var(--shadow); }

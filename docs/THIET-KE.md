@@ -106,7 +106,7 @@ Phần này (`runTable`) lo mọi việc không phụ thuộc luật game:
 - host gửi góc nhìn riêng cho từng người;
 - lưu trạng thái vào `localStorage`;
 - bảng điểm cả buổi (số ván thắng, hoặc điểm game tự tính qua `state.points`); đóng phòng thì mất;
-- phòng chờ: mã phòng, QR, cài đặt trước ván, thêm bot, nút "Bắt đầu" và "Đóng phòng";
+- phòng chờ: mã phòng, QR, cài đặt trước ván, thêm bot, nút "Bắt đầu" (ghim ở đáy màn hình, kèm số người đang có) và "Đóng phòng";
 - khung Kết quả hiện ngay trên bàn khi hết ván;
 - màn "Chờ ván sau";
 - chống bấm 2 lần;
