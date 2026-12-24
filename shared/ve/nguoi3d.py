@@ -51,12 +51,66 @@ def face(h, x, z, lift=0):
     return p + n * lift
 def on_face(h, pts, r, m):  # nét vẽ ôm mặt: mày, miệng
     return limb([face(h, x, z, .004) for x, z in pts], [r * .45] + [r] * (len(pts) - 2) + [r * .45], m)
-def eyes(h, dx=.225, z=1.575, w=.098, tall=.80, mau='#4a2a18', xech=0, mi=True, ben=(-1, 1)):  # w: nửa bề ngang, tall: độ mở, mau: tròng mắt, xech: đuôi mắt nhếch lên; nữ có mi cong hất đuôi (mi=False thì thôi), nam mí ngang
-    trong_ = paint(mau, .25, .8); vien = ((-1.0, .49), (-.50, 1.0), (.25, 1.095), (.92, .69), (1.46, .94)) if NU[0] and mi else ((-1.07, .64), (-.31, 1.07), (.51, 1.05), (1.14, .57))
+# Mỗi người một kiểu mắt (ANam chốt 24/12/2026: cùng giới cũng không được chung mẫu). Khai theo mắt nằm bên phải ảnh, mắt kia lật lại; u: từ khoé trong (-1) ra đuôi mắt (1), v: từ mí dưới (-1) lên mí trên (1).
+#   w, t: nửa bề ngang, nửa độ cao    tren, duoi: đường mí trên, mí dưới    goc: đuôi mắt nhếch lên bao nhiêu độ (âm là cụp)
+#   R, mau, duoi_mau: bán kính tròng, màu tròng, màu nửa dưới tròng    con: tỉ lệ con ngươi    nhin: hướng nhìn theo ảnh    sang: đốm sáng (kiểu, lệch ngang, lệch cao, cỡ) so với tròng
+#   vien, vien_duoi: nét mí trên, mí dưới    hat: nét kéo dài ở đuôi mắt    mi, mi_duoi: từng sợi mi (gốc u, dài ngang, dài cao)    nep: nếp mí    phan: màu bầu mắt    nham: mắt nhắm cười
+TRON = dict(tren=[(-1, 0), (-.72, .70), (0, 1), (.72, .70), (1, 0)], duoi=[(-1, 0), (-.72, -.70), (0, -1), (.72, -.70), (1, 0)])
+LA = dict(tren=[(-1, -.15), (-.55, .62), (0, 1), (.55, .82), (1, .12)], duoi=[(-1, -.15), (-.45, -.80), (.10, -1), (.62, -.62), (1, .12)])  # hình lá
+MAT = {
+    # nam
+    'toc-ngan': dict(**TRON, w=.100, t=.110, R=.074, mau='#5a3420', vien=.015),  # tròn xoe
+    'mu-luoi-trai': dict(**TRON, w=.084, t=.116, R=.080, mau='#2c1a12', vien=.022, sang=[('sao', -.12, .18, .78), ('tron', .42, -.48, .16)]),  # cao, long lanh ánh sao
+    'kinh-can': dict(tren=[(-1, 0), (-.6, .80), (0, .95), (.6, .85), (1, .05)], duoi=[(-1, 0), (-.5, -.80), (0, -.95), (.5, -.85), (1, .05)], w=.084, t=.046, R=.050, mau='#2c1a12', vien=.017, sang=[('tron', -.30, .30, .28)]),  # một mí, nhỏ
+    'khan-dong': dict(**LA, w=.118, t=.062, goc=11, R=.060, mau='#4a2a18', vien=.022, hat=[(1.10, .42)], nhin=(.016, 0), sang=[('tron', -.32, .34, .27)]),  # mắt phượng
+    'mu-bao-hiem': dict(tren=[(-1, -.35), (-.62, .55), (0, 1), (.62, .55), (1, -.35)], duoi=[(-1, -.35), (-.55, -.02), (0, .10), (.55, -.02), (1, -.35)], w=.106, t=.088, R=.066, tam=.030, mau='#3a2014', vien=.028, vien_duoi=.015),  # cười tít, mí dưới đẩy lên
+    'khan-ran': dict(tren=[(-1, .15), (-.62, .52), (0, .56), (.62, .46), (1, .0)], duoi=[(-1, .15), (-.55, -.72), (0, -1), (.55, -.78), (1, .0)], w=.104, t=.074, R=.066, mau='#3a2014', vien=.030, nep=.62, nhin=(.022, .006), sang=[('tron', -.34, .10, .26)]),  # mí nặng, lém lỉnh
+    'thanh-giong': dict(tren=[(-1, -.25), (-.5, .48), (0, .80), (.55, .98), (1, .55)], duoi=[(-1, -.25), (-.5, -.85), (0, -1), (.58, -.62), (1, .55)], w=.112, t=.086, R=.070, mau='#c4741c', duoi_mau='#f3b13c', con=.50, vien=.034, hat=[(1.18, .85)], sang=[('tron', -.32, .34, .27)]),  # mắt hổ
+    'chu-teu': dict(**TRON, w=.112, t=.112, R=.052, mau='#17100c', vien=.017, vien_duoi=.017, nhin=(.034, .018), sang=[('tron', -.34, .36, .30)]),  # mắt rối, con ngươi nhỏ liếc ngang
+    'ong-tao': dict(tren=[(-1, .30), (-.55, .92), (0, .95), (.55, .55), (1, -.35)], duoi=[(-1, .30), (-.5, -.62), (0, -.95), (.55, -.90), (1, -.35)], w=.098, t=.060, goc=-7, R=.055, mau='#3a2014', vien=.024, nep=.55, tui=True, sang=[('tron', -.32, .30, .27)]),  # cụp hiền, có bọng
+    'mua-lan': dict(**TRON, w=.110, t=.120, R=.106, mau='#24130d', duoi_mau='#6b3a22', vien=.011, sang=[('tron', -.30, .36, .34), ('tron', .34, -.36, .20), ('tron', .40, .22, .09)]),  # hạt nhãn, gần kín tròng
+    # nữ
+    'bui-toc': dict(**TRON, w=.106, t=.114, R=.088, mau='#6b3a1e', vien=.017, mi=[(.40, .030, .050), (.68, .050, .042), (.92, .060, .026)]),  # tròn, ba sợi mi rời
+    'non-la': dict(tren=[(-1, -.10), (-.55, .24), (0, .34), (.55, .16), (1, -.38)], duoi=[(-1, -.10), (-.55, -.78), (0, -1), (.55, -.92), (1, -.38)], w=.114, t=.080, R=.068, tam=-.020, mau='#5a3420', vien=.021, phan='#e79a86', nep=.80, mi=[(.55, .035, -.004), (.80, .048, -.014), (1, .055, -.030)], sang=[('tron', -.34, .02, .24)]),  # e lệ, nhìn xuống
+    'toc-dai': dict(**LA, w=.118, t=.070, goc=5, R=.064, mau='#7a4426', vien=.020, hat=[(1.25, .60), (1.45, .95)], nhin=(.036, .002), not_ruoi=True, sang=[('tron', -.32, .34, .27)]),  # lúng liếng liếc ngang, nốt ruồi
+    'ao-dai': dict(**LA, w=.120, t=.082, goc=13, R=.076, mau='#4a2414', duoi_mau='#9a5a2c', vien=.024, hat=[(1.25, .70), (1.60, 1.45)], phan='#e2553f'),  # mắt mèo kẻ đậm, phấn đỏ
+    'toc-tet': dict(**TRON, w=.112, t=.096, R=.080, mau='#a86a22', duoi_mau='#e0a94a', con=.48, vien=.018, nep=.42, mi=[(.70, .046, .040), (.95, .058, .022)], mi_duoi=[(.30, .010, -.022), (.60, .018, -.018)]),  # hổ phách, có mi dưới
+    'ba-cu': dict(tren=[(-1, -.30), (-.55, .62), (0, .90), (.55, .55), (1, -.55)], duoi=[(-1, -.30), (-.5, -.42), (0, -.40), (.5, -.55), (1, -.55)], w=.088, t=.054, R=.044, tam=.012, mau='#5b4a3e', vien=.015, vien_duoi=.008, nep=.75, sang=[('tron', -.30, .28, .28)]),  # móm mém cười
+    'chi-hang': dict(tren=[(-1, -.05), (-.55, .42), (0, .55), (.55, .50), (1, .18)], duoi=[(-1, -.05), (-.5, -.80), (0, -1), (.58, -.68), (1, .18)], w=.120, t=.092, goc=6, R=.078, mau='#5a3fa8', duoi_mau='#b9a2f2', con=.46, vien=.023, hat=[(1.28, .62)], phan='#b79be8', mi=[(.72, .050, .040)], sang=[('trang', 0, -.10, .72), ('tron', -.34, .22, .20)]),  # mơ màng, đốm sáng trăng khuyết
+    'tra-sua': dict(**TRON, w=.112, t=.132, R=.104, doc=1.16, mau='#5b34c9', duoi_mau='#ff8fc7', con=.48, vien=.028, vien_duoi=.008, hat=[(1.30, .42)], sang=[('sao', -.26, .34, .62), ('tron', .36, -.42, .22), ('tron', .02, -.62, .10)]),  # anime, tím chuyển hồng
+    'dau-bep': dict(nham=[(-1, -.45), (-.55, .55), (0, .95), (.55, .55), (1, -.45)], w=.110, t=.070, vien=.026, mi=[(.55, .034, .036), (.80, .050, .022), (1, .056, -.004)]),  # nhắm cười
+}
+def duong(ps, n=8): return [(x - 2, z) for x, z in curve([(x + 2, z) for x, z in ps], n)]  # đường cong trơn qua các điểm
+def eyes(h, ten, dx=.228, z=1.575, ben=(-1, 1)):
+    d = dict(goc=0, con=.56, nhin=(0, 0), tam=0, doc=1.04, vien_duoi=0, hat=(), mi=(), mi_duoi=(), sang=[('tron', -.32, .36, .27), ('tron', .34, -.36, .13)], R=0) | MAT[ten]; w, t, R = d['w'], d['t'], d['R']
+    ca, sa = math.cos(math.radians(d['goc'])), math.sin(math.radians(d['goc'])); toi = paint(mix(TONE[0], '#7a3a24', .55), .6, 0)
     for s in ben:
-        p = face(h, s * dx, z); t = w * tall * .93; q = p + V((-s * .008, .008 - w * .30, -.004)); wear(ball(w, p + V((0, .012, 0)), (1.08, .30, tall)), WHITE)
-        wear(ball(t, q, (.90, .30, 1)), trong_); wear(ball(t * .60, q + V((0, -t * .20, 0)), (.90, .25, 1)), INK); wear(ball(t * .27, q + V((-t * .32, -t * .36, t * .40)), (1, .4, 1)), WHITE); wear(ball(t * .13, q + V((t * .34, -t * .34, -t * .36)), (1, .4, 1)), WHITE)
-        n, k = len(vien), .020 if NU[0] else .022; limb([face(h, s * (dx + a * w), z + b * w * tall + a * xech, .030) for a, b in vien], [k * .55] + [k] * (n - 2) + [k * .35], INK)
+        P = lambda a, b: (s * (dx + a * ca - b * sa), z + a * sa + b * ca)
+        ke = lambda ps, r, m=INK, nang=.018: limb([face(h, *P(a, b), nang) for a, b in ps], r, m)
+        soi = lambda f, ds: [ke([(u * w, f(u * w)), (u * w + x * .55, f(u * w) + y * .45), (u * w + x, f(u * w) + y)], (.012, .010, .003)) for u, x, y in ds]
+        if 'nham' in d:
+            c = duong(d['nham']); f = lambda a: float(np.interp(a / w, *zip(*c))) * t; ke([(u * w, f(u * w)) for u in np.linspace(-1, 1, 11)], [d['vien'] * .5] + [d['vien']] * 9 + [d['vien'] * .5]); soi(f, d['mi']); continue
+        tr, du = duong(d['tren']), duong(d['duoi']); hi, lo = (lambda a, c=c: float(np.interp(a / w, *zip(*c))) * t for c in (tr, du))
+        vom = lambda a, b: .030 * max(0, 1 - (a / w) ** 2 - (b / t) ** 2)  # tròng mắt hơi phồng
+        def mang(cot, lop, m, hang=8):  # tấm mỏng ôm mắt; cot: (a, từ b0, đến b1)
+            vs = [face(h, *P(a, b0 + (b1 - b0) * j / hang), .003 + .0032 * lop + vom(a, b0 + (b1 - b0) * j / hang)) for a, b0, b1 in cot for j in range(hang + 1)]; k = hang + 1
+            wear(finish(mesh('mat', vs, [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(len(cot) - 1) for j in range(hang)])), m)
+        def hinh(a0, b0, r, lop, m, doc=1, mu=2, day=lambda v, b: (b - v, b + v)):  # hình tròn (mu=2) hay ngôi sao bốn cánh (mu nhỏ), phần lấn ra ngoài mí thì cắt
+            cot = []
+            for k in range(29): x = -math.cos(math.pi * k / 28); a = a0 + r * x; v = r * doc * max(0, 1 - abs(x) ** mu) ** (1 / mu); a_ = min(max(a, -w), w); q0, q1 = day(v, b0); q0 = min(max(q0, lo(a_)), hi(a_)); cot.append((a_, q0, max(q0, min(q1, hi(a_)))))
+            mang(cot, lop, m)
+        us = [-math.cos(math.pi * k / 24) * w for k in range(25)]; mang([(a, lo(a), hi(a)) for a in us], 0, WHITE); a0, b0 = s * d['nhin'][0], d['tam'] + d['nhin'][1]
+        if 'phan' in d: mang([(a, hi(a), hi(a) + t * (.62 if ten == 'non-la' else .72) * max(0, 1 - (a / w) ** 2) ** .5) for a in us], 0, paint(d['phan'], .6, .1))
+        hinh(a0, b0, R, 1, paint(mix(d['mau'], '#120a08', .55), .2, .8), d['doc']); hinh(a0, b0, R * .86, 2, paint(d['mau'], .2, .8), d['doc'])
+        if 'duoi_mau' in d: hinh(a0, b0, R * .80, 3, paint(d['duoi_mau'], .2, .8), d['doc'], day=lambda v, b: (b - v, max(b - v, b - R * .22)))
+        hinh(a0, b0, R * d['con'], 4, INK, d['doc'])
+        for kieu, x, y, r in d['sang']: hinh(a0 + s * R * x, b0 + R * y, R * r, 5, paint('#ffffff', .3, .3), mu=.62 if kieu == 'sao' else 2, day=(lambda v, b: (b - v, b - v * .42)) if kieu == 'trang' else (lambda v, b: (b - v, b + v)))
+        v = d['vien']; ps = [(u * w, hi(u * w) + v * .3) for u in np.linspace(-1, 1, 11)] + [(x * w, y * t) for x, y in d['hat']]; ke(ps, [v * .45, v * .8] + [v] * (len(ps) - 3) + [v * (.25 if d['hat'] else .5)])
+        if d['vien_duoi']: ke([(u * w, lo(u * w)) for u in np.linspace(-1, 1, 11)], [d['vien_duoi']] * 11)
+        soi(hi, d['mi']); soi(lo, d['mi_duoi'])
+        if 'nep' in d: ke([(u * w, hi(u * w) + t * d['nep'] * (1 - .35 * u * u)) for u in np.linspace(-.85, .9, 9)], [.004] + [.008] * 7 + [.004], toi, .006)
+        if 'tui' in d: ke([(u * w, lo(u * w) - .030) for u in np.linspace(-.7, .8, 7)], [.003] + [.008] * 5 + [.003], toi, .005)
+        if 'not_ruoi' in d and s < 0: wear(ball(.013, face(h, *P(w * .75, -t * 1.75), .002)), INK)
 def skull_hair(cut):  # mũ tóc ôm đầu, khoét phần mặt bằng khối cut = (tâm, bán kính, tỉ lệ)
     cap = ball(.665, (0, .045, 1.765), (1.045, .97, .985)); bake(cap)
     tool = ball(cut[1], cut[0], cut[2]); md = cap.modifiers.new('mat', 'BOOLEAN'); md.operation, md.object, md.solver = 'DIFFERENCE', tool, 'EXACT'; bake(cap); bpy.data.objects.remove(tool)
@@ -77,7 +131,7 @@ def sleeve(pts, radii, m):
 # ---------- nhân vật ----------
 def non_la(ao):  # cô gái hái sen, áo bà ba
     quan = cloth('#26222c')
-    before = set(scene.objects); h = head('#f6bf98', jaw=(1.10, .84), nose=.034, nu=True); eyes(h, dx=.230, w=.114, tall=.98, mau='#5a3420')
+    before = set(scene.objects); h = head('#f6bf98', jaw=(1.10, .84), nose=.034, nu=True); eyes(h, 'non-la', .230)
     may(h, HAIR, .013, .032, 1.785, 0)
     on_face(h, [(-.095, 1.415), (-.045, 1.375), (.045, 1.375), (.095, 1.415)], .020, MOI)
     cap = skull_hair(((0, -.60, 1.42), .64, (.93, .80, 1.0)))
@@ -163,7 +217,7 @@ XUOI = ((-.43, -.04, .78), (-.48, -.12, .60))
 
 # ---------- 11 người ----------
 def toc_ngan(ao):  # cậu bé chăn trâu, vẫy tay, sáo trúc
-    truoc = set(scene.objects); h = head('#eeae80', jaw=(1.28, .85), nose=.058, hong=.35); eyes(h, dx=.232, w=.106, tall=.92); smile_open(h, z=1.385, w=.160, d=.135); may(h, HAIR, .025, .050, 1.755)
+    truoc = set(scene.objects); h = head('#eeae80', jaw=(1.28, .85), nose=.058, hong=.35); eyes(h, 'toc-ngan', .235); smile_open(h, z=1.385, w=.160, d=.135); may(h, HAIR, .025, .050, 1.755)
     chom = [ball(r, (x, .05, z), (.55, .55, 1.45)) for x, z, r in ((-.05, 2.44, .13), (.09, 2.46, .12), (.02, 2.50, .11))]
     for t, a in zip(chom, (-.35, .35, 0)): t.rotation_euler = (0, a, 0)
     toc([*mai(), *chom]); tilt_since(truoc, -6, 6); b = than(NGAN, .82, ao); khuy(b, (.62, .77, .92)); wear(ball(.19, (0, -.01, 1.13), (1.05, .95, .42)), ao)
@@ -172,7 +226,7 @@ def toc_ngan(ao):  # cậu bé chăn trâu, vẫy tay, sáo trúc
     limb([(-.06, -.47, .62), (-.10, -.48, .52), (-.09, -.47, .44)], (.012, .012, .035), DO)
 
 def mu_luoi_trai(ao):  # cổ động viên, cờ đỏ sao vàng
-    truoc = set(scene.objects); h = head('#f3b68c', jaw=(1.22, .85), nose=.062, vuong=1.28); eyes(h, w=.102, tall=.86); smile_open(h, z=1.385, w=.180, d=.150); may(h, HAIR, .027, .040, 1.730, .0)
+    truoc = set(scene.objects); h = head('#f3b68c', jaw=(1.22, .85), nose=.062, vuong=1.28); eyes(h, 'mu-luoi-trai', .222); smile_open(h, z=1.385, w=.180, d=.150); may(h, HAIR, .027, .040, 1.730, .0)
     toc([]); mu = wear(lathe('mu', [(0, 2.51), (.30, 2.46), (.54, 2.30), (.685, 2.06), (.715, 1.90, 1), (.69, 1.87, 1), (0, 1.90, 1)]), DO); wear(ball(.045, (0, 0, 2.52)), DO)
     patch(mu, sao5(0, 2.17, .15), paint('#ffd42a', .4, .3), .010); wear(ball(.40, (0, 0, 0)), cloth('#8f1a1f')).matrix_world = Matrix.Translation((0, -.70, 1.985)) @ Matrix.Rotation(math.radians(21), 4, 'X') @ Matrix.Diagonal((1.30, 1.05, .10, 1)); vong(mu, 1.93, .026, cloth('#8f1a1f')); tilt_since(truoc, 5, -5)
     b = than(NGAN, .82, ao); patch(b, sao5(0, .84, .115), paint('#ffd42a', .4, .3)); vong(b, .56, .034, TRANG); torus(.205, .035, (0, -.01, 1.10), m=TRANG); legs(TRANG, giay(DO, WHITE), low=.14)
@@ -180,7 +234,7 @@ def mu_luoi_trai(ao):  # cổ động viên, cờ đỏ sao vàng
     g = [(x, z) for z in range(9) for x in range(15)]; co_ = mesh('co', [(.85 + .30 * x / 14, -.24 + .035 * math.sin(x * .75) * x / 14, 1.70 + .25 * z / 8 + .012 * math.sin(x * .6)) for x, z in g], [(z * 15 + x, z * 15 + x + 1, (z + 1) * 15 + x + 1, (z + 1) * 15 + x) for z in range(8) for x in range(14)]); wear(finish(co_), DO); patch(co_, sao5(1.00, 1.83, .070), paint('#ffd42a', .4, .3), -.012); patch(co_, sao5(1.00, 1.83, .070), paint('#ffd42a', .4, .3), .012)
 
 def bui_toc(ao):  # bé rước đèn ông sao, kiềng vàng
-    truoc = set(scene.objects); h = head('#f2bd97', jaw=(1.24, .84), nose=.032, nu=True); eyes(h, dx=.238, z=1.565, w=.124, tall=1.02, mau='#6b3a1e'); smile_open(h, z=1.375, w=.105, d=.105); may(h, HAIR, .013, .035, 1.795, .005)
+    truoc = set(scene.objects); h = head('#f2bd97', jaw=(1.24, .84), nose=.032, nu=True); eyes(h, 'bui-toc', .240, 1.565); smile_open(h, z=1.375, w=.105, d=.105); may(h, HAIR, .013, .035, 1.795, .005)
     toc([ball(.15, (x, -.50 + abs(x) * .32, 1.96), (.95, .5, 1.0)) for x in (-.42, -.21, 0, .21, .42)] + [ball(.25, (s * .54, .04, 2.27)) for s in (-1, 1)])
     for s in (-1, 1): torus(.135, .036, (s * .43, .03, 2.13), (0, s * 42, 0), DO)
     tilt_since(truoc, -5, -4); b = than(NGAN, .82, ao); [patch(b, sao5(x, z, .052, .5), paint('#fff1b8', .5, .2), .006) for x, z in ((-.20, .58), (0, .66), (.20, .58), (-.12, .82), (.13, .84), (0, .50))]; torus(.225, .032, (0, -.02, 1.09), (6, 0, 0), VANG)
@@ -189,7 +243,7 @@ def bui_toc(ao):  # bé rước đèn ông sao, kiềng vàng
     o = V((.90, -.28, 1.64)); torus(.265, .022, o, (90, 0, 0), VANG); dat(tam(sao5(0, 0, .255, .45), .05, den('#f0442e')), o); dat(tam(sao5(0, 0, .13, .45), .08, den('#ffd84a')), o); [limb([o + V((s * .17, 0, -.21)), o + V((s * .18, 0, -.33))], (.012, .032), VANG) for s in (-1, 1)]
 
 def toc_dai(ao):  # liền chị quan họ, áo tứ thân, nón quai thao
-    truoc = set(scene.objects); h = head('#f2ba95', jaw=(1.06, .84), nose=.034, nu=True); eyes(h, w=.110, tall=.88, mau='#7a4426', xech=.010); on_face(h, [(-.075, 1.405), (-.03, 1.378), (.03, 1.378), (.075, 1.405)], .022, MOI); may(h, HAIR, .013, .030, 1.765, -.012)
+    truoc = set(scene.objects); h = head('#f2ba95', jaw=(1.06, .84), nose=.034, nu=True); eyes(h, 'toc-dai'); on_face(h, [(-.075, 1.405), (-.03, 1.378), (.03, 1.378), (.075, 1.405)], .022, MOI); may(h, HAIR, .013, .030, 1.765, -.012)
     toc([*xoa(), ball(.20, (-.30, -.42, 2.0), (1.3, .5, .85)), ball(.20, (.30, -.42, 2.0), (1.3, .5, .85))], (0, -.60, 1.44), .64, (.93, .80, 1.02), .02); limb([(-.66, .02, 1.86), (-.52, .0, 2.24), (0, -.02, 2.475), (.52, .0, 2.24), (.66, .02, 1.86)], [.034] * 5, DO)
     for s in (-1, 1): wear(dat(ball(.10, (0, 0, 0)), (.40 + s * .085, -.13, 2.40)), DO).scale = (1.05, .55, .72)
     wear(ball(.045, (.40, -.18, 2.40)), DO); tilt_since(truoc, 7, -7)
@@ -200,7 +254,7 @@ def toc_dai(ao):  # liền chị quan họ, áo tứ thân, nón quai thao
     [limb([(.62 + .05 * k, -.50, .36), (.62 + .05 * k, -.50, .20)], (.010, .024), cloth('#2b2430')) for k in range(3)]
 
 def kinh_can(ao):  # ông đồ trẻ, bút lông, chữ Phúc
-    truoc = set(scene.objects); h = head('#efb78f', jaw=(1.14, .87), nose=.054, vuong=1.12); gong = paint('#4a2c1a', .25, .7); eyes(h, dx=.235, z=1.595, w=.086, tall=.82); may(h, HAIR, .024, .028, 1.795, .0); on_face(h, [(-.085, 1.392), (0, 1.378), (.095, 1.402)], .017, LIP)
+    truoc = set(scene.objects); h = head('#efb78f', jaw=(1.14, .87), nose=.054, vuong=1.12); gong = paint('#4a2c1a', .25, .7); eyes(h, 'kinh-can', .235, 1.595); may(h, HAIR, .024, .028, 1.795, .0); on_face(h, [(-.085, 1.392), (0, 1.378), (.095, 1.402)], .017, LIP)
     for s in (-1, 1): p = face(h, s * .235, 1.60); torus(.158, .018, p + V((0, -.055, 0)), (90, 0, s * 12), gong); limb([p + V((s * .155, -.035, .02)), (s * .60, -.28, 1.64), (s * .655, .0, 1.63)], [.014] * 3, gong)
     limb([(-.082, -.655, 1.61), (0, -.675, 1.635), (.082, -.655, 1.61)], [.015] * 3, gong); t = [ball(.21, (.16, -.40, 2.06), (1.7, .55, .62)), ball(.15, (-.36, -.40, 2.0), (1.0, .6, .9))]; t[0].rotation_euler = (0, .22, 0); toc(t, (0, -.60, 1.46), .63, (.98, .80, .95)); tilt_since(truoc, 0, 7)
     b = than(DAI, .80, ao); khuy(b, (.62, .77, .92)); torus(.175, .042, (0, -.01, 1.135), m=TRANG); legs(TRANG, giay(paint('#2a2326', .45, .3), WHITE), top=.34, low=.12); tay(-1, ao, *XUOI); tay(1, ao, (.46, -.06, .82), (.36, -.36, .82), (-.3, -.4, 1))
@@ -209,7 +263,7 @@ def kinh_can(ao):  # ông đồ trẻ, bút lông, chữ Phúc
     cu = bpy.data.curves.new('phuc', 'FONT'); cu.body, cu.size, cu.align_x, cu.align_y, cu.offset, cu.extrude = 'Phúc', .165, 'CENTER', 'CENTER', .004, .006; f = bpy.data.objects.new('phuc', cu); scene.collection.objects.link(f); f.location, f.rotation_euler = o + V((0, -.028, .0)), (math.pi / 2, 0, 0); cu.materials.append(VANG)
 
 def khan_dong(ao):  # áo ngũ thân, khăn vấn, quạt giấy
-    truoc = set(scene.objects); h = head('#efb389', jaw=(1.24, .86), nose=.064, vuong=1.42); eyes(h, w=.096, tall=.78); may(h, HAIR, .031, .032, 1.745, .025); on_face(h, [(-.125, 1.425), (-.06, 1.365), (.06, 1.365), (.125, 1.425)], .021, LIP)
+    truoc = set(scene.objects); h = head('#efb389', jaw=(1.24, .86), nose=.064, vuong=1.42); eyes(h, 'khan-dong', .230); may(h, HAIR, .031, .032, 1.745, .025); on_face(h, [(-.125, 1.425), (-.06, 1.365), (.06, 1.365), (.125, 1.425)], .021, LIP)
     toc([]); kv = cloth('#2c3f7d'); [torus(.625 - .012 * i * i, .070, (0, .02, 1.93 + .092 * i), (-7, 0, 0), kv, (1.03, .97, 1)) for i in range(5)]; tilt_since(truoc, -5, 5)
     b = than(DAI, .80, ao); [limb([face(b, x + .072 * math.cos(math.pi * t / 8), z + .072 * math.sin(math.pi * t / 8), .003) for t in range(17)], [.007] * 17, VANG) or patch(b, thoi(x, z, .034, .034), VANG, .005) for x, z in ((-.20, .42), (.20, .42), (0, .56), (-.19, .70), (0, .34))]
     limb([face(b, x, z, .006) for x, z in ((0, 1.08), (.10, .98), (.165, .86))], [.010] * 3, VANG); [wear(ball(.024, face(b, x, z, .010)), VANG) for x, z in ((0, 1.08), (.10, .98), (.165, .86))]; torus(.170, .040, (0, -.01, 1.135), m=TRANG)
@@ -218,7 +272,7 @@ def khan_dong(ao):  # áo ngũ thân, khăn vấn, quạt giấy
     [rod(o + V((0, .005, 0)), o + V((.46 * math.cos(t), .005, .46 * math.sin(t))), .009, wood('#8a5a2c', '#5e3a18', (3, 3, 3), .4, .3)) for t in a[::4]]; [wear(dat(ball(.035, (0, 0, 0)), o + V((r * math.cos(t), -.045, r * math.sin(t))), 0, g), cloth('#3f8f4a')).__setattr__('scale', (.35, .3, 1.7)) for r, t, g in ((.30, .55, 20), (.36, .80, -30), (.32, 1.05, 35), (.38, 1.25, -10), (.37, .42, 60))]
 
 def ao_dai(ao):  # áo dài hoa sen, đội mấn, cành đào
-    truoc = set(scene.objects); h = head('#f3bf9b', jaw=(1.05, .85), nose=.033, nu=True); eyes(h, dx=.230, w=.116, tall=.94, mau='#8a5426', xech=.016); may(h, HAIR, .013, .045, 1.785, .010); on_face(h, [(-.09, 1.42), (-.04, 1.378), (.04, 1.378), (.09, 1.42)], .024, paint('#c9302f', .4, .4))
+    truoc = set(scene.objects); h = head('#f3bf9b', jaw=(1.05, .85), nose=.033, nu=True); eyes(h, 'ao-dai', .230); may(h, HAIR, .013, .045, 1.785, .010); on_face(h, [(-.09, 1.42), (-.04, 1.378), (.04, 1.378), (.09, 1.42)], .024, paint('#c9302f', .4, .4))
     toc([*xoa(), ball(.20, (-.28, -.42, 2.0), (1.3, .5, .9)), ball(.20, (.28, -.42, 2.0), (1.3, .5, .9))], (0, -.60, 1.44), .64, (.93, .80, 1.02), .02); [torus(.59 + .028 * i, .056, (0, .10 + .035 * i, 2.02 + .044 * i), (-48, 0, 0), (DO, VANG, DO, VANG, DO)[i], (1.03, 1, 1) if i % 2 == 0 else (1.03, 1, .45)) for i in range(5)]; tilt_since(truoc, 5, -6)
     legs(TRANG, giay(DO), gap=.17, top=.62, low=.10, r=(.17, .215)); b = than([(0, .20, 1), (.31, .20, 1), (.31, .24), (.30, .50), (.27, .74), (.245, .92), (.20, 1.06), (.145, 1.17, 1), (0, 1.18, 1)], .88, ao); torus(.152, .040, (0, -.01, 1.145), m=ao)
     def sen(x, z, k): [patch(b, [(x + k * (.022 * math.sin(math.pi * 2 * t / 10) * math.cos(g) + (.055 + .055 * math.cos(math.pi * 2 * t / 10)) * math.sin(g)), z + k * ((.055 + .055 * math.cos(math.pi * 2 * t / 10)) * math.cos(g) - .022 * math.sin(math.pi * 2 * t / 10) * math.sin(g))) for t in range(10)], paint('#ffe3c4', .5, .2), .005) for g in (-1.1, -.55, 0, .55, 1.1)]
@@ -228,7 +282,7 @@ def ao_dai(ao):  # áo dài hoa sen, đội mấn, cành đào
         o = V((x, -.55, z)); [wear(ball(r * .55, o + V((r * .72 * math.cos(g), .0, r * .72 * math.sin(g))), (1, .45, 1)), hong) for g in [2 * math.pi * k / 5 + i for k in range(5)]]; wear(ball(r * .30, o + V((0, -.02, 0))), nhuy)
 
 def mu_bao_hiem(ao):  # anh xe ôm bưng bát phở
-    truoc = set(scene.objects); h = head('#e9a877', jaw=(1.30, .88), nose=.074, vuong=1.55); eyes(h, dx=.232, w=.090, tall=.76); smile_open(h, z=1.375, w=.185, d=.110); may(h, HAIR, .036, .045, 1.735, .0)
+    truoc = set(scene.objects); h = head('#e9a877', jaw=(1.30, .88), nose=.074, vuong=1.55); eyes(h, 'mu-bao-hiem', .232); smile_open(h, z=1.375, w=.185, d=.110); may(h, HAIR, .036, .045, 1.735, .0)
     toc([]); m = lathe('mu', [(0, 2.58), (.33, 2.53), (.60, 2.36), (.745, 2.08), (.765, 1.90, 1), (.74, 1.87, 1), (0, 1.92, 1)]); wear(m, paint('#24803a', .16, 1)); xam = paint('#23262b', .5, .2); vong(m, 1.91, .034, xam)
     dai = lambda w: [(-w, 1.96 + .5 * t / 10) for t in range(11)] + [(w, 2.46 - .5 * t / 10) for t in range(11)]; patch(m, dai(.165), WHITE, .006); patch(m, dai(.125), paint('#d62f2f', .2, .8), .010); patch(m, sao5(0, 2.17, .095), paint('#ffd42a', .3, .5), .016)
     limb([(-.68, -.02, 1.90), (-.675, -.10, 1.56), (-.38, -.34, 1.16), (0, -.43, 1.06), (.38, -.34, 1.16), (.675, -.10, 1.56), (.68, -.02, 1.90)], [.026] * 7, xam); tilt_since(truoc, 4, 5)
@@ -243,14 +297,14 @@ def caro_ran():  # vải khăn rằn
     m = cloth('#ffffff'); t = m.node_tree; c, x = t.nodes.new('ShaderNodeTexChecker'), t.nodes.new('ShaderNodeTexCoord'); c.inputs['Scale'].default_value, c.inputs['Color1'].default_value, c.inputs['Color2'].default_value = 13, (*lin(rgb('#fbf7ef')), 1), (*lin(rgb('#2b2a30')), 1)
     t.links.new(x.outputs['Object'], c.inputs['Vector']); t.links.new(c.outputs[0], next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color']); return m
 def khan_ran(ao):  # anh Hai Nam Bộ nháy mắt, trái dừa
-    truoc = set(scene.objects); h = head('#dc9c69', jaw=(1.26, .88), nose=.068, vuong=1.36); eyes(h, w=.096, tall=.80, ben=(-1,))
+    truoc = set(scene.objects); h = head('#dc9c69', jaw=(1.26, .88), nose=.068, vuong=1.36); eyes(h, 'khan-ran', ben=(-1,))
     on_face(h, [(.13, 1.560), (.225, 1.610), (.32, 1.560)], .024, INK); on_face(h, [(-.125, 1.775), (-.225, 1.830), (-.335, 1.790)], .031, HAIR); on_face(h, [(.125, 1.705), (.225, 1.735), (.335, 1.700)], .031, HAIR); smile_open(h, z=1.375, w=.14, d=.10); [on_face(h, [(s * .015, 1.462), (s * .10, 1.468), (s * .175, 1.425)], .024, HAIR) for s in (-1, 1)]
     toc([rot_(ball(.15, (x, -.22, 2.36), (1.0, 1.2, .55)), a) for x, a in ((-.26, .35), (-.08, .12), (.10, -.12), (.28, -.35))]); kr = caro_ran(); limb([(.70 * math.cos(a), .02 + .665 * math.sin(a), 1.99 + .05 * math.sin(-a)) for a in [2 * math.pi * k / 40 for k in range(41)]], [.085] * 41, kr); wear(ball(.10, (.60, -.30, 2.03)), kr); limb([(.62, -.33, 2.03), (.80, -.36, 1.95), (.90, -.34, 1.78)], (.05, .075, .085), kr); limb([(.62, -.33, 2.05), (.82, -.32, 2.12), (.97, -.30, 2.06)], (.05, .07, .075), kr); tilt_since(truoc, -5, -4)
     b = than(NGAN, .82, ao); khuy(b, (.56, .70)); torus(.215, .085, (0, -.03, 1.075), (5, 0, 0), kr); limb([(-.09, -.26, 1.05), (-.15, -.38, .82), (-.14, -.39, .60)], (.07, .085, .09), kr); legs(cloth('#26222c'), chan_tran, low=.19); tay(-1, ao, *XUOI); tay(1, ao, (.47, -.08, .78), (.40, -.36, .74), (-.3, -.2, 1))
     o = V((.52, -.54, .88)); wear(ball(.225, o, (1, .95, 1.08)), paint('#5fa83a', .4, .4)); q = lathe('dua', [(0, .02, 1), (.115, .02, 1), (.125, 0), (.12, -.03, 1), (0, -.03, 1)], 40); q.location = o + V((0, -.02, .225)); wear(q, cloth('#fbf6e6')); [rod(o + V((.02 + .012 * k, -.02, .22 + .045 * k)), o + V((.02 + .012 * (k + 1), -.02, .22 + .045 * (k + 1))), .016, (WHITE, DO)[k % 2]) for k in range(7)]
 
 def toc_tet(ao):  # cô gái vùng cao, thổ cẩm, vòng bạc
-    truoc = set(scene.objects); h = head('#f3b98f', jaw=(1.18, .85), nose=.036, nu=True); eyes(h, dx=.235, w=.118, tall=1.0, mau='#8b5a2b'); may(h, HAIR, .015, .035, 1.785, .005); on_face(h, [(-.115, 1.43), (-.055, 1.378), (.055, 1.378), (.115, 1.43)], .022, MOI); MAUTC = [paint(c, .7, .05) for c in ('#e8402f', '#ffd042', '#f7f2e6', '#3fae62', '#f07ab0')]
+    truoc = set(scene.objects); h = head('#f3b98f', jaw=(1.18, .85), nose=.036, nu=True); eyes(h, 'toc-tet', .235); may(h, HAIR, .015, .035, 1.785, .005); on_face(h, [(-.115, 1.43), (-.055, 1.378), (.055, 1.378), (.115, 1.43)], .022, MOI); MAUTC = [paint(c, .7, .05) for c in ('#e8402f', '#ffd042', '#f7f2e6', '#3fae62', '#f07ab0')]
     toc([ball(.17, (s * .25, -.45, 1.97), (1.4, .5, .75)) for s in (-1, 1)]); cham = cloth('#27408f'); m = wear(lathe('mu', [(0, 2.50), (.32, 2.44), (.57, 2.27), (.70, 2.05), (.715, 1.93, 1), (.69, 1.90, 1), (0, 1.93, 1)]), cham); den = cloth('#1d1a2c'); vong(m, 2.00, .072, den); dem = 0
     for k in range(-5, 6): a = -math.pi / 2 + k * .235; p = V((.785 * math.cos(a), .785 * math.sin(a), 2.0)); dat(tam(thoi(0, 0, .058, .062), .02, MAUTC[k % 5]), p, 0, 0, math.degrees(a) + 90); wear(ball(.022, p + V((0, 0, -.095))), BAC)
     for s in (-1, 1):  # bím tóc
@@ -281,7 +335,7 @@ def khuyet(R, r, lech, day, m, n=28):  # trăng khuyết: vòng tròn R bị vò
     c = (R * R - r * r + lech * lech) / (2 * lech); a, b = math.acos(c / R), math.acos((c - lech) / r); return tam([(R * math.cos(a + (2 * math.pi - 2 * a) * k / n), R * math.sin(a + (2 * math.pi - 2 * a) * k / n)) for k in range(n + 1)] + [(lech + r * math.cos(-b - (2 * math.pi - 2 * b) * k / n), r * math.sin(-b - (2 * math.pi - 2 * b) * k / n)) for k in range(1, n)], day, m)
 
 def ba_cu(ao):  # bà cụ khăn mỏ quạ, quạt mo, miếng trầu
-    truoc = set(scene.objects); h = head('#e9b08a', jaw=(1.18, .87), nose=.046, nu=True); bac, den, nhan = cloth('#efece6', .85), cloth('#221c26', .8), paint('#c07a58', .6, 0); eyes(h, z=1.585, w=.080, tall=.72, mi=False); may(h, bac, .020, .030, 1.745, -.025)
+    truoc = set(scene.objects); h = head('#e9b08a', jaw=(1.18, .87), nose=.046, nu=True); bac, den, nhan = cloth('#efece6', .85), cloth('#221c26', .8), paint('#c07a58', .6, 0); eyes(h, 'ba-cu', .228, 1.585); may(h, bac, .020, .030, 1.745, -.025)
     on_face(h, [(-.155, 1.445), (-.075, 1.368), (.075, 1.368), (.155, 1.445)], .024, paint('#b02a24', .4, .4)); [on_face(h, q, .008, nhan) for s in (-1, 1) for q in ([(s * .335, 1.635), (s * .360, 1.648), (s * .385, 1.668)], [(s * .335, 1.590), (s * .365, 1.588), (s * .390, 1.578)], [(s * .175, 1.500), (s * .225, 1.450), (s * .235, 1.395)])]
     t = wear(toc([], (0, -.60, 1.42), .62, (1.0, .80, .90)), bac); on_face(t, [(0, 1.99), (0, 2.10), (0, 2.22)], .012, paint('#b9b3aa', .8, 0))
     k = blob([ball(.725, (0, .045, 1.745), (1.05, .985, 1.0)), *[ball(.52, (0, -.12, z), (k, 1.04, 1.06)) for k, z in ((.26, 2.06), (.50, 2.03), (.78, 1.99))], *[ball(.17, (s * .50, -.02, 1.16), (.75, 1.1, 1.1)) for s in (-1, 1)]], .018, 14, den); d = tam([(0, 2.215), (.16, 2.10), (.36, 1.93), (.50, 1.72), (.525, 1.50), (.47, 1.20), (.42, .80), (-.42, .80), (-.47, 1.20), (-.525, 1.50), (-.50, 1.72), (-.36, 1.93), (-.16, 2.10)], 2, den); d.location.y = -1.13
@@ -293,7 +347,7 @@ def ba_cu(ao):  # bà cụ khăn mỏ quạ, quạt mo, miếng trầu
     q = V((.78, -.34, 1.04)); mo = wood('#e3bf8a', '#b98a50', (14, 2, 1.2), .6, .15); rod(q - V((0, 0, .18)), q + V((.02, 0, .16)), .026, mo); dat(tam([(-.09, 0), (.09, 0), (.18, .10), (.235, .30), (.245, .48), (.19, .57), (0, .60), (-.19, .57), (-.245, .48), (-.235, .30), (-.18, .10)], .035, mo), q + V((.02, -.01, .08)), 0, 6); [limb([q + V((x * .35 + .02, -.035, .12)), q + V((x * .9 + .045, -.035, .40)), q + V((x + .06, -.035, .63))], (.007, .007, .005), paint('#a9793f', .6, .1)) for x in (-.16, -.08, 0, .08, .16)]
 
 def chi_hang(ao):  # Chị Hằng cài trăng khuyết, ôm thỏ ngọc
-    truoc = set(scene.objects); h = head('#f8cdb2', jaw=(1.04, .85), nose=.032, nu=True); trang = paint('#ffd75e', .28, .6, .15); eyes(h, dx=.230, w=.116, tall=.88, mau='#5b4a86', xech=.014); may(h, HAIR, .012, .040, 1.775, .0); on_face(h, [(-.08, 1.415), (-.035, 1.378), (.035, 1.378), (.08, 1.415)], .023, paint('#d1414f', .4, .4)); patch(h, thoi(0, 1.90, .026, .042), paint('#d1414f', .4, .4), .006)
+    truoc = set(scene.objects); h = head('#f8cdb2', jaw=(1.04, .85), nose=.032, nu=True); trang = paint('#ffd75e', .28, .6, .15); eyes(h, 'chi-hang', .230); may(h, HAIR, .012, .040, 1.775, .0); on_face(h, [(-.08, 1.415), (-.035, 1.378), (.035, 1.378), (.08, 1.415)], .023, paint('#d1414f', .4, .4)); patch(h, thoi(0, 1.90, .026, .042), paint('#d1414f', .4, .4), .006)
     toc([*xoa(), ball(.20, (-.30, -.42, 2.02), (1.3, .5, .85)), ball(.20, (.30, -.42, 2.02), (1.3, .5, .85)), ball(.23, (0, .06, 2.46), (1.1, .9, .75))], (0, -.60, 1.44), .64, (.93, .80, 1.02), .02)
     [limb([(s * .06, .08, 2.40), (s * .12, .06, 2.66), (s * .28, .05, 2.735), (s * .41, .05, 2.57), (s * .33, .05, 2.40), (s * .20, .08, 2.32)], [.062] * 6, HAIR) for s in (-1, 1)]; vong_ = [(-.30, -.36, 2.34), (-.16, -.45, 2.40), (0, -.48, 2.42), (.16, -.45, 2.40), (.30, -.36, 2.34)]; limb(vong_, [.022] * 5, trang); [wear(ball(.030, p), paint('#ffffff', .15, 1)) for p in vong_[1:4]]
     dat(khuyet(.27, .225, .125, .07, trang), (.53, -.62, 2.20), 0, -52); limb([(-.60, -.22, 2.02), (-.62, -.24, 1.89)], (.010, .022), trang); tilt_since(truoc, 5, -6)
@@ -304,7 +358,7 @@ def chi_hang(ao):  # Chị Hằng cài trăng khuyết, ôm thỏ ngọc
     hong = paint('#f7a3b8', .5, .2); [wear(ball(.024, face(tho, s * .062, .885), (1, .5, 1.2)), INK) for s in (-1, 1)]; wear(ball(.016, face(tho, 0, .850), (1.3, .6, .9)), hong); [wear(ball(.026, face(tho, s * .10, .845), (1, .3, .7)), hong) for s in (-1, 1)]; [wear(ball(.024, (s * .07, -.585, 1.07), (.8, .5, 2.9)), hong) for s in (-1, 1)]
 
 def tra_sua(ao):  # cô gái tóc hồng, tai nghe tai mèo, ly trà sữa trân châu
-    truoc = set(scene.objects); h = head('#f6c3a0', jaw=(1.14, .84), nose=.032, nu=True); hong, trang = paint('#f27fb0', .55, .15), paint('#fbfaf7', .25, .7); eyes(h, dx=.238, z=1.565, w=.126, tall=1.02, mau='#7c5cd6'); may(h, paint('#b8517f', .6, 0), .014, .032, 1.785, .005); smile_open(h, z=1.375, w=.085, d=.080)
+    truoc = set(scene.objects); h = head('#f6c3a0', jaw=(1.14, .84), nose=.032, nu=True); hong, trang = paint('#f27fb0', .55, .15), paint('#fbfaf7', .25, .7); eyes(h, 'tra-sua', .238, 1.555); may(h, paint('#b8517f', .6, 0), .014, .032, 1.785, .005); smile_open(h, z=1.375, w=.085, d=.080)
     wear(toc([ball(.21, (s * .56, -.12, 1.38), (.72, .95, 1.55)) for s in (-1, 1)] + [ball(.40, (0, .24, 1.40), (1.45, .75, 1.10))] + [ball(.15, (x, -.50 + abs(x) * .32, 1.94), (.95, .5, 1.05)) for x in (-.42, -.21, 0, .21, .42)]), hong)
     limb([(-.755, -.02, 1.60), (-.76, -.02, 2.06), (-.43, -.02, 2.44), (0, -.02, 2.50), (.43, -.02, 2.44), (.76, -.02, 2.06), (.755, -.02, 1.60)], [.050] * 7, trang); tim = paint('#8d6bf0', .35, .5)
     for s in (-1, 1):
@@ -318,7 +372,7 @@ def tra_sua(ao):  # cô gái tóc hồng, tai nghe tai mèo, ly trà sữa trân
     q = lathe('nap', [(0, .40, 1), (.190, .40, 1), (.190, .435, 1), (.172, .44), (.13, .53), (.05, .565), (0, .57)], 56); q.location = o; wear(q, paint('#fdf3e4', .15, 1)); torus(.186, .014, o + V((0, 0, .42)), m=tim); rod(o + V((.03, 0, .50)), o + V((.17, -.04, .84)), .028, tim); nhan = tam([(.052 * math.cos(math.pi * 2 * t / 20), .052 * math.sin(math.pi * 2 * t / 20)) for t in range(20)], .01, trang); dat(nhan, o + V((0, -.168, .27)), 6)
 
 def dau_bep(ao):  # cô đầu bếp mũ trắng, ổ bánh mì
-    truoc = set(scene.objects); h = head('#f0b78f', jaw=(1.20, .84), nose=.038, nu=True); eyes(h, dx=.235, w=.114, tall=.98, mau='#7a4426'); may(h, HAIR, .015, .045, 1.780, .005); smile_open(h, z=1.380, w=.125, d=.105); [wear(ball(.011, face(h, s * x, z), (1, .4, 1)), paint('#c9805a', .6, 0)) for s in (-1, 1) for x, z in ((.10, 1.53), (.155, 1.505), (.165, 1.555))]
+    truoc = set(scene.objects); h = head('#f0b78f', jaw=(1.20, .84), nose=.038, nu=True); eyes(h, 'dau-bep', .235); may(h, HAIR, .015, .045, 1.780, .005); smile_open(h, z=1.380, w=.125, d=.105); [wear(ball(.011, face(h, s * x, z), (1, .4, 1)), paint('#c9805a', .6, 0)) for s in (-1, 1) for x, z in ((.10, 1.53), (.155, 1.505), (.165, 1.555))]
     toc([ball(.19, (-.24, -.46, 1.98), (1.35, .5, .75)), ball(.17, (.27, -.45, 1.96), (1.25, .5, .75)), *[ball(.15, (s * .58, -.10, 1.46), (.60, .85, 1.6)) for s in (-1, 1)], ball(.24, (.52, .30, 1.36), (1, .9, 1))]); torus(.10, .034, (.50, .22, 1.52), (20, 30, 0), DO)
     mu = [lathe('dai', [(0, 1.96, 1), (.672, 1.96, 1), (.672, 2.22, 1), (0, 2.22, 1)])]; mu[0].scale = (1.03, .97, 1); mu += [ball(.265, (.50 * math.cos(a), .02 + .47 * math.sin(a), 2.38 + .03 * (i % 2)), (1, 1, 1)) for i, a in enumerate([2 * math.pi * k / 10 for k in range(10)])] + [ball(.54, (0, .02, 2.42), (1, 1, .50))]
     m = blob(mu, .016, 3, TRANG); vong(m, 2.00, .020, ao); vong(m, 2.185, .020, ao); tilt_since(truoc, 5, -5)
@@ -329,7 +383,7 @@ def dau_bep(ao):  # cô đầu bếp mũ trắng, ổ bánh mì
     xanh = paint('#5fb544', .45, .3); limb([f(.06 + .88 * k / 26, .055 + (.022 if k % 2 else -.006), -.115) for k in range(27)], [.024] * 27, xanh); [limb([f(t, .035, -.115), f(t + .05, .050, -.128), f(t + .10, .035, -.115)], (.018, .022, .018), m_) for t, m_ in ((.16, DO), (.34, paint('#f39a3a', .4, .4)), (.52, paint('#f6b9a6', .4, .4)), (.70, DO))]
 
 def thanh_giong(ao):  # Thánh Gióng mũ sắt giáp sắt, tre đằng ngà
-    truoc = set(scene.objects); h = head('#eeb286', jaw=(1.24, .87), nose=.062, vuong=1.48); eyes(h, w=.102, tall=.82, xech=.010); may(h, HAIR, .036, .030, 1.740, .035); smile_open(h, w=.150, d=.100); toc(mai()); thep, sam = paint('#93a2b3', .30, .6, .5), paint('#5d6977', .35, .5, .5)
+    truoc = set(scene.objects); h = head('#eeb286', jaw=(1.24, .87), nose=.062, vuong=1.48); eyes(h, 'thanh-giong'); may(h, HAIR, .036, .038, 1.750, .022); smile_open(h, w=.150, d=.100); toc(mai()); thep, sam = paint('#93a2b3', .30, .6, .5), paint('#5d6977', .35, .5, .5)
     m = wear(lathe('mu', [(0, 2.47), (.30, 2.43), (.57, 2.28), (.71, 2.06), (.735, 1.93, 1), (.71, 1.90, 1), (0, 1.93, 1)]), thep); [limb([(r * math.cos(a), r * math.sin(a), z) for r, z in ((.10, 2.475), (.31, 2.435), (.58, 2.285), (.72, 2.065), (.745, 1.96))], [.015] * 5, VANG) for a in [math.radians(-90 + 45 * k) for k in range(8)]]; vong(m, 1.95, .046, VANG)
     wear(ball(.125, face(m, 0, 2.08), (1, .45, 1)), VANG); wear(ball(.060, face(m, 0, 2.08, .045), (1, .6, 1)), DO); q = wear(lathe('chop', [(0, 2.44, 1), (.115, 2.44, 1), (.10, 2.48), (.040, 2.54), (.036, 2.60), (0, 2.61)]), VANG); [limb([(0, 0, 2.62), (.11 * math.cos(a), .11 * math.sin(a), 2.69), (.20 * math.cos(a), .20 * math.sin(a), 2.62), (.23 * math.cos(a), .23 * math.sin(a), 2.50)], (.03, .040, .036, .012), DO) for a in [2 * math.pi * k / 11 for k in range(11)]]
     gay = [(.735, 1.93, 1), (.765, 1.72), (.80, 1.45), (.86, 1.22, 1)]; ho(gay, .98, 60, thep, .03); [limb([(r * math.cos(t), r * math.sin(t) * .98 - .01, z) for r, z in curve(gay, 4)], [.024] * 13, VANG) for t in (math.radians(-30), math.radians(-150))]; tilt_since(truoc, -5, 5)
@@ -340,7 +394,7 @@ def thanh_giong(ao):  # Thánh Gióng mũ sắt giáp sắt, tre đằng ngà
     [wear(dat(ball(.064, (0, 0, 0)), a.lerp(c, k / 7)), dot).__setattr__('scale', (1, 1, .32)) for k in range(1, 8)]; [dat(tam([(0, 0), (.25 * L, .040), (.6 * L, .034), (L, 0), (.6 * L, -.034), (.25 * L, -.040)], .014, la), a.lerp(c, t) + V((0, -.05 - .008 * i, 0)), 0, -g_) for i, (t, L, g_) in enumerate(((1, .30, 82), (1, .27, 35), (1, .30, 128), (.99, .24, 0), (.99, .26, 165), (.86, .24, 48), (.86, .22, 8), (.71, .20, 40)))]
 
 def chu_teu(ao):  # chú Tễu múa rối nước: da sơn mài, tóc trái đào, cờ hội
-    mau_da = '#d9683f'; truoc = set(scene.objects); h = head(mau_da, jaw=(1.28, .90), nose=.074, hong=.5); eyes(h, dx=.236, w=.108, tall=.98, mau='#2a1710'); may(h, HAIR, .026, .065, 1.765); smile_open(h, z=1.40, w=.205, d=.155); da = paint(mau_da, .34, .5)
+    mau_da = '#d9683f'; truoc = set(scene.objects); h = head(mau_da, jaw=(1.28, .90), nose=.074, hong=.5); eyes(h, 'chu-teu', .236); may(h, HAIR, .026, .065, 1.765); smile_open(h, z=1.40, w=.205, d=.155); da = paint(mau_da, .34, .5)
     for p, r, k in (((0, -.18, 2.33), .20, (1.1, 1.1, .35)), ((-.575, -.05, 1.95), .17, (.50, 1, 1)), ((.575, -.05, 1.95), .17, (.50, 1, 1))): wear(ball(r, p, k), HAIR)
     for p, r, xoay in (((0, -.18, 2.42), .135, (0, 0, 0)), ((-.595, -.05, 2.07), .105, (0, -42, 0)), ((.595, -.05, 2.07), .105, (0, 42, 0))): n = V((math.sin(math.radians(xoay[1])), 0, math.cos(math.radians(xoay[1])))); torus(r * .62, .030, p, xoay, DO); wear(ball(r, V(p) + n * r * .95), HAIR)
     tilt_since(truoc, -6, 5); d = tint(blob([ball(.36, (0, -.05, .76), (1, .96, .98)), ball(.25, (0, -.02, 1.02), (1.05, .85, .75))], .016, 6), mau_da); wear(ball(.020, face(d, 0, .72, -.006), (1, .5, 1)), paint('#9c4a2c', .5, .2))
@@ -354,7 +408,7 @@ def chu_teu(ao):  # chú Tễu múa rối nước: da sơn mài, tóc trái đà
         if o.type == 'MESH' and o.data.materials and o.data.materials[0] is SKIN: wear(o, son)
 
 def ong_tao(ao):  # Ông Táo mũ cánh chuồn, ôm cá chép, cầm sớ
-    truoc = set(scene.objects); h = head('#efb38c', jaw=(1.24, .90), nose=.070, vuong=1.40); den, da = paint('#241f2c', .55, .2), paint('#efb38c', .5, .12); eyes(h, w=.090, tall=.76); may(h, HAIR, .036, .050, 1.735, -.005); smile_open(h, z=1.375, w=.115, d=.085); [on_face(h, [(s * .015, 1.462), (s * .12, 1.475), (s * .23, 1.425), (s * .30, 1.330)], .028, HAIR) for s in (-1, 1)]
+    truoc = set(scene.objects); h = head('#efb38c', jaw=(1.24, .90), nose=.070, vuong=1.40); den, da = paint('#241f2c', .55, .2), paint('#efb38c', .5, .12); eyes(h, 'ong-tao', .228); may(h, HAIR, .036, .050, 1.735, -.005); smile_open(h, z=1.375, w=.115, d=.085); [on_face(h, [(s * .015, 1.462), (s * .12, 1.475), (s * .23, 1.425), (s * .30, 1.330)], .028, HAIR) for s in (-1, 1)]
     blob([ball(r, (0, y, z), (1.05, .75, 1.1)) for r, y, z in ((.095, -.465, 1.155), (.080, -.49, 1.06), (.058, -.50, .975), (.030, -.50, .905))], .012, 4, HAIR); toc([]); mu = blob([wear(lathe('mu', [(0, 2.36), (.35, 2.32), (.60, 2.18), (.71, 2.02), (.725, 1.90, 1), (.70, 1.87, 1), (0, 1.90, 1)]), den), ball(.37, (0, .20, 2.36), (1.15, .78, .92))], .018, 4, den)
     vong(mu, 1.93, .032, VANG); on_face(mu, [(-.44, 2.06), (-.22, 2.13), (0, 2.24), (.22, 2.13), (.44, 2.06)], .020, VANG); wear(ball(.075, face(mu, 0, 2.10), (1, .5, 1)), DO); torus(.080, .018, face(mu, 0, 2.10, .008), (74, 0, 0), VANG); [wear(ball(.030, face(mu, x, 2.44)), VANG) for x in (-.18, 0, .18)]
     canh = lambda k: [(.28 * k * math.cos(t), .125 * k * math.sin(t) * (1 + .35 * math.cos(t))) for t in [2 * math.pi * i / 40 for i in range(40)]]
@@ -368,7 +422,7 @@ def ong_tao(ao):  # Ông Táo mũ cánh chuồn, ôm cá chép, cầm sớ
     on_face(ca, [(.545, 1.00), (.640, .955), (.720, .860)], .012, kim); [on_face(ca, [(x - .040, z + .022), (x + .004, z - .034), (x + .052, z - .020)], .009, kim) for x, z in ((.44, .74), (.52, .68), (.54, .84), (.62, .77), (.39, .62), (.46, .56))]; [limb([(.80, -.63, 1.12), (.87, -.66, 1.13 + .05 * s), (.90, -.66, 1.08 + .11 * s)], (.012, .010, .006), kim) for s in (-1, 1)]
 
 def mua_lan(ao):  # bé múa lân đội đầu lân, hai dùi trống
-    truoc = set(scene.objects); h = head('#f3b98f', jaw=(1.30, .85), nose=.050, hong=.5); eyes(h, dx=.236, z=1.560, w=.112, tall=.98, mau='#5a3420'); smile_open(h, z=1.365, w=.150, d=.125); may(h, HAIR, .020, .040, 1.765, -.012); lan, long, vang = paint('#dc2f2b', .35, .5), cloth('#fff9ec', .9), cloth('#ffc93c', .85)
+    truoc = set(scene.objects); h = head('#f3b98f', jaw=(1.30, .85), nose=.050, hong=.5); eyes(h, 'mua-lan', .236, 1.555); smile_open(h, z=1.365, w=.150, d=.125); may(h, HAIR, .020, .040, 1.765, -.012); lan, long, vang = paint('#dc2f2b', .35, .5), cloth('#fff9ec', .9), cloth('#ffc93c', .85)
     def bong(ps, r, m=long): return blob([ball(r * (1.12 if i % 2 else .92), p) for i, p in enumerate(ps)], .014, 3, m)  # viền lông xù
     v = ball(.80, (0, .10, 1.83), (1.02, .96, .96)); bake(v); d = ball(.60, (0, -.62, 1.44), (1.0, .85, .97)); q = v.modifiers.new('mat', 'BOOLEAN'); q.operation, q.object, q.solver = 'DIFFERENCE', d, 'EXACT'; bake(v); bpy.data.objects.remove(d); v = blob([v, ball(.20, (0, -.62, 2.10), (1.9, .75, .60))], .018, 4, lan)
     bong([(x, .09 - .768 * math.sqrt(max(0, 1 - (x / .816) ** 2 - ((z - 1.83) / .768) ** 2)), z) for x, z in [(.60 * math.cos(a), 1.44 + .60 * math.sin(a)) for a in [math.radians(-28 + 236 * k / 20) for k in range(21)]]], .066); wear(ball(.115, face(v, 0, 2.175), (1.35, .8, .85)), VANG); [wear(ball(.026, face(v, s * .06, 2.150) + V((0, -.085, 0))), INK) for s in (-1, 1)]
@@ -410,7 +464,7 @@ if __name__ == '__main__':
     for p, size, w, c in (((-3.2, -4.6, 6.2), 2.6, 500, (1, .96, .89)), ((3.6, -5.0, 2.6), 3.2, 165, (.93, .96, 1)), ((2.2, 3.8, 4.6), 1.6, 190, (1, .95, .86)), ((-3.2, 3.0, 3.2), 1.6, 90, (1, .93, .85))): area(p, size, w, c)
     next(n for n in scene.world.node_tree.nodes if n.type == 'BACKGROUND').inputs[1].default_value = .40
     scene.cycles.samples = 48
-    assert set(want) <= set(CAST), f'tên lạ trong {want}'
+    assert set(want) <= set(CAST), f'tên lạ trong {want}'; assert len({repr(d) for d in MAT.values()}) == len(MAT), 'có hai người chung một kiểu mắt'
     for id_, (dung, rieng, cx, zmat, khung) in CAST.items():
         if want and id_ not in want: continue
         for o in [o for o in scene.objects if o.type in ('MESH', 'CURVE', 'FONT') and o is not floor]: bpy.data.objects.remove(o)

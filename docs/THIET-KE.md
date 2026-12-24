@@ -1325,8 +1325,24 @@ Hình là ảnh WebP xuất sẵn, nguồn vẽ là SVG viết bằng code hoặ
 - **Nam:** hàm rộng (`vuong` là bề ngang cằm), mũi to, mày dày, không hồng má. Trẻ con (Tóc ngắn, Múa lân) và chú Tễu để cằm tròn, má hơi hồng.
 - Bề ngang hàm, dáng mày, kiểu cười chỉnh riêng từng người.
 
+**Mỗi người một kiểu mắt (ANam chốt 24/12/2026).** Cùng giới cũng không được chung mẫu; chỉ đổi cỡ, đổi màu thì vẫn bị xem là cùng mẫu, phải khác ở hình dáng mí, hướng nhìn, sợi mi hoặc đốm sáng. Khai trong bảng `MAT` của `shared/ve/nguoi3d.py`; hai dòng giống hệt nhau thì script báo lỗi.
+
+| Nam | Mắt | Nữ | Mắt |
+|---|---|---|---|
+| Tóc ngắn | Tròn xoe | Búi hai bên | Tròn, ba sợi mi rời |
+| Mũ lưỡi trai | Cao, long lanh ánh sao | Nón lá | E lệ nhìn xuống, mí hồng |
+| Kính cận | Một mí, nhỏ | Tóc dài kẹp nơ | Liếc ngang, nốt ruồi |
+| Áo dài khăn đóng | Mắt phượng | Áo dài | Mắt mèo, phấn đỏ |
+| Mũ bảo hiểm | Cười tít, mí dưới đẩy lên | Tóc tết | Tròng hổ phách, có mi dưới |
+| Khăn rằn | Nháy một bên, mí nặng | Bà cụ | Móm mém cười, mí cụp |
+| Ông Địa | Nhắm cười | Chị Hằng | Mơ màng, tròng tím, đốm sáng trăng khuyết |
+| Thánh Gióng | Mắt hổ, tròng vàng | Trà sữa | Mắt anime, tím chuyển hồng |
+| Chú Tễu | Mắt rối, con ngươi nhỏ liếc ngang | Đầu bếp | Nhắm cười, có mi |
+| Ông Táo | Cụp hiền, có bọng mắt | | |
+| Múa lân | Hạt nhãn, gần kín tròng | | |
+
 **Sửa hình:**
-1. Sửa `shared/ve/nguoi3d.py` (bảng `CAST`: hàm dựng, màu áo riêng, khung cắt).
+1. Sửa `shared/ve/nguoi3d.py` (bảng `CAST`: hàm dựng, màu áo riêng, khung cắt; bảng `MAT`: kiểu mắt).
 2. Chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/nguoi3d.py` (cả 20, khoảng 10 phút) hoặc thêm `-- non-la ong-dia` (vài người). Cần Blender 5.3 và Node. Script tự xuất đủ màu người chơi ra `shared/nhanvat/`.
 3. Tăng `AVA_V` trong `shared/avatars.js` để trình duyệt tải ảnh mới.
 4. Đổi Áo dài khăn đóng, Áo dài hoặc Ông Địa thì xuất lại các bìa có họ (`node typhu/ve/xuat.mjs bia/C bia/F bia/L bia/P`), xem lại khung cắt `FACE` trong `shared/playingcard.js`.

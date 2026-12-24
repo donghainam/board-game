@@ -23,7 +23,7 @@ const LIST = [
   ['ong-tao', 'Ông Táo'],
   ['mua-lan', 'Múa lân'],
 ];
-const AVA_V = 4; // tăng khi xuất lại hình
+const AVA_V = 5; // tăng khi xuất lại hình
 // Màu áo có ảnh riêng: 0–5 trùng --p0..--p5 của Cờ Tỷ Phú, 6 là vàng của Cờ cá ngựa (chỉ có ảnh mặt).
 export const AVATAR_COLORS = ['#e03131', '#1c7ed6', '#2f9e44', '#f08c00', '#ae3ec9', '#15aabf', '#f2b200'];
 
