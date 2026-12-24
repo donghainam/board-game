@@ -6,9 +6,9 @@ const CFG = { wolves: 1, tientri: false, baove: false, phuthuy: false, thosan: f
 const T = 1_000_000;
 const rng0 = () => 0;
 // Ván với vai gán tay: roles[i] là vai của người 'P<i>'.
-function game(roles) {
+function game(roles, gm) {
   const ids = roles.map((_, i) => 'P' + i);
-  const s = start(ids, { config: { ...CFG, wolves: roles.filter((r) => r === 'soi').length } }, rng0);
+  const s = start(gm ? [...ids, gm] : ids, { config: { ...CFG, wolves: roles.filter((r) => r === 'soi').length, gm } }, rng0);
   s.players.forEach((p, i) => { p.role = roles[i]; p.wolf = ['soi', 'soinguyen', 'soigayme', 'soicon'].includes(roles[i]); });
   return s;
 }
@@ -325,14 +325,108 @@ test('Thám tử: so phe 2 người, chỉ mình thấy kết quả; Tay sai cù
   assert.equal(viewFor(s, 'P1').detective[0].same, false);
 });
 
+// ---------- Quản trò là người thật ----------
+const act = (s, m) => Object.entries(m).reduce((st, [id, a]) => A(st, id, { type: 'night', ...a }), s);
+const LANG = Object.fromEntries(['P0', 'P1', 'P2', 'P3', 'P4', 'P5'].map((id) => [id, { ready: true }])); // ai không ghi khác thì bấm sẵn sàng
+
+test('quản trò: không tính vào số người chơi, phải đang online, không nhận vai', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
+  assert.equal(validate(ids, { ...CFG, gm: 'c' }), undefined);
+  assert.match(validate(ids.slice(0, 5), { ...CFG, gm: 'c' }) || '', /5/);
+  assert.match(validate([...ids, 'g'], { ...CFG, wolves: 3, gm: 'c' }) || '', /nửa/);
+  assert.match(validate(ids, { ...CFG, gm: 'z' }) || '', /[Qq]uản trò/);
+  assert.deepEqual(start(ids, { config: { ...CFG, gm: 'c' } }).players.map((p) => p.id), ['a', 'b', 'd', 'e', 'f']);
+  assert.equal(start(ids, { config: { ...CFG, gm: 'a' } }).hostId, 'a', 'chủ bàn làm quản trò thì vẫn là chủ bàn');
+});
+
+test('quản trò thấy vai và việc đêm của mọi người ngay lúc đó; người chơi (cả chủ bàn) thì không', () => {
+  let s = game(['dan', 'soi', 'tientri', 'thamtu', 'dan', 'dan'], 'QT');
+  s = act(s, { P1: { target: 'P4' }, P2: { target: 'P1' }, P3: { targets: ['P1', 'P2'] } });
+  const v = viewFor(s, 'QT');
+  assert.equal(v.roles.P1, 'soi');
+  assert.equal(v.acts.P1.target, 'P4');
+  assert.deepEqual([v.acts.P2.target, v.acts.P2.wolf, v.acts.P3.same], ['P1', true, false]);
+  assert.deepEqual(v.waitingOn, ['P0', 'P4', 'P5']);
+  for (const id of ['P0', 'P4']) {
+    const x = viewFor(s, id);
+    assert.deepEqual([x.roles, x.acts, x.history], [undefined, undefined, undefined]);
+    assert.equal(/"soi"|"tientri"|"thamtu"/.test(JSON.stringify(x)), false);
+  }
+});
+
+test('trời sáng: người chơi chưa biết gì tới khi quản trò công bố', () => {
+  const s0 = game(['soinguyen', 'dan', 'dan', 'dan', 'dan', 'dan'], 'QT');
+  for (const curse of [false, true]) {
+    const s = act(s0, { ...LANG, P0: { target: 'P1', curse } });
+    assert.equal(s.phase, 'dawn');
+    for (const id of ['P0', 'P1', 'P2']) {
+      const a = viewFor(s0, id), b = viewFor(s, id);
+      for (const k of ['me', 'players', 'news', 'drugged', 'roles', 'winner', 'history']) assert.deepEqual(b[k], a[k], `${id} lộ ${k}`);
+      assert.deepEqual(b.waitingOn, ['QT']);
+    }
+    assert.deepEqual(viewFor(s, 'P0').wolves.ids, ['P0'], 'Sói chưa biết có đồng đội mới');
+    assert.deepEqual(viewFor(s, 'QT').history[0].out, [[curse ? 'nguyen' : 'soi', 'P1']]);
+    NO(s, 'P0', { type: 'announce' });
+    const t = A(s, 'QT', { type: 'announce' });
+    assert.equal(t.phase, 'elect');
+    assert.deepEqual(viewFor(t, 'P2').news.deaths, curse ? [] : ['P1']);
+    assert.equal(viewFor(t, 'P1').me.converted, curse);
+    NO(t, 'QT', { type: 'announce' });
+  }
+});
+
+test('hết ván sau đêm cũng chờ công bố', () => {
+  let s = game(['soi', 'dan', 'dan', 'dan', 'dan'], 'QT');
+  s.players[3].alive = s.players[4].alive = false;
+  s = act(s, { P0: { target: 'P1' }, P1: { ready: true }, P2: { ready: true } });
+  assert.deepEqual([s.phase, s.winner], ['dawn', null]);
+  s = A(s, 'QT', { type: 'announce' });
+  assert.deepEqual([s.phase, s.winTeam], ['end', 'soi']);
+  assert.equal(viewFor(s, 'QT').history.length, 1);
+});
+
+test('quản trò biết vì sao từng người chết hoặc thoát chết', () => {
+  const out = (roles, acts) => viewFor(act(game(roles, 'QT'), { ...LANG, ...acts }), 'QT').history[0].out;
+  assert.deepEqual(out(['soi', 'baove', 'dan', 'dan', 'dan', 'dan'], { P0: { target: 'P2' }, P1: { target: 'P2' } }), [['che', 'P2']]);
+  assert.deepEqual(out(['soi', 'phuthuy', 'dan', 'dan', 'dan', 'dan'], { P0: { target: 'P2' }, P1: { save: true, poison: 'P3' } }), [['cuu', 'P2'], ['doc', 'P3']]);
+  assert.deepEqual(out(['soi', 'bansoi', 'dan', 'dan', 'dan', 'dan'], { P0: { target: 'P1' } }), [['bansoi', 'P1']]);
+  assert.deepEqual(out(['soi', 'truonglao', 'dan', 'dan', 'dan', 'dan'], { P0: { target: 'P1' } }), [['gialang', 'P1']]);
+  assert.deepEqual(out(['soi', 'cupid', 'dan', 'dan', 'dan', 'dan'], { P0: { target: 'P2' }, P1: { targets: ['P2', 'P3'] } }), [['soi', 'P2'], ['yeu', 'P3']]);
+});
+
+test('sổ quản trò ghi tiếp người bị Thợ săn bắn và bị treo sau đêm đó', () => {
+  let s = game(['soi', 'thosan', 'dan', 'dan', 'dan', 'dan', 'dan'], 'QT');
+  s = act(s, { ...LANG, P6: { ready: true }, P0: { target: 'P1' } });
+  s = A(s, 'QT', { type: 'announce' });
+  s = A(s, 'P1', { type: 'pick', target: 'P2' });
+  alive(s).forEach((id) => { s = A(s, id, { type: 'vote', target: 'P0' }); });
+  NO(s, 'P0', { type: 'skip-talk' }); // có quản trò thì quản trò cầm nhịp, không phải chủ bàn
+  s = A(s, 'QT', { type: 'skip-talk' });
+  NO(s, 'QT', { type: 'vote', target: 'P3' });
+  alive(s).forEach((id) => { s = A(s, id, { type: 'vote', target: 'P3' }); });
+  assert.deepEqual([s.phase, s.night], ['night', 2]);
+  NO(s, 'QT', { type: 'night', ready: true });
+  assert.deepEqual(viewFor(s, 'QT').history[0].out, [['soi', 'P1'], ['ban', 'P2'], ['treo', 'P3']]);
+});
+
+test('quản trò rớt mạng: chủ bàn bỏ qua thì tự công bố', () => {
+  let s = act(game(['soi', 'dan', 'dan', 'dan', 'dan', 'dan'], 'QT'), { ...LANG, P0: { target: 'P1' } });
+  assert.equal(s.phase, 'dawn');
+  s = forceSkip(s, rng0, T);
+  assert.deepEqual([s.phase, s.news.deaths], ['elect', ['P1']]);
+});
+
 test('mọi vai cùng bật, đánh ngẫu nhiên 200 ván: không lỗi, ván nào cũng kết thúc', () => {
   const seeded = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647);
   const cfg = Object.fromEntries(SPECIAL.map((r) => [r, true]));
   for (let g = 1; g <= 200; g++) {
     const rng = seeded(g), pick = (a) => a[Math.floor(rng() * a.length)];
     const ids = Array.from({ length: 16 }, (_, i) => 'P' + i);
-    let s = start(ids, { config: { ...cfg, wolves: 1, talkMin: 2 } }, rng), steps = 0;
+    const gm = g % 2 ? 'P' + (g % 16) : null; // nửa số ván có quản trò
+    let s = start(ids, { config: { ...cfg, wolves: 1, talkMin: 2, gm } }, rng), steps = 0;
     while (!s.winner && steps++ < 400) {
+      if (gm) assert.ok(viewFor(s, gm).roles, 'quản trò luôn thấy vai');
+      if (s.phase === 'dawn') { s = A(s, gm, { type: 'announce' }); continue; }
       if (s.phase === 'talk') { s = onTimer(s, s.until); continue; }
       const v0 = viewFor(s, s.hostId), id = pick(v0.waitingOn), v = viewFor(s, id), al = alive(s), non = al.filter((x) => !s.players.find((p) => p.id === x).wolf);
       const two = (a) => { const x = pick(a); return [x, pick(a.filter((y) => y !== x))]; };
@@ -352,5 +446,6 @@ test('mọi vai cùng bật, đánh ngẫu nhiên 200 ván: không lỗi, ván n
       s = r.state;
     }
     assert.ok(s.winner, `ván ${g} không kết thúc`);
+    assert.equal(s.winner.includes(gm), false, 'quản trò không tính thắng');
   }
 });

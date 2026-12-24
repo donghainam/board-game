@@ -1,6 +1,6 @@
 import { el, avatarEl } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { validate, start, apply, viewFor, forceSkip, nextTimer, onTimer, SPECIAL } from './engine.js';
+import { validate, start, apply, viewFor, forceSkip, nextTimer, onTimer, SPECIAL } from './engine.js?v=2'; // ?v: màn quản trò cần luật mới, không ghép với engine.js cũ trong cache
 
 const ROLE = {
   soi: ['Sói', 'Mỗi đêm cùng bầy chọn 1 người để cắn (phải thống nhất).'],
@@ -21,6 +21,29 @@ const ROLE = {
   cupid: ['Cupid', 'Đêm đầu ghép đôi 2 người: 1 người chết thì người kia chết theo.'],
 };
 const roleName = (r) => (ROLE[r] ? ROLE[r][0] : '?');
+// Sổ của quản trò: việc ban đêm của 1 người, và vì sao một người chết / thoát chết (khoá trùng engine.js).
+function actText(r, a, who) {
+  if (a.ready) return 'đã sẵn sàng';
+  const pair = a.targets?.map(who).join(' và ');
+  if (r === 'tientri') return `soi ${who(a.target)}: ${a.wolf ? 'LÀ SÓI 🐺' : 'không phải Sói'}`;
+  if (r === 'thamtu') return `so ${pair}: ${a.same ? 'CÙNG phe' : 'KHÁC phe'}`;
+  if (r === 'cupid') return `ghép đôi ${pair}`;
+  if (r === 'baove') return `che ${who(a.target)}`;
+  if (r === 'phuthuy') return [a.save && `cứu ${who(a.save)}`, a.poison && `đầu độc ${who(a.poison)}`].filter(Boolean).join(', ') || 'không dùng bình';
+  return [`cắn ${[a.target, a.target2].filter(Boolean).map(who).join(' và ')}`, a.curse && 'nguyền thành Sói', a.drug && `gây mê ${who(a.drug)}`].filter(Boolean).join(', ');
+}
+const OUT = {
+  soi: (n) => `💀 ${n} bị Sói cắn chết`,
+  doc: (n) => `💀 ${n} chết vì bình độc`,
+  yeu: (n) => `💀 ${n} chết theo người yêu`,
+  ban: (n) => `💀 ${n} bị Thợ săn bắn`,
+  treo: (n) => `💀 ${n} bị làng treo cổ`,
+  che: (n) => `🛡️ ${n} bị cắn nhưng được Bảo vệ che`,
+  cuu: (n) => `🧪 ${n} bị cắn nhưng được Phù thuỷ cứu`,
+  nguyen: (n) => `🩸 ${n} bị nguyền, hoá Sói`,
+  bansoi: (n) => `🐺 ${n} là Bán Sói, bị cắn nên hoá Sói`,
+  gialang: (n) => `🩹 ${n} là Già làng, chịu được vết cắn đầu`,
+};
 const VAI_V = 1; // tăng khi xuất lại hình; nguồn vẽ ở ve.js
 const rolePic = (r, cls = 'vai') => el('img', { class: cls, src: `hinh/${r}.webp?v=${VAI_V}`, alt: '' });
 
@@ -37,10 +60,16 @@ setInterval(() => {
   e.textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`;
 }, 500);
 
-function setupPanel(config, set) {
+function setupPanel(config, set, { seats = [] }) {
   const c = config || {};
   const upd = (patch) => set({ ...c, ...patch });
   return el('div', { class: 'card-tile stack' }, el('h3', {}, 'Cài đặt vai (chủ bàn)'),
+    el('label', { class: 'row' }, 'Quản trò: ',
+      el('select', { class: 'input', style: 'width:auto', onchange: (e) => upd({ gm: e.target.value || null }) },
+        el('option', { value: '', selected: !c.gm }, 'Máy (ai cũng được chơi)'),
+        seats.map((s) => el('option', { value: s.id, selected: c.gm === s.id }, s.name)),
+        c.gm && !seats.some((s) => s.id === c.gm) ? el('option', { value: c.gm, selected: true }, '(đã rời phòng)') : null)),
+    c.gm ? el('small', { class: 'muted' }, 'Quản trò không nhận vai, thấy hết việc ban đêm và bấm Công bố khi trời sáng. Cần ít nhất 5 người chơi còn lại.') : null,
     el('label', { class: 'row' }, 'Số Sói thường: ',
       el('input', { type: 'number', min: 0, max: 5, value: c.wolves ?? 1, class: 'input', style: 'width:90px',
         onchange: (e) => upd({ wolves: Math.max(0, Math.min(5, parseInt(e.target.value, 10) || 0)) }) })),
@@ -60,10 +89,12 @@ function renderTable(v, api) {
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const alive = v.players.filter((p) => p.alive);
   const r = v.me.role;
+  const gm = v.gm === me; // máy này là quản trò: không có vai, thấy hết
+  const dawn = v.phase === 'dawn'; // đêm đã xong, chờ quản trò công bố
   const out = [];
 
   // Thẻ vai: mặc định che để người ngồi cạnh không nhìn thấy. Hết ván thì khung Kết quả đã ghi vai của mọi người.
-  if (!endPanel) out.push(el('div', { class: 'card-tile rolecard stack', style: 'gap:6px' },
+  if (!endPanel && !gm) out.push(el('div', { class: 'card-tile rolecard stack', style: 'gap:6px' },
     showRole
       ? [ROLE[r] ? rolePic(r, 'vai-to') : null, el('b', {}, roleName(r) + (v.me.converted ? ' – bạn đã bị cắn và hoá Sói!' : '')),
         el('small', { class: 'muted' }, ROLE[r]?.[1] || ''),
@@ -74,14 +105,15 @@ function renderTable(v, api) {
       : el('div', { class: 'muted' }, 'Vai của bạn đang được che.'),
     el('button', { class: 'btn btn-small', onclick: () => { showRole = !showRole; rerender(); } }, showRole ? '🙈 Che vai' : '👁 Xem vai')));
   // Lời nhắc giống hệt nhau trên mọi máy: không lộ ai có việc ban đêm hay ai vừa bị nguyền.
-  if (!showRole && v.me.alive && !endPanel) out.push(el('div', { class: 'muted', style: 'text-align:center' },
+  if (!showRole && v.me.alive && !endPanel && !dawn) out.push(el('div', { class: 'muted', style: 'text-align:center' },
     v.phase === 'night' ? '🌙 Bấm 👁 Xem vai để thấy việc của bạn đêm nay.' : '☀️ Đầu mỗi ngày hãy bấm 👁 Xem vai để kiểm tra vai của mình.'));
 
   const night = v.phase === 'night';
-  out.push(el('div', { class: 'phase' }, el('h2', {}, night ? `🌙 Đêm ${v.night}` : `☀️ Ngày ${v.day}`),
+  out.push(el('div', { class: 'phase' }, el('h2', {}, night ? `🌙 Đêm ${v.night}` : dawn ? '🌅 Trời sáng' : `☀️ Ngày ${v.day}`),
+    v.gm ? el('small', { class: 'muted' }, gm ? '🎩 Bạn là quản trò. Đừng để ai nhìn thấy màn hình này. ' : `Quản trò: ${who(v.gm)}. `) : null,
     v.elder ? el('small', { class: 'muted' }, `Trưởng làng: ${who(v.elder)}`) : null));
 
-  if (!night && v.news) {
+  if (!night && !dawn && v.news) {
     const d = v.news.deaths;
     out.push(el('div', { class: 'day-bg stack', style: 'gap:4px' },
       el('div', {}, d.length ? `💀 ${v.news.lynch ? 'Bị treo / chết' : 'Đêm qua đã chết'}: ${d.map(who).join(', ')}` : (v.news.lynch ? 'Không ai bị treo.' : '🌤 Đêm qua bình yên, không ai chết.')),
@@ -89,7 +121,17 @@ function renderTable(v, api) {
       v.drugged ? el('div', {}, `💤 ${who(v.drugged)} bị gây mê, hôm nay không được bỏ phiếu.`) : null));
   }
 
-  if (endPanel) return [...out, endPanel];
+  const nightCard = (e) => el('div', { class: 'card-tile' }, el('b', {}, `🌙 Đêm ${e.night}`),
+    el('ul', {}, Object.entries(e.acts).filter(([, a]) => !a.ready).map(([id, a]) => el('li', {}, `${who(id)} (${roleName(e.roles[id])}): ${actText(e.roles[id], a, who)}`)),
+      e.out.map(([how, id]) => el('li', {}, el('b', {}, OUT[how](who(id))))),
+      e.out.length ? null : el('li', {}, el('b', {}, '🌤 Không ai bị hại'))));
+  const book = gm ? v.history.map(nightCard).reverse() : []; // đêm mới nhất nằm trên
+
+  if (endPanel) return [...out, endPanel, ...book];
+
+  // Quản trò thấy vai (và việc đêm nay) dưới tên từng người.
+  const gmLine = (id) => [rolePic(v.roles[id]), ` ${roleName(v.roles[id])}`, night && v.players.find((p) => p.id === id).alive
+    ? el('div', {}, (v.waitingOn.includes(id) ? '⏳ ' : '✓ ') + (v.acts[id] ? actText(v.roles[id], v.acts[id], who) : 'chưa làm gì')) : null];
 
   const list = (opts) => el('div', { class: 'plist' }, v.players.map((p, i) => {
     const extra = opts.extra?.(p.id);
@@ -97,10 +139,18 @@ function renderTable(v, api) {
       class: 'pbtn' + (p.alive ? '' : ' dead') + (opts.sel?.(p.id) ? ' sel' : ''),
       disabled: !p.alive || !opts.onPick || pending || opts.disabled?.(p.id),
       onclick: () => opts.onPick(p.id),
-    }, el('span', { class: 'row', style: 'flex-wrap:nowrap' }, avatarEl(avatarOf(p.id), i), who(p.id), p.fool ? ' 🤪' : ''), extra ? el('small', {}, extra) : null);
+    }, el('span', { class: 'row', style: 'flex-wrap:nowrap' }, avatarEl(avatarOf(p.id), i), who(p.id), p.fool ? ' 🤪' : ''), extra ? el('small', {}, extra) : null, gm ? el('small', {}, gmLine(p.id)) : null);
   }));
 
-  if (!v.me.alive && v.phase !== 'hunter' && v.phase !== 'successor') {
+  if (dawn) {
+    out.push(gm
+      ? el('div', { class: 'day-bg stack' }, el('div', {}, 'Đọc kết quả đêm qua cho cả làng, rồi bấm Công bố để các máy hiện ai chết và ván đi tiếp.'), book.shift(),
+        el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'announce' }) }, '📢 Công bố'))
+      : el('div', { class: 'day-bg', style: 'text-align:center' }, `Chờ quản trò ${who(v.gm)} công bố chuyện đêm qua…`));
+  }
+  if (gm && !['elect', 'vote', 'tie'].includes(v.phase)) out.push(list({})); // các pha kia đã có danh sách để bầu / treo
+
+  if (!v.me.alive && !gm && v.phase !== 'hunter' && v.phase !== 'successor') {
     out.push(el('div', { class: 'card-tile' }, '💀 Bạn đã chết. Ngồi xem và đừng nhắc bài nhé!'));
   }
 
@@ -191,7 +241,7 @@ function renderTable(v, api) {
   if (v.phase === 'talk') {
     out.push(el('div', { class: 'day-bg stack' }, el('b', { style: 'text-align:center' }, '🗣 Thảo luận'),
       el('div', { class: 'countdown', id: 'cd', 'data-until': v.until }, '…'),
-      me === v.hostId ? el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'skip-talk' }) }, 'Bỏ phiếu luôn') : null));
+      me === (v.gm || v.hostId) ? el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'skip-talk' }) }, 'Bỏ phiếu luôn') : null));
   }
 
   if (v.phase === 'tie') {
@@ -208,13 +258,14 @@ function renderTable(v, api) {
 
   if (showRole && v.roles) out.push(el('div', { class: 'card-tile' }, el('b', {}, 'Vai của mọi người:'),
     el('ul', {}, Object.entries(v.roles).map(([id, rr]) => el('li', {}, `${who(id)}: `, ROLE[rr] ? rolePic(rr) : null, ` ${roleName(rr)}`)))));
-  return out;
+  return [...out, ...book];
 }
 
 const RULES = [
   ['Mục tiêu', 'Phe Dân thắng khi hết Sói. Phe Sói thắng khi số Sói bằng hoặc hơn số người còn lại. Cặp đôi khác phe thắng khi chỉ còn 2 người họ. Kẻ chán đời thắng ngay khi bị treo cổ.'],
   ['Ban đêm', 'Ai cũng bấm 👁 Xem vai rồi làm việc của mình trên máy; người không có việc bấm "Tôi đã sẵn sàng". Đủ mọi người thì trời sáng.'],
   ['Ban ngày', 'Máy báo ai chết, không lật vai. Ngày đầu bầu Trưởng làng, sau đó thảo luận rồi bỏ phiếu treo cổ. Hoà phiếu thì Trưởng làng quyết.'],
+  ['Quản trò', 'Bình thường máy làm quản trò. Chủ bàn có thể chọn 1 người làm quản trò: người đó không nhận vai, không bỏ phiếu, thấy hết vai và việc ban đêm. Trời sáng, các máy khác chỉ hiện ai chết sau khi quản trò bấm Công bố.'],
   ['Trưởng làng chết', 'Trưởng làng chỉ định người kế nhiệm trong số người còn sống.'],
   ...Object.entries(ROLE).map(([r, [name, text]]) => [el('span', {}, rolePic(r), ' ', name), text]),
 ];

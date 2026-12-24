@@ -235,7 +235,7 @@ export async function runTable({
     parts.push(seatPanel(), roomInfo(session, { canKick: true }), scoreBoard(screen.scores || {}));
     if (isHost) {
       const n = players().length;
-      if (setup) parts.push(setup.render(config, (c) => { config = c; sync(); }, { players: n }));
+      if (setup) parts.push(setup.render(config, (c) => { config = c; sync(); }, { players: n, seats: session.seats }));
       if (bot) parts.push(...(botLevels || [undefined]).map((lv) => el('button', { class: 'btn', disabled: session.seats.length >= maxSeats, onclick: () => session.addBot(lv) }, lv ? `🤖 Thêm bot ${lv}` : '🤖 Thêm bot')));
       parts.push(el('div', { class: 'stack start-bar' }, el('button', { class: 'btn btn-primary', disabled: !canStart(), onclick: startRound }, result ? 'Ván mới' : 'Bắt đầu'),
         el('p', { class: 'muted' }, minPlayers === maxPlayers

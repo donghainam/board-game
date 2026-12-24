@@ -1,4 +1,5 @@
-// Luật Ma Sói — thuần logic, máy làm quản trò. Mọi thông tin bí mật chỉ đi ra qua viewFor.
+// Luật Ma Sói — thuần logic. Máy làm quản trò, hoặc chủ bàn chọn 1 người (config.gm): người đó không có vai, thấy hết và công bố buổi sáng.
+// Mọi thông tin bí mật chỉ đi ra qua viewFor.
 
 import { shuffle, fail } from '../shared/util.js';
 
@@ -9,8 +10,9 @@ const teamOf = (p) => (p.wolf || p.role === 'taysai' ? 'soi' : p.role === 'chand
 
 export function validate(ids, c) {
   if (!c) return 'Chưa cài đặt vai.';
-  const n = ids.length;
-  if (n < 5) return 'Cần ít nhất 5 người.';
+  if (c.gm && !ids.includes(c.gm)) return 'Quản trò đang không online. Chọn người khác hoặc để máy làm quản trò.';
+  const n = ids.length - (c.gm ? 1 : 0);
+  if (n < 5) return c.gm ? 'Cần ít nhất 5 người chơi, không tính quản trò.' : 'Cần ít nhất 5 người.';
   const wolves = (c.wolves | 0) + ['soinguyen', 'soigayme', 'soicon'].filter((r) => c[r]).length;
   if (wolves < 1) return 'Cần ít nhất 1 Sói.';
   if (wolves * 2 >= n) return `Tổng số Sói (${wolves}) phải ít hơn nửa số người (${n}).`;
@@ -18,23 +20,27 @@ export function validate(ids, c) {
   return undefined;
 }
 
-export function start(ids, { config }, rng = Math.random) {
+export function start(allIds, { config }, rng = Math.random) {
+  const gm = config.gm || null;
+  const ids = allIds.filter((id) => id !== gm);
   const roles = [...Array(config.wolves | 0).fill('soi'), ...SPECIAL.filter((r) => config[r])];
   while (roles.length < ids.length) roles.push('dan');
   shuffle(roles, rng);
   return {
     players: ids.map((id, i) => ({ id, role: roles[i], alive: true, wolf: WOLF_ROLES.includes(roles[i]) })),
     talkMs: [2, 3, 5].includes(config.talkMin) ? config.talkMin * 60000 : 180000,
-    hostId: ids[0], phase: 'night', night: 1, day: 0, acts: {}, votes: {},
+    hostId: allIds[0], gm, phase: 'night', night: 1, day: 0, acts: {}, votes: {},
     lovers: null, guardLast: null, potions: { save: true, poison: true }, curseUsed: false,
     drugged: null, elder: null, tieIds: null, queue: [], after: null, until: null,
     seerLog: {}, detLog: {}, cubDied: false, doubleBite: false, lynched: null, news: { deaths: [] }, winner: null, winTeam: null,
+    history: [], // sổ từng đêm, chỉ quản trò xem: { night, roles, acts, out: [[lý do, id], …] }
   };
 }
 
 const P = (s, id) => s.players.find((p) => p.id === id);
 const isAlive = (s, id) => !!P(s, id)?.alive;
 const aliveIds = (s) => s.players.filter((p) => p.alive).map((p) => p.id);
+const rolesOf = (s) => Object.fromEntries(s.players.map((p) => [p.id, p.role]));
 const wolves = (s) => s.players.filter((p) => p.alive && p.wolf);
 
 // Đêm sau khi Sói con chết: cả bầy cắn 2 người (nếu còn đủ 2 người không phải Sói).
@@ -62,15 +68,19 @@ function nightDone(s, p) {
 }
 
 // ---------- Chết & thắng thua ----------
-function killAll(s, ids) {
-  const queue = [...ids];
+const note = (s, how, id) => s.history?.at(-1)?.out.push([how, id]);
+
+// deaths: [[lý do, id], …]
+function killAll(s, deaths) {
+  const queue = [...deaths];
   while (queue.length) {
-    const id = queue.shift();
+    const [how, id] = queue.shift();
     const p = P(s, id);
     if (!p || !p.alive) continue;
     p.alive = false;
     s.news.deaths.push(id);
-    if (s.lovers?.includes(id)) queue.push(s.lovers.find((x) => x !== id));
+    note(s, how, id);
+    if (s.lovers?.includes(id)) queue.push(['yeu', s.lovers.find((x) => x !== id)]);
     if (p.role === 'soicon') s.cubDied = true;
     if (p.role === 'thosan') s.queue.push({ kind: 'hunter', id });
     if (s.elder === id) s.queue.push({ kind: 'successor', id });
@@ -82,7 +92,7 @@ function lynch(s, id) {
   const p = P(s, id);
   if (p.role === 'khongoc' && !p.shown) { p.shown = true; s.news.spared = id; return; }
   if (p.role === 'chandoi') s.lynched = id;
-  killAll(s, [id]);
+  killAll(s, [['treo', id]]);
 }
 
 function checkWin(s) {
@@ -120,7 +130,15 @@ function startTalk(s, now) {
   s.until = now + s.talkMs;
 }
 
+// Đủ việc ban đêm: có quản trò thì dừng ở 'dawn', để nguyên mọi thứ như trong đêm tới khi quản trò công bố, nên máy người chơi không lộ gì trước.
+function endNight(s, now) {
+  if (!s.gm) return resolveNight(s, now);
+  s.phase = 'dawn';
+  return s;
+}
+
 function resolveNight(s, now) {
+  (s.history ||= []).push({ night: s.night, roles: rolesOf(s), acts: s.acts, out: [] });
   const bitten = victims(s);
   const find = (role) => s.players.find((p) => p.role === role && p.alive);
   const act = (role) => s.acts[find(role)?.id] || {};
@@ -139,12 +157,15 @@ function resolveNight(s, now) {
   const deaths = [];
   for (const id of bitten) {
     const p = P(s, id);
-    if (guarded === id || saved === id) continue;
-    if (curse || p.role === 'bansoi') Object.assign(p, { role: 'soi', wolf: true, converted: true }); // Bán Sói bị cắn thì tự thành Sói
-    else if (p.role === 'truonglao' && !p.scarred) p.scarred = true; // Già làng chịu được vết cắn đầu
-    else deaths.push(id);
+    if (guarded === id) note(s, 'che', id);
+    else if (saved === id) note(s, 'cuu', id);
+    else if (curse || p.role === 'bansoi') { // Bán Sói bị cắn thì tự thành Sói
+      note(s, curse ? 'nguyen' : 'bansoi', id);
+      Object.assign(p, { role: 'soi', wolf: true, converted: true });
+    } else if (p.role === 'truonglao' && !p.scarred) { p.scarred = true; note(s, 'gialang', id); } // Già làng chịu được vết cắn đầu
+    else deaths.push(['soi', id]);
   }
-  if (witch.poison) deaths.push(witch.poison);
+  if (witch.poison) deaths.push(['doc', witch.poison]);
   s.acts = {};
   s.after = 'day';
   killAll(s, deaths);
@@ -181,17 +202,23 @@ function resolveVotes(s, now, rng) {
 export function apply(state, id, action, rng = Math.random, now = Date.now()) {
   if (state.winner) return fail('Ván đã kết thúc.');
   const me = P(state, id);
-  if (!me) return fail('Bạn không chơi ván này.');
+  if (!me && id !== state.gm) return fail('Bạn không chơi ván này.');
   const s = structuredClone(state);
   const type = action?.type;
   const valid = (t) => typeof t === 'string' && isAlive(s, t);
 
   if (type === 'skip-talk') {
-    if (id !== s.hostId || s.phase !== 'talk') return fail('Chỉ chủ bàn mới bỏ qua thảo luận được.');
+    if (id !== (s.gm || s.hostId) || s.phase !== 'talk') return fail(`Chỉ ${s.gm ? 'quản trò' : 'chủ bàn'} mới bỏ qua thảo luận được.`);
     s.phase = 'vote';
     s.until = null;
     return { ok: true, state: s };
   }
+
+  if (type === 'announce') {
+    if (id !== s.gm || s.phase !== 'dawn') return fail('Chưa tới lúc công bố.');
+    return { ok: true, state: resolveNight(s, now) };
+  }
+  if (!me) return fail('Quản trò không làm thay người chơi.');
 
   if (type === 'pick') {
     const t = action.target ?? null;
@@ -206,7 +233,7 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
     if (q.kind === 'hunter') {
       if (t !== null && !valid(t)) return fail('Chọn người còn sống.');
       s.queue.shift();
-      if (t) killAll(s, [t]);
+      if (t) killAll(s, [['ban', t]]);
     } else {
       if (!valid(t)) return fail('Chọn người kế nhiệm còn sống.');
       s.queue.shift();
@@ -254,12 +281,14 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
     if (r === 'tientri') {
       if (!valid(action.target) || action.target === id) return fail('Chọn 1 người để soi.');
       a.target = action.target;
-      (s.seerLog[id] ||= []).push({ target: a.target, wolf: P(s, a.target).wolf, night: s.night });
+      a.wolf = P(s, a.target).wolf;
+      (s.seerLog[id] ||= []).push({ target: a.target, wolf: a.wolf, night: s.night });
     } else if (r === 'thamtu') {
       const t = action.targets;
       if (!Array.isArray(t) || t.length !== 2 || t[0] === t[1] || t.includes(id) || !t.every(valid)) return fail('Chọn 2 người khác để so phe.');
       a.targets = [...t];
-      ((s.detLog ||= {})[id] ||= []).push({ targets: a.targets, same: teamOf(P(s, t[0])) === teamOf(P(s, t[1])), night: s.night });
+      a.same = teamOf(P(s, t[0])) === teamOf(P(s, t[1]));
+      ((s.detLog ||= {})[id] ||= []).push({ targets: a.targets, same: a.same, night: s.night });
     } else if (r === 'baove') {
       if (!valid(action.target) || action.target === s.guardLast) return fail('Không che cùng 1 người 2 đêm liền.');
       a.target = action.target;
@@ -281,7 +310,7 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
     }
   }
   s.acts[id] = a;
-  if (s.players.filter((p) => p.alive).every((p) => nightDone(s, p))) return { ok: true, state: resolveNight(s, now) };
+  if (s.players.filter((p) => p.alive).every((p) => nightDone(s, p))) return { ok: true, state: endNight(s, now) };
   return { ok: true, state: s };
 }
 
@@ -296,7 +325,8 @@ export function onTimer(state, now) {
 export function forceSkip(state, rng = Math.random, now = Date.now()) {
   if (state.winner) return state;
   const s = structuredClone(state);
-  if (s.phase === 'night') return resolveNight(s, now);
+  if (s.phase === 'night') return endNight(s, now);
+  if (s.phase === 'dawn') return resolveNight(s, now); // quản trò offline: công bố thay
   if (s.phase === 'elect' || s.phase === 'vote') return resolveVotes(s, now, rng);
   if (s.phase === 'talk') { s.phase = 'vote'; s.until = null; return s; }
   if (s.phase === 'tie') { const t = s.tieIds[Math.floor(rng() * s.tieIds.length)]; s.tieIds = null; lynch(s, t); return proceed(s, now); }
@@ -307,6 +337,7 @@ export function forceSkip(state, rng = Math.random, now = Date.now()) {
 
 function waitingOn(s) {
   if (s.phase === 'night') return s.players.filter((p) => p.alive && !nightDone(s, p)).map((p) => p.id);
+  if (s.phase === 'dawn') return [s.gm];
   if (s.phase === 'elect' || s.phase === 'vote') return voters(s).filter((v) => !(v in s.votes));
   if (s.phase === 'tie') return [s.elder];
   if (s.queue[0]) return [s.queue[0].id];
@@ -314,20 +345,25 @@ function waitingOn(s) {
 }
 
 export function viewFor(s, id) {
-  const p = P(s, id);
-  if (!p) return null;
+  const p = P(s, id), isGm = !!s.gm && id === s.gm;
+  if (!p && !isGm) return null;
   const v = {
-    phase: s.phase, night: s.night, day: s.day, hostId: s.hostId,
-    me: { id, role: p.role, alive: p.alive, wolf: p.wolf, converted: !!p.converted, scarred: !!p.scarred },
+    phase: s.phase, night: s.night, day: s.day, hostId: s.hostId, gm: s.gm || null,
+    me: isGm ? { id } : { id, role: p.role, alive: p.alive, wolf: p.wolf, converted: !!p.converted, scarred: !!p.scarred },
     players: s.players.map((x) => ({ id: x.id, alive: x.alive, fool: !!x.shown })), // fool: Thằng ngốc đã lộ mặt (cả làng biết)
     elder: s.elder, drugged: s.drugged, news: s.news, until: s.until,
     tieIds: s.tieIds, pick: s.queue[0] || null, winner: s.winner, winTeam: s.winTeam,
     myAct: s.phase === 'night' ? s.acts[id] || null : null,
   };
   if (s.phase === 'elect' || s.phase === 'vote') { v.votes = tally(s).n; v.myVote = s.votes[id]; }
-  // Danh sách người đang được chờ ban đêm chỉ gửi cho chủ bàn (để bỏ qua người offline).
-  if (s.phase !== 'night' || id === s.hostId) v.waitingOn = waitingOn(s);
-  if (!p.alive || s.winner) v.roles = Object.fromEntries(s.players.map((x) => [x.id, x.role]));
+  // Danh sách người đang được chờ ban đêm chỉ gửi cho chủ bàn (để bỏ qua người offline) và quản trò.
+  if (s.phase !== 'night' || id === s.hostId || isGm) v.waitingOn = waitingOn(s);
+  if (isGm || !p.alive || s.winner) v.roles = rolesOf(s);
+  if (isGm) {
+    v.acts = s.phase === 'night' ? s.acts : {};
+    v.history = (s.phase === 'dawn' ? resolveNight(structuredClone(s), 0) : s).history; // chờ công bố: tính thử trên bản sao để quản trò đọc trước
+    return v;
+  }
   if (s.lovers?.includes(id)) v.lover = s.lovers.find((x) => x !== id);
   if (p.alive && p.wolf) {
     v.wolves = { ids: s.players.filter((x) => x.wolf).map((x) => x.id), picks: {}, picks2: {}, two: biteTwo(s), curseUsed: s.curseUsed };

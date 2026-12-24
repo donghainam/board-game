@@ -347,7 +347,7 @@ Mã phòng `M` · 5–16 người · thư mục `masoi/`
 
 ### Mục đích
 
-Hội bạn ngồi chung một phòng, mỗi người dùng điện thoại riêng. **Máy làm quản trò**: chia vai, gọi từng vai dậy ban đêm, đếm giờ thảo luận, đếm phiếu. Ban đêm mọi người thao tác lặng lẽ trên máy của mình, ban ngày thì nói chuyện trực tiếp với nhau.
+Hội bạn ngồi chung một phòng, mỗi người dùng điện thoại riêng. **Máy làm quản trò** (hoặc chủ bàn chọn 1 người, xem [Quản trò là người thật](#quản-trò-là-người-thật)): chia vai, gọi từng vai dậy ban đêm, đếm giờ thảo luận, đếm phiếu. Ban đêm mọi người thao tác lặng lẽ trên máy của mình, ban ngày thì nói chuyện trực tiếp với nhau.
 
 **Thất bại nếu:**
 - Có người xem được vai, lựa chọn ban đêm, hay kết quả soi của người khác mà theo luật họ không được biết. Kiểm tra cả ở mức dữ liệu gửi qua mạng, không chỉ ở giao diện.
@@ -378,6 +378,20 @@ Hội bạn ngồi chung một phòng, mỗi người dùng điện thoại riê
 **Chia vai:** chủ bàn chọn số Sói thường và bật/tắt từng vai đặc biệt (một vai bật thì có đúng 1 người). Những người còn lại là Dân làng.
 - Điều kiện hợp lệ: tổng số Sói (gồm Sói thường, Sói nguyền, Sói gây mê, Sói con) phải lớn hơn hoặc bằng 1 và **nhỏ hơn nửa số người**; tổng số vai không vượt quá số người. *(em tự quyết)*
 - Các Sói biết nhau ngay từ đầu.
+
+### Quản trò là người thật
+
+Dành cho lúc cả hội ngồi chung và muốn có người dẫn chuyện (ANam chốt).
+
+- Ở phòng chờ, chủ bàn chọn **1 người bất kỳ** trong phòng làm quản trò (kể cả chính mình), hoặc để "Máy". Những người còn lại chơi, cần ít nhất 5 người, không tính quản trò. Quản trò phải đang online lúc bắt đầu.
+- Quản trò không nhận vai, không bỏ phiếu, không tính thắng thua.
+- Người chơi vẫn tự thao tác trên máy mình, cùng một lúc, như khi máy làm quản trò.
+- **Quản trò thấy hết:** vai của mọi người, đêm nay ai đã làm gì và còn chờ ai. Có sổ từng đêm: việc của từng vai, vì sao từng người chết hoặc thoát chết, kể cả bị Thợ săn bắn và bị treo ban ngày.
+- **Trời sáng phải chờ công bố:** đủ việc ban đêm thì ván dừng ở pha `dawn`. Máy người chơi chỉ hiện "Chờ quản trò công bố". Quản trò đọc kết quả cho cả làng rồi bấm **Công bố**, lúc đó mới hiện người chết, người bị gây mê, và mới tới Thợ săn bắn, Trưởng làng kế nhiệm, thắng thua.
+- Ở pha `dawn` kết quả đêm **chưa được tính vào ván** (quản trò đọc bản tính thử), nên dữ liệu gửi cho người chơi không thể lộ trước.
+- Các chuyện còn lại của đêm (che, cứu, soi, nguyền…) không hiện lên máy người chơi. Quản trò tự quyết có nói ra hay không.
+- Có quản trò thì nút "Bỏ phiếu luôn" thuộc về quản trò thay cho chủ bàn.
+- Quản trò rớt mạng lúc chờ công bố: chủ bàn bấm "Bỏ qua người đang offline" thì máy công bố thay.
 
 ### Diễn biến một ván
 
