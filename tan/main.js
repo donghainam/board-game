@@ -27,6 +27,12 @@ const RULES = [
   ['Thứ tự', '2 < 3 < … < K < A.'],
 ];
 
+// Chỗ trống giữa các ghế rộng khoảng 50%, cao khoảng 42% bề ngang bàn; mỗi cặp chiếm 1,45 × 1,9 lá.
+function boutSize(n) {
+  const cols = n <= 6 ? Math.min(n, 3) : n <= 12 ? 4 : 5, rows = Math.ceil(n / cols);
+  return `--cols:${cols};--w:min(46px, ${Math.min(11, 47 / (1.45 * cols), 40 / (1.9 * rows)).toFixed(1)}cqw)`;
+}
+
 function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
   if (!v.me.hand.includes(sel)) sel = null;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
@@ -47,7 +53,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     el('div', { class: 'deck-row' },
       deckPile(v.deckCount, v.trumpCard !== null ? pc(v.trumpCard, { class: 'pc trump' + ((v.trumpCard & 3) >= 2 ? ' red' : '') }) : null), // lá chủ nằm ngang dưới chồng
       el('div', { class: 'msg' }, `Chủ ${SUITS[v.trump]}`)),
-    v.bout.length ? el('div', { class: 'bout' }, v.bout.map((x) => el('div', { class: 'pair' }, pc(x.a), x.d !== null ? pc(x.d, { class: 'pc d' + ((x.d & 3) >= 2 ? ' red' : '') }) : null)))
+    v.bout.length ? el('div', { class: 'bout', style: boutSize(v.bout.length) }, v.bout.map((x) => el('div', { class: 'pair' }, pc(x.a), x.d !== null ? pc(x.d, { class: 'pc d' + ((x.d & 3) >= 2 ? ' red' : '') }) : null)))
       : el('div', { class: 'msg' }, `${who(v.att)} tấn ${who(v.def)}`),
   ];
 

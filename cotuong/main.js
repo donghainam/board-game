@@ -34,7 +34,10 @@ const RULES = [
   ['Tốt 兵 卒', 'Đi thẳng 1 ô; qua sông thì được đi ngang. Không đi lùi.'],
   ['Xin đi lại', 'Vừa đi xong có thể xin đi lại, đối thủ đồng ý thì bàn cờ lùi 1 nước.'],
   ['Xin hoà, đầu hàng', 'Xin hoà lúc nào cũng được, đối thủ đồng ý thì ván hoà, không ai được điểm. Đầu hàng thì đối thủ thắng ngay.'],
+  ['Tự hoà', 'Hai bên đều hết xe, mã, pháo, tốt thì ván hoà.'],
 ];
+
+const DRAW = { 'thoa-thuan': 'Hai bên đồng ý hoà.', 'thieu-quan': 'Hai bên hết xe, mã, pháo, tốt, không ai chiếu bí được nữa.' };
 
 runTable({
   rules: RULES,
@@ -43,7 +46,7 @@ runTable({
   renderTable, soundOf: boardSound,
   bot: workerBot(new URL('./ai-worker.js', import.meta.url), botAction), botLevels: ['Dễ', 'Vừa', 'Khó'],
   lobbyExtra: { href: 'hoc.html', title: '📚 Học thế cờ', text: 'Chơi một mình với máy: giải thế cờ theo cấp, học khai cuộc rồi đánh tiếp với bot Vừa.' },
-  resultOf: (v) => (v.endReason === 'thoa-thuan'
-    ? { title: '🤝 Hoà!', reason: 'Hai bên đồng ý hoà.' }
+  resultOf: (v) => (DRAW[v.endReason]
+    ? { title: '🤝 Hoà!', reason: DRAW[v.endReason] }
     : { reason: { 'chieu-bi': 'chiếu bí', 'dau-hang': 'đối thủ đầu hàng' }[v.endReason] || 'đối thủ hết nước đi' }),
 });

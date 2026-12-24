@@ -151,3 +151,11 @@ test('đầu hàng: đối thủ thắng, kể cả khi chưa tới lượt mìn
   assert.deepEqual([b.winner, b.endReason], ['R', 'dau-hang']);
   assert.equal(apply(s, 'R', { type: 'resign' }).state.winner, 'B');
 });
+
+test('hai bên hết xe, mã, pháo, tốt: hoà ngay; còn một quân tấn công thì chơi tiếp', () => {
+  const rest = [['rK', 9, 4], ['rA', 8, 4], ['bK', 0, 3], ['bB', 2, 4]];
+  const eat = apply(mkState(board(...rest, ['bP', 7, 5])), 'R', { type: 'move', from: at(8, 4), to: at(7, 5) }).state; // sĩ ăn con tốt cuối cùng
+  assert.deepEqual([eat.winner, eat.endReason], [[], 'thieu-quan']);
+  const left = apply(mkState(board(...rest, ['bP', 7, 5], ['bP', 3, 0])), 'R', { type: 'move', from: at(8, 4), to: at(7, 5) }).state;
+  assert.equal(left.winner, null);
+});

@@ -83,8 +83,10 @@ export function sideLayout({ left = null, right = null, main }) {
 // ---------- Giao diện kiểu BANG! dùng chung cho các game bài (CSS ở shared/fit.css) ----------
 // Bàn khít màn hình: bàn tròn + ô nổi trên bàn (over), khu bài trên tay và nút (ctrl), khung hành động nổi (pops).
 export function fitTable({ table, over = [], ctrl = [], pops = [] }) {
-  return el('div', { class: 'lz' }, el('div', { class: 'lz-in' },
-    el('div', { class: 'lz-table' }, table, ...over), el('div', { class: 'lz-ctrl stack' }, ctrl),
+  ctrl = ctrl.filter(Boolean);
+  const k = ctrl.findLastIndex((e) => !e.matches('small, .actions')) + 1; // dòng giải thích lá đang chọn + hàng nút: ghim ở đáy, luôn thấy
+  return el('div', { class: 'lz lz-cards' }, el('div', { class: 'lz-in' },
+    el('div', { class: 'lz-table' }, table, ...over), el('div', { class: 'lz-ctrl stack' }, ctrl.slice(0, k), k < ctrl.length ? el('div', { class: 'lz-foot stack' }, ctrl.slice(k)) : null),
     pops.length ? el('div', { class: 'ov-pop' }, pops) : null));
 }
 

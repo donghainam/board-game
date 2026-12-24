@@ -22,6 +22,14 @@ main.wrap:has(.lz) #app { flex:1; min-height:0; overflow:auto; gap:8px; }
   .lz-ctrl { flex:1 1 44%; height:auto; min-width:0; justify-content:center; }
   .lz-in .ov-pop { left:auto; right:0; bottom:auto; top:50%; transform:translateY(-50%); width:min(calc(44% - 8px), 300px); max-height:100%; }
 }
+/* Màn thấp (điện thoại còn thanh địa chỉ): hàng nút, kèm dòng giải thích lá, ghim ở đáy khung, đè lên phần dưới của lá bài; số và chất ở góc trên lá vẫn thấy */
+.lz-foot, .lz-ctrl > .actions { position:sticky; bottom:0; z-index:20; background:var(--bg); padding-top:4px; }
+.lz-foot { gap:4px; }
+/* Màn dọc: ghế các game bài thấp hơn ghế BANG! nên bàn chừa ít mép hơn, nhường chỗ cho bài và nút (bàn vẫn to như cũ) */
+@media (orientation: portrait) {
+  .lz-cards .lz-table .rt-stage { width:min(100cqw, 92cqh, 640px); }
+  .lz-cards .lz-ctrl { height:clamp(200px, 44%, 290px); }
+}
 .lz-ctrl > * { flex-shrink:0; } /* không ép dẹt bài trên tay; thiếu chỗ thì khung điều khiển tự cuộn */
 /* Điện thoại xoay ngang (màn thấp): dồn nút cho bàn tròn rộng chỗ, không ẩn phần nào */
 @media (orientation: landscape) and (max-height: 500px) {

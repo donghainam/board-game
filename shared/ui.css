@@ -64,6 +64,9 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
 .host-menu[open] > summary { background: var(--surface-2); }
 .host-menu-body { position:absolute; right:0; top:calc(100% + 6px); z-index:70; background: var(--surface); border:1px solid var(--line);
                   border-radius:12px; padding:8px; box-shadow: var(--shadow); white-space:nowrap; }
+/* Nút biểu tượng cao 44px cho dễ chạm; margin âm để thanh tiêu đề không cao thêm */
+.icon-btn, .host-menu > summary, .room-code > summary { display:grid; place-items:center; min-width:40px; min-height:44px; margin-block:-9px; }
+.top > a { padding-block:12px; margin-block:-12px; }
 .net { font-size: 13px; }
 .actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
 .status { font-weight:700; text-align:center; }

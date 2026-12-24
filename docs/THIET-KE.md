@@ -72,6 +72,7 @@ Trang có 21 game; danh sách, số người và mã phòng nằm ở [README](.
 - Người tạo phòng là **chủ bàn (host)**, đồng thời là một người chơi bình thường.
 - Máy chủ bàn giữ toàn bộ trạng thái ván và chạy engine luật. Các máy khác chỉ gửi **ý định** (ví dụ "đánh các lá X, Y" hoặc "bỏ lượt"). Chủ bàn kiểm tra hợp lệ rồi gửi lại trạng thái.
 - Mỗi máy chỉ nhận **góc nhìn của riêng mình**: bài trên tay mình, số lá còn lại của người khác, các lá đã đánh trên bàn.
+- Giữa ván chạm "← Trang chủ" thì hỏi lại trước khi rời (nút quay lại của trình duyệt thì không hỏi được).
 - Chủ bàn bị rớt mạng hoặc đóng trang thì cả phòng dừng. Không làm cơ chế chuyển chủ bàn sang máy khác. Khi chủ bàn mở lại trang thì phòng tiếp tục (xem "Rớt mạng và vào lại").
 
 ### Vào phòng
@@ -157,7 +158,7 @@ UNO, Exploding Kittens, BANG! hiện tên game, lá bài, nhân vật, vai theo 
 
 Tiến Lên miền Nam, Tiến Lên miền Bắc, Sâm Lốc, Phỏm, Tấn, Ba Cây, UNO, Exploding Kittens cùng một khung: `engine.js` thuần logic, `main.js` dùng `runTable` và bàn tròn, `bot.js`, `index.html`. Phần giao diện chung ở `shared/fit.css`, `shared/roundtable.js`; BANG! cũng dùng bàn tròn này.
 
-- **Khít màn hình**: không cuộn trang, bàn tròn co theo chỗ trống; màn dọc thì bàn trên, bài + nút dưới; màn ngang thì bàn trái, bài + nút phải (`fitTable`). Sảnh chờ vẫn cuộn bình thường.
+- **Khít màn hình**: không cuộn trang, bàn tròn co theo chỗ trống; màn dọc thì bàn trên, bài + nút dưới; màn ngang thì bàn trái, bài + nút phải (`fitTable`). Sảnh chờ vẫn cuộn bình thường. Điện thoại còn thanh địa chỉ thì thấp hơn khung thiết kế, nên hàng nút và dòng giải thích lá đang chọn **ghim ở đáy** (`.lz-foot`), đè lên phần dưới của lá bài; số và chất ở góc trên vẫn thấy.
 - **Bài trên tay cầm thành vòng cung** (`fanHand`, ANam chốt): các lá nằm trên một cung tròn (bán kính 260px, tổng góc xòe tối đa 50°), lá giữa cao nhất, lá bên phải đè lá bên trái; nhiều lá thì xếp sát hơn và chừa mép cho cung khỏi bị cắt. Lá đang chọn rút hẳn lên 22px theo chiều của chính lá. Số và chất nằm ở góc trên trái để vẫn đọc được khi xếp chồng.
 - **Chạm lá để xem, bấm Đánh mới đánh** (ANam chốt): chạm 1 lá thì lá rút lên, nút đánh chỉ bật khi hợp luật (kiểm bằng đúng hàm của engine), không thì ghi lý do. UNO, Exploding Kittens hiện thêm tên và tác dụng của lá đang chọn.
 - **Nhật ký nổi** ở góc trái bàn (`logOverlay`): bấm xổ danh sách nước đi mới nhất ở trên. Engine ghi `logs` (12 dòng gần nhất) bằng id người chơi, giao diện thay bằng tên.
@@ -221,7 +222,7 @@ Mã phòng `X` · 2 người + người xem · thư mục `cotuong/`
 - **Kết thúc ván:** bên đến lượt mà không còn nước đi hợp lệ thì **thua**, dù đang bị chiếu (chiếu bí) hay không (hết nước).
 - **Ai được đánh (ANam chốt):** hàng chờ Vào chơi / Xếp hàng / Rời ghế như Cờ vua (`runTable({ queue: true })`), hết ván người thua nhường ghế cho người đầu hàng chờ. Phòng tối đa 10 người.
 - **Màu quân:** người mới ngồi cầm Đỏ; cặp ngồi lại thì mỗi ván đổi màu. Đỏ đi trước.
-- **Xin hoà, đầu hàng (ANam chốt, như Cờ vua):** xin hoà lúc nào cũng được, đối thủ đồng ý thì hoà, không ai được điểm; mỗi lúc chỉ có một lời xin và chưa trả lời thì chưa ai đi tiếp được. Đầu hàng thì đối thủ thắng ngay. Hàng nút dùng chung với Cờ vua ở `shared/asks.js`. Không có hoà tự động khi lặp thế cờ, vì cờ tướng xử lặp nước theo luật chiếu dai / đuổi dai, repo chưa có luật này.
+- **Xin hoà, đầu hàng (ANam chốt, như Cờ vua):** xin hoà lúc nào cũng được, đối thủ đồng ý thì hoà, không ai được điểm; mỗi lúc chỉ có một lời xin và chưa trả lời thì chưa ai đi tiếp được. Đầu hàng thì đối thủ thắng ngay. Hàng nút dùng chung với Cờ vua ở `shared/asks.js`. **Tự hoà** khi cả hai bên hết xe, mã, pháo, tốt, vì không ai chiếu bí được nữa mà bot thì luôn từ chối hoà (ANam duyệt 24/12/2026). Không có hoà tự động khi lặp thế cờ, vì cờ tướng xử lặp nước theo luật chiếu dai / đuổi dai, repo chưa có luật này.
 - **Xin đi lại:** chỉ người vừa đi nước cuối mới được xin. Đối thủ chọn đồng ý (bàn cờ trở về như trước nước đó) hoặc từ chối. Xin xong mà đối thủ chưa trả lời thì chưa ai đi tiếp được. Ván đã kết thúc thì không xin được.
 - **Giao diện:**
   - Quân cờ hiện **chữ Hán**: Đỏ 帥 仕 相 傌 俥 炮 兵, Đen 將 士 象 馬 車 砲 卒.

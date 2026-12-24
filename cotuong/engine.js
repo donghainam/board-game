@@ -90,6 +90,9 @@ export function legalMoves(b, color) {
   return out;
 }
 
+// Không bên nào còn xe, mã, pháo, tốt thì không ai chiếu bí được: hoà luôn, kẻo ván không bao giờ dứt (bot luôn từ chối hoà).
+const harmless = (b) => !b.some((p) => p && 'RNCP'.includes(p[1]));
+
 export function start(ids, { round = 0 } = {}) {
   const [a, b] = ids;
   const [red, black] = round % 2 ? [b, a] : [a, b];
@@ -142,7 +145,7 @@ export function apply(s, id, action) {
   if (!legalMoves(board, next.turn).length) {
     next.winner = id;
     next.endReason = inCheck(board, next.turn) ? 'chieu-bi' : 'het-nuoc';
-  }
+  } else if (harmless(board)) { next.winner = []; next.endReason = 'thieu-quan'; }
   return { ok: true, state: next };
 }
 

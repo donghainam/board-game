@@ -326,6 +326,14 @@ export async function runTable({
     root.replaceChildren(...parts.filter(Boolean));
   }
 
+  // Lỡ chạm "← Trang chủ" giữa ván: chủ bàn mà rời trang thì cả phòng đứng.
+  document.querySelector('.top a')?.addEventListener('click', async (e) => {
+    const { href } = e.currentTarget;
+    if (!playing(screen) || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    if (await confirmBox(isHost ? 'Về trang chủ? Bạn là chủ bàn, cả phòng sẽ dừng tới khi bạn mở lại game này.' : 'Rời ván đang chơi? Mở lại link phòng là vào đúng ghế cũ.')) location.href = href;
+  });
+
   if (isHost) {
     try { ({ state = null, scores = {}, lastWinner = null, round = 0, config = config, seated = [], line = [], pairRound = 0 } = JSON.parse(store.get(KEY)) || {}); } catch {}
     if (queue && !seated.length && !line.length) seated = [me]; // phòng mới: chủ phòng ngồi sẵn

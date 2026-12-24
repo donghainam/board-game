@@ -12,9 +12,11 @@
 <style>
   .rt-center .cards { display:flex; flex-wrap:wrap; justify-content:center; gap:3px; max-width:100%; }
   .rt-center .deck-row { display:flex; align-items:center; gap:6px; }
-  .rt-center .bout { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 10px; max-width:100%; }
-  .rt-center .pair { position:relative; padding:0 18px 18px 0; }
-  .rt-center .pair .pc.d { position:absolute; left:18px; top:18px; }
+  /* --w: bề rộng 1 lá, main.js tính theo số cặp để bài giữa bàn không che ghế */
+  .rt-center .bout { display:grid; grid-template-columns:repeat(var(--cols), auto); justify-content:center; gap:3px 6px; }
+  .rt-center .pair { position:relative; padding:0 calc(var(--w) * .45) calc(var(--w) * .45) 0; }
+  .rt-center .pair .pc { display:block; width:var(--w); height:calc(var(--w) * 1.44); }
+  .rt-center .pair .pc.d { position:absolute; left:calc(var(--w) * .45); top:calc(var(--w) * .45); }
   .pc.trump { outline:2px solid #f2b200; }
   .fan .pc.tr { outline:2px solid #f2b200; outline-offset:-2px; }
 </style>
@@ -25,6 +27,6 @@
   <div id="app" class="stack"></div>
 </main>
 <!-- ?v=: đổi số khi đổi cách index.html / cards.css và main.js phối hợp, để trình duyệt không ghép file mới với main.js cũ trong cache (lá bài trắng) -->
-<script type="module" src="main.js?v=2"></script>
+<script type="module" src="main.js?v=3"></script>
 </body>
 </html>
