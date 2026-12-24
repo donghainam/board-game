@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { initialBoard, legalMoves, inCheck, start, apply, viewFor } from '../covua/engine.js';
 
 // Ô theo ký hiệu cờ vua: 'e4' → chỉ số mảng.
@@ -160,4 +161,8 @@ test('perft "Kiwipete" độ sâu 2 = 2039', () => {
 });
 test('perft thế 3 (qua đường, ghim ngang) độ sâu 4 = 43238', () => {
   assert.equal(perft(fromFen('8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -'), 4), 43238);
+});
+
+test('đủ ảnh 12 quân đã xuất', () => {
+  for (const p of new Set(initialBoard().filter(Boolean))) assert.ok(existsSync(new URL(`../covua/hinh/${p}.webp`, import.meta.url)), `thiếu ${p}.webp, chạy covua/ve/quan.py bằng Blender`);
 });

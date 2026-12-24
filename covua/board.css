@@ -5,10 +5,6 @@
   .board .frame { fill:url(#gfr); } .board .bevel { fill:none; stroke:#2a170a; stroke-width:3; }
   .board .lt { fill:url(#glt); } .board .dk { fill:url(#gdk); }
   .board .co { font: 700 11px system-ui, sans-serif; fill:#f3dfb8; pointer-events:none; }
-  .pc { stroke-width:3; stroke-linejoin:round; }
-  .pc.w { fill:url(#gw); stroke:#3b2a1a; } .pc.w .dt { fill:#3b2a1a; stroke:#3b2a1a; stroke-width:2.5; }
-  .pc.b { fill:url(#gb); stroke:#0b0704; } .pc.b .dt { fill:#e9d3a8; stroke:#e9d3a8; stroke-width:2.5; }
-  .pc .sh { fill: rgb(0 0 0 / .28); stroke:none; }
   .board .dot { fill: rgb(40 140 70 / .7); pointer-events:none; }
   .board .ring { fill:none; stroke: rgb(40 140 70 / .8); stroke-width:4; pointer-events:none; }
   .board .last { fill: rgb(255 214 30 / .5); stroke: rgb(214 160 0 / .9); stroke-width:2; }

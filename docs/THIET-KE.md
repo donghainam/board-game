@@ -759,7 +759,12 @@ Mã phòng bắt đầu bằng `V`, thư mục `covua/`. Khung giống Cờ tư�
 
 **Hàng chờ (ANam chốt, thay cách "2 người online đầu tiên là người đánh"):** vào phòng là người xem; chủ phòng tạo phòng thì ngồi sẵn. Còn ghế và chưa vào ván thì bấm **Vào chơi**; đủ ghế thì bấm **Xếp hàng** (bấm lại để bỏ). Người đang ngồi bấm **Rời ghế** được khi không trong ván. Ghế trống thì người đầu hàng chờ tự vào. Hết ván, người thua nhường ghế cho người đầu hàng chờ, người thắng ngồi lại; hoà hoặc hàng chờ trống thì cả hai ngồi lại. Người mới ngồi cầm Trắng; cặp ngồi lại thì mỗi ván đổi màu như cũ. Bot chủ phòng thêm vào tự xếp hàng / vào ghế trống. Rớt mạng giữa ván vẫn giữ ghế. Code: tuỳ chọn `queue` của `runTable` (`shared/table.js`), máy khách gửi `{ t: 'seat', op: 'sit' | 'line' | 'leave' }`. Cờ tướng chưa bật.
 
-**Hình ảnh (ANam chốt):** quân tự vẽ lại chi tiết hơn (có khối bằng gradient, bóng dưới chân, Mã có bờm, Xe có gờ, Vua có đai); bàn vân gỗ (gradient + `feTurbulence`), khung gỗ sẫm, toạ độ a–h / 1–8 nằm trên khung; ô nước vừa đi tô vàng đậm hơn cho nổi trên nền gỗ. Không dùng bộ quân ngoài nên không vướng license. 3D để sau.
+**Hình quân (ANam chốt 24/12/2026, thay quân vẽ SVG):** 12 quân dựng 3D bằng Blender, xuất sẵn ra ảnh WebP 192×192 nền trong ở `covua/hinh/` (tổng khoảng 84KB, tải trước từ phòng chờ). Bàn chơi, trang Học thế cờ và nút phong cấp dùng chung `pieceSvg` trong `board.js`.
+- **Để đọc được ở ô 39px trên điện thoại** *(em tự quyết)*: dáng mập hơn quân thật 20%, viền tối mảnh, quân trắng màu ngà cho khác ô gỗ sáng, vương miện Hậu xoè 5 gai cho khác Vua.
+- **Sửa hình:** sửa `covua/ve/quan.py`, chạy `blender -b --factory-startup --python-exit-code 1 -P covua/ve/quan.py` (thêm `-- wQ bQ` để chỉ xuất Hậu, `-- w` là cả bên trắng), rồi tăng `?v=` trong `covua/board.js`. Cần Blender 5.3 (Windows không tự thêm vào PATH, gọi bằng `"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"`); card NVIDIA thì nhanh, không có thì tự chạy bằng CPU.
+- **Giấy phép:** riêng `quan.py` theo GPL-3.0-or-later vì gọi API của Blender. Ảnh xuất ra thì không bị ràng buộc.
+
+**Bàn cờ (ANam chốt):** bàn vân gỗ (gradient + `feTurbulence`), khung gỗ sẫm, toạ độ a–h / 1–8 nằm trên khung; ô nước vừa đi tô vàng đậm hơn cho nổi trên nền gỗ. Không dùng bộ quân ngoài nên không vướng license. 3D để sau.
 
 **ANam đã chốt:** không có đồng hồ; có Xin đi lại, Xin hoà, Đầu hàng; phong cấp có bảng chọn 4 quân; có bot đơn giản.
 
