@@ -1057,9 +1057,13 @@ Giữ dáng chibi, id và tên của 12 người cũ nên không ai phải chọ
 | Ông Địa | Quạt lá, thỏi vàng |
 
 ### Sửa hình
-1. Sửa `shared/ve/nguoi.js`.
-2. Chạy `node typhu/ve/xuat.mjs nguoi` (cả 11) hoặc `nguoi/ao-dai` (một người). Ảnh ra `shared/nhanvat/`. Riêng **Nón lá** (ANam chốt 24/12/2026) dựng 3D bằng Blender: sửa `shared/ve/nguoi3d.py`, chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/nguoi3d.py`, script tự xuất đủ màu người chơi. Mỗi nhân vật chỉ để ở một nguồn, có test báo.
+**Dựng 3D (ANam chốt 24/12/2026, thay hình vẽ SVG):** cả 12 người dựng bằng Blender, giữ nguyên id, tên và hình tượng ở bảng trên. Mỗi người có dáng đầu, màu da, nét mặt và tư thế riêng (Khăn rằn nháy mắt, Ông Địa cười híp mắt, Kính cận nghiêm nghị) để ở phòng chờ, ảnh mặt chỉ 30px, vẫn phân biệt được.
+1. Sửa `shared/ve/nguoi3d.py` (bảng `CAST`: hàm dựng, màu áo riêng, khung cắt).
+2. Chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/nguoi3d.py` (cả 12) hoặc thêm `-- non-la ong-dia` (vài người). Cần Blender 5.3 và Node. Script tự xuất đủ màu người chơi ra `shared/nhanvat/`.
 3. Tăng `AVA_V` trong `shared/avatars.js` để trình duyệt tải ảnh mới.
+4. Đổi Áo dài khăn đóng, Áo dài hoặc Ông Địa thì xuất lại các bìa có họ (`node typhu/ve/xuat.mjs bia/C bia/F bia/L bia/P`), xem lại khung cắt `FACE` trong `shared/playingcard.js`.
+
+`shared/ve/nguoi.js` chỉ còn đồ nghề vẽ người bằng SVG cho tranh bìa, Ma Sói, BANG! và Exploding Kittens.
 
 - Mỗi người có ảnh cả người và ảnh mặt (`-dau`), theo màu riêng và theo từng màu người chơi (`-0`..`-6`). Mỗi máy chỉ tải ảnh đang hiện.
 - `avatarSvg()` vẫn trả về thẻ `<svg>` (bọc ảnh bên trong) để đặt được vào bàn cờ SVG và để máy còn cache file cũ không lỗi.

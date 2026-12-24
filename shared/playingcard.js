@@ -16,7 +16,7 @@ const SHINE = ['<ellipse cx="-17" cy="4" rx="8" ry="5"/>', '<ellipse cx="-6" cy=
 const suitAt = (s, x, y, k, shine = true) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${s >= 2 ? RED : BLACK}">${SUIT[s]}${shine ? `<g fill="#fff" fill-opacity=".38" transform="rotate(-32 -14 -10)">${SHINE[s]}</g>` : ''}</g>`;
 
 // J, Q, K là ba nhân vật nét Việt, cùng người với tranh bìa ở trang chủ: ảnh trong nhanvat/, khung cắt lấy nửa người trên; áo đỏ cho ♥♦, xanh cho ♠♣.
-const FACE = { J: ['khan-dong', '34 2 172 204'], Q: ['ao-dai', '34 2 172 204'], K: ['ong-dia', '30 26 172 204'] };
+const FACE = { J: ['khan-dong', '14 34 172 204'], Q: ['ao-dai', '26 2 172 204'], K: ['ong-dia', '28 50 172 204'] };
 const face = ([id, crop], s) => `<path d="M22 143V74Q22 46 50 46H100V143Z" fill="${s >= 2 ? '#fde3d0' : '#dce7f5'}"/>`
   + avatarSvg(id, { c: s >= 2 ? 0 : 1 }).replace(/viewBox="[^"]*"/, `x="19" y="47" width="81" height="96" viewBox="${crop}"`);
 const leaf = (a) => `<ellipse cx="0" cy="-43" rx="4.6" ry="10" fill="${GOLD}" transform="rotate(${a}) rotate(28 0 -43)"/>`;

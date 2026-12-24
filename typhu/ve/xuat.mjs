@@ -8,7 +8,6 @@
 //   node typhu/ve/xuat.mjs sacbai       54 lá 240×336 của UNO, ra sacbai/hinh
 //   node typhu/ve/xuat.mjs bia          19 tranh bìa trang chủ, ra shared/bia (Cờ vua, Cờ cá ngựa: shared/ve/bia3d.py)
 //   node typhu/ve/xuat.mjs ban          mặt bàn đánh bài, ra shared/bia/ban.webp
-//   node typhu/ve/xuat.mjs nguoi        11 nhân vật dùng chung mọi game, ra shared/nhanvat (Nón lá: shared/ve/nguoi3d.py)
 //   node typhu/ve/xuat.mjs o/1 nha/3    chỉ xuất tranh ô 1 và nhà 3 tầng (đủ 6 màu); ghi "nghi" thì xuất cả nhóm khu nghỉ
 // Cần Chrome; máy để chỗ khác thì đặt biến môi trường CHROME.
 import { execFile } from 'node:child_process';
@@ -20,7 +19,6 @@ import { O } from './o.js';
 import { NHA, NGHI } from './nha.js';
 import { DUNG } from './dung.js';
 import { NEN, NEN_SIZE } from './nen.js';
-import { NGUOI, wrap } from '../../shared/ve/nguoi.js';
 import { BIA, banBai } from '../../shared/ve/bia.js';
 import { THU } from '../../noithu/ve.js';
 import { VAI } from '../../masoi/ve.js';
@@ -31,9 +29,9 @@ import { AVATAR_COLORS } from '../../shared/avatars.js';
 
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const out = fileURLToPath(new URL('../hinh/', import.meta.url));
-const NHANVAT = '../../shared/nhanvat', TRANGCHU = '../../shared/bia', GHEPANH = '../../ghepanh/anh', NOITHU = '../../noithu/hinh', MASOI = '../../masoi/hinh', LOANDA = '../../loanda/hinh', BOMXIT = '../../bomxit/hinh', SACBAI = '../../sacbai/hinh';
+const TRANGCHU = '../../shared/bia', GHEPANH = '../../ghepanh/anh', NOITHU = '../../noithu/hinh', MASOI = '../../masoi/hinh', LOANDA = '../../loanda/hinh', BOMXIT = '../../bomxit/hinh', SACBAI = '../../sacbai/hinh';
 const tmp = mkdtempSync(join(tmpdir(), 'typhu-ve-'));
-for (const g of ['o', 'nha', 'nghi', 'dung', 'nen', NHANVAT, TRANGCHU, GHEPANH, NOITHU, MASOI, LOANDA, BOMXIT, SACBAI]) mkdirSync(join(out, g), { recursive: true });
+for (const g of ['o', 'nha', 'nghi', 'dung', 'nen', TRANGCHU, GHEPANH, NOITHU, MASOI, LOANDA, BOMXIT, SACBAI]) mkdirSync(join(out, g), { recursive: true });
 const COLORS = AVATAR_COLORS.slice(0, 6); // = --p0..--p5 trong main.js
 
 function shot(worker, html, w, h, file) {
@@ -70,11 +68,6 @@ const jobs = [
   ...Object.entries(MEO).map(([id, svg]) => ({ key: `bomxit/${id}`, svg, w: 384, h: 384, files: [[`${BOMXIT}/${id}`, 192, 192]] })),
   ...Object.entries(UNO).map(([id, svg]) => ({ key: `sacbai/${id}`, svg, w: 480, h: 672, files: [[`${SACBAI}/${id}`, 240, 336]] })),
   { key: 'ban', svg: banBai, w: 1000, h: 1020, files: [[`${TRANGCHU}/ban`, 1000, 1020]] },
-  // Mỗi nhân vật: màu riêng + từng màu người chơi; cả người chỉ cần 6 màu của Tỷ Phú, mặt thêm màu vàng của Cờ cá ngựa.
-  ...Object.entries(NGUOI).flatMap(([id, { ve, dau, mau }]) => [mau, ...AVATAR_COLORS].flatMap((c, k) => { const name = (part) => `${NHANVAT}/${id}${part}${k ? `-${k - 1}` : ''}`, key = `nguoi/${id}`; return [
-    { key, svg: () => wrap(ve(c), dau), w: 144, h: 144, files: [[name('-dau'), 144, 144]] },
-    ...(k <= COLORS.length ? [{ key, svg: () => wrap(ve(c)), w: 240, h: 340, files: [[name(''), 240, 340]] }] : []),
-  ]; })),
 ];
 const want = process.argv.slice(2), queue = jobs.filter((j) => !want.length || want.some((a) => j.key === a || j.key.startsWith(a + '/')));
 const count = queue.length;

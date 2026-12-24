@@ -1,6 +1,7 @@
 // Nguồn vẽ 19 tranh bìa 640×400 ở trang chủ (Cờ vua, Cờ cá ngựa dựng 3D ở bia3d.py) và mặt bàn đánh bài (chỉ dùng khi xuất ảnh, game không tải). Khoá trong BIA là ký tự đầu mã phòng, game không có phòng thì là tên thư mục.
 // Sửa xong thì chạy: node typhu/ve/xuat.mjs bia (hoặc bia/T cho 1 bìa), rồi tăng BIA_V trong shared/covers.js.
-import { vol, soft, line, fold, ball, strands, mat, chom, than, co, chan, giay, tayXuoi, tayOm, sao, TAN, DEFS as NDEFS, NGUOI, uid } from './nguoi.js';
+import { vol, soft, line, fold, ball, strands, mat, chom, than, co, chan, giay, tayXuoi, tayOm, sao, TAN, DEFS as NDEFS, uid } from './nguoi.js';
+import { avatarSvg } from '../avatars.js';
 import { f, rng, range, FILTERS, lin, lantern, blossomBranch, roof } from '../../typhu/ve/chung.js';
 import { deal, outline } from '../../ghepanh/engine.js';
 const rad = (id, stops, x = '') => `<radialGradient id="${id}" ${x}>${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
@@ -15,15 +16,16 @@ const DEF = `${FILTERS}<filter id="q3" x="-.6" y="-.6" width="2.2" height="2.2">
   + lin('giay', [[0, '#ffffff'], [.6, '#fbf6ea'], [1, '#e6d9bf']], 'x1="0" y1="0" x2=".7" y2="1"')
   + rad('su', [[0, '#ffffff'], [.6, '#eef3f6'], [1, '#a9b8c4']], 'cx=".38" cy=".32" r=".8"') + rad('tra', [[0, '#e9a83c'], [.7, '#b8651a'], [1, '#6e3208']], 'cx=".4" cy=".4" r=".7"');
 const suit = (s, x, y, k) => { const c = '♥♦'.includes(s) ? 'do' : 'den'; return `<g transform="translate(${x} ${y}) scale(${k})"><g fill="#000" fill-opacity=".18" transform="translate(2.500 3.500)">${SUIT[s]}</g><g fill="url(#${c})">${SUIT[s]}</g><ellipse cx="-19" cy="-14" rx="9" ry="6" fill="#fff" fill-opacity=".42" transform="rotate(-35 -19 -14)"/></g>`; };
-const nv = (id, c, x, y, w, h, vb = '0 0 480 680') => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb}">${NGUOI[id].ve(c)}</svg>`;
+// Nhân vật là ảnh đã xuất trong shared/nhanvat, nên xuất bìa sau khi đổi nhân vật.
+const nv = (id, c, x, y, w, h) => avatarSvg(id, { c }).replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
 // Lá bài 100×143, gốc ở giữa cạnh dưới để xoè.
 const PIP = { 3: [[0, -40], [0, 0], [0, 40]], 10: [[-19, -46], [19, -46], [-19, -16], [19, -16], [-19, 16], [19, 16], [-19, 46], [19, 46], [0, -31], [0, 31]], 2: [[0, -30], [0, 30]], A: [[0, 0]], 4: [[-17, -36], [17, -36], [-17, 36], [17, 36]], 5: [[-17, -38], [17, -38], [0, 0], [-17, 38], [17, 38]], 6: [[-17, -40], [17, -40], [-17, 0], [17, 0], [-17, 40], [17, 40]], 7: [[-17, -42], [17, -42], [0, -21], [-17, 0], [17, 0], [-17, 42], [17, 42]], 8: [[-17, -42], [17, -42], [0, -21], [-17, 0], [17, 0], [0, 21], [-17, 42], [17, 42]], 9: [[-17, -44], [17, -44], [-17, -15], [17, -15], [0, 0], [-17, 15], [17, 15], [-17, 44], [17, 44]] };
-const HOANG = { J: ['khan-dong', '#1f5fae'], Q: ['ao-dai', '#c3222e'], K: ['ong-dia', '#b8860b'] };
+const HOANG = { J: 'khan-dong', Q: 'ao-dai', K: 'ong-dia' }; // áo đỏ cho ♥♦, xanh cho ♠♣ như lá bài trong game
 function card(rank, s, x, y, rot, k = 1) {
   const red = '♥♦'.includes(s), big = { 2: .62, 3: .36, 4: .34, 5: .32, 6: .32, 7: .29, 8: .29, 9: .27, 10: .27, A: .95 }[rank], mat3 = HOANG[rank];
   const corner = `<text x="-39" y="-49" font-size="25" font-weight="800" font-family="Georgia, serif" fill="${red ? '#b5121f' : '#1b1d30'}" text-anchor="middle"${rank === '10' ? ' textLength="22" lengthAdjust="spacingAndGlyphs"' : ''}>${rank}</text>${suit(s, -39, -37, .2)}`;
   return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k}) translate(0 -71)"><rect x="-46" y="-66" width="100" height="143" rx="9" fill="#140804" fill-opacity=".55" filter="url(#q3)"/><rect x="-50" y="-71" width="100" height="143" rx="9" fill="#b9a98a"/><rect x="-50" y="-71" width="99" height="141.500" rx="9" fill="url(#giay)"/><rect x="-28" y="-61" width="56" height="123" rx="4" fill="none" stroke="#c9a45a" stroke-width=".9"/>`
-    + (mat3 ? `<rect x="-27" y="-60" width="54" height="121" rx="3" fill="${red ? '#fde9d8' : '#e4ecf6'}"/>${nv(mat3[0], mat3[1], -27, -40, 54, 76.5)}${suit(s, 17, -50, .17)}${suit(s, -17, 50, .17)}` : '') + (PIP[rank] || []).map(([a, b]) => `<g transform="${b > 0 && rank !== 'A' ? `translate(${a} ${b}) rotate(180) translate(${-a} ${-b})` : ''}">${suit(s, a, b, big * .9)}</g>`).join('') + corner + `<g transform="rotate(180)">${corner}</g><path d="M-50 -62Q-50 -71 -41 -71H41Q50 -71 50 -62" fill="none" stroke="#fff" stroke-width="1.6"/></g>`;
+    + (mat3 ? `<rect x="-27" y="-60" width="54" height="121" rx="3" fill="${red ? '#fde9d8' : '#e4ecf6'}"/>${nv(mat3, red ? 0 : 1, -27, -40, 54, 76.5)}${suit(s, 17, -50, .17)}${suit(s, -17, 50, .17)}` : '') + (PIP[rank] || []).map(([a, b]) => `<g transform="${b > 0 && rank !== 'A' ? `translate(${a} ${b}) rotate(180) translate(${-a} ${-b})` : ''}">${suit(s, a, b, big * .9)}</g>`).join('') + corner + `<g transform="rotate(180)">${corner}</g><path d="M-50 -62Q-50 -71 -41 -71H41Q50 -71 50 -62" fill="none" stroke="#fff" stroke-width="1.6"/></g>`;
 }
 const seed = (x, y, a, k = 1) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${k})"><ellipse cx="1.500" cy="2" rx="8" ry="4.600" fill="#1a0503" fill-opacity=".5"/><path d="M-8 0Q-2 -6 8 0Q-2 6 -8 0Z" fill="#9c1b1b"/><path d="M-6 -.6Q-1 -4 5 -.8" stroke="#ff9a7c" stroke-width="1.300" fill="none" stroke-linecap="round"/></g>`;
 const steam = (x, y) => [0, 12, -11].map((d, k) => `<path d="M${x + d} ${y}C${x + d - 18} ${y - 26} ${x + d + 20} ${y - 46} ${x + d - 2} ${y - 82 - k * 8}" stroke="#fff" stroke-opacity="${.3 - k * .06}" stroke-width="${9 - k * 2}" fill="none" stroke-linecap="round" filter="url(#q3)"/>`).join('');
@@ -137,7 +139,7 @@ function tyPhu(anh) {
   const im = (f2, x, y, w, h, x2 = '') => `<image href="${anh(f2)}" x="${x}" y="${y}" width="${w}" height="${h}" ${x2}/>`;
   const tien = (x, y, a, k = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><rect x="-44" y="-21" width="92" height="46" rx="3" fill="#0c1a08" fill-opacity=".4" filter="url(#q3)"/><rect x="-46" y="-23" width="92" height="46" rx="3" fill="#bfe3a8"/><rect x="-41" y="-18" width="82" height="36" rx="2" fill="none" stroke="#2f7a3a" stroke-width="2.200"/><circle r="13" fill="#2f7a3a" fill-opacity=".28" stroke="#2f7a3a" stroke-width="2"/><text font-size="19" font-weight="800" font-family="Segoe UI, sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f5a2a">₫</text></g>`;
   return khung('', im('nen/bien-canh', -40, -8, 720, 514) + vang(500, 60, 200, '#fff3c0', .6) + `<path d="M0 312Q160 276 330 296T640 286V400H0Z" fill="#e8cf96"/><path d="M0 312Q160 276 330 296T640 286" stroke="#fff" stroke-opacity=".9" stroke-width="7" fill="none"/><g filter="url(#sandf)"><path d="M0 318Q160 282 330 302T640 292V400H0Z" fill="#e8cf96"/></g>`
-    + im('nha/5-0', 402, 28, 218, 323) + im('nha/3-1', 296, 108, 150, 222) + im('nha/2-3', 24, 140, 134, 198) + im('nha/4-2', 104, 74, 168, 249) + nv('ong-dia', '#d6336c', 218, 118, 194, 275)
+    + im('nha/5-0', 402, 28, 218, 323) + im('nha/3-1', 296, 108, 150, 222) + im('nha/2-3', 24, 140, 134, 198) + im('nha/4-2', 104, 74, 168, 249) + nv('ong-dia', undefined, 218, 118, 194, 275)
     + chong(108, 372, 34, 8) + chong(172, 384, 34, 4) + chong(470, 378, 34, 6) + tien(530, 366, -12) + tien(578, 380, 9) + tien(40, 384, -16) + tien(222, 60, -24, .8) + tien(420, 96, 28, .7) + tien(166, 38, 14, .62) + xucxac(410, 356, 38, 8, 5, 6, 3), .42);
 }
 // M. Ma Sói: sói tru dưới trăng, làng đêm
