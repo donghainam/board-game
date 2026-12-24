@@ -147,12 +147,12 @@ test('thua khi khối mới không còn chỗ, hoặc nằm xuống mà còn th�
   assert.deepEqual([side.over, side.n, side.cells.slice(0, W)], [false, 1, [1, 1, ...Array(W - 2).fill(0)]]);
 });
 
-test('đủ 5.000 điểm là tới đích: dừng ngay; thiếu 100 điểm thì chơi tiếp', () => {
-  assert.equal(TARGET, 5000);
+test('đủ 10.000 điểm là tới đích: dừng ngay; thiếu 100 điểm thì chơi tiếp', () => {
+  assert.equal(TARGET, 10_000);
   const from = (score) => ({ ...put(I, 1, W - 3, 0, wall('##########.')), score }); // thả xuống là xoá 1 hàng
-  const near = drop(from(4800), 200), done = drop(from(4900), 200);
-  assert.deepEqual([near.score, near.over], [4900, false]);
-  assert.deepEqual([done.score, done.over, done.born], [5000, true, 200]);
+  const near = drop(from(TARGET - 200), 200), done = drop(from(TARGET - 100), 200);
+  assert.deepEqual([near.score, near.over], [TARGET - 100, false]);
+  assert.deepEqual([done.score, done.over, done.born], [TARGET, true, 200]);
   assert.equal(step(done, 1e6), done);
   assert.equal(restore(1, save(done)).over, true); // mở lại vẫn là đã tới đích
 });
@@ -200,7 +200,7 @@ const out = (score) => ({ type: 'out', score });
 const run = (s, ...steps) => steps.reduce((t, [id, a, ms = 5000]) => apply(t, id, a, NOW + ms).state, s);
 
 test('cả phòng: ai tới đích trước thì thắng, người còn lại chơi tiếp để xếp hạng', () => {
-  let s = run(start(['A', 'B', 'C'], {}, NOW), ['A', out(4900)], ['B', { type: 'done' }, 90_000]);
+  let s = run(start(['A', 'B', 'C'], {}, NOW), ['A', out(TARGET - 100)], ['B', { type: 'done' }, 90_000]);
   assert.deepEqual([s.startAt, s.winner, viewFor(s, 'C').waitingOn, s.done], [NOW, null, ['C'], [{ id: 'B', ms: 90_000 }]]);
   assert.equal(apply(s, 'B', { type: 'done' }, NOW + 95_000).state, s); // gửi lại vì chưa thấy trả lời thì không đổi gì
   assert.equal(apply(s, 'B', out(100), NOW + 95_000).state, s); // đã về đích thì không thành hết chỗ được nữa
@@ -224,6 +224,6 @@ test('cả phòng: không ai tới đích thì ai nhiều điểm nhất thắng
 
 test('báo dừng sai dữ liệu hoặc thao tác lạ bị từ chối', () => {
   const s = start(['A', 'B'], {}, NOW);
-  for (const a of [null, { type: 'x' }, { type: 'out' }, out(-1), out(1.5), out('9'), out(5000)]) assert.equal(apply(s, 'A', a, NOW).ok, false);
+  for (const a of [null, { type: 'x' }, { type: 'out' }, out(-1), out(1.5), out('9'), out(TARGET)]) assert.equal(apply(s, 'A', a, NOW).ok, false);
   assert.equal(apply(s, 'Z', { type: 'quit' }, NOW).ok, false);
 });

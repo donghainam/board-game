@@ -1331,15 +1331,15 @@ Máy chơi, không phải người thật, chỉ dùng để so các cách với
 ### Không làm
 Chia cấp, trợ giúp, hoàn tác, xoay khối, phòng, người xem, bảng xếp hạng, giới hạn giờ.
 
-## Xếp gạch (ANam chốt, xong 23/12/2026; bàn to hơn, nút mới, đua tới 5.000 điểm: cùng ngày), mã phòng `R`, thư mục `xepgach/`
+## Xếp gạch (ANam chốt, xong 23/12/2026; bàn to hơn, nút mới, đua tới điểm đích: cùng ngày; đích 10.000: 24/12/2026), mã phòng `R`, thư mục `xepgach/`
 
-**Mục đích:** game khối rơi kiểu Tetris để cả hội đua. Mọi người nhận cùng một chuỗi khối, mỗi người xếp trên máy mình, ai đạt 5.000 điểm trước thì thắng.
+**Mục đích:** game khối rơi kiểu Tetris để cả hội đua. Mọi người nhận cùng một chuỗi khối, mỗi người xếp trên máy mình, ai đạt 10.000 điểm trước thì thắng.
 
 **Thất bại nếu:** hai người nhận hai chuỗi khối khác nhau; bấm nút mà khối đi lệch hoặc đi chậm; hai máy rơi hai tốc độ khác nhau; về đích mà không được ghi nhận; tải lại trang hay tắt màn hình để câu giờ được; điện thoại phải cuộn mới thấy nút.
 
 ### ANam đã chốt
 - **Cả hội đua, 1–8 người**, 1 người là tự luyện.
-- **Đua tới 5.000 điểm, khối rơi đều một nhịp cả ván, không tăng tốc.** Hai bản trước tăng tốc dần và so điểm, ANam chơi thử thấy tăng quá nhanh nên đổi. Không có hàng rác gửi sang người khác.
+- **Đua tới 10.000 điểm** (bản đầu 5.000, ANam thấy hơi thấp), **khối rơi đều một nhịp cả ván, không tăng tốc.** Hai bản trước tăng tốc dần và so điểm, ANam chơi thử thấy tăng quá nhanh nên đổi. Không có hàng rác gửi sang người khác.
 - **Không có bóng khối** (hình mờ báo chỗ khối sẽ rơi vào). **Có ô xem khối kế tiếp.**
 - **Điều khiển bằng nút bấm** trên điện thoại, không vuốt.
 - **Sau khi chơi thử:** bàn nhiều hàng, nhiều cột hơn 9×18; **nút xuống là rơi thẳng xuống đáy** (bản đầu là rơi nhanh khi giữ); nút đẹp hơn, đặt thuận tay người chơi điện thoại.
@@ -1353,7 +1353,7 @@ Chia cấp, trợ giúp, hoàn tác, xoay khối, phòng, người xem, bảng x
 - **Chạm đáy** còn được dịch và xoay trong 0,5 giây rồi mới nằm. Dịch hay xoay không làm giờ chờ này tính lại từ đầu.
 - **Tốc độ:** 1 giây một hàng, cả ván như nhau. Tính theo đồng hồ chung của ván.
 - **Điểm:** xoá 1, 2, 3, 4 hàng cùng lúc được 100, 300, 500, 800, nên xếp chờ xoá nhiều hàng thì tới đích nhanh hơn.
-- **Về đích:** đủ 5.000 điểm là dừng, máy chủ bàn ghi giờ. Ai tới trước thì thắng, những người còn lại chơi tiếp để xếp hạng, như Nối thú.
+- **Về đích:** đủ 10.000 điểm là dừng, máy chủ bàn ghi giờ. Ai tới trước thì thắng, những người còn lại chơi tiếp để xếp hạng, như Nối thú.
 - **Hết chỗ** khi khối mới không còn chỗ hiện ra, hoặc khối nằm xuống mà còn thò lên trên nóc. Người đó dừng, giữ điểm, xếp sau những người đã về đích. Không ai về đích thì ai nhiều điểm nhất thắng, bằng điểm thì cùng thắng. Không ai có điểm thì không ai thắng.
 - **Chơi một mình:** về đích thì tính thắng và báo giờ; hết chỗ thì chỉ báo điểm.
 - **Không có tạm dừng.** Tắt màn hình, sang app khác hay tải lại trang thì khối vẫn rơi theo đồng hồ chung; quay lại là thấy bàn đúng lúc đó.
@@ -1391,7 +1391,7 @@ Chia cấp, trợ giúp, hoàn tác, xoay khối, phòng, người xem, bảng x
 - **Nối vào dự án:** thẻ ở nhóm "Cờ và trí tuệ" trong `index.html` với `code: 'R'`; bìa `R` trong `shared/ve/bia.js`, xuất bằng `node typhu/ve/xuat.mjs bia/R`; bảng game trong `README.md`; số game trong `tests/covers.test.js` và chú thích trong `bia.js`, `xuat.mjs` từ 20 lên 21.
 
 ### Test
-`tests/xepgach.test.js`: cùng hạt giống ra cùng chuỗi, 7 khối liền nhau đủ 7 kiểu; rơi đều một nhịp ở đầu và cuối ván; dịch và xoay sát tường, sát gạch; thả thẳng, bấm đúp không mất khối sau; xoá 1 tới 4 hàng và điểm; chạm đáy chờ đúng giờ, dịch không kéo dài giờ chờ; `step` một lần hay nhiều lần nhỏ ra cùng kết quả; đủ 5.000 điểm thì dừng; hết chỗ đúng lúc; ván luôn tự hết khi không ai bấm; về đích trước thì thắng, không ai về đích thì xét điểm, bỏ cuộc, bỏ qua người offline; `out` sai dữ liệu bị từ chối.
+`tests/xepgach.test.js`: cùng hạt giống ra cùng chuỗi, 7 khối liền nhau đủ 7 kiểu; rơi đều một nhịp ở đầu và cuối ván; dịch và xoay sát tường, sát gạch; thả thẳng, bấm đúp không mất khối sau; xoá 1 tới 4 hàng và điểm; chạm đáy chờ đúng giờ, dịch không kéo dài giờ chờ; `step` một lần hay nhiều lần nhỏ ra cùng kết quả; đủ điểm đích thì dừng; hết chỗ đúng lúc; ván luôn tự hết khi không ai bấm; về đích trước thì thắng, không ai về đích thì xét điểm, bỏ cuộc, bỏ qua người offline; `out` sai dữ liệu bị từ chối.
 
 ### Đã tìm hiểu trước: luật thi đấu
 | Thể thức | Cách thắng | Dùng gì cho game này |
@@ -1400,22 +1400,24 @@ Chia cấp, trợ giúp, hoàn tác, xoay khối, phòng, người xem, bảng x
 | Ultra | Nhiều điểm nhất trong 2 phút | Không dùng |
 | Giải vô địch CTWC 2026 | Đấu đôi, điểm cao hơn thắng, hai người cùng một chuỗi khối | Cùng một chuỗi khối |
 
-Nguồn: thectwc.com/rules, tetris.com (Tetris Fire TV), tetrowars.com/wiki/sprint (wiki cộng đồng). Em đề xuất đích là 40 hàng như Sprint, **ANam chọn 5.000 điểm**.
+Nguồn: thectwc.com/rules, tetris.com (Tetris Fire TV), tetrowars.com/wiki/sprint (wiki cộng đồng). Em đề xuất đích là 40 hàng như Sprint, **ANam chọn đua theo điểm**.
 
 ### Đã thử trước
 Máy chơi giả lập có thời gian nghĩ, nhịp bấm và tỉ lệ đặt nhầm, chưa phải người thật. Mỗi kiểu 40 ván, số ở giữa (trung vị):
 
-| Người chơi giả lập | Nghĩ / bấm mỗi lần / đặt nhầm | Tới 5.000 điểm sau | Tới được đích |
+| Người chơi giả lập | Nghĩ / bấm mỗi lần / đặt nhầm | Tới 10.000 điểm sau | Tới được đích |
 |---|---|---|---|
-| Mới chơi | 1,1 giây / 0,3 giây / 25% | 4,9 phút | 83% |
-| Vừa | 0,65 / 0,19 / 12% | 2,8 phút | 100% |
-| Giỏi | 0,35 / 0,12 / 4% | 1,6 phút | 100% |
+| Mới chơi | 1,1 giây / 0,3 giây / 25% | 9,4 phút | 45% |
+| Vừa | 0,65 / 0,19 / 12% | 5,4 phút | 100% |
+| Giỏi | 0,35 / 0,12 / 4% | 3,2 phút | 100% |
+
+Đích 8.000 thì lần lượt là 7,6, 4,4 và 2,5 phút, người mới chơi tới được đích 57% số ván.
 
 ### Đã chạy thử
 Trên Chrome giả lập điện thoại:
 - Bàn và 4 nút vừa một màn, không phải cuộn, ở 320×568, 360×560, 360×672, 375×553, 390×664, 412×760, 1280×800 và xoay ngang 740×360, 844×390. Nút nhỏ nhất rộng 54px.
 - Cảm ứng: giữ nút trái thì khối đi sau 0,02 giây, đi tiếp ở 0,26 rồi 0,34 giây; trượt ngón khỏi nút rồi nhấc thì không kẹt; giữ phải và bấm xoay cùng lúc được; chạm đúp nút thả chỉ thả một khối.
-- Máy tự chơi tới lúc hết chỗ (1.212 khối, luật cũ) và tới lúc về đích (131 khối), đối chiếu từng khối: hình vẽ, điểm khớp với luật.
+- Máy tự chơi tới lúc hết chỗ (1.212 khối, luật cũ) và tới lúc về đích (131 khối, đích 5.000), đối chiếu từng khối: hình vẽ, điểm khớp với luật.
 - Phòng 3 người: một người về đích, một người hết chỗ, một người tải lại trang rồi bỏ cuộc; xếp hạng đúng. Chủ bàn huỷ ván thì ván dừng hẳn.
 
 ### Rủi ro

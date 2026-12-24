@@ -7,7 +7,7 @@ export { NONE, viewFor } from '../shared/race.js';
 
 export const W = 11, H = 20; // ANam muốn bàn nhiều hàng, nhiều cột hơn 9×18; cỡ này thì ô trên điện thoại gần như không nhỏ đi
 export const POINTS = [0, 100, 300, 500, 800]; // điểm khi xoá 0, 1, 2, 3, 4 hàng cùng lúc
-export const TARGET = 5000; // điểm đích
+export const TARGET = 10_000; // điểm đích (ANam chốt)
 const FALL = 1000, LOCK = 500, GUARD = 150; // ms: rơi một hàng; giờ chờ khi chạm đáy (ngắn hơn FALL, xem touch); khối vừa hiện ra chưa tới chừng này thì chưa cho thả
 
 // ---------------- Ván của cả phòng (chạy ở máy chủ bàn) ----------------

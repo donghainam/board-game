@@ -3,7 +3,7 @@ import { runTable } from '../shared/table.js';
 import { play } from '../shared/sound.js';
 import { calm } from '../shared/motion.js';
 import { fmt, rankLines } from '../shared/race.js';
-import { W, H, PIECES, TARGET, NONE, start, apply, viewFor, forceSkip, pieceAt, save, restore, step, move, turn, drop } from './engine.js?v=4'; // đổi luật thì tăng v cùng lúc với main.js trong index.html, khỏi lẫn bản cũ trong cache
+import { W, H, PIECES, TARGET, NONE, start, apply, viewFor, forceSkip, pieceAt, save, restore, step, move, turn, drop } from './engine.js?v=5'; // đổi luật thì tăng v cùng lúc với main.js trong index.html, khỏi lẫn bản cũ trong cache
 
 const KEY = 'bg.xepgach'; // phần lưu của ván gần nhất trên máy này, xem save trong engine.js
 const num = (n) => n.toLocaleString('vi-VN');
