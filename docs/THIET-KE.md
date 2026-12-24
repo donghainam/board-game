@@ -76,8 +76,8 @@ Trang có 21 game; danh sách, số người và mã phòng nằm ở [README](.
 
 ### Vào phòng
 
-- Lần đầu mở trang, người chơi nhập **biệt danh** và **chọn nhân vật** (ANam chốt: dùng chung mọi game, cho phép trùng). Cả hai lưu trong `localStorage` (`bg.name`, `bg.avatar`); đổi lại bằng link "đổi tên / nhân vật" ở màn chọn phòng, hoặc nút **"Đổi nhân vật"** cạnh tên mình trong danh sách ghế ở sảnh chờ (mở lưới 12 nhân vật ngay trong sảnh; chủ bàn sửa ghế mình, người khác gửi tin `{ t: 'avatar' }`, chủ bàn kiểm tra id rồi cập nhật ghế; nối lại mạng thì `hello` gửi nhân vật mới nhất). Máy đã có tên nhưng chưa chọn nhân vật thì được hỏi 1 lần, tên điền sẵn.
-  - 12 nhân vật nét Việt (`shared/avatars.js`): tóc ngắn, mũ lưỡi trai, búi hai bên, nón lá, tóc dài kẹp nơ, kính cận, áo dài khăn đóng, áo dài, mũ bảo hiểm, khăn rằn, tóc tết, Ông Địa. Hình là ảnh xuất sẵn, xem mục [Hình ảnh](#hình-ảnh). Cờ Tỷ Phú và Cờ cá ngựa tô áo theo màu người chơi; game khác dùng màu áo riêng của nhân vật.
+- Lần đầu mở trang, người chơi nhập **biệt danh** và **chọn nhân vật** (ANam chốt: dùng chung mọi game, cho phép trùng). Cả hai lưu trong `localStorage` (`bg.name`, `bg.avatar`); đổi lại bằng link "đổi tên / nhân vật" ở màn chọn phòng, hoặc nút **"Đổi nhân vật"** cạnh tên mình trong danh sách ghế ở sảnh chờ (mở lưới 20 nhân vật ngay trong sảnh; chủ bàn sửa ghế mình, người khác gửi tin `{ t: 'avatar' }`, chủ bàn kiểm tra id rồi cập nhật ghế; nối lại mạng thì `hello` gửi nhân vật mới nhất). Máy đã có tên nhưng chưa chọn nhân vật thì được hỏi 1 lần, tên điền sẵn.
+  - 20 nhân vật nét Việt (`shared/avatars.js`): tóc ngắn, mũ lưỡi trai, búi hai bên, nón lá, tóc dài kẹp nơ, kính cận, áo dài khăn đóng, áo dài, mũ bảo hiểm, khăn rằn, tóc tết, Ông Địa, bà cụ, Chị Hằng, trà sữa, đầu bếp, Thánh Gióng, chú Tễu, Ông Táo, múa lân. Lưới dài hơn một màn hình điện thoại nên nút **Tiếp tục** ghim ở đáy. Hình là ảnh xuất sẵn, xem mục [Hình ảnh](#hình-ảnh). Cờ Tỷ Phú và Cờ cá ngựa tô áo theo màu người chơi; game khác dùng màu áo riêng của nhân vật.
   - Nhân vật gửi kèm `hello` (`avatar`); chủ bàn chỉ nhận id có trong danh sách rồi lưu vào ghế. Bot được gán ngẫu nhiên 1 nhân vật chưa ai chọn. Ghế chưa có nhân vật (máy bản cũ) lấy theo số ghế.
   - Danh sách ghế ở màn chờ hiện mặt nhân vật cạnh tên. Game lấy nhân vật qua `avatarOf(id)` của `runTable`; Cờ Tỷ Phú dùng làm quân cờ trên bàn và ảnh trên thẻ người chơi.
 - Chủ bàn bấm "Tạo phòng" và nhận **mã 5 ký tự** (chữ in hoa và số, bỏ các ký tự dễ nhầm như 0/O, 1/I). Mã này cũng chính là PeerJS id của chủ bàn, có thêm tiền tố riêng của dự án.
@@ -756,7 +756,7 @@ Chi tiết thêm:
 - **Danh sách người chơi** theo vòng ghế, mỗi người có: máu (❤️), số lá trên tay, trang bị đang đặt, và khoảng cách tính từ mình.
 - **Bài trên tay:** chạm 1 lá → nếu lá đó cần chọn người thì chạm tiếp vào người. Ô người chơi nào đang ngoài tầm bắn thì bị làm mờ.
 - **Khung phản ứng** hiện nổi lên khi mình đang bị nhắm.
-- **Ghế** hiện mặt người chơi đã chọn ở phòng chờ (một trong 12 nhân vật chung); vai đã công khai hiện thành huy hiệu nhỏ ở góc mặt, người gục chưa lộ vai hiện 💀, vai chưa lộ thì không hiện gì.
+- **Ghế** hiện mặt người chơi đã chọn ở phòng chờ (một trong 20 nhân vật chung); vai đã công khai hiện thành huy hiệu nhỏ ở góc mặt, người gục chưa lộ vai hiện 💀, vai chưa lộ thì không hiện gì.
 - **Nền lá bài theo công dụng:** đỏ cam đánh, xanh dương né / che chắn, xanh lá hồi máu, vàng lấy / bốc bài, tím hại người, xám súng và ống nhòm.
 
 ## Cờ vua
@@ -1289,7 +1289,7 @@ Hàng rác, bóng khối, rơi nhanh khi giữ nút, giữ khối để dành, x
 
 Hình là ảnh WebP xuất sẵn, nguồn vẽ là SVG viết bằng code hoặc cảnh dựng bằng Blender, chỉ chạy khi sửa hình. Cách sửa hình riêng của [Cờ Tỷ Phú](#cờ-tỷ-phú), [Cờ cá ngựa](#cờ-cá-ngựa), [Cờ vua](#cờ-vua), [Nối thú](#nối-thú) nằm ở mục của game đó.
 
-### 12 nhân vật
+### 20 nhân vật
 
 Đậm chất Việt, nhiều chi tiết (ANam chốt). Đã thử kiểu shonen anime nhưng ANam không ưng. Không vẽ lại nhân vật có bản quyền (Goku, Luffy, Zoro) vì trang đang công khai.
 
@@ -1307,12 +1307,27 @@ Hình là ảnh WebP xuất sẵn, nguồn vẽ là SVG viết bằng code hoặ
 | Khăn rằn | Anh Hai Nam Bộ, trái dừa |
 | Tóc tết | Cô gái vùng cao, thổ cẩm, vòng bạc (hình tượng chung, không đại diện một dân tộc cụ thể) |
 | Ông Địa | Quạt lá, thỏi vàng |
+| Bà cụ | Khăn mỏ quạ, tóc bạc, quạt mo, miếng trầu |
+| Chị Hằng | Tóc vấn cao cài trăng khuyết, dải lụa, thỏ ngọc |
+| Trà sữa | Tóc ngắn nhuộm hồng, tai nghe tai mèo, ly trà sữa trân châu |
+| Đầu bếp | Mũ bếp trắng cao, tạp dề, ổ bánh mì |
+| Thánh Gióng | Mũ sắt, giáp sắt, tre đằng ngà |
+| Chú Tễu | Rối nước da sơn mài đỏ, tóc trái đào, cờ hội |
+| Ông Táo | Mũ cánh chuồn, sớ, cá chép |
+| Múa lân | Bé đội đầu lân, hai dùi trống |
 
-**Dựng 3D bằng Blender (ANam chốt 24/12/2026).** Mỗi người có dáng đầu, màu da, nét mặt và tư thế riêng (Khăn rằn nháy mắt, Ông Địa cười híp mắt, Kính cận nghiêm nghị) để ở phòng chờ, ảnh mặt chỉ 30px, vẫn phân biệt được.
+**Vì sao 20:** Ma Sói cho tới 16 người, ít hơn thì phòng đông bị trùng mặt. Thêm người mới thì thêm vào cuối danh sách, để không ai phải chọn lại và ghế chưa chọn vẫn lấy đúng người cũ.
+
+**Dựng 3D bằng Blender (ANam chốt 24/12/2026).** Áo đổi theo màu người chơi và ảnh mặt ở phòng chờ chỉ 30px, nên mỗi người phải nhận ra được từ **cái đầu**: mũ, tóc, màu da.
+
+**Mặt nam và nữ khác nhau từ khối đầu (ANam chốt 24/12/2026):**
+- **Nữ** (`head(..., nu=True)`): má thon, cằm nhỏ, mũi bé, mày mảnh, môi và má hồng.
+- **Nam:** hàm rộng (`vuong` là bề ngang cằm), mũi to, mày dày, không hồng má. Trẻ con (Tóc ngắn, Múa lân) và chú Tễu để cằm tròn, má hơi hồng.
+- Bề ngang hàm, dáng mày, kiểu cười chỉnh riêng từng người.
 
 **Sửa hình:**
 1. Sửa `shared/ve/nguoi3d.py` (bảng `CAST`: hàm dựng, màu áo riêng, khung cắt).
-2. Chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/nguoi3d.py` (cả 12) hoặc thêm `-- non-la ong-dia` (vài người). Cần Blender 5.3 và Node. Script tự xuất đủ màu người chơi ra `shared/nhanvat/`.
+2. Chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/nguoi3d.py` (cả 20, khoảng 10 phút) hoặc thêm `-- non-la ong-dia` (vài người). Cần Blender 5.3 và Node. Script tự xuất đủ màu người chơi ra `shared/nhanvat/`.
 3. Tăng `AVA_V` trong `shared/avatars.js` để trình duyệt tải ảnh mới.
 4. Đổi Áo dài khăn đóng, Áo dài hoặc Ông Địa thì xuất lại các bìa có họ (`node typhu/ve/xuat.mjs bia/C bia/F bia/L bia/P`), xem lại khung cắt `FACE` trong `shared/playingcard.js`.
 

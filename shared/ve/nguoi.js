@@ -1,5 +1,5 @@
 // Đồ nghề vẽ người bằng SVG cho tranh bìa, Ma Sói, BANG!, Exploding Kittens (chỉ dùng khi xuất ảnh, game không tải).
-// Sáng từ trên-trái. Khung 480×680, đầu quanh (240,220). 12 nhân vật người chơi dựng 3D ở nguoi3d.py.
+// Sáng từ trên-trái. Khung 480×680, đầu quanh (240,220). 20 nhân vật người chơi dựng 3D ở nguoi3d.py.
 import { f, rng, range } from '../../typhu/ve/chung.js';
 
 let N = 0;

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { AVATARS, AVATAR_COLORS, isAvatar, avatarFor, avatarSvg } from '../shared/avatars.js';
 
-test('nhân vật: 12 kiểu, id không trùng; id lạ hoặc thiếu thì lấy theo số ghế (giữ quân cờ cũ)', () => {
-  assert.equal(AVATARS.length, 12);
-  assert.equal(new Set(AVATARS.map((a) => a.id)).size, 12);
+test('nhân vật: 20 kiểu, id không trùng; id lạ hoặc thiếu thì lấy theo số ghế (giữ quân cờ cũ)', () => {
+  assert.equal(AVATARS.length, 20);
+  assert.equal(new Set(AVATARS.map((a) => a.id)).size, 20);
   assert.deepEqual(AVATARS.slice(0, 6).map((a) => a.id), ['toc-ngan', 'mu-luoi-trai', 'bui-toc', 'non-la', 'toc-dai', 'kinh-can']);
   assert.equal(avatarFor('non-la', 0), 'non-la');
   assert.equal(avatarFor(undefined, 3), 'non-la');
-  assert.equal(avatarFor('<script>', 13), 'mu-luoi-trai');
+  assert.equal(avatarFor('<script>', 21), 'mu-luoi-trai');
   assert.equal(isAvatar('__proto__'), false);
   assert.ok(!avatarSvg('<img onerror=x>').includes('<img'), 'chỉ ghép ảnh cố định');
 });

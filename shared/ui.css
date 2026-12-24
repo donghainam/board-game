@@ -84,8 +84,9 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
 /* Nhân vật (shared/avatars.js): ảnh đại diện nhỏ và lưới chọn ở màn nhập tên */
 .ava-chibi { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--c, #4dabf7) 22%, var(--surface)); overflow: hidden; }
 .ava-chibi svg { width: 100%; height: 100%; display: block; }
-.ava-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 8px; } /* 68px: đủ 4 cột ở máy 360px, 12 người và nút Tiếp tục vừa một màn hình */
-.ava-opt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; min-height: 44px; font: inherit; color: inherit; cursor: pointer;
+.ava-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 8px; } /* 68px: đủ 4 cột ở máy 360px */
+.ava-go { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); box-shadow: 0 0 0 6px var(--surface); } /* lưới dài hơn một màn hình: nút Tiếp tục luôn thấy ở đáy */
+.ava-opt { scroll-margin-bottom: 72px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; min-height: 44px; font: inherit; color: inherit; cursor: pointer;
            background: var(--surface); border: 2px solid rgb(127 127 127 / .3); border-radius: 12px; }
 .ava-opt .ava-full { display: block; width: 100%; max-width: 84px; }
 .ava-full svg { display: block; width: 100%; height: auto; }

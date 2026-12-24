@@ -39,7 +39,7 @@ export const avatarEl = (id, seat = 0, cls = 'ava-chibi') => { const e = el('spa
 
 const avatarFull = (id) => { const e = el('span', { class: 'ava-full', 'aria-hidden': 'true' }); e.innerHTML = avatarSvg(id); return e; };
 
-// Lưới 12 nhân vật để chọn (màn nhập tên và nút "Đổi nhân vật" ở sảnh chờ).
+// Lưới nhân vật để chọn (màn nhập tên và nút "Đổi nhân vật" ở sảnh chờ).
 function avatarGrid(current, onPick) {
   let pick = current;
   const grid = el('div', { class: 'ava-grid', role: 'radiogroup', 'aria-label': 'Chọn nhân vật' });
@@ -69,7 +69,7 @@ function askName(root) {
     root.replaceChildren(el('div', { class: 'card-tile stack' },
       el('h2', {}, 'Bạn tên gì?'), input,
       el('h3', { style: 'margin:4px 0 0' }, 'Chọn nhân vật'), grid,
-      el('button', { class: 'btn btn-primary', onclick: go }, 'Tiếp tục')));
+      el('button', { class: 'btn btn-primary ava-go', onclick: go }, 'Tiếp tục')));
     input.focus();
   });
 }
