@@ -234,7 +234,12 @@ Mỗi `view` có các field chung: `turn` (id người đang tới lượt), `wi
 - **Người đi trước:** ván đầu là chủ bàn, các ván sau là người thắng ván trước. *(em tự quyết)*
 - **Có "Bỏ lượt hộ":** khi người đang tới lượt bị offline.
 
-**Hình** (`cangua/board.js`): kiểu bộ cờ gỗ sơn màu — quân ngựa nhìn nghiêng, chuồng có mái hiên và hàng rào, xúc xắc to. Gieo xong thì máy của người tới lượt hiện đường đi và ô sẽ tới của từng con đi được, ô đỏ là đá được; bấm vào ngựa hoặc vào ô sẽ tới đều đi. Ô tới lấy từ `target` của engine, không tính lại ở phần vẽ. Ngựa chibi cũ (`HORSE`) chỉ còn dùng cho tranh bìa và lá bài Loạn Đả.
+**Hình (ANam chốt 24/12/2026, thay hình vẽ SVG):** bàn, ngựa 4 màu và 6 mặt xúc xắc dựng 3D bằng Blender, xuất sẵn ra ảnh WebP ở `cangua/hinh/` (tổng khoảng 210KB, tải trước từ phòng chờ). `cangua/board.js` chỉ ghép ảnh bàn, mặt nhân vật, đường đi và ngựa.
+- **Khớp ô:** `cangua/ve/hinh.py` hỏi thẳng `board.js` để lấy tâm từng ô, và bù độ nghiêng của máy quay nên ô trên ảnh vẫn vuông. Đổi vị trí ô, cạnh ô hoặc viền trong `board.js` thì phải xuất lại bàn.
+- **Xúc xắc:** script tự đếm chấm trên ảnh vừa xuất, sai số chấm thì dừng.
+- **Sửa hình:** sửa `cangua/ve/hinh.py`, chạy `blender -b --factory-startup --python-exit-code 1 -P cangua/ve/hinh.py` (thêm `-- ban` để chỉ xuất bàn; `h0`..`h3` là ngựa, `x1`..`x6` là mặt xúc xắc), rồi tăng `?v=` trong `cangua/board.js`. Cần Blender 5.3 và Node. Script mượn khối dựng hình và đầu ngựa của `covua/ve/quan.py`, nên sửa phần chung thì xem lại cả quân cờ vua. File này cũng theo GPL-3.0-or-later.
+
+**Chơi trên bàn:** gieo xong thì máy của người tới lượt hiện đường đi và ô sẽ tới của từng con đi được, ô đỏ là đá được; bấm vào ngựa hoặc vào ô sẽ tới đều đi. Ô tới lấy từ `target` của engine, không tính lại ở phần vẽ. Ngựa chibi cũ (`HORSE`) chỉ còn dùng cho tranh bìa và lá bài Loạn Đả.
 
 **Bot** (chủ bàn bấm "🤖 Thêm bot" ở phòng chờ, `cangua/bot.js`): gieo xúc xắc; trong các con đi được, ưu tiên con **đá được ngựa đối thủ**, rồi tới xuất ngựa (ra 6), rồi con đã chạy xa nhất. Bot không tính chuyện né bị đá.
 

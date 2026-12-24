@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { start, apply, movable, viewFor, forceSkip } from '../cangua/engine.js';
-import { boardSvg, moves } from '../cangua/board.js';
+import { boardSvg, moves, PICS } from '../cangua/board.js';
+import { existsSync, readFileSync } from 'node:fs';
 
 const dice = (n) => () => (n - 1) / 6 + 0.01; // rng cho ra đúng mặt n
 // A màu 0, B màu 2 (2 người chơi); horses theo thứ tự ngựa 0..3.
@@ -134,4 +135,11 @@ test('hiện trước nước đi: ô tới và ngựa bị đá khớp với lu
   const b = check([-1, 50, -1, -1], H, 6); // xuất chuồng và vào thẳng bậc 6
   assert.deepEqual(b.list.map((m) => m.to), [0, 56, 0, 0]);
   assert.doesNotMatch(b.svg, /NaN|undefined/);
+});
+
+test('đủ ảnh bàn, ngựa, xúc xắc; màu trong script dựng hình trùng màu người chơi', () => {
+  const file = (p) => new URL(`../cangua/${p}`, import.meta.url);
+  for (const p of PICS) assert.ok(existsSync(file(`hinh/${p}.webp`)), `thiếu ${p}.webp, chạy cangua/ve/hinh.py bằng Blender`);
+  const css = readFileSync(file('index.html'), 'utf8'), mau = readFileSync(file('ve/hinh.py'), 'utf8').match(/^MAU = .*/m)[0].match(/#\w{6}/g);
+  assert.deepEqual(mau, [0, 1, 2, 3].map((k) => css.match(new RegExp(`--c${k}:(#\\w{6})`))[1]));
 });

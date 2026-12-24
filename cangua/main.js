@@ -3,11 +3,12 @@ import { runTable } from '../shared/table.js';
 import { startRun, playRun, calm } from '../shared/motion.js';
 import { start, apply, viewFor, forceSkip, DOOR } from './engine.js';
 import { botAction } from './bot.js';
-import { boardSvg, horseSteps, horseRun, center, moves, dieSvg, S } from './board.js';
+import { boardSvg, horseSteps, horseRun, center, moves, dieImg, pic, PICS, S } from './board.js';
 
 const COLOR_NAME = ['Đỏ', 'Xanh lá', 'Vàng', 'Xanh dương'];
 const ROLL_MS = 600;
 
+const pics = PICS.map((name) => { const i = new Image(); i.src = pic(name); return i; }); // tải trước từ phòng chờ, lúc xúc xắc lăn đổi mặt không bị trống
 let drawn = null; // người chơi + ngựa của lần vẽ trước, để biết con nào vừa đi
 let rolls = null, rolledAt = -Infinity, tick = null; // lần gieo đã thấy, lúc bắt đầu lăn
 
@@ -62,7 +63,7 @@ function renderTable(v, { me, nameOf, avatarOf, send, pending, rerender, endPane
   else statusText = `Bạn ra ${v.roll} – chọn ngựa đang nhấp nháy.${prey.length ? ` Đá được ngựa của ${prey.join(', ')}!` : ''}`;
 
   const die = el('span', { class: 'die' + (rolling ? ' rolling' : ''), style: rolling ? `animation-delay:${-spun}ms` : null });
-  die.innerHTML = dieSvg(rolling ? 1 + Math.floor(Math.random() * 6) : v.lastRoll?.value || 6);
+  die.innerHTML = dieImg(rolling ? 1 + Math.floor(Math.random() * 6) : v.lastRoll?.value || 6);
   const info = el('div', { class: 'info' }, die,
     el('span', { class: 'said' + (v.lastRoll ? '' : ' muted') }, !v.lastRoll ? 'Chưa ai gieo' : rolling ? '' : `${by} ra ${v.lastRoll.value}`),
     el('button', { class: 'btn btn-primary', disabled: !myTurn || v.roll !== null || pending || rolling, onclick: () => send({ type: 'roll' }) }, 'Gieo 🎲'));

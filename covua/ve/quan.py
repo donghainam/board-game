@@ -3,6 +3,7 @@
 # Dựng 12 quân cờ vua 3D rồi xuất ảnh WebP nền trong ra covua/hinh. Chỉ cần chạy khi sửa hình, cần Blender 5.3:
 #   blender -b --factory-startup --python-exit-code 1 -P covua/ve/quan.py              xuất hết
 #   blender -b --factory-startup --python-exit-code 1 -P covua/ve/quan.py -- wQ bQ     chỉ Hậu; ghi "w" thì cả bên trắng
+# cangua/ve/hinh.py mượn đồ nghề ở đây (khối, đầu ngựa, đèn, xuất ảnh).
 import math, os, sys, tempfile
 import bpy, bmesh
 import numpy as np
@@ -10,9 +11,7 @@ from mathutils import Matrix, Vector
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'hinh')
 PX, K = 192, 3  # cỡ ảnh ra; render lớn gấp K rồi thu nhỏ cho mịn
-want = tuple(sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else ('w', 'b')
-names = [c + p for c in 'wb' for p in 'PRNBQK' if (c + p).startswith(want)]
-assert names, f'không có quân nào khớp {want}'
+want = tuple(sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else ()
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -167,8 +166,25 @@ def king():
     parts += [box((.125, .11, .34), (0, 0, 1.64), bevel=.02), box((.32, .125, .125), (0, 0, 1.67), bevel=.02)]
     return parts, []
 
-def knight():
-    base = lathe('Nde', FOOT + [(.31, .33, 1), (0, .33, 1)])
+def bake(ob):
+    bpy.ops.object.select_all(action='DESELECT')
+    ob.select_set(True); bpy.context.view_layer.objects.active = ob
+    for md in list(ob.modifiers): bpy.ops.object.modifier_apply(modifier=md.name)
+
+def soften(ob, voxel, times):
+    rm = ob.modifiers.new('voxel', 'REMESH'); rm.mode, rm.voxel_size = 'VOXEL', voxel
+    sm = ob.modifiers.new('min', 'SMOOTH'); sm.factor, sm.iterations = .5, times
+    bake(ob)
+
+def join(obs):
+    bpy.context.view_layer.update()
+    bpy.ops.object.select_all(action='DESELECT')
+    for ob in obs: ob.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]
+    bpy.ops.object.join()
+    return obs[0]
+
+def horse_head(ear=(.06, -.045, .075, 1.40)):  # trả các khối của đầu và các lọn bờm, chưa gộp; ear = cỡ, x, y, z của tai
     # Đầu ngựa nhìn nghiêng (x, z), mặt quay sang trái như quân cũ.
     pts = [(-.24, .24), (-.29, .40), (-.21, .58), (-.09, .70), (-.05, .80), (-.15, .80), (-.25, .72), (-.34, .66), (-.43, .69), (-.46, .78), (-.42, .88), (-.32, 1.02), (-.24, 1.15), (-.14, 1.26), (-.10, 1.33),
            (-.07, 1.46), (.01, 1.36), (.13, 1.29), (.24, 1.16), (.31, .97), (.33, .75), (.30, .50), (.25, .24)]
@@ -182,15 +198,6 @@ def knight():
     verts = [(x, -half, z) for x, z in ring] + [(x, half, z) for x, z in ring]
     faces = [tuple(range(m)), tuple(range(2 * m - 1, m - 1, -1))] + [(i, (i + 1) % m, (i + 1) % m + m, i + m) for i in range(m)]
     head = mesh('N', verts, faces)
-
-    def bake(ob):
-        bpy.ops.object.select_all(action='DESELECT')
-        ob.select_set(True); bpy.context.view_layer.objects.active = ob
-        for md in list(ob.modifiers): bpy.ops.object.modifier_apply(modifier=md.name)
-    def soften(ob, voxel, times):
-        rm = ob.modifiers.new('voxel', 'REMESH'); rm.mode, rm.voxel_size = 'VOXEL', voxel
-        sm = ob.modifiers.new('min', 'SMOOTH'); sm.factor, sm.iterations = .5, times
-        bake(ob)
     soften(head, .016, 3)
     # Phồng tròn theo khoảng cách tới viền: tấm phẳng thành khối có má, có cổ.
     segs = [(Vector(ring[i]), Vector(ring[(i + 1) % m])) for i in range(m)]
@@ -214,15 +221,16 @@ def knight():
         extra.append(ball(.13, (-.09, s * .115, .93), (1.05, .62, 1.05)))
         extra.append(ball(.055, (-.205, s * .125, 1.125), (1.5, .6, .55)))
         extra.append(ball(.06, (-.395, s * .075, .775), (1, .75, .95)))
-        ear = ball(.06, (-.045, s * .075, 1.40), (.75, .55, 1.9)); ear.rotation_euler = (s * -.18, -.15, 0); extra.append(ear)
-    spine = [(.04, 1.345, .5), (.13, 1.285, .75), (.21, 1.19, 1.0), (.27, 1.08, 1.2), (.305, .96, 1.35), (.325, .83, 1.45), (.33, .70, 1.5), (.325, .57, 1.55)]
+        e = ball(ear[0], (ear[1], s * ear[2], ear[3]), (.75, .55, 1.9)); e.rotation_euler = (s * -.18, -.15, 0); extra.append(e)
+    locks, spine = [], [(.04, 1.345, .5), (.13, 1.285, .75), (.21, 1.19, 1.0), (.27, 1.08, 1.2), (.305, .96, 1.35), (.325, .83, 1.45), (.33, .70, 1.5), (.325, .57, 1.55)]
     for x, z, tilt_ in spine:
-        lock = ball(.12, (x - .035, 0, z), (1.05, 1.45, .50)); lock.rotation_euler = (0, tilt_ - .55, 0); extra.append(lock)
-    bpy.context.view_layer.update()
-    bpy.ops.object.select_all(action='DESELECT')
-    for ob in (head, *extra): ob.select_set(True)
-    bpy.context.view_layer.objects.active = head
-    bpy.ops.object.join()
+        lock = ball(.12, (x - .035, 0, z), (1.05, 1.45, .50)); lock.rotation_euler = (0, tilt_ - .55, 0); locks.append(lock)
+    return [head, *extra], locks
+
+def knight():
+    base = lathe('Nde', FOOT + [(.31, .33, 1), (0, .33, 1)])
+    parts, locks = horse_head()
+    head = join(parts + locks)
     soften(head, .012, 4)
     finish(head)
     eyes = []
@@ -270,12 +278,12 @@ floor = bpy.context.object
 floor.is_shadow_catcher = True
 
 # ---------- xuất ảnh ----------
-def export(png, name):  # viền tối mảnh quanh quân (để đọc được ở ô 39px), bóng mờ dần sát mép ô, thu nhỏ, lưu WebP
+def export(png, file, dark, line_w=.013):  # viền tối mảnh quanh quân (để đọc được ở ô 39px), bóng mờ dần sát mép ô, thu nhỏ, lưu WebP
     n, src = PX * K, bpy.data.images.load(png)
     px = np.empty(n * n * 4, 'f4'); src.pixels.foreach_get(px); bpy.data.images.remove(src)
     px = px.reshape(n, n, 4); rgb, a = px[..., :3], px[..., 3]
     solid = a > .935  # đậm hơn mức này là thân quân, nhạt hơn là bóng đổ
-    r, line = round(n * .013), np.zeros((n, n), bool)
+    r, line = round(n * line_w), np.zeros((n, n), bool)
     for dy in range(-r, r + 1):
         for dx in range(-r, r + 1):
             if dx * dx + dy * dy <= r * r: line |= np.roll(solid, (dy, dx), (0, 1))
@@ -283,26 +291,28 @@ def export(png, name):  # viền tối mảnh quanh quân (để đọc được
     shade = a * ramp[None, :] * np.minimum(1, ramp[:, None] * 2)
     ink = np.where(line, .9, 0)
     alpha = np.where(solid, a, shade * (1 - ink) + ink)
-    dark = np.array((.231, .165, .102) if name[0] == 'w' else (.043, .027, .016))
-    pre = np.where(solid[..., None], rgb * a[..., None], rgb * (shade * (1 - ink))[..., None] + dark * ink[..., None])
+    pre = np.where(solid[..., None], rgb * a[..., None], rgb * (shade * (1 - ink))[..., None] + np.array(dark) * ink[..., None])
     small = np.concatenate((pre, alpha[..., None]), 2).reshape(PX, K, PX, K, 4).mean((1, 3))
     small[..., :3] /= np.maximum(small[..., 3:], 1e-4)
-    img = bpy.data.images.new(name, PX, PX, alpha=True)
+    img = bpy.data.images.new('ra', PX, PX, alpha=True)
     img.pixels.foreach_set(small.clip(0, 1).astype('f4').ravel())
-    img.file_format, img.filepath_raw = 'WEBP', os.path.join(OUT, f'{name}.webp')
+    img.file_format, img.filepath_raw = 'WEBP', file
     img.save(quality=86)
 
-os.makedirs(OUT, exist_ok=True)
-with tempfile.TemporaryDirectory() as tmp:
-    for name in names:
-        main, detail = BUILD[name[1]]()
-        for obs, mat in ((main, MAT), (detail, DETAIL)):
-            for ob in obs: ob.data.materials.clear(); ob.data.materials.append(mat[name[0]])
-        bpy.context.view_layer.update()
-        made = [ob for ob in scene.objects if ob.type == 'MESH' and ob is not floor]
-        for ob in made: ob.matrix_world = Matrix.Diagonal((1.2, 1.2, 1, 1)) @ ob.matrix_world  # dáng mập cho dễ nhận ở ô nhỏ
-        scene.render.filepath = os.path.join(tmp, f'{name}.png')
-        bpy.ops.render.render(write_still=True)
-        export(scene.render.filepath, name)
-        for ob in made: bpy.data.objects.remove(ob)
-        print('XONG', name)
+if __name__ == '__main__':
+    names = [c + p for c in 'wb' for p in 'PRNBQK' if not want or (c + p).startswith(want)]
+    assert names, f'không có quân nào khớp {want}'
+    os.makedirs(OUT, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        for name in names:
+            main, detail = BUILD[name[1]]()
+            for obs, mat in ((main, MAT), (detail, DETAIL)):
+                for ob in obs: ob.data.materials.clear(); ob.data.materials.append(mat[name[0]])
+            bpy.context.view_layer.update()
+            made = [ob for ob in scene.objects if ob.type == 'MESH' and ob is not floor]
+            for ob in made: ob.matrix_world = Matrix.Diagonal((1.2, 1.2, 1, 1)) @ ob.matrix_world  # dáng mập cho dễ nhận ở ô nhỏ
+            scene.render.filepath = os.path.join(tmp, f'{name}.png')
+            bpy.ops.render.render(write_still=True)
+            export(scene.render.filepath, os.path.join(OUT, f'{name}.webp'), (.231, .165, .102) if name[0] == 'w' else (.043, .027, .016))
+            for ob in made: bpy.data.objects.remove(ob)
+            print('XONG', name)
