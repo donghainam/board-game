@@ -123,9 +123,9 @@ def slot():
     slab(rr(-2, -2, 44, 44, 1), -.5, -.075, matte(wood('#5a3419', '#43250f', (1.2, 7, 1.2), .8, 0)), 0)
     ring(rr(-3, -3, 46, 46, 2), rr(1.2, .9, 37.6, 37.9, 5.5), -.4, 0, matte(wood('#371c0a', '#281305', (2, 8, 2), .8, 0)), .02)
 def brick():
-    light(2.6, .6); teal, pale = noise('#3a9080', '#287566', 3, .3), noise('#d8f0e2', '#a8d8ca', 5, .35)
+    light(2.6, .6); teal, pale = noise('#1f5f55', '#154840', 3, .3), noise('#86b8aa', '#5f9586', 5, .35)  # tối vừa đủ: nổi hơn 3:1 trên cả nền sáng lẫn nền tối
     b = next(n for n in teal.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Coat Weight'].default_value = .7
-    slab(rr(.8, .8, 38.4, 38, 3.5), 0, .06, paint('#123f38', .6, .1), .02)
+    slab(rr(.8, .8, 38.4, 38, 3.5), 0, .06, paint('#0a2622', .6, .1), .02)
     slab(rr(.8, .8, 38.4, 35.2, 3.5), .02, .18, teal, .05)
     cx, cy = 20, 18.4
     for q in range(4):  # hoa bốn cánh của gạch bông

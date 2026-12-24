@@ -263,7 +263,7 @@ function xepKhoi() {
 }
 // Xếp gạch: tường gạch bông xanh ngọc xếp dở, khối chữ T viền sáng đang rơi vào khe, hoa văn khớp với FLOWER trong xepgach/main.js.
 function xepGach() {
-  const S = 52, hoa = '<path d="M13 13Q7 11 5 5Q11 7 13 13Q15 7 21 5Q19 11 13 13Q19 15 21 21Q15 19 13 13Q11 19 5 21Q7 15 13 13Z" fill="#9fd0c4"/>', o = (i, j) => `<g transform="translate(${i * S} ${j * S})"><rect x="1" y="1" width="50" height="50" rx="5" fill="#2c7a6d"/><g transform="scale(2)">${hoa}</g><path d="M4 4H48" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><path d="M4 49H48" stroke="#000" stroke-opacity=".3" stroke-width="3"/></g>`;
+  const S = 52, hoa = '<path d="M13 13Q7 11 5 5Q11 7 13 13Q15 7 21 5Q19 11 13 13Q19 15 21 21Q15 19 13 13Q11 19 5 21Q7 15 13 13Z" fill="#86b8aa"/>', o = (i, j) => `<g transform="translate(${i * S} ${j * S})"><rect x="1" y="1" width="50" height="50" rx="5" fill="#1f5f55"/><g transform="scale(2)">${hoa}</g><path d="M4 4H48" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><path d="M4 49H48" stroke="#000" stroke-opacity=".3" stroke-width="3"/></g>`;
   const hang = ['............', '............', '............', '............', '#...........', '##.......###', '####...#####', '#####.######', '#####.######'], T = [[4, 2], [5, 2], [6, 2], [5, 3]], co = (x, y) => T.some(([a, b]) => a === x && b === y);
   const vien = T.flatMap(([x, y]) => [[0, -1, 'M0 0H52'], [0, 1, 'M0 52H52'], [-1, 0, 'M0 0V52'], [1, 0, 'M52 0V52']].filter(([a, b]) => !co(x + a, y + b)).map(([, , d]) => `<path transform="translate(${x * S} ${y * S})" d="${d}"/>`)).join('');
   const vet = [[4, 2], [5, 2], [6, 2]].map(([x, y]) => `<rect x="${x * S + 4}" y="-60" width="44" height="${y * S + 56}" fill="url(#roi)"/>`).join('');

@@ -1380,7 +1380,7 @@ Chia cấp, trợ giúp, hoàn tác, xoay khối, phòng, người xem, bảng x
 - **Cỡ ô** to nhất có thể mà không phải cuộn: khoảng 25px ở màn 360×640, 26px ở 390×664, 21px ở 320×568. Điện thoại xoay ngang thì trái, phải nằm bên trái bàn, thả và xoay nằm bên phải; ô chỉ còn khoảng 15px nên chơi dọc hợp hơn.
 - **Nút ăn ngay lúc chạm xuống**, không chờ nhấc tay. Giữ nút trái hoặc phải thì sau 0,25 giây khối đi tiếp, 0,08 giây một ô. Bấm được hai nút cùng lúc.
 - **Bàn phím:** ← → dịch, ↑ xoay, ↓ thả.
-- **Gạch bông:** mọi khối chung một màu xanh ngọc đậm và một hoa văn bốn cánh nhạt hơn. Các kiểu khối phân biệt bằng hình dáng. **Khối đang rơi có viền nổi**, vì trùng màu với gạch đã xếp; nằm xuống thì mất viền.
+- **Gạch bông:** mọi khối chung một màu xanh ngọc đậm và một hoa văn bốn cánh nhạt hơn. Viên gạch dựng 3D được làm tối lại (ANam chốt 24/12/2026, bản đầu chói mắt); màu trung bình so với nền là 4,2:1 ở giao diện tối và 3,6:1 ở giao diện sáng, làm tối thêm thì chìm vào nền tối. Các kiểu khối phân biệt bằng hình dáng. **Khối đang rơi có viền nổi**, vì trùng màu với gạch đã xếp; nằm xuống thì mất viền.
 - **Sáng, tối** theo máy người chơi như `shared/ui.css`; đổi giữa ván thì bàn vẽ lại ngay. Màu khai báo bằng biến CSS trong `index.html`, canvas đọc từ đó:
 
 | | Nền bàn | Gạch | Hoa văn | Viền khối đang rơi | Gạch so với nền |
