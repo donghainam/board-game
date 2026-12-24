@@ -6,7 +6,6 @@
 //   node typhu/ve/xuat.mjs bomxit       13 lá 192×192 của Exploding Kittens, ra bomxit/hinh
 //   node typhu/ve/xuat.mjs sacbai       54 lá 240×336 của UNO, ra sacbai/hinh
 //   node typhu/ve/xuat.mjs bia          19 tranh bìa trang chủ, ra shared/bia (Cờ vua, Cờ cá ngựa: shared/ve/bia3d.py)
-//   node typhu/ve/xuat.mjs ban          mặt bàn đánh bài, ra shared/bia/ban.webp
 //   node typhu/ve/xuat.mjs o/1 nha/3    chỉ xuất tranh ô 1 và nhà 3 tầng (đủ 6 màu); ghi "nghi" thì xuất cả nhóm khu nghỉ
 // Cần Chrome; máy để chỗ khác thì đặt biến môi trường CHROME.
 import { execFile } from 'node:child_process';
@@ -18,7 +17,7 @@ import { O } from './o.js';
 import { NHA, NGHI } from './nha.js';
 import { DUNG } from './dung.js';
 import { NEN, NEN_SIZE } from './nen.js';
-import { BIA, banBai } from '../../shared/ve/bia.js';
+import { BIA } from '../../shared/ve/bia.js';
 import { THU } from '../../noithu/ve.js';
 import { VAI } from '../../masoi/ve.js';
 import { LA as MEO } from '../../bomxit/ve.js';
@@ -63,7 +62,6 @@ const jobs = [
   ...Object.entries(VAI).map(([id, svg]) => ({ key: `masoi/${id}`, svg, w: 480, h: 480, files: [[`${MASOI}/${id}`, 240, 240]] })),
   ...Object.entries(MEO).map(([id, svg]) => ({ key: `bomxit/${id}`, svg, w: 384, h: 384, files: [[`${BOMXIT}/${id}`, 192, 192]] })),
   ...Object.entries(UNO).map(([id, svg]) => ({ key: `sacbai/${id}`, svg, w: 480, h: 672, files: [[`${SACBAI}/${id}`, 240, 336]] })),
-  { key: 'ban', svg: banBai, w: 1000, h: 1020, files: [[`${TRANGCHU}/ban`, 1000, 1020]] },
 ];
 const want = process.argv.slice(2), queue = jobs.filter((j) => !want.length || want.some((a) => j.key === a || j.key.startsWith(a + '/')));
 const count = queue.length;

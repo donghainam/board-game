@@ -2,8 +2,6 @@
 .sides { display:flex; justify-content:space-between; gap:8px; font-weight:600; }
   .sides .on { color: var(--accent); }
   .board { width:100%; max-width:460px; margin:0 auto; display:block; touch-action:manipulation; user-select:none; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .35)); }
-  .board .frame { fill:url(#gfr); } .board .bevel { fill:none; stroke:#2a170a; stroke-width:3; }
-  .board .lt { fill:url(#glt); } .board .dk { fill:url(#gdk); }
   .board .co { font: 700 11px system-ui, sans-serif; fill:#f3dfb8; pointer-events:none; }
   .board .dot { fill: rgb(40 140 70 / .7); pointer-events:none; }
   .board .ring { fill:none; stroke: rgb(40 140 70 / .8); stroke-width:4; pointer-events:none; }

@@ -772,7 +772,7 @@ Khung giống Cờ tướng: 2 người đánh, những người còn lại xem,
 - **Sửa hình:** sửa `covua/ve/quan.py`, chạy `blender -b --factory-startup --python-exit-code 1 -P covua/ve/quan.py` (thêm `-- wQ bQ` để chỉ xuất Hậu, `-- w` là cả bên trắng), rồi tăng `?v=` trong `covua/board.js`. Cần Blender 5.3 (Windows không tự thêm vào PATH, gọi bằng `"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"`); card NVIDIA thì nhanh, không có thì tự chạy bằng CPU.
 - **Giấy phép:** riêng `quan.py` theo GPL-3.0-or-later vì gọi API của Blender. Ảnh xuất ra thì không bị ràng buộc.
 
-**Bàn cờ (ANam chốt):** bàn vân gỗ (gradient + `feTurbulence`), khung gỗ sẫm, toạ độ a–h / 1–8 nằm trên khung; ô nước vừa đi tô vàng đậm hơn cho nổi trên nền gỗ.
+**Bàn cờ (ANam chốt 24/12/2026, thay bàn SVG):** bàn gỗ hai màu, khung gỗ sẫm viền đồng, dựng 3D (`covua/hinh/ban.webp`, nguồn `shared/ve/ban3d.py`), ô 50 và khung 18 khớp `S`, `M` trong `board.js`; lật bàn vẫn dùng chung một ảnh vì xoay 180 độ thì màu ô không đổi; toạ độ a–h / 1–8 nằm trên khung; ô nước vừa đi tô vàng đậm hơn cho nổi trên nền gỗ.
 
 **ANam đã chốt:** không có đồng hồ; có Xin đi lại, Xin hoà, Đầu hàng; phong cấp có bảng chọn 4 quân; có bot.
 
@@ -1355,14 +1355,16 @@ Hình là ảnh WebP xuất sẵn, nguồn vẽ là SVG viết bằng code hoặ
 ### Tranh bìa và mặt bàn đánh bài
 
 - **21 tranh bìa** 640×400 (`shared/bia/<ký tự đầu mã phòng>.webp`, Gom thú, Xếp khối không có phòng nên là `gomthu.webp`, `xepkhoi.webp`), mỗi game một cảnh riêng. Lá J, Q, K trên bìa dùng nhân vật Áo dài khăn đóng, Áo dài, Ông Địa. Hình UNO, BANG!, Exploding Kittens tự vẽ, không có logo hay nhân vật gốc.
-- **Mặt bàn** (`shared/bia/ban.webp`) cho mọi game dùng `roundTable`: nỉ xanh có hoa văn trống đồng, vành gỗ khảm, nền gạch bông, ấm trà, đĩa hạt dưa, quạt nan. Ảnh đặt ở `.rt-felt`, đúng tỉ lệ 1:1,02 của `.rt-stage`. Tên và dòng phụ của ghế có nhãn nền tối để đọc được ở cả giao diện sáng và tối.
+- **Mặt bàn** cho mọi game dùng `roundTable`, dựng 3D bằng Blender (ANam chốt 24/12/2026, thay hình SVG). Ảnh đặt ở `.rt-felt`, đúng tỉ lệ 1:1,02 của `.rt-stage`; vành bàn trùng vòng ghế, đồ bày chỉ nằm ở bốn góc sàn. Tên và dòng phụ của ghế có nhãn nền tối để đọc được ở cả giao diện sáng và tối.
+  - **Bàn trà** (`shared/bia/ban.webp`), 8 game bài dùng chung: nỉ xanh dập hoa văn trống đồng, vành gỗ khảm xà cừ, nền gạch bông, ấm trà, đĩa hạt dưa, quạt nan. Gạch giữ tông tối, để sáng thì chói và lấn tên người chơi.
+  - **Bàn poker quán rượu** (`loanda/hinh/mat-ban.webp`), riêng BANG!: nỉ xanh sẫm dập sao cảnh sát, móng ngựa, dây thừng; vành da đóng đinh đồng, sàn ván gỗ, chai rượu, phỉnh, súng, mũ. ANam chọn nỉ xanh; nỉ hạ tối để mũi tên cam "ai bắn ai" tương phản 3,8:1. Không đặt tên `ban.webp` vì đó là hình lá Bang!, có test báo.
 
 **Sửa hình:**
 1. Sửa `shared/ve/bia.js`. Thêm game mới thì thêm một mục trong `BIA`. Riêng **Cờ vua (`V`) và Cờ cá ngựa (`N`)** (ANam chốt 24/12/2026) dựng 3D từ chính quân cờ, ngựa, bàn, xúc xắc trong game: sửa `shared/ve/bia3d.py`, chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/bia3d.py` (thêm `-- V` hoặc `-- N` để xuất một bìa), rồi làm bước 3. Mỗi bìa chỉ để ở một nguồn, có test báo.
-2. Chạy `node typhu/ve/xuat.mjs bia` (hoặc `bia/T` cho một bìa), `node typhu/ve/xuat.mjs ban` cho mặt bàn. Bìa Cờ Tỷ Phú ghép từ ảnh trong `typhu/hinh/` nên xuất sau khi đổi ảnh Tỷ Phú.
-3. Tăng `BIA_V` trong `shared/covers.js`; mặt bàn thì tăng `?v=` của `ban.webp` trong `shared/cards.css` và `cards.css?v=` trong các `index.html`.
+2. Chạy `node typhu/ve/xuat.mjs bia` (hoặc `bia/T` cho một bìa); mặt bàn thì chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/ban3d.py` (thêm `-- bai`, `-- bang` hoặc `-- vua` để xuất một bàn). Bìa Cờ Tỷ Phú ghép từ ảnh trong `typhu/hinh/` nên xuất sau khi đổi ảnh Tỷ Phú.
+3. Tăng `BIA_V` trong `shared/covers.js`; mặt bàn thì tăng `?v=` của ảnh: bàn trà trong `shared/cards.css` (kèm `cards.css?v=` trong các `index.html`), bàn BANG! trong `loanda/index.html`, bàn Cờ vua trong `covua/board.js`.
 
-- **Dung lượng:** 21 bìa khoảng 630KB, mặt bàn khoảng 200KB (tải một lần, các game dùng chung).
+- **Dung lượng:** 21 bìa khoảng 630KB, bàn trà khoảng 155KB (tải một lần, 8 game dùng chung), bàn BANG! 93KB, bàn Cờ vua 40KB.
 
 ### Hình trong từng game
 
