@@ -1,4 +1,4 @@
-// Biến hình SVG nét mực phẳng (khung 64×64) thành hình có khối cho lá bài BANG!, Exploding Kittens: bỏ viền đen,
+// Biến hình SVG nét mực phẳng (khung 64×64) thành hình có khối cho lá bài Exploding Kittens, UNO: bỏ viền đen,
 // mỗi mảnh được chiếu sáng từ trên-trái như phồng lên, cả cụm đổ bóng xuống nền. Chỉ dùng khi xuất ảnh, trình duyệt lọc nhiều lớp thế này rất chậm.
 import { f } from '../../typhu/ve/chung.js';
 import { DEFS, uid } from './nguoi.js';

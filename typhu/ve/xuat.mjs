@@ -3,7 +3,6 @@
 //   node typhu/ve/xuat.mjs ghepanh      cắt ảnh .jpg/.png trong ghepanh/anh về dọc 3×4 cho Ghép ảnh, kèm ảnh thu nhỏ
 //   node typhu/ve/xuat.mjs noithu       24 con vật 160×160 của Nối thú, ra noithu/hinh
 //   node typhu/ve/xuat.mjs masoi        16 vai 240×240 của Ma Sói, ra masoi/hinh
-//   node typhu/ve/xuat.mjs loanda       lá bài 192×192 và nhân vật 240×240 (nv-*) của BANG!, ra loanda/hinh
 //   node typhu/ve/xuat.mjs bomxit       13 lá 192×192 của Exploding Kittens, ra bomxit/hinh
 //   node typhu/ve/xuat.mjs sacbai       54 lá 240×336 của UNO, ra sacbai/hinh
 //   node typhu/ve/xuat.mjs bia          19 tranh bìa trang chủ, ra shared/bia (Cờ vua, Cờ cá ngựa: shared/ve/bia3d.py)
@@ -22,16 +21,15 @@ import { NEN, NEN_SIZE } from './nen.js';
 import { BIA, banBai } from '../../shared/ve/bia.js';
 import { THU } from '../../noithu/ve.js';
 import { VAI } from '../../masoi/ve.js';
-import { LA as BANG, NV } from '../../loanda/ve.js';
 import { LA as MEO } from '../../bomxit/ve.js';
 import { LA as UNO } from '../../sacbai/ve.js';
 import { AVATAR_COLORS } from '../../shared/avatars.js';
 
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const out = fileURLToPath(new URL('../hinh/', import.meta.url));
-const TRANGCHU = '../../shared/bia', GHEPANH = '../../ghepanh/anh', NOITHU = '../../noithu/hinh', MASOI = '../../masoi/hinh', LOANDA = '../../loanda/hinh', BOMXIT = '../../bomxit/hinh', SACBAI = '../../sacbai/hinh';
+const TRANGCHU = '../../shared/bia', GHEPANH = '../../ghepanh/anh', NOITHU = '../../noithu/hinh', MASOI = '../../masoi/hinh', BOMXIT = '../../bomxit/hinh', SACBAI = '../../sacbai/hinh';
 const tmp = mkdtempSync(join(tmpdir(), 'typhu-ve-'));
-for (const g of ['o', 'nha', 'nghi', 'dung', 'nen', TRANGCHU, GHEPANH, NOITHU, MASOI, LOANDA, BOMXIT, SACBAI]) mkdirSync(join(out, g), { recursive: true });
+for (const g of ['o', 'nha', 'nghi', 'dung', 'nen', TRANGCHU, GHEPANH, NOITHU, MASOI, BOMXIT, SACBAI]) mkdirSync(join(out, g), { recursive: true });
 const COLORS = AVATAR_COLORS.slice(0, 6); // = --p0..--p5 trong main.js
 
 function shot(worker, html, w, h, file) {
@@ -63,8 +61,6 @@ const jobs = [
   ...Object.entries(ANH).map(([id, svg]) => ({ key: `ghepanh/${id}`, svg, w: 1536, h: 2048, files: [[`${GHEPANH}/${id}`, 1536, 2048], [`${GHEPANH}/${id}-nho`, 210, 280]] })),
   ...Object.entries(THU).map(([id, svg]) => ({ key: `noithu/${id}`, svg, w: 480, h: 480, files: [[`${NOITHU}/${id}`, 160, 160]] })),
   ...Object.entries(VAI).map(([id, svg]) => ({ key: `masoi/${id}`, svg, w: 480, h: 480, files: [[`${MASOI}/${id}`, 240, 240]] })),
-  ...Object.entries(BANG).map(([id, svg]) => ({ key: `loanda/${id}`, svg, w: 384, h: 384, files: [[`${LOANDA}/${id}`, 192, 192]] })),
-  ...Object.entries(NV).map(([id, svg]) => ({ key: `loanda/nv-${id}`, svg, w: 480, h: 480, files: [[`${LOANDA}/nv-${id}`, 240, 240]] })),
   ...Object.entries(MEO).map(([id, svg]) => ({ key: `bomxit/${id}`, svg, w: 384, h: 384, files: [[`${BOMXIT}/${id}`, 192, 192]] })),
   ...Object.entries(UNO).map(([id, svg]) => ({ key: `sacbai/${id}`, svg, w: 480, h: 672, files: [[`${SACBAI}/${id}`, 240, 336]] })),
   { key: 'ban', svg: banBai, w: 1000, h: 1020, files: [[`${TRANGCHU}/ban`, 1000, 1020]] },

@@ -64,19 +64,6 @@ export function horseRun(steps, players) {
 }
 
 // ---------- Hình ----------
-const INK = 'stroke="#3f2f1f" stroke-width="3" stroke-linejoin="round"';
-// Ngựa chibi nhìn thẳng trong khung 100×100, tô theo --h: tranh bìa trang chủ và lá bài Loạn Đả dùng, bàn cờ thì dùng quân gỗ bên dưới.
-export const HORSE = `<ellipse cx="50" cy="93" rx="29" ry="6" fill="#000" fill-opacity=".25"/>
-  <path d="M24 92Q22 60 50 60Q78 60 76 92Z" fill="var(--h)" ${INK}/>
-  <path d="M27 27L21 3Q36 5 43 17Z" fill="var(--h)" ${INK}/><path d="M73 27L79 3Q64 5 57 17Z" fill="var(--h)" ${INK}/>
-  <ellipse cx="50" cy="42" rx="29" ry="30" fill="var(--h)" ${INK}/>
-  <path d="M46 14Q50 34 50 50Q50 34 54 14Z" fill="#fff" fill-opacity=".55"/>
-  <path d="M35 17Q38 -1 52 3Q66 1 65 18Q60 28 54 21Q50 31 45 21Q39 28 35 17Z" fill="#5c3317" ${INK}/>
-  <ellipse cx="50" cy="60" rx="21" ry="14" fill="#ffe8cc" ${INK}/>
-  <circle cx="42" cy="58" r="2.4" fill="#3f2f1f"/><circle cx="58" cy="58" r="2.4" fill="#3f2f1f"/>
-  <path d="M43 65Q50 70 57 65" fill="none" stroke="#3f2f1f" stroke-width="2.4" stroke-linecap="round"/>
-  <ellipse cx="36" cy="40" rx="4.4" ry="6" fill="#2b2118"/><ellipse cx="64" cy="40" rx="4.4" ry="6" fill="#2b2118"/>
-  <circle cx="37.6" cy="37.6" r="1.8" fill="#fff"/><circle cx="65.6" cy="37.6" r="1.8" fill="#fff"/>`;
 const HZ = S * 1.5; // quân cờ to hơn ô, đế đứng ở đáy ô
 const F = 14; // viền gỗ quanh bàn, đã có trong ảnh bàn
 

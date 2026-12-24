@@ -1,4 +1,4 @@
-// Đồ nghề vẽ chân dung vuông 400×400 (Ma Sói, nhân vật BANG!): nền, tóc, râu, vải, gậy. Toạ độ theo nhân vật 480×680 của nguoi.js, khung cắt 40..440 × 14..414.
+// Đồ nghề vẽ chân dung vuông 400×400 (Ma Sói; Exploding Kittens mượn vài hàm): nền, tóc, râu, vải, gậy. Toạ độ theo nhân vật 480×680 của nguoi.js, khung cắt 40..440 × 14..414.
 import { vol, soft, line, fold, ball, strands, mat as matCoTran, than, co, DEFS, uid } from './nguoi.js';
 import { f, rng, range } from '../../typhu/ve/chung.js';
 

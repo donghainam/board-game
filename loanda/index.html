@@ -46,6 +46,9 @@
   .ac { border:3px solid #6b3f12; }
   .ac.eq { border-color:#1c7ed6; box-shadow: inset 0 0 0 1.5px #a5d8ff; }
   .ac.back { border-color:#fffaf0; box-shadow:none; }
+  /* Tên lá kiểu chữ cao bồi (Rye, giấy phép ở rye-OFL.txt); size-adjust để tên dài vẫn vừa khung ở mọi cỡ lá */
+  @font-face { font-family:Rye; src:url(rye.woff2) format('woff2'); size-adjust:90%; font-display:swap; }
+  .ac .t { font-family:Rye, system-ui; font-weight:400; letter-spacing:0; }
   .gl svg { border:2.5px solid #6b3f12; box-sizing:border-box; }
   .gl.eq svg { border-color:#1c7ed6; }
   .rt-eq { border:2px solid #1c7ed6; cursor:pointer; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; position:relative; }
@@ -65,6 +68,6 @@
   <div class="top"><a href="../">← Trang chủ</a><b>BANG!</b><span class="net muted" id="net"></span></div>
   <div id="app" class="stack"></div>
 </main>
-<script type="module" src="main.js?v=12"></script>
+<script type="module" src="main.js?v=13"></script>
 </body>
 </html>

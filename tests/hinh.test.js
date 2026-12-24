@@ -13,7 +13,10 @@ const need = (game, names, how) => { for (const n of new Set(names)) assert.ok(e
 const XUAT = (g) => `node typhu/ve/xuat.mjs ${g}`, DUNG = (g) => `blender … -P shared/ve/do3d.py -- ${g}`;
 
 test('Ma Sói: vai nào cũng có hình', () => need('masoi', ['soi', 'dan', ...masoi.SPECIAL], XUAT('masoi')));
-test('BANG!: lá nào, nhân vật nào cũng có hình', () => need('loanda', [...Object.keys(CARD), ...Object.keys(CHARS).map((c) => `nv-${c}`)], XUAT('loanda')));
+test('BANG!: lá nào, nhân vật nào cũng có hình', () => {
+  need('loanda', Object.keys(CARD), 'blender … -P loanda/ve/la.py');
+  need('loanda', Object.keys(CHARS).map((c) => `nv-${c}`), 'blender … -P loanda/ve/nhanvat.py');
+});
 test('Exploding Kittens: lá nào cũng có hình', () => need('bomxit', read('bomxit/main.js').match(/const NAME = \{([^}]+)\}/)[1].match(/\w+(?=: ')/g), XUAT('bomxit')));
 test('UNO: lá nào cũng có hình, mã lá lạ thì không vẽ', () => {
   need('sacbai', uno().map(({ c, v }) => cardSvg(c, v).match(/hinh\/(\w+)\.webp/)[1]), XUAT('sacbai'));

@@ -1,4 +1,4 @@
-// Hình lá bài và nhân vật BANG! (ảnh xuất sẵn trong hinh/, nguồn vẽ ở ve.js) + ý nghĩa từng lá.
+// Hình lá bài và nhân vật BANG! (ảnh xuất sẵn trong hinh/, nguồn vẽ: lá bài ở ve/la.py, nhân vật ở ve/nhanvat.py) + ý nghĩa từng lá.
 import { CHARS } from './engine.js';
 
 export const CARD = {
@@ -63,7 +63,7 @@ export const CARD = {
 export const EQUIP = new Set(['sung2', 'sung3', 'sung4', 'sung5', 'lienthanh', 'ngua', 'ongnhom', 'thung', 'tu', 'no', 'sunggiau', 'binhnuoc', 'mu', 'xetho', 'dao',
   'treo', 'daudoc', 'ghost', 'lemat', 'shotgun', 'kinhvien', 'chonap', 'mucao', 'tamthep', 'bua', 'sungbo', 'oquay', 'daibac', 'vucong', 'ngutram']);
 
-const PIC_V = 1; // tăng khi xuất lại hình
+const PIC_V = 4; // tăng khi xuất lại hình
 // Bọc ảnh trong <svg> để giữ nguyên khung và cỡ trong cards.css. Chỉ nhận mã có trong CARD (dữ liệu từ máy khác).
 const pic = (file) => { const s = document.createElement('span'); s.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${file ? `<image href="${new URL(`./hinh/${file}.webp?v=${PIC_V}`, import.meta.url).href}" width="64" height="64"/>` : ''}</svg>`; return s.firstChild; };
 export const art = (t) => pic(Object.hasOwn(CARD, t) && t);

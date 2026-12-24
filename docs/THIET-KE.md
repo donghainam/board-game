@@ -1347,7 +1347,7 @@ Hình là ảnh WebP xuất sẵn, nguồn vẽ là SVG viết bằng code hoặ
 3. Tăng `AVA_V` trong `shared/avatars.js` để trình duyệt tải ảnh mới.
 4. Đổi Áo dài khăn đóng, Áo dài hoặc Ông Địa thì xuất lại các bìa có họ (`node typhu/ve/xuat.mjs bia/C bia/F bia/L bia/P`), xem lại khung cắt `FACE` trong `shared/playingcard.js`.
 
-`shared/ve/nguoi.js` là đồ nghề vẽ người bằng SVG cho tranh bìa, Ma Sói, BANG! và Exploding Kittens.
+`shared/ve/nguoi.js` là đồ nghề vẽ người bằng SVG cho tranh bìa, Ma Sói và Exploding Kittens.
 
 - Mỗi người có ảnh cả người và ảnh mặt (`-dau`), theo màu riêng và theo từng màu người chơi (`-0`..`-6`). Mỗi máy chỉ tải ảnh đang hiện.
 - `avatarSvg()` vẫn trả về thẻ `<svg>` (bọc ảnh bên trong) để đặt được vào bàn cờ SVG và để máy còn cache file cũ không lỗi.
@@ -1372,17 +1372,29 @@ Hình là ảnh WebP xuất sẵn, nguồn vẽ là SVG viết bằng code hoặ
 | Ma Sói | 16 chân dung vai: thẻ vai, bảng luật, cài đặt, kết quả | `masoi/ve.js` |
 | Dò mìn | Ô cỏ, ô đất, mìn, cờ đuôi nheo, khung gỗ | `shared/ve/do3d.py` |
 | Cờ ca rô | Tập giấy ô ly, X và O viết tay, gạch ngang 5 quân thắng; vẽ ngay trong trang, không có ảnh | `caro/main.js`, `caro/index.html` |
-| BANG! | 59 lá có khối, 36 chân dung nhân vật ở bước chọn, bảng Nhân vật và khung của mình | `loanda/ve.js` |
+| BANG! | 59 lá dựng 3D phủ màu nước (xem mục dưới) | `loanda/ve/la.py` |
+| BANG! | 36 chân dung nhân vật dựng 3D ở bước chọn, bảng Nhân vật và khung của mình | `loanda/ve/nhanvat.py` |
 | Cờ tướng | Bàn gỗ khắc nét, 14 quân gỗ | `shared/ve/do3d.py` |
 | Xếp khối, Xếp gạch | Khối gỗ 6 màu, ô trống lõm, viên gạch bông | `shared/ve/do3d.py` |
 | Exploding Kittens, UNO | 13 lá mèo có lông; 54 lá UNO có khối | `bomxit/ve.js`, `sacbai/ve.js` |
 
 **Sửa hình:**
-- **Vẽ bằng code SVG** (`ve.js`): chạy `node typhu/ve/xuat.mjs masoi` (hoặc `loanda`, `bomxit`, `sacbai`; thêm `/tên` để xuất một hình, ví dụ `loanda/nv-belle`), rồi tăng `VAI_V` (Ma Sói) hoặc `PIC_V` (3 game kia).
+- **Vẽ bằng code SVG** (`ve.js`): chạy `node typhu/ve/xuat.mjs masoi` (hoặc `bomxit`, `sacbai`; thêm `/tên` để xuất một hình, ví dụ `masoi/soi`), rồi tăng `VAI_V` (Ma Sói) hoặc `PIC_V` (2 game kia).
 - **Dựng bằng Blender** (`shared/ve/do3d.py`): chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/do3d.py -- domin` (hoặc `cotuong`, `xepkhoi`, `xepgach`, thêm `/tên` cho một hình), rồi tăng `?v=` của ảnh trong game đó. Script đọc cỡ bàn từ `cotuong/board.js` và màu gỗ từ `WOOD` trong `xepkhoi/main.js`.
+- **BANG!** (`loanda/ve/la.py` cho lá bài, `loanda/ve/nhanvat.py` cho nhân vật): chạy `blender -b --factory-startup --python-exit-code 1 -P loanda/ve/la.py` (thêm `-- ban sung3`, hoặc `-- belle` với `nhanvat.py`, để chỉ xuất vài hình), rồi tăng `PIC_V` trong `loanda/art.js`.
 - `tests/hinh.test.js` báo nếu thiếu ảnh.
 
 **Cách làm** *(em tự quyết)*:
-- `shared/ve/khoi.js` nhận hình nét phẳng khung 64×64, bỏ viền đen, chiếu sáng từng mảnh và đổ bóng (BANG!, Exploding Kittens dùng). `shared/ve/chandung.js` là đồ nghề chân dung chung của Ma Sói và BANG!.
+- `shared/ve/khoi.js` nhận hình nét phẳng khung 64×64, bỏ viền đen, chiếu sáng từng mảnh và đổ bóng (Exploding Kittens, UNO dùng). `shared/ve/chandung.js` là đồ nghề chân dung của Ma Sói, Exploding Kittens mượn vài hàm.
 - Lật gương (`scale(-1 1)`) một hình có bộ lọc chiếu sáng thì Chrome tô đen; xoay kèm một góc rất nhỏ là hết.
-- **Dung lượng đã đo:** BANG! 688KB (chỉ tải lá đang hiện), UNO 444KB (tải trước từ phòng chờ vì số nằm trong ảnh), Ma Sói 148KB, Exploding Kittens 108KB, bốn game dựng 3D cộng lại khoảng 420KB.
+- **Dung lượng đã đo:** BANG! 638KB (59 lá 376KB, nhân vật 262KB, chỉ tải hình đang hiện) và font tên lá 27KB, UNO 444KB (tải trước từ phòng chờ vì số nằm trong ảnh), Ma Sói 148KB, Exploding Kittens 108KB, bốn game dựng 3D cộng lại khoảng 420KB.
+
+**Lá bài BANG! theo không khí bản gốc** (ANam chốt 24/12/2026): bám chủ đề và không khí phim cao bồi của bản gốc, nhưng cảnh tự nghĩ, không chép bố cục từng tranh, vì tranh gốc có bản quyền và trang đang công khai.
+- **Súng (12 lá):** dựng đúng mẫu súng ngoài đời, nằm trên giấy cũ; số tầm bắn trong vòng tròn ở góc dưới bên phải, Volcanic ghi ∞.
+- **Đồ vật, con vật (26 lá):** chụp gần một vật, nền quán rượu, vách gỗ hoặc sa mạc mờ.
+- **Người (9 lá):** dáng chibi 3D như nhân vật dùng chung, mặc đồ cao bồi. Mặt cũng theo kiểu của nhân vật dùng chung (ANam chốt 24/12/2026): mắt có lòng trắng và tròng màu, nam nữ khác nhau từ khối đầu, mỗi người một kiểu mắt riêng (`MAT` trong `loanda/ve/la.py`). Đã thử người dáng thật, trông như búp bê nên bỏ.
+- **Cảnh rộng (12 lá):** bóng đen trên nền hoàng hôn, riêng Saloon và General Store là mặt tiền nhà phố.
+- Lá trên tay chỉ rộng 66px nên mỗi lá chỉ có một vật hoặc một nhóm người. Lớp màu nước để nhẹ, đậm hơn thì hình bị đục ở cỡ này.
+- Viền nâu (đánh ngay), viền xanh (trang bị) giữ nguyên. Tên trên lá dùng font Rye (`loanda/rye.woff2`, giấy phép mở OFL); font chỉ có chữ không dấu, đủ cho tên tiếng Anh.
+
+**36 nhân vật BANG!** (ANam chốt 24/12/2026, thay hình SVG): giữ hình tượng cũ của từng người (mũ, râu, đồ cầm tay, màu nền), dựng 3D cùng khuôn người với lá bài và cùng lớp màu nước. Mặt theo kiểu của nhân vật dùng chung; mỗi người một kiểu mắt khai trong `MAT` của `nhanvat.py`, script dừng lại nếu hai người trùng dáng mắt.
