@@ -1,6 +1,5 @@
 // Mặt trống đồng Đông Sơn (nen3d.py lấy hoa văn từ đây để dựng 3D cho bộ nền bàn cờ) và ảnh biển SVG của bìa Cờ Tỷ Phú (shared/ve/bia.js).
-import { f, range, lin, FILTERS, karstPath, sun, peak, person, sampan } from './chung.js';
-import { junk, JUNK } from './o.js';
+import { f, range, lin, H, FILTERS, karstPath, sun, peak, person, sampan } from './chung.js';
 
 const EXTRA = `<filter id="rip-d" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".005 .028" numOctaves="4" seed="9" result="n"/>
   <feDiffuseLighting in="n" surfaceScale="11" diffuseConstant="1.2" lighting-color="#f4ffff" result="l"><feDistantLight azimuth="250" elevation="60"/></feDiffuseLighting><feBlend in="SourceGraphic" in2="l" mode="multiply" result="w"/>
@@ -32,6 +31,20 @@ const bigWater = (y, top, bot, id) => lin(`w${id}`, [[0, top], [1, bot]], `gradi
 const bigSky = (stops, h, clouds = .9) => `<defs>${lin('bsk', stops)}${lin('bcm', [[0, '#fff'], [1, '#fff', 0]])}<mask id="bcmk"><rect width="1400" height="${h}" fill="url(#bcm)"/></mask></defs><rect width="1400" height="${h + 10}" fill="url(#bsk)"/>${clouds ? `<g mask="url(#bcmk)" opacity="${clouds}"><rect width="1400" height="${h}" filter="url(#cloud)"/></g>` : ''}`;
 const at = (x, y, s, g, sx = 1) => `<g transform="translate(${x} ${y}) scale(${s * sx} ${s})">${g}</g>`;
 const gulls = (x, y, s = 1) => at(x, y, s, '<path d="M0 0q8-9 15 0q8-9 15 0M44-20q6-7 12 0q6-7 12 0M58 12q5-6 10 0q5-6 10 0" stroke="#2f4350" stroke-width="2.6" fill="none"/>');
+
+// Thuyền buồm nâu: 3 cánh buồm có nẹp, thân gỗ 2 tầng.
+const sail = (x, y, w, h, sk) => { const p = `M${x} ${y}C${x + w * .5} ${y - 4} ${x + w * .9} ${y + h * .12} ${x + w} ${y + h * .3}C${x + w * 1.08} ${y + h * .6} ${x + w * .98} ${y + h * .86} ${x + w * .84} ${y + h}L${x - sk} ${y + h * .93}C${x - sk * .4} ${y + h * .6} ${x} ${y + h * .3} ${x} ${y}Z`;
+  return `<path d="${p}" fill="url(#sail)"/>` + range(6).map((k) => { const t = (k + 1) / 7; return `<path d="M${f(x - sk * t)} ${f(y + h * t * .93)}Q${f(x + w * .55)} ${f(y + h * t * .93 + 4 - t * 3)} ${f(x + w * (t < .3 ? .62 + t : 1.02 - (t - .3) * .1))} ${f(y + h * (t * .9 + .1))}" stroke="#5b2110" stroke-width="1.5" fill="none"/><path d="M${f(x - sk * t)} ${f(y + h * t * .93 + 1.6)}Q${f(x + w * .55)} ${f(y + h * t * .93 + 5.6 - t * 3)} ${f(x + w * .98)} ${f(y + h * (t * .9 + .1) + 1.6)}" stroke="#ffc08a" stroke-opacity=".4" stroke-width="1" fill="none"/>`; }).join('')
+    + `<path d="${p}" fill="url(#sailsh)"/>`; };
+const junk = () => `<g id="junk"><path d="M170 352V214M214 352V196M254 352V226" stroke="#3a2414" stroke-width="3.4"/>`
+  + sail(172, 222, 34, 104, 12) + sail(216, 204, 48, 124, 14) + sail(256, 234, 30, 92, 6)
+  + `<path d="M138 336C160 342 250 344 292 326L282 356C250 368 176 368 152 358Z" fill="url(#hull)"/>`
+  + `<path d="M142 343C170 350 250 351 288 334M147 350C176 357 248 358 285 342" stroke="#2c1508" stroke-width="1" fill="none" stroke-opacity=".7"/>`
+  + `<path d="M138 336C160 342 250 344 292 326" stroke="#e0a466" stroke-width="2.4" fill="none"/>`
+  + `<path d="M176 340V326H250V338" fill="#7d4a24"/><path d="M172 326H254L250 320H177Z" fill="#c78b52"/>`
+  + range(7).map((k) => `<rect x="${181 + k * 10}" y="329" width="6.4" height="7" fill="#ffe2a0"/><rect x="${181 + k * 10}" y="329" width="6.4" height="2" fill="#5a3216"/>`).join('')
+  + `<path d="M214 196l13 4-13 5Z" fill="#da251d"/></g>`;
+const JUNK = lin('sail', [[0, '#8d3b1c'], [.5, '#cf6a33'], [1, '#a34a22']], H) + lin('sailsh', [[0, '#fff', .16], [.6, '#000', 0], [1, '#2a0d04', .4]]) + lin('hull', [[0, '#8a5227'], [1, '#2f170a']]);
 
 // ================= Biển đảo =================
 const bienCanh = () => canh(JUNK + lin('nsh', [[0, '#fff']]),

@@ -450,7 +450,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 
 **Không làm (đã chốt):** đấu giá, giao dịch đất giữa người chơi, gom tiền ở ô nghỉ.
 
-**Bot để test:** chủ bàn bấm "🤖 Thêm bot" ở phòng chờ (`typhu/bot.js`). Bot mua (đất kèm nhiều nhà nhất có thể) / xây / mua lại khi vẫn còn 200K$ dự phòng; Lễ hội chọn ô tiền thuê cao nhất; thẻ tấn công đánh ô thu tiền thuê cao nhất của đối thủ, bùa dán cho ô đắt nhất của mình, nhường ô rẻ nhất; Sân bay bay tới ô trống mua được, không có thì về đất của mình hoặc Xuất phát; ở Đảo hoang cứ gieo; nợ thì bán nhà, thế chấp, hết cách mới phá sản; không chuộc ô thế chấp.
+**Bot để test:** chủ bàn bấm "🤖 Thêm bot" ở phòng chờ (`typhu/bot.js`). Bot mua (đất kèm nhiều nhà nhất có thể) / xây / mua lại khi vẫn còn 200K$ dự phòng; Lễ hội chọn ô tiền thuê cao nhất; thẻ tấn công đánh ô thu tiền thuê cao nhất của đối thủ, bùa dán cho ô đắt nhất của mình, nhường ô rẻ nhất; Sân bay bay tới ô trống mua được, không có thì về đất của mình xây được, không nữa thì gieo như thường; ở Đảo hoang cứ gieo; nợ thì bán nhà, thế chấp, hết cách mới phá sản; không chuộc ô thế chấp.
 
 **Thất bại nếu:** client tự gieo xúc xắc, tự rút thẻ Cơ hội hoặc tự chọn ô tăng giá (chỉ chủ bàn làm việc này); có người bị trừ tiền sai; ván kẹt vì một người nợ tiền mà không có lối ra (phải luôn có lối ra: bán nhà, thế chấp hoặc phá sản).
 
@@ -468,7 +468,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 - **4 bãi biển:** Trà Cổ, Mỹ Khê, Mũi Né, Phú Quốc (giá 200K$ mỗi bãi, không xây nhà được).
 - **3 ô Cơ hội.**
 - **1 ô Thuế:** nộp 10% tổng giá trị đất đang sở hữu (đất + nhà, tính cả ô thế chấp); chưa có đất thì không mất gì. Bấm ô Thuế xem số tiền mình đang phải nộp.
-- **Các khoản phí** theo game Business Tour trên Steam (ANam chốt): Đảo hoang 200K$, Sân bay 50K$, ô tăng giá ×2, Thuế 10% giá trị đất.
+- **Các khoản phí** theo game Business Tour trên Steam (ANam chốt): Đảo hoang 200K$, Sân bay 50K$, Lễ hội 50K$, ô tăng giá ×2, Thuế 10% giá trị đất.
 
 *(Danh sách tỉnh, cách chia nhóm và mọi mức giá nằm trong `BOARD` ở `typhu/engine.js`)*
 
@@ -516,7 +516,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
    - **Khách sạn** chỉ xây được khi ô đã đủ 4 nhà từ trước và mình dừng lại đúng ô đó.
    - Không cần đủ bộ màu mới được xây.
    - **Xây xong là hết lượt** (chờ 2 giây rồi qua người sau; đổ đôi thì gieo tiếp), kể cả khi còn đủ tiền xây thêm cấp: muốn lên nhiều cấp thì chọn luôn số cấp trong một lần xây.
-5. Dừng ở góc **Sân bay**: trả phí **50.000$**, hết quyền gieo tiếp; lượt sau chọn 1 ô bất kỳ để bay tới (bay qua Xuất phát vẫn được lương). Xong việc ở ô vừa tới (mua, xây, trả thuê, mua lại hoặc bỏ qua) thì được **gieo đi tiếp ngay trong lượt đó**, một lần *(ANam chốt 25/12/2026)*. Bay ra Đảo hoang thì mất lượt.
+5. Dừng ở góc **Sân bay**: hết quyền gieo tiếp; lượt sau trả **50.000$** để bay tới **đất trống hoặc đất của mình** (kể cả bãi biển; bay qua Xuất phát vẫn được lương), không bay tới đất người khác hay ô đặc biệt. Không muốn bay, không đủ phí hoặc hết ô để bay thì gieo như thường, không mất phí *(theo Business Tour, ANam chốt 25/12/2026)*. Xong việc ở ô vừa tới (mua, xây hoặc bỏ qua) thì được **gieo đi tiếp ngay trong lượt đó**, một lần *(ANam chốt 25/12/2026)*.
 6. **Tự qua lượt:** khi không còn gì để chọn (không mua / mua lại / xây được, kể cả vì không đủ tiền), chủ bàn chờ **2 giây** (tính từ lúc quân đi tới nơi) rồi tự chuyển sang người sau, để cả bàn kịp nhìn (bot cũng chờ như người). Người vừa đi chỉ nhận thông báo khi có chuyện đáng báo, ví dụ "Đã mua Huế." hoặc "Không đủ tiền mua Hà Nội."; đi vào ô không có gì thì không báo. Nếu vừa đổ đôi thì không chờ mà về bước gieo luôn, kèm "Đổ đôi! Gieo tiếp 🎲". Trong 2 giây chờ vẫn bấm "Kết thúc lượt" để qua nhanh được.
 
 ### Tiền thuê
@@ -530,35 +530,36 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
   | TP. Hồ Chí Minh | 400K$ | 1.000K$ | 160K$ | 345K$ | 600K$ | 840K$ | 1.100K$ |
 
   - **Số nào có nguồn:** không tìm được bảng giá đầy đủ của Business Tour. Chỉ có số người chơi kể lại: Granada 3 nhà giá 210K$ thu 75K$; Tokyo 3 nhà giá 1.000K$ thu 600K$, Khách sạn thu 1.100K$. Các ô và các cấp ở giữa là nội suy; có bảng thật thì sửa `BOARD` và `rentAt`.
-  - **Bot đánh thử 300 ván mỗi cỡ bàn** (trung vị số lần gieo, giá cũ → giá mới kèm bộ 21 thẻ): 2 người 110 → 114, 4 người 161 → 196, 6 người 233 → 302. Trước khi có thẻ tấn công, khoảng 3% ván 6 người đánh mãi không xong; có rồi thì 300 ván đều kết thúc.
-- Sở hữu **đủ cả nhóm màu** không nhân tiền thuê (luật "đất trống ×2" bỏ vì đất luôn mua kèm nhà); trọn nhóm vẫn có hiệu ứng vương miện và tính vào điều kiện thắng Độc quyền.
-- **Bãi biển:** chủ có 1/2/3/4 bãi thì thu 50K$ / 100K$ / 200K$ / 400K$.
-- **Ô tăng giá ×2**, **Lễ hội ×2** (nhân dồn nếu trùng).
+  - **Bot đánh thử 300 ván mỗi cỡ bàn** (trung vị số lần gieo; ngoặc là mức 10% ván dài nhất): 2 người 103 (173), 3 người 142 (224), 4 người 164 (255), 5 người 202 (295), 6 người 243 (369). Ván nào cũng kết thúc. Trước khi có trọn nhóm ×2 và Lễ hội tăng chung: 4 người 196 (343), 6 người 315 (647).
+- Sở hữu **đủ cả nhóm màu**: tiền thuê mọi ô trong nhóm **×2** *(theo Business Tour, ANam chốt 25/12/2026)*; các ô có vương miện và tính vào điều kiện thắng Độc quyền.
+- **Bãi biển:** chủ có 1/2/3/4 bãi thì thu 25K$ / 50K$ / 100K$ / 200K$ *(theo Business Tour, ANam chốt 25/12/2026)*.
+- **Ô tăng giá ×2**, **Lễ hội ×2 tới ×10**. Nhiều hệ số trên một ô thì **cộng phần tăng thêm**, không nhân nhau: trọn nhóm ×2 + Lễ hội ×2 = ×3 *(theo Business Tour, ANam chốt 25/12/2026)*.
+- **Nguồn của các hệ số:** bài viết của người chơi trên Steam, không thấy luật chính thức công khai. Trọn nhóm ×2 và cách cộng: [hướng dẫn chọn đất](https://steamcommunity.com/sharedfiles/filedetails/?id=3071915108) (cách cộng chỉ suy từ 1 ví dụ "trọn nhóm + Lễ hội ở Tokyo là ×3"). Lễ hội tăng chung cả bàn: [chủ đề về thành tích ×10](https://steamcommunity.com/app/397900/discussions/0/2953753908227624685/); người viết không chắc có vượt ×10 không. Bãi biển: bài chọn đất và [5 lời khuyên](https://steamcommunity.com/sharedfiles/filedetails/?id=1327611312). Sân bay: [hướng dẫn cho người mới](https://steamcommunity.com/sharedfiles/filedetails/?id=1091085897).
 - **Ô đang thế chấp** không thu tiền thuê.
 
 ### Lễ hội (góc 16)
-- Dừng ở ô này thì chọn 1 ô đất của mình (không phải bãi biển, không đang thế chấp) để tổ chức lễ hội: tiền thuê ô đó **×2**. Có thể bỏ qua.
+- Dừng ở ô này thì chọn 1 ô đất của mình (không phải bãi biển, không đang thế chấp) để tổ chức lễ hội, phí **50.000$**. Có thể bỏ qua; không đủ phí thì không được chọn.
 - Cả bàn chỉ có **1 lễ hội** tại một thời điểm. Lễ hội mới thay thế lễ hội cũ. Thế chấp ô đang có lễ hội thì lễ hội mất.
-- **Tổ chức lại đúng ô đang Lễ hội** thì tiền thuê cộng dần: ×2 → ×3 → ×4 → tối đa **×5**. Tổ chức ở ô khác thì về ×2; bỏ qua thì giữ nguyên. Cờ trên ô hiện mức hiện tại (vd 🎉×3). *(ANam chốt)*
+- **Mức nhân tăng chung cho cả bàn:** lần đầu có người tổ chức là ×2, lần sau ×3, rồi ×4… tối đa **×10**, ai tổ chức và ở ô nào cũng tính. Ô mất Lễ hội thì tiền thuê về như thường, mức nhân của bàn vẫn giữ cho lần sau; bỏ qua thì không tăng. Cờ trên ô hiện mức hiện tại (vd 🎉×3). *(theo Business Tour, ANam chốt 25/12/2026)*
 
 ### Cơ hội
-- Một chồng **21 thẻ**, phỏng theo Business Tour *(ANam chốt 25/12/2026)*: ngoài thẻ may rủi còn có thẻ cho người rút chọn nhắm vào ô nào. Dừng ở ô Cơ hội thì máy hiện **vòng quay** rồi mới ra thẻ, dùng ngay (trừ Thẻ cứu hộ giữ lại được).
+- Một chồng **22 thẻ**, phỏng theo Business Tour *(ANam chốt 25/12/2026)*: ngoài thẻ may rủi còn có thẻ cho người rút chọn nhắm vào ô nào. Dừng ở ô Cơ hội thì máy hiện **vòng quay** rồi mới ra thẻ, dùng ngay (trừ Thẻ cứu hộ giữ lại được).
   - **Chọn ô của đối thủ:**
     - *Động đất:* phá 1 nhà (ô phải đang có nhà).
-    - *Cúp điện:* 3 lượt của chủ ô không thu được tiền thuê, nhà tối đi và có dấu 🕯️ kèm số lượt còn lại.
+    - *Cúp điện:* 3 lượt của chủ ô không thu được tiền thuê, nhà tối đi và có dấu 🕯️ kèm số lượt còn lại. Đánh được cả Khách sạn.
     - *Giải toả mặt bằng:* ép bán ô cho ngân hàng, chủ ô nhận 100% giá trị như khi tự bán.
-    - Khách sạn và bãi biển không bị tấn công. Được bỏ qua, không bắt buộc đánh ai.
+    - Bãi biển không bị tấn công; Khách sạn chỉ bị cúp điện. Được bỏ qua, không bắt buộc đánh ai.
   - **Chọn ô của mình:**
     - *Bùa hộ mệnh 🧿:* chặn 1 lần tấn công hoặc 1 lần mua lại rồi mất. Mua lại: có người dừng ở ô và đủ tiền mua lại thì tính là đã chặn; người không đủ tiền thì bùa chưa tốn.
     - *Nhường đất:* bắt buộc tặng 1 ô (kể cả bãi biển, Khách sạn) cho người ít tài sản nhất, để không ai dồn đất cho bạn thân. Người nhận đủ điều kiện độc quyền thì thắng luôn.
     - *Đăng cai Lễ hội:* tổ chức Lễ hội ngay, như dừng ở góc Lễ hội.
     - *Nâng cấp miễn phí:* lên 1 cấp (vòng đầu tối đa 3 nhà).
-  - **Tiền thuê lần tới:** gấp đôi (💸×2) hoặc giảm nửa (🎟️½), áp vào lần trả thuê kế tiếp, dấu hiện cạnh tên người chơi.
-  - **Đi chỗ khác:** ô đang có Lễ hội (chưa có thì tới góc Lễ hội), ô Thuế, Xuất phát, bãi biển gần nhất phía trước, Đảo hoang; *Vé máy bay* trả 50K$ rồi bay ngay, bay xong được gieo đi tiếp.
+  - **Tiền thuê lần tới:** gấp đôi (💸×2), giảm nửa (🎟️½) hoặc miễn hẳn (🎫0$), áp vào lần trả thuê kế tiếp, dấu hiện cạnh tên người chơi.
+  - **Đi chỗ khác:** ô đang có Lễ hội (chưa có thì tới góc Lễ hội), ô Thuế, Xuất phát, bãi biển gần nhất phía trước, Đảo hoang; *Vé máy bay* trả 50K$ rồi bay ngay (cùng luật chọn ô như Sân bay), bay xong được gieo đi tiếp; bỏ vé thì không mất phí.
   - **Tiền:** vé số 250K$, thưởng Tết 150K$, mỗi người tặng 30K$ (ai không đủ thì chỉ tặng phần đang có), học phí 150K$, bão lũ sửa nhà 40K$ mỗi nhà và 150K$ mỗi Khách sạn.
   - Không có ô nào hợp lệ hoặc không đủ tiền thì thẻ mất tác dụng, có ghi rõ trên bàn.
 - Thêm thẻ chọn ô mới: thêm loại vào `targetOk`, `useCard` trong `typhu/engine.js` và `TARGET` trong `typhu/main.js`; thẻ chọn ô của mình thì thêm vào danh sách ở `attack` trong `typhu/main.js`, không thì bàn coi là thẻ đánh đối thủ.
-- **Nguồn:** danh sách 12 thẻ do một blog Thổ Nhĩ Kỳ chép lại năm 2018; cách dùng chi tiết (khiên mấy lần, cúp điện tính lượt nào, tặng ai) các nguồn không nói, là phần ANam duyệt theo đề xuất.
+- **Nguồn:** danh sách 12 thẻ do một blog Thổ Nhĩ Kỳ chép lại năm 2018, thẻ miễn tiền thuê từ [một bài hướng dẫn khác](https://steamcommunity.com/sharedfiles/filedetails/?id=1441517317); cách dùng chi tiết (khiên mấy lần, cúp điện tính lượt nào, tặng ai) các nguồn không nói, là phần ANam duyệt theo đề xuất.
 - Thẻ được rút lần lượt; hết chồng thì trộn lại.
 
 ### Đảo hoang (nhà tù, góc 8)
@@ -579,14 +580,14 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 ### Thắng
 - **Độc quyền:** thắng ngay khi sở hữu **3 nhóm màu trọn vẹn** *(theo Business Tour, ANam chốt 25/12/2026)*, hoặc **trọn một cạnh bàn cờ** (mọi ô đất và bãi biển trên cạnh đó), hoặc **cả 4 bãi biển**.
 - **Phá sản hết người khác:** người cuối cùng còn trụ lại thì thắng.
-- **Hết giờ:** chủ bàn chọn 30 / 45 (mặc định) / 60 phút hoặc Không giới hạn. Hết giờ thì ai có **tổng tài sản** lớn nhất thắng. Tổng tài sản = tiền mặt + giá đất (ô đang thế chấp tính 50%) + giá nhà và Khách sạn đã xây.
+- **Hết giờ:** chủ bàn chọn 20 / 30 / 45 (mặc định) / 60 phút hoặc Không giới hạn. Hết giờ thì ai có **tổng tài sản** lớn nhất thắng. Tổng tài sản = tiền mặt + giá đất (ô đang thế chấp tính 50%) + giá nhà và Khách sạn đã xây.
 
 ### Người chơi offline
-Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho người đó, không mua, không xây, bỏ qua Lễ hội; đang ở lượt bay thì bay về Xuất phát; có thẻ nâng cấp thì nâng ô đầu tiên được. Nếu người đó đang nợ thì tự thế chấp đất trống trước, rồi bán ô; vẫn không đủ thì phá sản.
+Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho người đó, không mua, không xây, bỏ qua Lễ hội; đang ở lượt bay thì không bay, gieo như thường; có thẻ nâng cấp thì nâng ô đầu tiên được. Nếu người đó đang nợ thì tự thế chấp đất trống trước, rồi bán ô; vẫn không đủ thì phá sản.
 
 ### Giao diện
 - Bàn cờ lưới 9×9 (vòng 32 ô quanh viền), **xoay nghiêng 45°**: Xuất phát ở dưới cùng, Đảo hoang bên trái, Sân bay bên phải. Ô góc có hình riêng; nhà, cờ treo, cờ Lễ hội và quân cờ **dựng đứng** trên ô.
-- **Hình kiểu thật, nhiều chi tiết** (ANam chốt 22/12/2026): không viền đen, ánh sáng từ trên-trái, có bóng đổ và vân vật liệu (ngói, gạch, đá, gỗ, nước). Mọi hình là **ảnh WebP xuất sẵn** trong `typhu/hinh/`: bộ nền, nhà và hiệu ứng dựng 3D bằng Blender, tranh ô, khu nghỉ và vài hình đứng vẽ bằng code SVG, nguồn đều ở `typhu/ve/` (xem "Sửa hình" bên dưới).
+- **Hình kiểu thật, nhiều chi tiết** (ANam chốt 22/12/2026): không viền đen, ánh sáng từ trên-trái, có bóng đổ và vân vật liệu (ngói, gạch, đá, gỗ, nước). Mọi hình là **ảnh WebP xuất sẵn** trong `typhu/hinh/`: bộ nền, nhà, khu nghỉ, tranh ô, hình đứng và hiệu ứng dựng 3D bằng Blender, chỉ mặt đất 4 ô góc vẽ bằng code SVG, nguồn đều ở `typhu/ve/` (xem "Sửa hình" bên dưới); tranh lớn khi chạm vào ô là ảnh chụp thật.
 - **Bộ nền chọn được** (ANam chọn): chủ phòng chọn ở sảnh chờ, dưới ô "Giới hạn thời gian"; mặc định **Ngẫu nhiên mỗi ván**. Cả bàn thấy cùng một nền (lưu ở `state.theme`). Cả 4 nền dựng 3D bằng Blender (`ve/nen3d.py`, ANam chốt 25/12/2026). Mỗi nền là một ảnh gồm cả cảnh quanh bàn, sập gụ khảm xà cừ dưới bàn và mặt giữa bàn, chụp thẳng góc từ trên cao đúng độ nghiêng của bàn nên không có chân trời:
   - **Biển đảo**: biển xanh ngọc có vệt nắng dưới nước và bọt sóng, đảo đá vôi phủ cây, thuyền buồm nâu, thuyền câu, cá heo nhảy, hải âu; sập gỗ sáng màu đặt trên cồn cát có dừa, sao biển, vỏ ốc; giữa bàn là phá nước cạn viền cát và dây thừng, có san hô, rùa biển, cá; trống đồng gỉ xanh.
   - **Phố cổ đêm đèn lồng**: dãy nhà vàng mái ngói sáng đèn trên bờ kè đá, dây đèn lồng nhiều màu giăng ngang phố, sông đêm in bóng đèn, hoa đăng trôi, ghe có mui; sập đặt trên bến gỗ có cọc buộc dây thừng và đèn lồng đứng; giữa bàn là hồ trong kè đá có sen, cá koi, hoa đăng; trống đồng vàng.
@@ -595,11 +596,14 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
   - Ván lưu từ trước khi có bộ nền dùng Biển đảo.
 - **Giữa bàn** luôn có mặt trống đồng Đông Sơn đúc nổi 3D (hoa văn lấy từ `trong()` trong `ve/nen.js`): sao 14 cánh, vòng tròn đồng tâm, răng lược, người múa đội lông chim xen nhà sàn, 14 chim Lạc; màu đồng đổi theo nền. Tên người đang tới lượt và kết quả gieo nằm trên nhãn riêng để không lẫn vào hoa văn.
 - **Ô đất**: khối dày có mép đá sáng và thân gỗ (box-shadow xếp lớp), vẽ từ xa đến gần nên ô gần che thành ô xa. Phần trên là tranh, mép gần người xem là **dải tên** tô màu nhóm, chữ trắng (nhóm xanh trời, cam, vàng dùng chữ nâu cho dễ đọc). Ô có chủ thì dải tên thêm dòng tiền thuê, viền ô màu chủ; ô tăng giá viền cam; ô thế chấp có sọc trắng.
-- **Tranh ô** (`ve/o.js`): Hà Giang cột cờ Lũng Cú và ruộng bậc thang, Cao Bằng thác Bản Giốc, Lạng Sơn hoa đào, Điện Biên hầm chỉ huy có lá cờ trên nóc, Sơn La đồi chè, Ninh Bình Tràng An, Thanh Hoá Thành nhà Hồ, Nghệ An nhà tranh và đầm sen, Huế Ngọ Môn, Quảng Nam đèn lồng Hội An, Quảng Ngãi tỏi Lý Sơn, Bình Định tháp Chăm, Khánh Hoà cáp treo Nha Trang, Lâm Đồng rừng thông bên hồ, An Giang thốt nốt, Cần Thơ chợ nổi, Quảng Ninh vịnh Hạ Long, Hải Phòng Nhà hát lớn và hoa phượng, Hà Nội Chùa Một Cột, TP.HCM chợ Bến Thành; biển Trà Cổ phi lao, Mỹ Khê cầu Rồng, Mũi Né đồi cát, Phú Quốc hàng dừa. Ô Cơ hội là phong lì xì có dấu hỏi, ô Thuế là tờ khai đóng dấu đỏ. 4 ô góc là mặt đất nhìn từ trên xuống: đường đua, đảo cát, sân gạch, đường băng.
-- **Nhà** rộng khoảng 72% ô và lùi vào trong để không che dải tên. **Bãi biển đã có chủ** có khu nghỉ tô màu chủ, nâng cấp theo số bãi người đó đang có (đúng mức tiền thuê bãi): 1 bãi dù và ghế nằm; 2 bãi thêm quầy nước dừa; 3 bãi thêm nhà gỗ mái lá; 4 bãi khu nghỉ có hồ bơi, 2 nhà gỗ, cây dừa.
-- **Hình đứng trên ô** (`ve/dung.js`): Đảo hoang cây dừa và chai thư, Lễ hội cổng tre hội làng treo cờ ngũ sắc và đèn lồng (3D; hai chân đứng ở hai góc bên của ô, vòm cao hơn quân cờ, để ô và quân luôn lộ ra), Sân bay máy bay, bãi biển chưa có chủ dù sọc đỏ trắng, ô tăng giá cột cờ đuôi nheo, độc quyền vương miện, Xuất phát tấm biển xanh "⬅ XUẤT PHÁT" chạy dọc cạnh Xuất phát → Hà Giang. Hình có chỗ riêng **phía sau quân cờ**: quân vào ô thì hình đứng yên, không bị đẩy lên. Vương miện và nhãn Lễ hội "🎉×n" nằm trên nóc nhà.
+- **Tranh ô** (ANam chốt 25/12/2026): **tranh nhỏ trên ô** dựng 3D (`ve/o3d.py`), mỗi ô một biểu tượng to, chụp gần, vì trên bàn chỉ rộng 25–68px; **tranh lớn khi chạm vào** là ảnh chụp thật lấy từ Wikimedia Commons.
+  - Biểu tượng: Hà Giang cột cờ Lũng Cú, Cao Bằng thác Bản Giốc, Lạng Sơn hoa đào và núi đá, Điện Biên hầm De Castries có lá cờ trên nóc, Sơn La đồi chè, Ninh Bình thuyền Tam Cốc, Thanh Hoá cổng thành nhà Hồ, Nghệ An nhà tranh và ao sen, Huế Ngọ Môn, Quảng Nam đèn lồng Hội An, Quảng Ngãi rổ tỏi Lý Sơn, Bình Định tháp Chăm, Khánh Hoà cáp treo Nha Trang, Lâm Đồng rừng thông bên hồ và cẩm tú cầu, An Giang hàng thốt nốt và trâu, Cần Thơ chợ nổi, Quảng Ninh vịnh Hạ Long, Hải Phòng Nhà hát lớn và hoa phượng, Hà Nội Chùa Một Cột, TP.HCM chợ Bến Thành; biển Trà Cổ phi lao và thuyền cá, Mỹ Khê dù biển và cầu Rồng, Mũi Né đồi cát, Phú Quốc dừa và võng. Ô Cơ hội là phong lì xì có dấu hỏi, ô Thuế là tờ khai đóng dấu đỏ.
+  - Ảnh chụp chỉ lấy loại có giấy phép cho dùng lại (CC0, CC BY, CC BY-SA, phạm vi công cộng), khai ở `typhu/anh.js`; dưới ảnh luôn hiện dòng tác giả, giấy phép, bấm vào ra trang gốc. Trà Cổ, Nghệ An, Hải Phòng chưa tìm được ảnh hợp nên tranh lớn cũng dựng 3D, như Cơ hội và Thuế.
+  - 4 ô góc (`ve/o.js`) là mặt đất nhìn từ trên xuống: đường đua, đảo cát, sân gạch, đường băng.
+- **Nhà** rộng khoảng 72% ô và lùi vào trong để không che dải tên. **Bãi biển đã có chủ** có khu nghỉ tô màu chủ, nâng cấp theo số bãi người đó đang có (đúng mức tiền thuê bãi): 1 bãi dù và ghế nằm; 2 bãi thêm quầy nước dừa; 3 bãi thêm nhà gỗ mái lá, cây dừa; 4 bãi khu nghỉ có hồ bơi, 2 nhà gỗ, 2 cây dừa (`ve/nghi3d.py`).
+- **Hình đứng trên ô** (`ve/dung3d.py`): Đảo hoang cây dừa, chai thư, thùng gỗ, Lễ hội cổng tre hội làng treo cờ ngũ sắc và đèn lồng (hai chân đứng ở hai góc bên của ô, vòm cao hơn quân cờ, để ô và quân luôn lộ ra), Sân bay máy bay đậu dọc đường băng, bãi biển chưa có chủ dù sọc đỏ trắng và ghế nằm, ô tăng giá cột cờ đuôi nheo, độc quyền vương miện, Xuất phát tấm biển xanh "⬅ XUẤT PHÁT" chạy dọc cạnh Xuất phát → Hà Giang. Hình có chỗ riêng **phía sau quân cờ**: quân vào ô thì hình đứng yên, không bị đẩy lên. Vương miện và nhãn Lễ hội "🎉×n" nằm trên nóc nhà.
 - **Chạm vào một ô** để xem chi tiết: bảng nổi giữa màn hình có tranh lớn, giá, chủ, cấp nhà, tiền thuê, có phải ô tăng giá không; đóng bằng nút ✕, bấm ra ngoài hoặc phím Esc. Lúc đang chọn ô cho Lễ hội / Sân bay / xây từ xa / thẻ Cơ hội thì không hiện bảng, để không che nút hành động. Trên lớp nhà không có nhãn tên nổi (ANam bỏ vì che hình).
-- **Đang chọn 1 ô:** ô chọn được sáng trắng. Khi phải chọn **ô của mình** (Lễ hội, xây từ xa, nâng cấp, bùa hộ mệnh, nhường đất), mọi ô không phải của mình tối đi, nhà và dấu hiệu trên đó ẩn để không che nhà mình. Thẻ **đánh đối thủ** (động đất, cúp điện, giải toả) thì ngược lại: chỉ để lại các ô đánh được, nhà mình và ô không đánh được đều ẩn (ANam chốt 25/12/2026). Chỉ máy của người đang chọn thấy như vậy; chọn xong bàn trở lại bình thường.
+- **Đang chọn 1 ô:** ô chọn được sáng trắng. Khi phải chọn **ô của mình** (Lễ hội, xây từ xa, nâng cấp, bùa hộ mệnh, nhường đất), mọi ô không phải của mình tối đi, nhà và dấu hiệu trên đó ẩn để không che nhà mình. Thẻ **đánh đối thủ** (động đất, cúp điện, giải toả) thì ngược lại: chỉ để lại các ô đánh được, nhà mình và ô không đánh được đều ẩn (ANam chốt 25/12/2026). Lúc **chọn chỗ bay**, ô không bay tới được chỉ tối đi, nhà vẫn hiện, vì bay xong gieo tiếp ngay nên cần thấy nhà đối thủ mà tránh. Chỉ máy của người đang chọn thấy như vậy; chọn xong bàn trở lại bình thường.
 - **Quân cờ** là nhân vật người chơi đã chọn, áo tô màu của người đó.
 - **Thẻ người chơi** ở 4 góc (người thứ 5, 6 xếp tầng hai): nền kem viền vàng, ảnh tròn viền màu người chơi; người đang tới lượt có viền sáng.
 - **Rút Cơ hội** có vòng quay 3D 8 múi trong vành vàng gắn đèn.
@@ -610,10 +614,11 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 - Phía dưới bàn cờ: tiền của mọi người, đồng hồ đếm ngược nếu có giới hạn thời gian, các nút hành động của lượt hiện tại; lúc nợ hiện sẵn danh sách ô của mình để đánh dấu bán (kèm nút thế chấp đất trống).
 
 ### Sửa hình
-1. Sửa code SVG trong `typhu/ve/`: `o.js` tranh ô, `nha.js` khu nghỉ, `dung.js` Đảo hoang, máy bay, dù biển, biển Xuất phát, `nen.js` hoa văn trống đồng và ảnh biển của bìa trang chủ (`nen/bien-canh`, game không tải), `chung.js` đồ nghề dùng chung (vân vật liệu, nước, núi, cây, mái ngói).
-2. Chạy `node typhu/ve/xuat.mjs` (xuất hết) hoặc thêm tên để xuất riêng, ví dụ `o/1 nghi/3 dung/jail`. Cần Chrome; để chỗ khác thì đặt biến môi trường `CHROME`.
+1. Phần SVG sửa trong `typhu/ve/`: `o.js` mặt đất 4 ô góc, `nen.js` hoa văn trống đồng và ảnh biển của bìa trang chủ (`nen/bien-canh`, game không tải), `chung.js` đồ nghề dùng chung (vân vật liệu, núi, cây, mái ngói).
+2. Chạy `node typhu/ve/xuat.mjs` (xuất hết) hoặc thêm tên để xuất riêng, ví dụ `o/0`. Cần Chrome; để chỗ khác thì đặt biến môi trường `CHROME`.
 3. Tăng `PIC_V` trong `typhu/main.js` để trình duyệt tải ảnh mới.
-- **Phần dựng 3D** (cần Blender 5.3, Node, Chrome): bộ nền sửa `typhu/ve/nen3d.py`; pháo hoa, cổng Lễ hội, vương miện, cột cờ tăng giá, vòng quay, xúc xắc sửa `typhu/ve/dung3d.py`. Chạy `blender -b --factory-startup --python-exit-code 1 -P typhu/ve/nen3d.py` (thêm `-- bien`, `pho`, `ruong` hoặc `tet` để xuất một nền; `dung3d.py` thì thêm `-- festival`, `xucxac`…). Mỗi nền khoảng 1–1,5 phút trên card RTX; đặt biến môi trường `RONG=980` để xem nháp. Nhà sửa `typhu/ve/nha3d.py`, thêm `-- ba-cu` (cả bộ) hoặc `-- ba-cu/3` (một cấp); đặt `NHAP=1 MAU=0` để xem nháp nhanh một màu (nhớ xuất lại bản thật); cả 20 nhân vật mất khoảng 20 phút. Thêm nhân vật mới thì thêm một hàm cùng tên vào đó, test báo nếu thiếu. Ba file này theo GPL-3.0-or-later. Xuất xong cũng tăng `PIC_V`. Đổi số khung hoặc cỡ khung pháo hoa thì sửa cả `.fw` trong `main.js` (có test báo lệch). Sửa khối xúc xắc hoặc `ban3d.py`, `la.py` mà nó mượn đồ nghề thì xem lại cả hình bên này.
+- **Phần dựng 3D** (cần Blender 5.3, Node, Chrome): bộ nền sửa `typhu/ve/nen3d.py`; tranh ô sửa `typhu/ve/o3d.py` (thêm `-- ha_noi`; cả bộ khoảng 2 phút), khu nghỉ `typhu/ve/nghi3d.py` (thêm `-- 4`); pháo hoa, cổng Lễ hội, Đảo hoang, máy bay, dù biển, biển Xuất phát, vương miện, cột cờ tăng giá, vòng quay, xúc xắc sửa `typhu/ve/dung3d.py`. Chạy `blender -b --factory-startup --python-exit-code 1 -P typhu/ve/nen3d.py` (thêm `-- bien`, `pho`, `ruong` hoặc `tet` để xuất một nền; `dung3d.py` thì thêm `-- festival`, `xucxac`…). Mỗi nền khoảng 1–1,5 phút trên card RTX; đặt biến môi trường `RONG=980` để xem nháp. Nhà sửa `typhu/ve/nha3d.py`, thêm `-- ba-cu` (cả bộ) hoặc `-- ba-cu/3` (một cấp); đặt `NHAP=1 MAU=0` để xem nháp nhanh một màu (nhớ xuất lại bản thật); cả 20 nhân vật mất khoảng 20 phút. Thêm nhân vật mới thì thêm một hàm cùng tên vào đó, test báo nếu thiếu. Các file `.py` này theo GPL-3.0-or-later. `o3d.py` và `nghi3d.py` mượn đồ nghề của `nha3d.py`, `dung3d.py`, `nen3d.py` nên sửa phần chung thì xem lại cả hai. Xuất xong cũng tăng `PIC_V`. Đổi số khung hoặc cỡ khung pháo hoa thì sửa cả `.fw` trong `main.js` (có test báo lệch). Sửa khối xúc xắc hoặc `ban3d.py`, `la.py` mà nó mượn đồ nghề thì xem lại cả hình bên này.
+- **Đổi ảnh chụp của một ô:** cắt ảnh về 960×720, lưu đè `typhu/hinh/o/<số ô>-to.webp`, sửa dòng của ô đó trong `typhu/anh.js` (test báo nếu giấy phép không cho dùng lại), rồi tăng `PIC_V` và `?v=` của `anh.js` trong `main.js`. Xoá dòng trong `anh.js` rồi chạy `o3d.py` thì ô đó dùng tranh lớn dựng 3D.
 - Mỗi hình chỉ có một nguồn vẽ, SVG hoặc Blender, có test báo.
 
 - Màu nhà và màu áo nhân vật lấy từ `AVATAR_COLORS` trong `shared/avatars.js`, phải trùng `--p0`..`--p5` trong `main.js` (có test báo lệch). Đổi màu người chơi thì sửa cả hai chỗ rồi xuất lại.

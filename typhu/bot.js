@@ -21,7 +21,7 @@ export function botAction(v) {
   if (v.phase === 'fly') {
     const free = BOARD.findIndex((b, i) => ['land', 'beach'].includes(b.t) && !v.own[i] && b.price <= spare);
     const grow = mineList.find(([pos, o]) => BOARD[pos].t === 'land' && !o.mort && o.level < HOTEL);
-    return { type: 'fly', pos: free >= 0 ? free : grow ? grow[0] : 0 };
+    return { type: 'fly', pos: free >= 0 ? free : grow ? grow[0] : null };
   }
 
   if (v.phase === 'festival') {

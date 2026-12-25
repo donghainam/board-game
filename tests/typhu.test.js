@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ANIM, BOARD, EVENTS, GO, JAIL_FINE, PASS_MS, START_CASH as S, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, rentAt, buyCost, assets, THEME_IDS, FLY_FEE, taxOf, canPick } from '../typhu/engine.js';
+import { ANIM, BOARD, EVENTS, GO, JAIL_FINE, PASS_MS, START_CASH as S, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, rentAt, buyCost, assets, THEME_IDS, FLY_FEE, FEST_FEE, taxOf, canPick } from '../typhu/engine.js';
 
 const T = 1_000_000;
 // rng cho ra lần lượt các mặt xúc xắc trong mảng (mỗi phần tử là 1 mặt 1..6).
@@ -20,8 +20,8 @@ const UPGRADE = EVENTS.findIndex((e) => e.upgrade);
 const pass = (s) => { assert.ok(s.passAt, 'phải đang chờ tự qua lượt'); return onTimer(s, s.passAt); };
 
 test('canPick: ô sáng ở mỗi bước chọn 1 ô đúng bằng ô engine nhận', () => {
-  const s0 = () => { const s = own(own(own(own(own(mk(), 1, 'A', 1), 2, 'A', 0, true), 3, 'A', 5), 4, 'A'), 5, 'B', 1); s.turn = 0; s.players[0].laps = 1; return s; };
-  const steps = [['festival', null, [1, 3]], ['remote', null, [1]], ['upgrade', null, [1]], ['target', 'shield', [1]], ['target', 'gift', [1, 2, 3, 4]], ['target', 'quake', [5]], ['act', null, []]];
+  const s0 = () => { const s = own(own(own(own(own(own(mk(), 1, 'A', 1), 2, 'A', 0, true), 3, 'A', 5), 4, 'A'), 5, 'B', 1), 6, 'B', 5); s.turn = 0; s.players[0].laps = 1; return s; };
+  const steps = [['festival', null, [1, 3]], ['fly', null, BOARD.map((b, i) => (b.price && i !== 5 && i !== 6 ? i : -1)).filter((i) => i >= 0)], ['remote', null, [1]], ['upgrade', null, [1]], ['target', 'shield', [1]], ['target', 'gift', [1, 2, 3, 4]], ['target', 'quake', [5]], ['target', 'dark', [5, 6]], ['act', null, []]];
   for (const [phase, target, want] of steps) {
     const s = { ...s0(), phase, target, lastEvent: {} }, all = BOARD.map((_, i) => i);
     assert.deepEqual(all.filter((i) => canPick(s, s.players[0], i)), want, target || phase);
@@ -78,20 +78,25 @@ test('tiền thuê: nhà, khách sạn, đủ bộ màu, lễ hội, bãi biển
   const s = mk();
   own(s, 1, 'A', 3);
   assert.equal(rentOf(s, 1), 70_000);
-  own(s, 2, 'A'); own(s, 3, 'A');
-  assert.equal(rentOf(s, 1), 70_000, 'trọn nhóm màu không nhân tiền thuê');
   own(s, 1, 'A', 5);
   assert.equal(rentOf(s, 1), 130_000);
-  s.festival = 1;
-  assert.equal(rentOf(s, 1), 260_000);
-  own(s, 4, 'B'); own(s, 14, 'B');
-  assert.equal(rentOf(s, 4), 100_000);
-  own(s, 14, 'A');
-  assert.equal(rentOf(s, 4), 50_000, '1 bãi biển: 50K$');
+  own(s, 2, 'A'); own(s, 3, 'B');
+  assert.equal(rentOf(s, 1), 130_000, 'thiếu 1 ô thì chưa trọn nhóm');
+  own(s, 3, 'A');
+  assert.equal(rentOf(s, 1), 2 * 130_000, 'trọn nhóm màu ×2');
+  s.festival = 1; s.festLv = 2;
+  assert.equal(rentOf(s, 1), 3 * 130_000, 'trọn nhóm + Lễ hội ×2 = ×3, cộng chứ không nhân');
+  s.festLv = 10;
+  assert.equal(rentOf(s, 1), 11 * 130_000);
+  own(s, 4, 'B');
+  assert.equal(rentOf(s, 4), 25_000, '1 bãi biển: 25K$');
   own(s, 14, 'B');
+  assert.equal(rentOf(s, 4), 50_000);
+  own(s, 18, 'B');
+  assert.equal(rentOf(s, 4), 100_000);
   s.hot = [4, 1];
   assert.equal(rentOf(s, 4), 200_000, 'ô tăng giá: tiền thuê ×2 (cả bãi biển)');
-  assert.equal(rentOf(s, 1), 520_000, 'ô tăng giá cộng dồn với lễ hội');
+  assert.equal(rentOf(s, 1), 12 * 130_000, 'ô tăng giá cộng thêm 1 nữa');
   s.hot = [];
   own(s, 1, 'A', 0, true);
   assert.equal(rentOf(s, 1), 0, 'thế chấp không thu');
@@ -202,12 +207,12 @@ test('nhà tù: trả 500k, đổ đôi để ra, lượt 3 bắt buộc trả',
   assert.equal(cash(forced, 'A') <= S - JAIL_FINE, true);
 });
 
-test('Sân bay: lượt sau chọn bay tới ô bất kỳ, bay qua Xuất phát được lương', () => {
+test('Sân bay: lượt sau trả phí bay tới đất trống hoặc đất của mình, bay qua Xuất phát được lương', () => {
   let s = mk();
   s.players[0].pos = 21;
   s = A(s, 'A', { type: 'roll' }, dice(1, 2)); // 21 → 24
   assert.equal(s.players[0].fly, true);
-  assert.equal(cash(s, 'A'), S - FLY_FEE, 'vào Sân bay trả phí');
+  assert.equal(cash(s, 'A'), S, 'vào Sân bay chưa mất phí, bay mới trả');
   s = pass(s);
   assert.equal(s.players[s.turn].id, 'B', 'ô Sân bay không có gì để chọn → tự qua lượt');
   s = A(s, 'B', { type: 'roll' }, dice(1, 2));
@@ -215,8 +220,9 @@ test('Sân bay: lượt sau chọn bay tới ô bất kỳ, bay qua Xuất phát
   assert.equal(s.players[s.turn].id, 'A');
   assert.equal(s.phase, 'fly');
   NO(s, 'A', { type: 'roll' });
-  NO(s, 'A', { type: 'fly', pos: 24 });
-  NO(s, 'A', { type: 'fly', pos: 32 });
+  own(s, 6, 'B', 1); own(s, 7, 'A', 1);
+  for (const pos of [24, 32, 0, 8, 12, 6]) NO(s, 'A', { type: 'fly', pos }); // ô đặc biệt, đất người khác
+  assert.equal(A(s, 'A', { type: 'fly', pos: 7 }).offer.build, 7, 'bay về đất mình thì được xây');
   const f = A(s, 'A', { type: 'fly', pos: 5 });
   assert.equal(f.players[0].pos, 5);
   assert.equal(f.players[0].fly, false);
@@ -225,9 +231,19 @@ test('Sân bay: lượt sau chọn bay tới ô bất kỳ, bay qua Xuất phát
   assert.equal(f.offer.buy, 5);
   const g = A(s, 'A', { type: 'fly', pos: 29 });
   assert.equal(cash(g, 'A'), S - FLY_FEE, 'không qua Xuất phát');
+  const h = A(s, 'A', { type: 'fly', pos: null });
+  assert.deepEqual([h.phase, h.turn, h.players[0].fly, cash(h, 'A')], ['roll', s.turn, false, S], 'không bay thì gieo như thường, không mất phí');
 });
 
-test('Sân bay: bay xong được gieo đi tiếp ngay trong lượt đó, một lần, trừ khi ra Đảo hoang', () => {
+test('Sân bay: không đủ phí hoặc hết ô để bay thì tới lượt được gieo luôn', () => {
+  const toi = (sua) => { const s = mk(); s.turn = 1; s.phase = 'act'; s.passAt = T; Object.assign(s.players[0], { fly: true, pos: 24 }); sua(s); return pass(s); };
+  assert.equal(toi(() => {}).phase, 'fly');
+  for (const s of [toi((x) => { x.players[0].cash = FLY_FEE - 1; }), toi((x) => BOARD.forEach((b, i) => b.price && own(x, i, 'B')))]) {
+    assert.deepEqual([s.turn, s.phase, s.players[0].fly], [0, 'roll', false]);
+  }
+});
+
+test('Sân bay: bay xong được gieo đi tiếp ngay trong lượt đó, một lần', () => {
   const s = { ...mk(), phase: 'fly' };
   Object.assign(s.players[0], { fly: true, pos: 24 });
   let t = A(A(s, 'A', { type: 'fly', pos: 5 }), 'A', { type: 'buy', levels: 1 }); // mua xong
@@ -239,10 +255,6 @@ test('Sân bay: bay xong được gieo đi tiếp ngay trong lượt đó, một
   assert.equal(t.phase, 'roll');
   t = A(A(t, 'A', { type: 'roll' }, dice(1, 3)), 'A', { type: 'end' }); // gieo không ra đôi: hết lượt như thường
   assert.equal(t.turn, 1, 'chỉ được đi tiếp một lần');
-  own(s, 5, 'B', 3);
-  t = A(s, 'A', { type: 'fly', pos: 5 }); // đất người khác, trả thuê xong còn quyền mua lại
-  assert.equal(A(t, 'A', { type: 'end' }).phase, 'roll');
-  assert.equal(A(s, 'A', { type: 'fly', pos: 8 }).turn, 1, 'bay ra Đảo hoang thì mất lượt');
 });
 
 test('thẻ Cơ hội nâng cấp: +1 cấp miễn phí, vòng đầu tối đa 3 nhà', () => {
@@ -315,6 +327,7 @@ test('độc quyền: 3 nhóm màu / trọn 1 cạnh / 4 bãi biển', () => {
 });
 
 test('hết giờ: tổng tài sản cao nhất thắng', () => {
+  assert.equal(start(['A', 'B'], { config: { minutes: 20 } }, () => 0, T).endsAt, T + 20 * 60000);
   let s = start(['A', 'B'], { config: { minutes: 30 } }, () => 0, T);
   assert.equal(nextTimer(s), T + 30 * 60000);
   own(s, 31, 'B', 1);
@@ -349,9 +362,9 @@ test('cơ hội: vé số, vào tù, sinh nhật; viewFor không lộ chồng th
 const rut = (s, k, v) => { s.deck = [EVENTS.findIndex((e) => e[k] !== undefined && (v === undefined || e[k] === v))]; assert.ok(s.deck[0] >= 0, k); s.players[0].pos = 9; return A(s, 'A', { type: 'roll' }, dice(1, 2)); };
 const chon = (s, pos) => A(s, 'A', { type: 'target', pos });
 
-test('bộ thẻ: 21 thẻ, thẻ nào cũng có tác dụng', () => {
-  assert.equal(EVENTS.length, 21);
-  assert.equal(new Set(EVENTS.map((e) => e.text)).size, 21);
+test('bộ thẻ: 22 thẻ, thẻ nào cũng có tác dụng', () => {
+  assert.equal(EVENTS.length, 22);
+  assert.equal(new Set(EVENTS.map((e) => e.text)).size, 22);
   const loai = ['cash', 'repair', 'nextBeach', 'jail', 'jailCard', 'fromEach', 'moveTo', 'upgrade', 'target', 'rentX', 'toFest', 'ticket', 'fest'];
   for (const e of EVENTS) assert.equal(Object.keys(e).filter((k) => loai.includes(k)).length, 1, e.text);
 });
@@ -377,6 +390,7 @@ test('cúp điện: không thu tiền thuê trong 3 lượt của chủ ô', () 
     s = { ...s, turn: 0, phase: 'act', passAt: T, offer: {} };
   }
   assert.ok(rentOf(s, 6) > 0, 'có điện lại');
+  assert.equal(rentOf(chon(rut(own(mk(), 31, 'B', 5), 'target', 'dark'), 31), 31), 0, 'Khách sạn cũng bị cúp điện');
 });
 
 test('giải toả: chủ ô nhận 100% giá trị, ô về ngân hàng, mất Lễ hội', () => {
@@ -415,8 +429,8 @@ test('nhường đất: ô về người ít tài sản nhất, không bỏ qua 
   assert.notEqual(rut(mk(), 'target', 'gift').phase, 'target', 'chưa có đất thì thôi');
 });
 
-test('thuê gấp đôi / giảm nửa: áp đúng 1 lần trả thuê kế tiếp', () => {
-  for (const [x, tra] of [[2, 60_000], [.5, 15_000]]) {
+test('thuê gấp đôi / giảm nửa / miễn: áp đúng 1 lần trả thuê kế tiếp', () => {
+  for (const [x, tra] of [[2, 60_000], [.5, 15_000], [0, 0]]) {
     let s = rut(own(mk(), 6, 'B', 1), 'rentX', x);
     assert.equal(s.players[0].rentX, x);
     s = { ...s, turn: 0, phase: 'roll', passAt: null }; s.players[0].pos = 0;
@@ -433,14 +447,18 @@ test('thẻ đi chỗ khác: ô đang có Lễ hội, ô Thuế; vé máy bay; �
   assert.equal(rut(mk(), 'toFest').players[0].pos, 16, 'chưa ai tổ chức: tới góc Lễ hội');
   assert.equal(rut(mk(), 'moveTo', 30).players[0].pos, 30);
   let v = rut(mk(), 'ticket');
-  assert.deepEqual([v.phase, cash(v, 'A')], ['fly', S - FLY_FEE]);
+  assert.deepEqual([v.phase, cash(v, 'A')], ['fly', S]);
+  const thoi = A(v, 'A', { type: 'fly', pos: null });
+  assert.deepEqual([thoi.phase, !!thoi.passAt, cash(thoi, 'A')], ['act', true, S], 'bỏ vé thì hết lượt, không mất phí');
   v = A(A(v, 'A', { type: 'fly', pos: 5 }), 'A', { type: 'end' });
-  assert.equal(v.phase, 'roll', 'bay xong được gieo đi tiếp như ở Sân bay');
+  assert.deepEqual([v.phase, cash(v, 'A')], ['roll', S - FLY_FEE + GO], 'bay xong được gieo đi tiếp như ở Sân bay');
   const n = mk(); n.players[0].cash = 10_000;
   const k = rut(n, 'ticket');
   assert.deepEqual([k.phase === 'fly', cash(k, 'A')], [false, 10_000], 'không đủ tiền thì không bay');
   assert.equal(A(rut(own(mk(), 5, 'A', 1), 'fest'), 'A', { type: 'festival', pos: 5 }).festival, 5);
   assert.notEqual(rut(mk(), 'fest').phase, 'festival', 'chưa có đất thì thôi');
+  const x = own(mk(), 5, 'A', 1); x.players[0].cash = FEST_FEE - 1;
+  assert.match(rut(x, 'fest').lastEvent.text, /không đủ tiền/);
 });
 
 test('bỏ lượt hộ khi đang phải chọn ô cho thẻ: thẻ nào cũng qua được lượt', () => {
@@ -609,18 +627,22 @@ test('bán ô: nhận 100% giá trị (đất + nhà), ô về ngân hàng, ngư
   assert.equal(cash(b, 'B'), S);
 });
 
-test('Lễ hội tổ chức lại đúng ô đang Lễ hội: tiền thuê cộng dần ×2 → ×3 → ×4 → ×5, ô khác về ×2', () => {
+test('Lễ hội: mỗi lần tổ chức cả bàn tăng thêm 1 (×2 → ×3 … ×10), ai, ở ô nào cũng tính; phí mỗi lần 50K$', () => {
   const at = (s0, pos) => { const s = own(own(s0, 21, 'A', 1), 23, 'A', 1); s.players[0].pos = 13; s.turn = 0; s.phase = 'roll'; s.offer = {}; return A(A(s, 'A', { type: 'roll' }, dice(1, 2)), 'A', { type: 'festival', pos }); };
   const base = rentOf(own(mk(), 21, 'A', 1), 21);
   let s = at(mk(), 21);
   assert.deepEqual([s.festival, s.festLv, rentOf(s, 21)], [21, 2, base * 2]);
-  s = at(s, 21);
-  assert.deepEqual([s.festLv, rentOf(s, 21)], [3, base * 3]);
-  s = at(at(at(s, 21), 21), 21);
-  assert.equal(s.festLv, 5, 'tối đa ×5');
+  assert.equal(cash(s, 'A'), S - FEST_FEE);
   s = at(s, 23);
-  assert.deepEqual([s.festival, s.festLv], [23, 2], 'sang ô khác thì về ×2');
-  assert.equal(rentOf(s, 21), base);
+  assert.deepEqual([s.festival, s.festLv, rentOf(s, 21)], [23, 3, base], 'sang ô khác vẫn tăng tiếp');
+  s = own(s, 19, 'B', 1); s.players[1].pos = 13; Object.assign(s, { turn: 1, phase: 'roll', offer: {}, passAt: null });
+  s = A(A(s, 'B', { type: 'roll' }, dice(1, 2)), 'B', { type: 'festival', pos: 19 });
+  assert.deepEqual([s.festival, s.festLv], [19, 4], 'người khác tổ chức cũng tăng tiếp');
+  for (let k = 0; k < 8; k++) s = at(s, 21);
+  assert.equal(s.festLv, 10, 'tối đa ×10');
+  const het = own(mk(), 21, 'A', 1); Object.assign(het.players[0], { pos: 13, cash: FEST_FEE - 1 });
+  const h = A(het, 'A', { type: 'roll' }, dice(1, 2));
+  assert.notEqual(h.phase, 'festival'); assert.match(h.notice.text, /Không đủ tiền/);
   const skip = A(A({ ...mk(), festival: 23, festLv: 3, own: { 21: { owner: 'A', level: 1, mort: false } }, players: mk().players.map((p, k) => (k ? p : { ...p, pos: 13 })) }, 'A', { type: 'roll' }, dice(1, 2)), 'A', { type: 'festival', pos: null });
   assert.deepEqual([skip.festival, skip.festLv], [23, 3], 'bỏ qua thì giữ nguyên');
 });

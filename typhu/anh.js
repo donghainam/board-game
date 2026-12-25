@@ -1,0 +1,25 @@
+// Ảnh chụp thật trong bảng thông tin ô (hinh/o/<số ô>-to.webp, 960×720), lấy từ Wikimedia Commons, đã cắt và chỉnh sáng. Giấy phép buộc ghi tác giả nên main.js hiện dòng nguồn dưới ảnh.
+// Ô không có ở đây thì tranh lớn dựng 3D (ve/o3d.py). Đổi ảnh: chỉ lấy ảnh có giấy phép cho dùng lại (CC0, CC BY, CC BY-SA, phạm vi công cộng), thay file rồi sửa dòng của ô đó: [tác giả, giấy phép, trang gốc].
+export const ANH = {
+  1: ['Leminhel', 'phạm vi công cộng', 'https://commons.wikimedia.org/wiki/File:C%E1%BB%99t_c%E1%BB%9D_L%C5%A9ng_C%C3%BA.JPG'],
+  2: ['Ekrem Canli', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Ban_Gioc_Waterfalls_II.jpg'],
+  3: ['Viethavvh', 'phạm vi công cộng', 'https://commons.wikimedia.org/wiki/File:Quymon.JPG'],
+  5: ['Pilip', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:H%E1%BA%A7m_ch%E1%BB%89_huy_c%E1%BB%A9_%C4%91i%E1%BB%83m_%C4%90i%E1%BB%87n_Bi%C3%AAn_Ph%E1%BB%A7.jpg'],
+  6: ['Linh Pham', 'CC0', 'https://commons.wikimedia.org/wiki/File:M%E1%BB%99c_Ch%C3%A2u_District,_Vietnam_(Unsplash).jpg'],
+  7: ['Jakub Hałun', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Trang_An_Landscape_Complex,_Ninh_Binh_Province,_Vietnam,_20240202_1433_5283.jpg'],
+  9: ['Silviculture', 'phạm vi công cộng', 'https://commons.wikimedia.org/wiki/File:Tay_Do_castle_South_gate.JPG'],
+  11: ['Chainwit.', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Hu%E1%BA%BF_(2024)_-_Meridian_Gate_-_Ng%E1%BB%8D_M%C3%B4n_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)_-_img_05.jpg'],
+  13: ['Christophe95', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Lanterns_in_Hoi_An_3.jpg'],
+  14: ['Kuroczynski', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Da_Nang_china_Beach_2020_IMG_4009.jpg'],
+  15: ['BertholdD', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Ly_Son3.jpg'],
+  17: ['Ms Sarah Welch', 'CC0', 'https://commons.wikimedia.org/wiki/File:0040323_Thap_Banh_It_complex,_Nhon_Hoa,_Binh_Dinh_Vietnam_153.jpg'],
+  18: ['Vyacheslav Argenberg', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Vietnam,_Mui_Ne_sand_dunes.jpg'],
+  19: ['calflier001', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:NHA_TRANG_SEA_CABLE_CAR_VIETNAM_JAN_2012_(6863658014).jpg'],
+  21: ['Phương Huy', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:%C4%90%C3%A0_L%E1%BA%A1t_n%C4%83m_2013,_h%E1%BB%93_n%C6%B0%E1%BB%9Bc_%E1%BB%9F_trung_t%C3%A2m_c%E1%BB%A7a_%C4%90%C3%A0_L%E1%BA%A1t_(2).jpg'],
+  22: ['Tran Anh Khoa', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:So%C3%A0i_So_lake,_Tri_Ton,_An_Giang_province,_Vietnam_(32899553521).jpg'],
+  23: ['Jean-Marc Astesana', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Cai_Rang_floating_market_(15724707578).jpg'],
+  25: ['Elmschrat', 'CC0', 'https://commons.wikimedia.org/wiki/File:1_Phu_Quoc_sunset.jpg'],
+  26: ['Arianos', 'phạm vi công cộng', 'https://commons.wikimedia.org/wiki/File:Halong_bay_vietnam.JPG'],
+  29: ['thalling55', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:One_Pillar_Pagoda,_Hanoi_(1345321938).jpg'],
+  31: ['Riza', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Ben_Thanh_market_2.jpg'],
+};

@@ -11,7 +11,6 @@ sys.path.insert(0, HERE_)
 from dung3d import *
 
 # Khung ảnh như nhà cũ: 104×154, tâm ô ở (52, 122), ô rộng 100. Ở đây ô là hình vuông cạnh 2 quanh gốc toạ độ, mặt tiền quay về -Y (trên màn hình là mặt trái), +X là mặt phải.
-DON_VI = 50 / math.sqrt(2)
 CAO_CAP = [0, *(h / (DON_VI * C35) for h in (46, 64, 80, 95, 112))]  # đỉnh nhà từng cấp, khớp ROOF trong main.js: ai xây cấp nào cũng cao như nhau
 MAU_CHU = [m.group(0) for m in re.finditer(r'#[0-9a-f]{6}', open(os.path.join(HERE_, '..', '..', 'shared', 'avatars.js'), encoding='utf8').read().split('AVATAR_COLORS = [')[1].split(']')[0])][:6]
 
@@ -22,6 +21,9 @@ def to_mau(h):
 def son_chu(pha=lambda h: h, rough=.40, coat=.4): m = paint('#ffffff', rough, coat); CHU.append((bsdf(m).inputs['Base Color'], pha)); return m
 def ngoi_chu():  # ngói men màu chủ, mỗi viên đậm nhạt khác nhau
     m = chat('#ffffff', '#888888', 3, .62, .35, .24, .05, .3); a, b = next(n for n in m.node_tree.nodes if n.type == 'VALTORGB').color_ramp.elements; CHU.extend(((a, lambda h: mix(h, '#1a0c06', .66)), (b, lambda h: mix(h, '#ffffff', .94)))); return m
+def xuat_mau(ten):  # chụp cảnh đang dựng theo từng màu người chơi; ten(màu) là tên file
+    sky('#dfe8ff', .52); lamp('SUN', (-6, -2.2, 8), (0, 0, 0), 2.5, (1, .94, .84), .06); lamp('AREA', (4, -6, 3), (0, 0, 1), 150, (.90, .94, 1), 4); scene.render.use_persistent_data = scene.cycles.denoising_use_gpu = True  # sáu màu dùng chung một cảnh, chỉ thay màu
+    for c in [int(os.environ['MAU'])] if 'MAU' in os.environ else range(6): to_mau(MAU_CHU[c]); luu(ten(c), 260, 385, 104 / DON_VI, (0, 0, 45 / (DON_VI * C35)), 35, 0, 84, 34, *((1, 32) if 'NHAP' in os.environ else (2, 48)))
 
 # ================= Đồ nghề nhà cửa =================
 def nen_vuong(a, z0, z1, m, bevel=.012, at=(0, 0)): return wear(box((2 * a, 2 * a, z1 - z0), (*at, (z0 + z1) / 2), bevel=bevel), m)
@@ -598,11 +600,9 @@ def mua_lan(cap):
 NHA3D = {f.__name__.replace('_', '-'): f for f in (toc_ngan, mu_luoi_trai, bui_toc, non_la, toc_dai, kinh_can, khan_dong, ao_dai, mu_bao_hiem, khan_ran, toc_tet, ong_dia, ba_cu, chi_hang, tra_sua, dau_bep, thanh_giong, chu_teu, ong_tao, mua_lan)}
 if __name__ == '__main__':
     assert {w.split('/')[0] for w in want} <= set(NHA3D), f'tên lạ: {want}'
-    mau = [int(os.environ['MAU'])] if 'MAU' in os.environ else range(6)
     for ten, f in NHA3D.items():
         for cap in range(1, 6):
             if want and ten not in want and f'{ten}/{cap}' not in want: continue
             wipe(); CHU.clear(); q.seed(cap * 7 + len(ten)); f(cap); doi([o for o in scene.objects if o.type in ('MESH', 'CURVE', 'FONT')], rot=(0, 0, -45))
-            sky('#dfe8ff', .52); lamp('SUN', (-6, -2.2, 8), (0, 0, 0), 2.5, (1, .94, .84), .06); lamp('AREA', (4, -6, 3), (0, 0, 1), 150, (.90, .94, 1), 4); scene.render.use_persistent_data = scene.cycles.denoising_use_gpu = True  # sáu màu dùng chung một cảnh, chỉ thay màu
-            for c in mau: to_mau(MAU_CHU[c]); luu(f'../nha/{ten}-{cap}-{c}', 260, 385, 104 / DON_VI, (0, 0, 45 / (DON_VI * C35)), 35, 0, 84, 34, *((1, 32) if 'NHAP' in os.environ else (2, 48)))
+            xuat_mau(lambda c: f'../nha/{ten}-{cap}-{c}')
             print('XONG', ten, cap, flush=True)
