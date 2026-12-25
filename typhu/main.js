@@ -1,7 +1,7 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { confirmBox } from '../shared/confirm.js';
-import { ANIM, segMs, midway, BOARD, rentAt, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, FEST_FEE, nextFest, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, canPick } from './engine.js?v=19'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, midway, BOARD, rentAt, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, FEST_FEE, nextFest, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, canPick } from './engine.js?v=20'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 import { THEMES } from './scenes.js?v=17';
 import { ANH } from './anh.js?v=1';

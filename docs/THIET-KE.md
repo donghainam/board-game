@@ -482,6 +482,8 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 - Mỗi ván chủ bàn bốc ngẫu nhiên **3 ô tăng giá** (đất hoặc bãi biển): tiền thuê ô đó ×2. Trên bàn cờ, ô tăng giá có cổng tre gắn mũi tên ×2 sau lưng nhà.
 
 ### Lượt chơi
+**Người đi trước:** ván đầu bốc ngẫu nhiên *(theo Business Tour)*, ván sau là người thắng ván trước.
+
 1. Gieo 2 xúc xắc rồi đi tới. Gieo ra **đôi** thì được gieo thêm lượt; 3 lần đôi liên tiếp thì ra Đảo hoang.
 2. Dừng ở **ô đất chưa có chủ**: **mua luôn đất kèm 1, 2 hoặc 3 nhà** trong một lần bấm (từ vòng 2 được tới 4 nhà), giá = tiền đất + tiền nhà; không có kiểu mua đất trống. Không đủ tiền mua đất + 1 nhà thì báo "Không đủ tiền mua X". Dừng ở **bãi biển chưa có chủ**: mua như cũ (không có nhà). Mua xong là hết lượt. *(ANam chốt)*
 3. Dừng ở **đất của người khác**: trả tiền thuê. Sau đó được **Mua lại** ô đó với giá **gấp đôi giá trị ô** (đất + nhà). Người chủ cũ nhận số tiền này. Không mua lại được bãi biển, ô đang thế chấp hoặc ô đã có Khách sạn.
@@ -553,7 +555,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
     - *Giải toả mặt bằng:* ép bán ô cho ngân hàng, chủ ô nhận 100% giá trị như khi tự bán.
     - Bãi biển không bị tấn công; Khách sạn chỉ bị cúp điện. Được bỏ qua, không bắt buộc đánh ai.
   - **Chọn ô của mình:**
-    - *Bùa hộ mệnh 🧿:* chặn 1 lần tấn công hoặc 1 lần mua lại rồi mất. Mua lại: có người dừng ở ô và đủ tiền mua lại thì tính là đã chặn; người không đủ tiền thì bùa chưa tốn.
+    - *Bùa hộ mệnh 🧿:* chặn 1 lần tấn công hoặc 1 lần mua lại rồi mất. Dán được cả Khách sạn, để chặn cúp điện. Mua lại: có người dừng ở ô và đủ tiền mua lại thì tính là đã chặn; người không đủ tiền thì bùa chưa tốn.
     - *Nhường đất:* bắt buộc tặng 1 ô (kể cả bãi biển, Khách sạn) cho người ít tài sản nhất, để không ai dồn đất cho bạn thân. Người nhận đủ điều kiện độc quyền thì thắng luôn.
     - *Đăng cai Lễ hội:* tổ chức Lễ hội ngay, như dừng ở góc Lễ hội.
     - *Nâng cấp miễn phí:* lên 1 cấp (vòng đầu tối đa 3 nhà).
@@ -612,7 +614,7 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 - **Rút Cơ hội** có vòng quay 3D 8 múi trong vành vàng gắn đèn.
 - Ô đang tổ chức **Lễ hội** có pháo hoa 3D bắn lên liên tục: 3 quả vàng, hồng, xanh lệch nhịp, tia rủ xuống rồi lấp lánh tắt dần. Hình là một ảnh gồm 48 khung (`hinh/dung/phaohoa.webp`, khoảng 290KB), CSS lật từng khung, một vòng 2,4 giây; máy bật giảm chuyển động thì ẩn. Ai sở hữu **trọn một nhóm màu** thì các ô nhóm đó viền vàng nhấp nháy, có vương miện, và cả bàn nhận thông báo lúc nhóm vừa trọn.
 - **Gieo xúc xắc** (0,8 giây): xúc xắc đỏ là ảnh 3D 6 mặt, dùng chung khối dựng với Cờ cá ngựa; xúc xắc rơi, lăn rồi nảy; mặt đổi ngẫu nhiên thưa dần, 300ms cuối hiện luôn số thật để mắt kịp đọc (không nháy tới khoảnh khắc cuối). Vẽ lại giữa lúc lăn thì mặt ban đầu cũng ngẫu nhiên, không loé số thật.
-- Quân cờ **đi từng ô** (0,25 giây một ô): gieo xúc xắc và thẻ Cơ hội đưa tới ô khác thì đi tiến; bay từ Sân bay và bị đưa ra Đảo hoang thì nhảy thẳng. Engine ghi dòng thời gian hiệu ứng (`anim`) để mọi máy vẽ giống nhau; **quân tới nơi rồi bàn mới đổi** (ANam chốt 25/12/2026): trong lúc xúc xắc lăn và quân đi, tiền, đất, nhật ký, lượt chơi, nút hành động, thông báo đều giữ như trước khi gieo (`midway` trong `typhu/engine.js`); chữ trên thẻ Cơ hội hiện khi vòng quay dừng. 2 giây chờ qua lượt và bot cũng đợi quân tới nơi.
+- Quân cờ **đi từng ô** (0,25 giây một ô): gieo xúc xắc và thẻ Cơ hội đưa tới ô khác thì đi tiến; bay từ Sân bay và bị đưa ra Đảo hoang thì nhảy thẳng. Engine ghi dòng thời gian hiệu ứng (`anim`) để mọi máy vẽ giống nhau; **quân tới nơi rồi bàn mới đổi** (ANam chốt 25/12/2026): trong lúc xúc xắc lăn và quân đi, tiền, đất, nhật ký, lượt chơi, nút hành động, thông báo đều giữ như trước khi gieo (`midway` trong `typhu/engine.js`); chữ trên thẻ Cơ hội hiện khi vòng quay dừng. 2 giây chờ qua lượt, bot, tiếng và rung báo tới lượt cũng đợi quân tới nơi (`busyUntil`).
 - Nút **📜 Nhật ký** bấm để xổ xuống: máy tính nằm dưới thẻ góc trái trên (để không che cổng Lễ hội), điện thoại nằm giữa cạnh trên.
 - Phía dưới bàn cờ: tiền của mọi người, đồng hồ đếm ngược nếu có giới hạn thời gian, các nút hành động của lượt hiện tại; lúc nợ hiện sẵn danh sách ô của mình để đánh dấu bán (kèm nút thế chấp đất trống).
 

@@ -19,9 +19,16 @@ const UPGRADE = EVENTS.findIndex((e) => e.upgrade);
 // Hết việc để làm thì engine hẹn passAt (2 giây); chạy tới mốc đó để lượt chuyển sang người sau.
 const pass = (s) => { assert.ok(s.passAt, 'phải đang chờ tự qua lượt'); return onTimer(s, s.passAt); };
 
+test('người đi trước: ván đầu bốc ngẫu nhiên, ván sau là người thắng ván trước', () => {
+  const dau = (r, lastWinner) => start(['A', 'B', 'C'], { lastWinner }, () => r, T).turn;
+  assert.deepEqual([dau(0), dau(.5), dau(.99)], [0, 1, 2]);
+  assert.equal(dau(0, 'C'), 2);
+  assert.equal(dau(.5, 'đã rời phòng'), 1);
+});
+
 test('canPick: ô sáng ở mỗi bước chọn 1 ô đúng bằng ô engine nhận', () => {
   const s0 = () => { const s = own(own(own(own(own(own(mk(), 1, 'A', 1), 2, 'A', 0, true), 3, 'A', 5), 4, 'A'), 5, 'B', 1), 6, 'B', 5); s.turn = 0; s.players[0].laps = 1; return s; };
-  const steps = [['festival', null, [1, 3]], ['fly', null, BOARD.map((b, i) => (b.price && i !== 5 && i !== 6 ? i : -1)).filter((i) => i >= 0)], ['remote', null, [1]], ['upgrade', null, [1]], ['target', 'shield', [1]], ['target', 'gift', [1, 2, 3, 4]], ['target', 'quake', [5]], ['target', 'dark', [5, 6]], ['act', null, []]];
+  const steps = [['festival', null, [1, 3]], ['fly', null, BOARD.map((b, i) => (b.price && i !== 5 && i !== 6 ? i : -1)).filter((i) => i >= 0)], ['remote', null, [1]], ['upgrade', null, [1]], ['target', 'shield', [1, 3]], ['target', 'gift', [1, 2, 3, 4]], ['target', 'quake', [5]], ['target', 'dark', [5, 6]], ['act', null, []]];
   for (const [phase, target, want] of steps) {
     const s = { ...s0(), phase, target, lastEvent: {} }, all = BOARD.map((_, i) => i);
     assert.deepEqual(all.filter((i) => canPick(s, s.players[0], i)), want, target || phase);
@@ -404,7 +411,10 @@ test('giải toả: chủ ô nhận 100% giá trị, ô về ngân hàng, mất 
 test('bùa hộ mệnh: chặn 1 lần tấn công hoặc 1 lần mua lại rồi mất', () => {
   const base = chon(rut(own(own(mk(), 6, 'A', 2), 31, 'A', 5), 'target', 'shield'), 6);
   assert.equal(base.own[6].shield, true);
-  NO(rut(own(own(mk(), 6, 'A', 2), 31, 'A', 5), 'target', 'shield'), 'A', { type: 'target', pos: 31 }); // Khách sạn vốn đã an toàn
+  const ks = chon(rut(own(own(mk(), 6, 'A', 2), 31, 'A', 5), 'target', 'shield'), 31);
+  assert.deepEqual([ks.own[31].shield, ks.own[31].level], [true, 5], 'dán được cho Khách sạn, để chặn cúp điện');
+  const dien = own(mk(), 31, 'B', 5); dien.own[31].shield = true;
+  assert.ok(rentOf(chon(rut(dien, 'target', 'dark'), 31), 31) > 0, 'Khách sạn có bùa thì không bị cúp điện');
   for (const k of ['quake', 'dark', 'evict']) {
     const s = own(mk(), 6, 'B', 2); s.own[6].shield = true;
     const t = chon(rut(s, 'target', k), 6);

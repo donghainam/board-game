@@ -45,7 +45,7 @@ export function botAction(v) {
   // Thẻ chọn ô: đánh ô thu tiền thuê cao nhất của đối thủ, dán bùa cho ô đắt nhất của mình, nhường ô rẻ nhất.
   if (v.phase === 'target') {
     const ok = Object.keys(v.own).map(Number).filter((pos) => targetOk(v, me, pos));
-    const diem = v.target === 'gift' ? (q) => -squareValue(v, q) : v.target === 'shield' ? (q) => squareValue(v, q) : (q) => rentOf(v, q);
+    const diem = v.target === 'gift' ? (q) => -squareValue(v, q) : v.target === 'shield' ? (q) => (v.own[q].level === HOTEL ? 0 : squareValue(v, q)) /* Khách sạn chỉ sợ cúp điện */ : (q) => rentOf(v, q);
     return { type: 'target', pos: ok.sort((a, b) => diem(b) - diem(a))[0] ?? null };
   }
 

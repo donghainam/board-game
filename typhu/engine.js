@@ -82,7 +82,7 @@ export function start(ids, { config, lastWinner } = {}, rng = Math.random, now =
   const minutes = [20, 30, 45, 60].includes(config?.minutes) ? config.minutes : 0;
   return {
     players: ids.map((id) => ({ id, cash: START_CASH, pos: 0, jail: 0, jailCard: false, out: false, laps: 0, fly: false, rentX: null })),
-    own: {}, turn: Math.max(0, ids.indexOf(lastWinner)), phase: 'roll', dice: null, diceBy: null, rolls: 0, doubles: 0, flew: false,
+    own: {}, turn: ids.includes(lastWinner) ? ids.indexOf(lastWinner) : Math.floor(rng() * ids.length), phase: 'roll', dice: null, diceBy: null, rolls: 0, doubles: 0, flew: false,
     hot: shuffle([...OWNABLE], rng).slice(0, 3), // 3 ô được tăng sẵn tiền thuê ×HOT_X trong ván này
     offer: {}, debt: null, festival: null, festLv: 1, deck: shuffle([...EVENTS.keys()], rng), lastEvent: null, target: null,
     log: [], endsAt: minutes ? now + minutes * 60000 : null, winner: null, winReason: null,
@@ -284,9 +284,9 @@ export function targetOk(s, p, pos) {
   const o = s.own[pos], k = s.target;
   if (!o || !k) return false;
   if (k === 'gift') return o.owner === p.id;
-  if (BOARD[pos].t !== 'land' || (o.level === HOTEL && k !== 'dark')) return false;
+  if (BOARD[pos].t !== 'land') return false;
   if (k === 'shield') return o.owner === p.id && !o.mort && !o.shield;
-  return o.owner !== p.id && (k !== 'quake' || o.level > 0) && (k !== 'dark' || (!o.mort && !o.dark));
+  return o.owner !== p.id && (o.level !== HOTEL || k === 'dark') && (k !== 'quake' || o.level > 0) && (k !== 'dark' || (!o.mort && !o.dark));
 }
 // Ô chọn được ở bước đang chờ chọn 1 ô: bàn cờ sáng đúng các ô này và chỉ bật nút khi chọn trúng.
 export const canPick = (s, p, pos) => !!{ festival: festOk, fly: flyOk, remote: remoteOk, upgrade: upgradable, target: targetOk }[s.phase]?.(s, p, pos);

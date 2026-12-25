@@ -179,12 +179,15 @@ export async function runTable({
     render();
   }
 
+  // Còn bao nhiêu ms nữa hiệu ứng mới xong (busyUntil, vd quân của người trước đang đi): báo tới lượt, thắng thì đợi tới lúc đó.
+  const busyFor = (v) => Math.max(0, (v.busyUntil || 0) - Date.now() - offset);
+
   // Tiếng theo thay đổi giữa 2 góc nhìn. Bàn 2 người đi quân đã có tiếng gõ nên không báo thêm "tới lượt".
   function sounds(p, v) {
-    const s = p && soundOf(p, v);
+    const s = p && soundOf(p, v), late = busyFor(v) / 1000;
     if (s) play(s);
-    if (p && v.winner && !p.winner) play([].concat(v.winner).includes(me) ? 'win' : 'end', 0.45);
-    else if (maxPlayers > 2 && !v.winner && v.turn === me && p?.turn !== me) play('turn', s ? 0.3 : 0);
+    if (p && v.winner && !p.winner) play([].concat(v.winner).includes(me) ? 'win' : 'end', Math.max(0.45, late));
+    else if (maxPlayers > 2 && !v.winner && v.turn === me && p?.turn !== me) play('turn', Math.max(s ? 0.3 : 0, late));
   }
 
   const playing = (m) => m.t === 'view' && !m.view.winner;
@@ -201,7 +204,7 @@ export async function runTable({
     screen = m;
     pending = false;
     if (m.t === 'view' && !m.view.winner) showLobby = false; // ván mới: về lại bàn
-    if (m.t === 'view' && m.view.turn === me && prevTurn !== me && navigator.userActivation?.hasBeenActive && navigator.vibrate) navigator.vibrate(60);
+    if (m.t === 'view' && m.view.turn === me && prevTurn !== me && navigator.userActivation?.hasBeenActive && navigator.vibrate) setTimeout(() => navigator.vibrate(60), busyFor(m.view));
     gate.draw();
   }
 
