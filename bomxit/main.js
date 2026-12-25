@@ -38,9 +38,9 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   const seat = (id) => {
     const p = P[id];
     return [
-      seatFace(avatarOf?.(id), v.players.indexOf(p), el('span', { class: 'rt-cnt' }, `🂠${p.count}`), p.alive ? null : el('span', { class: 'rt-flag' }, '💥')),
+      seatFace(avatarOf?.(id), v.players.indexOf(p), el('span', { class: 'rt-cnt', role: 'img', 'aria-label': `${p.count} lá` }, `🂠${p.count}`), p.alive ? null : el('span', { class: 'rt-flag' }, '💥')),
       el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
-      el('div', { class: 'rt-sub' }, p.alive ? `${p.count} lá` : 'đã nổ'),
+      el('div', { class: 'rt-sub' }, p.alive ? '' : 'đã nổ'),
     ];
   };
   const asked = v.ask?.to === me; // đang bị Favor: chọn lá để đưa

@@ -3,6 +3,7 @@ import { el, store, toast } from '../shared/lobby.js';
 import { play, soundButton } from '../shared/sound.js';
 import { calm } from '../shared/motion.js';
 import { confirmBox } from '../shared/confirm.js';
+import { rulesButton } from '../shared/rules.js';
 import { SHAPES, SIZE, EASY, start, fits, hasRoom, land, put, restore } from './engine.js';
 
 // ---------------- Lưu trên máy ----------------
@@ -184,7 +185,7 @@ function enter() {
 }
 const STEP = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 addEventListener('keydown', (e) => {
-  if (!hold || pulling() || rules.open) return;
+  if (!hold || pulling() || document.querySelector('dialog[open]')) return;
   const { w, h } = SHAPES[hold.id], step = STEP[e.key];
   if (step) { hold.x = inside(hold.x + step[0], w); hold.y = inside(hold.y + step[1], h); tell(); redraw(); }
   else if (e.key === 'Enter' && document.activeElement === slots[hold.slot]) { if (!e.repeat) enter(); } // giữ phím thì không đặt luôn
@@ -238,11 +239,7 @@ const RULES = [
   ['Thua', 'Không khối nào còn trong khay đặt vừa bàn thì hết ván. Khối mờ là khối hiện không còn chỗ.'],
   ['Phát khối', `${EASY} lượt đầu luôn có cách đặt hết cả 3 khối. Sau đó khối ra ngẫu nhiên, có thể gặp khối không đặt được.`],
 ];
-const rules = el('dialog', { class: 'rules', 'aria-label': 'Luật chơi', onclick: (e) => e.target === rules && rules.close() }, el('div', { class: 'stack' },
-  el('div', { class: 'row', style: 'justify-content:space-between' }, el('h3', { style: 'margin:0' }, '📖 Luật chơi'), el('button', { class: 'btn btn-small', 'aria-label': 'Đóng', onclick: () => rules.close() }, '✕')),
-  RULES.map(([name, text]) => el('div', { class: 'rule' }, el('b', {}, name), el('div', {}, text)))));
-document.body.append(rules);
-document.getElementById('tools').append(el('button', { class: 'icon-btn', type: 'button', title: 'Luật chơi', 'aria-label': 'Luật chơi', onclick: () => rules.showModal() }, '📖'), soundButton());
+document.getElementById('tools').append(rulesButton(RULES), soundButton());
 
 if (!s.score) live.textContent = 'Kéo khối lên bàn, đầy hàng hoặc cột thì xoá.';
 function size() {

@@ -3,6 +3,7 @@ import { el, store, toast } from '../shared/lobby.js';
 import { play, soundButton } from '../shared/sound.js';
 import { calm } from '../shared/motion.js';
 import { confirmBox } from '../shared/confirm.js';
+import { rulesButton } from '../shared/rules.js';
 import { LEVELS, THU, TRAY, HELPS, layout, start, take, undo, takeOut, mix, hint, drop, isFree, stars, unlocked, restore } from './engine.js';
 
 const pics = THU.map(({ file }) => { const p = new Image(); p.src = new URL(`../noithu/hinh/${file}.webp?v=4`, import.meta.url).href; return p; });
@@ -287,10 +288,6 @@ const RULES = [
   ['🔀 Xáo', `${HELPS.mix} lượt. Đổi chỗ các con còn trên bàn, khay giữ nguyên. Xáo xong không chắc còn dọn hết được.`],
   ['Sao', 'Không dùng trợ giúp: 3 sao. Dùng 1–3 lần: 2 sao. Nhiều hơn: 1 sao.'],
 ];
-const rules = el('dialog', { class: 'rules', 'aria-label': 'Luật chơi', onclick: (e) => e.target === rules && rules.close() }, el('div', { class: 'stack' },
-  el('div', { class: 'row', style: 'justify-content:space-between' }, el('h3', { style: 'margin:0' }, '📖 Luật chơi'), el('button', { class: 'btn btn-small', 'aria-label': 'Đóng', onclick: () => rules.close() }, '✕')),
-  RULES.map(([name, text]) => el('div', { class: 'rule' }, el('b', {}, name), el('div', {}, text)))));
-document.body.append(rules);
-document.getElementById('tools').append(el('button', { class: 'icon-btn', type: 'button', title: 'Luật chơi', 'aria-label': 'Luật chơi', onclick: () => rules.showModal() }, '📖'), soundButton());
+document.getElementById('tools').append(rulesButton(RULES), soundButton());
 
 begin(s?.level ?? open, s ?? undefined);

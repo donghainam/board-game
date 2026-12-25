@@ -40,9 +40,9 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   dealFx({ order: v.order, me, counts: count, logs: v.logs });
 
   const seat = (id) => [
-    seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${count[id]}`)),
+    seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt', role: 'img', 'aria-label': `${count[id]} lá` }, `🂠${count[id]}`)),
     el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
-    el('div', { class: 'rt-sub' }, `${count[id]} lá`, v.passed.includes(id) ? ' · bỏ lượt' : ''),
+    el('div', { class: 'rt-sub' }, v.passed.includes(id) ? 'bỏ lượt' : ''),
   ];
   const seatAttrs = (id) => ({ cls: v.turn === id ? 'turn' : '' });
   const center = v.trick

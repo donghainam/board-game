@@ -41,10 +41,9 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   count[me] = v.me.hand.length;
   dealFx({ order: v.order, me, counts: count, deck: v.deckCount, logs: v.logs });
   const seat = (id) => [
-    seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${count[id]}`), v.unannounced === id ? el('span', { class: 'rt-flag' }, '📣') : null),
+    seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt', role: 'img', 'aria-label': `${count[id]} lá` }, `🂠${count[id]}`), v.unannounced === id ? el('span', { class: 'rt-flag' }, '📣') : null),
     el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
-    el('div', { class: 'rt-sub' }, `${count[id]} lá`),
-    v.unannounced === id && id !== me ? el('span', { class: 'rt-chip', style: 'background:var(--accent);color:#fff' }, 'Chạm để BẮT!') : null,
+    v.unannounced === id && id !== me ? el('span', { class: 'rt-chip', style: 'background:var(--accent);color:var(--accent-text)' }, 'Chạm để BẮT!') : null,
   ];
   const seatAttrs = (id) => ({
     cls: v.turn === id ? 'turn' : '',

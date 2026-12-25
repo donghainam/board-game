@@ -17,7 +17,7 @@
 <script src="../shared/lib/peerjs-1.5.5.min.js"></script>
 <style>
   :root { --c0:#e03131; --c1:#2f9e44; --c2:#f2b200; --c3:#1c7ed6; }
-  .lboard { display:block; width:100%; max-width:min(520px, 100dvh - 290px); min-width:min(100%, 300px); margin:0 auto;
+  .lboard { display:block; width:100%; max-width:min(520px, 100dvh - var(--chua, 290px)); min-width:min(100%, 300px); margin:0 auto;
             user-select:none; -webkit-user-select:none; touch-action:manipulation; filter:drop-shadow(0 6px 8px rgb(0 0 0 / .35)); }
   /* Đường đi và ô sẽ tới của các con đang được chọn */
   .lboard .way { fill:none; stroke:#ffe066; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1 13; } .lboard .way.under { stroke:#2b1a0e; stroke-width:11; }

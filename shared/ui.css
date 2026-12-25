@@ -1,6 +1,6 @@
 :root {
   --bg: #fff8ef; --surface: #ffffff; --surface-2: #f6ecdf; --text: #2a2118; --muted: #7a6a5a;
-  --line: #eadccb; --accent: #e8590c; --accent-text: #fff; --ok: #2f9e44; --danger: #d6336c;
+  --line: #eadccb; --accent: #c84607; --accent-text: #fff; --ok: #2f9e44; --danger: #d6336c;
   --red-suit: #d62828; --felt: #1f6f50; --felt-text: #f1fff7;
   --radius: 14px; --shadow: 0 2px 10px rgb(60 40 20 / .10);
   color-scheme: light;
@@ -8,13 +8,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #17130f; --surface: #221c16; --surface-2: #2c241c; --text: #f3ebe1; --muted: #a8998a;
-    --line: #3a3027; --accent: #ff7a2e; --ok: #51cf66; --danger: #f06595; --red-suit: #ff6b6b;
+    --line: #3a3027; --accent: #ff7a2e; --accent-text: #2a1200; --ok: #51cf66; --danger: #f06595; --red-suit: #ff6b6b;
     --felt: #164b37; --shadow: 0 2px 10px rgb(0 0 0 / .4); color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #17130f; --surface: #221c16; --surface-2: #2c241c; --text: #f3ebe1; --muted: #a8998a;
-  --line: #3a3027; --accent: #ff7a2e; --ok: #51cf66; --danger: #f06595; --red-suit: #ff6b6b;
+  --line: #3a3027; --accent: #ff7a2e; --accent-text: #2a1200; --ok: #51cf66; --danger: #f06595; --red-suit: #ff6b6b;
   --felt: #164b37; --shadow: 0 2px 10px rgb(0 0 0 / .4); color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -67,6 +67,14 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
 /* Nút biểu tượng cao 44px cho dễ chạm; margin âm để thanh tiêu đề không cao thêm */
 .icon-btn, .host-menu > summary, .room-code > summary { display:grid; place-items:center; min-width:40px; min-height:44px; margin-block:-9px; }
 .top > a { padding-block:12px; margin-block:-12px; }
+@media (max-width:400px) { .top > a { flex:none; width:32px; overflow:hidden; word-spacing:32px; font-size:20px; line-height:1; } } /* màn hẹp: chỉ còn mũi tên, chữ sau dấu cách bị đẩy ra ngoài, nhường chỗ cho tên game */
+/* Điện thoại xoay ngang: bàn cờ bên trái, chữ và nút bên phải. --chua: chỗ các bàn chừa theo chiều cao, xem CSS .board, .caro, … của từng game */
+@media (orientation:landscape) and (max-height:500px) {
+  .wrap:has(> #app > :is(.board, .caro, .mines-wrap, .stage, .lboard)) { max-width:900px; padding:8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); gap:8px; }
+  #app:has(> :is(.board, .caro, .mines-wrap, .stage, .lboard)) { --chua:56px; display:grid; grid-template:repeat(8, auto) 1fr / minmax(0, 1fr) minmax(200px, 38%); gap:8px 16px; }
+  #app > * { grid-column:2; }
+  #app > :is(.board, .caro, .mines-wrap, .stage, .lboard) { grid-area:1 / 1 / -1 / 2; }
+}
 .net { font-size: 13px; }
 .actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
 .status { font-weight:700; text-align:center; }

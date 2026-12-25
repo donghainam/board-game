@@ -52,6 +52,9 @@ main.wrap:has(.lz) #app { flex:1; min-height:0; overflow:auto; gap:8px; }
 .lz .rt-center .ac.big { width:clamp(42px, 15cqw, 96px); }
 .lz .rt-center .ac .t { font-size:clamp(6px, 1.6cqw, 9.5px); }
 .lz .rt-center .msg { font-size:clamp(9.5px, 2.2cqw, 12.5px); padding:2px 8px; }
+/* Các game bài: ghế ít chữ hơn BANG!, đủ chỗ cho chữ và nút không quá nhỏ */
+.lz-cards :is(.rt-nm, .rt-sub, .rt-center .msg) { font-size:clamp(11px, 2.4cqw, 12.5px); }
+.lz-cards .rt-seat { width:clamp(72px, 24cqw, 118px); } /* xoay ngang bàn nhỏ: ghế hẹp hơn là tên bị cắt */
 .lz .fan { padding:14px 4px 10px; overflow-y:hidden; justify-content:safe center; scrollbar-width:none; }
 /* Nhiều bài thì xếp chồng sát hơn cho vừa bề ngang (--n: số lá) */
 .lz-ctrl { container-type:inline-size; }
@@ -64,7 +67,7 @@ main.wrap:has(.lz) #app { flex:1; min-height:0; overflow:auto; gap:8px; }
       border:1px solid rgb(255 255 255 / .14); border-radius:12px; padding:6px 8px; }
 .ov-l { left:0; padding:0; }
 .ov-btn { font:inherit; font-weight:700; color:#f5ecdc; background:rgb(28 22 16 / .62); border:1px solid rgb(255 255 255 / .14);
-          border-radius:12px; padding:5px 10px; cursor:pointer; }
+          border-radius:12px; padding:5px 10px; min-height:40px; cursor:pointer; }
 .ov-l .ov-btn { background:none; border:0; }
 .ov-l ul { margin:0; padding:0 10px 8px 22px; max-height:min(55cqh, 260px); overflow:auto; }
 .ov-l li { margin:2px 0; }
@@ -73,10 +76,11 @@ button.ov, .ov button, .ov ul { pointer-events:auto; } /* nút "🎭 Vai ▾" (t
 .lz-in { position:relative; }
 .ov-pop { position:absolute; left:50%; bottom:0; transform:translateX(-50%); z-index:6; width:min(100%, 330px); max-height:50%;
           overflow:auto; display:flex; flex-direction:column; gap:5px; font-size:12.5px; }
-.ov-pop .card-tile { background:rgb(28 22 16 / .84); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+.ov-pop .card-tile { color:#f5ecdc; background:rgb(28 22 16 / .84); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
                      box-shadow:0 8px 24px #0009; padding:6px 8px; gap:5px; }
 .ov-pop .actions { gap:5px; }
 .ov-pop .actions .btn { padding:5px 8px; font-size:12.5px; min-height:0; }
+.lz-cards .ov-pop .actions .btn { min-height:40px; }
 .ov-pop .ac { width:48px; }
 .ov-pop .ac .t { font-size:7.5px; }
 .lz .actions .btn { border-radius:12px; padding:8px 12px; line-height:1.2; }

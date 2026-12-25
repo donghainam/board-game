@@ -68,6 +68,7 @@ button.rt-seat { cursor:pointer; }
 .rt-nm, .rt-sub { width:fit-content; max-width:100%; margin-inline:auto; padding:0 7px; border-radius:9px; background:rgb(23 19 15 / .78); color:#f5ecdc; } /* nền gạch bông nhiều hoa văn: chữ cần nhãn tối ở cả giao diện sáng lẫn tối */
 .rt-nm { font-weight:700; font-size:12.5px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .rt-sub { font-size:11px; line-height:1.25; }
+.rt-sub:empty { display:none; }
 .rt-eq { display:inline-flex; width:22px; height:22px; align-items:center; justify-content:center; margin:1px; background:#f4e6c8; border:1.5px solid #1971c2; border-radius:5px; }
 .rt-eq svg { width:18px; height:18px; }
 .rt-chip { display:inline-block; font-size:10.5px; background: var(--surface-2); border:1px solid var(--line); border-radius:999px; padding:0 6px; margin:1px; color: var(--text); }

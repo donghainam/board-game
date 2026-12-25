@@ -56,6 +56,7 @@ shared/             phần dùng chung
   sound.js          âm thanh tổng hợp + nút tắt tiếng
   redraw.js         có tin mới lúc đang bấm thì chờ bấm xong mới vẽ lại
   confirm.js        hộp hỏi Đồng ý / Huỷ (không dùng confirm() của trình duyệt)
+  rules.js          nút 📖 và bảng Luật
   motion.js         quân cờ trượt / nhảy
   race.js           ván đua (Ghép ảnh, Nối thú, Xếp gạch): ai xong, bỏ cuộc, xếp hạng
   covers.js         tranh bìa các game ở trang chủ; ảnh ở bia/, nguồn vẽ ở ve/bia.js và ve/bia3d.py

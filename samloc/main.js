@@ -38,11 +38,11 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   dealFx({ order: v.order, me, counts: count, logs: v.logs });
 
   const seat = (id) => [
-    seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${count[id]}`),
+    seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt', role: 'img', 'aria-label': `${count[id]} lá` }, `🂠${count[id]}`),
       v.sam === id ? el('span', { class: 'rt-flag' }, '🔥') : count[id] === 1 ? el('span', { class: 'rt-flag' }, '☝️') : null),
     el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
-    el('div', { class: 'rt-sub' }, `${count[id]} lá`, v.sam === id ? ' · báo Sâm' : count[id] === 1 ? ' · báo 1 lá' : '',
-      v.passed.includes(id) ? ' · bỏ lượt' : '', v.waitingOn.includes(id) ? ' · đang nghĩ…' : ''),
+    el('div', { class: 'rt-sub' }, [v.sam === id ? 'báo Sâm' : count[id] === 1 && 'báo 1 lá',
+      v.passed.includes(id) && 'bỏ lượt', v.waitingOn.includes(id) && 'đang nghĩ…'].filter(Boolean).join(' · ')),
   ];
   const seatAttrs = (id) => ({ cls: v.turn === id || v.waitingOn.includes(id) ? 'turn' : '' });
   const center = v.trick

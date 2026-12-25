@@ -39,7 +39,7 @@ function boardNode(v, canPlay, send) {
     else cls += ' h';
     return `<div class="${cls}" data-i="${i}"${label && ` aria-label="${label}"`}>${txt}</div>`;
   }).join('');
-  const grid = el('div', { class: 'mines', role: 'grid', 'aria-label': 'Bàn dò mìn', style: `grid-template-columns:repeat(${v.w},1fr);--w:${v.w}` });
+  const grid = el('div', { class: 'mines', role: 'grid', 'aria-label': 'Bàn dò mìn', style: `grid-template-columns:repeat(${v.w},1fr)` });
   grid.innerHTML = html;
   // Android: chạm giữ còn bắn thêm 'contextmenu' sau khi bàn đã vẽ lại (vì vừa cắm cờ) → chỉ chuột phải mới cắm cờ ở đây,
   // nên loại con trỏ phải nhớ ngoài bàn (lastType), không theo từng lần vẽ.
@@ -91,7 +91,7 @@ function renderTable(v, { me, nameOf, send, pending, rerender, hostNow, endPanel
   const who = v.player === me ? 'Bạn' : nameOf(v.player);
   const status = !v.me ? `Bạn đang xem ${who} chơi`
     : v.startAt == null ? 'Chạm 1 ô bất kỳ để bắt đầu (ô đầu luôn an toàn).' : mode === 'flag' ? 'Chạm để cắm / bỏ cờ.' : 'Chạm để mở · chạm giữ để cắm cờ · chạm ô số đủ cờ để mở nhanh.';
-  return [info, tools, el('div', { class: 'mines-wrap' }, boardNode(v, canPlay, send)),
+  return [info, tools, el('div', { class: 'mines-wrap', style: `--w:${v.w};--h:${v.h}` }, boardNode(v, canPlay, send)),
     endPanel || el('div', { class: 'status' + (v.me ? ' me' : ''), role: 'status' }, status)];
 }
 

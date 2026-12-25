@@ -14,7 +14,7 @@ const CSS = `
   :root { --p0:#e03131; --p1:#1c7ed6; --p2:#2f9e44; --p3:#f08c00; --p4:#ae3ec9; --p5:#15aabf; --tile:#fbf7f0; --tile-ink:#2a2118; }
   .wrap { max-width: 980px; }
   /* Sân khấu: bàn cờ xoay 45° và nghiêng 55° (isometric); 4 góc trống đặt thẻ người chơi. Đơn vị cqw = % bề rộng sân khấu. */
-  .stage { --bt:53%; --bw:7.4cqw; position:relative; width:100%; aspect-ratio:1.4; container-type:inline-size; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);
+  .stage { --bt:53%; --bw:7.4cqw; position:relative; width:100%; max-width:max(320px, (100dvh - var(--chua, 230px)) * 1.4); margin-inline:auto; aspect-ratio:1.4; container-type:inline-size; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);
            background:#8fd3f4; }
   /* Bộ nền (ve/nen3d.py): một ảnh gồm cả cảnh, sập và mặt giữa bàn, khung 100×83,3cqw có tâm bàn ở 57% chiều cao. */
   .canh { position:absolute; left:0; top:calc(var(--bt) - 47.5cqw); width:100cqw; }

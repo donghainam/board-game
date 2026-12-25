@@ -19,7 +19,7 @@
   .sides { display:flex; justify-content:space-between; gap:8px; font-weight:600; }
   .sides .on { color: var(--accent); }
   /* Tập giấy ô ly: mép vài tờ dưới lộ ra bằng box-shadow xếp lớp. */
-  .caro { width:100%; max-width:520px; aspect-ratio:1; margin:0 auto 6px; display:block; touch-action:none; user-select:none; border-radius:4px; cursor:pointer;
+  .caro { width:100%; max-width:min(520px, max(260px, 100dvh - var(--chua, 230px))); aspect-ratio:1; margin:0 auto 6px; display:block; touch-action:none; user-select:none; border-radius:4px; cursor:pointer;
     background:radial-gradient(circle at 32% 24%, #fffef8, #fbf5e4 62%, #efe5cb); box-shadow:0 2px 0 #d9cfb4, 0 3px 0 #fffdf4, 0 5px 0 #cfc4a6, 0 6px 0 #f7f0dc, 0 14px 26px rgb(0 0 0 / .4); }
   .caro .grid { stroke:#5f8ac6; stroke-width:.042; stroke-opacity:.9; fill:none; }
   .caro .fine { stroke:#8fb2de; stroke-width:.014; stroke-opacity:.5; fill:none; }

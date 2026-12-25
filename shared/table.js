@@ -3,18 +3,8 @@
 import { mountLobby, roomInfo, el, toast, store } from './lobby.js';
 import { play, soundButton } from './sound.js';
 import { confirmBox, closeConfirm } from './confirm.js';
+import { rulesButton } from './rules.js';
 import { gentleDraw } from './redraw.js?v=2'; // ?v: table.js mới không ghép với redraw.js cũ trong cache
-
-// Bảng Luật nổi giữa màn hình: mở được cả ở phòng chờ lẫn giữa ván, bàn vẽ lại phía sau không làm đóng.
-function rulesButton(rules) {
-  const box = el('dialog', { class: 'rules', 'aria-label': 'Luật chơi', onclick: (e) => e.target === box && box.close() },
-    el('div', { class: 'stack' },
-      el('div', { class: 'row', style: 'justify-content:space-between' }, el('h3', { style: 'margin:0' }, '📖 Luật chơi'),
-        el('button', { class: 'btn btn-small', 'aria-label': 'Đóng', onclick: () => box.close() }, '✕')),
-      rules.map(([name, text]) => el('div', { class: 'rule' }, el('b', {}, name), el('div', {}, text)))));
-  document.body.append(box);
-  return el('button', { class: 'icon-btn', type: 'button', title: 'Luật chơi', 'aria-label': 'Luật chơi', onclick: () => box.showModal() }, '📖');
-}
 
 export async function runTable({
   gameCode, minPlayers, maxPlayers, maxSeats = maxPlayers,

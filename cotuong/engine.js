@@ -91,12 +91,13 @@ export function legalMoves(b, color) {
 }
 
 // Không bên nào còn xe, mã, pháo, tốt thì không ai chiếu bí được: hoà luôn, kẻo ván không bao giờ dứt (bot luôn từ chối hoà).
+const LONG = 120; // 60 nước mỗi bên không ăn quân thì hoà, để ván nào cũng có lúc dứt
 const harmless = (b) => !b.some((p) => p && 'RNCP'.includes(p[1]));
 
 export function start(ids, { round = 0 } = {}) {
   const [a, b] = ids;
   const [red, black] = round % 2 ? [b, a] : [a, b];
-  return { board: initialBoard(), red, black, turn: 'r', last: null, history: [], undoAsk: null, drawAsk: null, winner: null, endReason: null };
+  return { board: initialBoard(), red, black, turn: 'r', last: null, half: 0, history: [], undoAsk: null, drawAsk: null, winner: null, endReason: null };
 }
 
 const colorOf = (s, id) => (id === s.red ? 'r' : id === s.black ? 'b' : null);
@@ -138,14 +139,16 @@ export function apply(s, id, action) {
   if (!isSquare(from) || !isSquare(to)) return fail('Nước đi không hợp lệ.');
   if (!legalMoves(s.board, color).some((m) => m.from === from && m.to === to)) return fail('Nước đi không hợp lệ.');
   const board = moved(s.board, from, to);
+  const half = s.board[to] ? 0 : (s.half ?? 0) + 1; // ván lưu từ bản cũ chưa có half
   const next = {
-    ...s, board, turn: other(color), last: { from, to },
-    history: [...s.history, { board: s.board, turn: s.turn, last: s.last }],
+    ...s, board, turn: other(color), last: { from, to }, half,
+    history: [...s.history, { board: s.board, turn: s.turn, last: s.last, half: s.half ?? 0 }],
   };
   if (!legalMoves(board, next.turn).length) {
     next.winner = id;
     next.endReason = inCheck(board, next.turn) ? 'chieu-bi' : 'het-nuoc';
   } else if (harmless(board)) { next.winner = []; next.endReason = 'thieu-quan'; }
+  else if (half >= LONG) { next.winner = []; next.endReason = '60-nuoc'; }
   return { ok: true, state: next };
 }
 

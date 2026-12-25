@@ -159,3 +159,16 @@ test('hai bên hết xe, mã, pháo, tốt: hoà ngay; còn một quân tấn c�
   const left = apply(mkState(board(...rest, ['bP', 7, 5], ['bP', 3, 0])), 'R', { type: 'move', from: at(8, 4), to: at(7, 5) }).state;
   assert.equal(left.winner, null);
 });
+
+test('60 nước mỗi bên không ăn quân: hoà; ăn quân thì đếm lại, xin đi lại thì lùi bộ đếm, chiếu bí vẫn thắng', () => {
+  const pieces = [['rK', 9, 4], ['rR', 5, 0], ['bK', 0, 3], ['bP', 5, 8]];
+  const s = { ...mkState(board(...pieces)), half: 119 };
+  const go = (st, r, c) => apply(st, 'R', { type: 'move', from: at(5, 0), to: at(r, c) }).state;
+  assert.deepEqual([go(s, 6, 0).winner, go(s, 6, 0).endReason], [[], '60-nuoc']);
+  assert.deepEqual([go(s, 5, 8).winner, go(s, 5, 8).half], [null, 0]);
+  assert.equal(go({ ...s, half: undefined }, 6, 0).half, 1); // ván lưu từ bản cũ
+  const back = apply(apply(go({ ...s, half: 7 }, 6, 0), 'R', { type: 'undo-ask' }).state, 'B', { type: 'undo-yes' }).state;
+  assert.equal(back.half, 7);
+  const mate = { ...mkState(board(['rK', 9, 4], ['rR', 1, 8], ['rR', 5, 0], ['bK', 0, 3])), half: 119 };
+  assert.deepEqual([go(mate, 0, 0).winner, go(mate, 0, 0).endReason], ['R', 'chieu-bi']);
+});

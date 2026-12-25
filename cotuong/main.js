@@ -34,10 +34,10 @@ const RULES = [
   ['Tốt 兵 卒', 'Đi thẳng 1 ô; qua sông thì được đi ngang. Không đi lùi.'],
   ['Xin đi lại', 'Vừa đi xong có thể xin đi lại, đối thủ đồng ý thì bàn cờ lùi 1 nước.'],
   ['Xin hoà, đầu hàng', 'Xin hoà lúc nào cũng được, đối thủ đồng ý thì ván hoà, không ai được điểm. Đầu hàng thì đối thủ thắng ngay.'],
-  ['Tự hoà', 'Hai bên đều hết xe, mã, pháo, tốt thì ván hoà.'],
+  ['Tự hoà', 'Hai bên đều hết xe, mã, pháo, tốt thì ván hoà. 60 nước liền mỗi bên mà không ai ăn quân nào thì cũng hoà.'],
 ];
 
-const DRAW = { 'thoa-thuan': 'Hai bên đồng ý hoà.', 'thieu-quan': 'Hai bên hết xe, mã, pháo, tốt, không ai chiếu bí được nữa.' };
+const DRAW = { 'thoa-thuan': 'Hai bên đồng ý hoà.', 'thieu-quan': 'Hai bên hết xe, mã, pháo, tốt, không ai chiếu bí được nữa.', '60-nuoc': '60 nước liền mỗi bên không ai ăn quân.' };
 
 runTable({
   rules: RULES,

@@ -1,7 +1,7 @@
 /* Bàn cờ + nút của trang chơi và trang Học thế cờ (hoc.html). */
 .sides { display:flex; justify-content:space-between; gap:8px; font-weight:600; }
   .sides .on { color: var(--accent); }
-  .board { width:100%; max-width:460px; margin:0 auto; display:block; touch-action:manipulation; user-select:none; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .35)); }
+  .board { width:100%; max-width:min(460px, max(260px, (100dvh - var(--chua, 200px)) * .906)); margin:0 auto; display:block; touch-action:manipulation; user-select:none; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .35)); }
   .board .dot { fill: rgb(40 140 70 / .7); }
   .board .last { fill: rgb(232 89 12 / .34); }
   .check { color: var(--danger); font-weight:800; text-align:center; font-size:20px; }
