@@ -520,7 +520,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
    - Không cần đủ bộ màu mới được xây.
    - **Xây xong là hết lượt** (chờ 2 giây rồi qua người sau; đổ đôi thì gieo tiếp), kể cả khi còn đủ tiền xây thêm cấp: muốn lên nhiều cấp thì chọn luôn số cấp trong một lần xây.
 5. Dừng ở góc **Sân bay**: hết quyền gieo tiếp; lượt sau trả **50.000$** để bay tới **đất trống hoặc đất của mình** (kể cả bãi biển; bay qua Xuất phát vẫn được lương), không bay tới đất người khác hay ô đặc biệt. Không muốn bay, không đủ phí hoặc hết ô để bay thì gieo như thường, không mất phí *(theo Business Tour, ANam chốt 25/12/2026)*. Xong việc ở ô vừa tới (mua, xây hoặc bỏ qua) thì được **gieo đi tiếp ngay trong lượt đó**, một lần *(ANam chốt 25/12/2026)*.
-6. **Tự qua lượt:** khi không còn gì để chọn (không mua / mua lại / xây được, kể cả vì không đủ tiền), chủ bàn chờ **2 giây** (tính từ lúc quân đi tới nơi) rồi tự chuyển sang người sau, để cả bàn kịp nhìn (bot cũng chờ như người). Người vừa đi chỉ nhận thông báo khi có chuyện đáng báo, ví dụ "Đã mua Huế." hoặc "Không đủ tiền mua Hà Nội."; đi vào ô không có gì thì không báo. Nếu vừa đổ đôi thì không chờ mà về bước gieo luôn, kèm "Đổ đôi! Gieo tiếp 🎲". Trong 2 giây chờ vẫn bấm "Kết thúc lượt" để qua nhanh được.
+6. **Tự qua lượt:** khi không còn gì để chọn (không mua / mua lại / xây được, kể cả vì không đủ tiền), chủ bàn chờ **2 giây** (tính từ lúc quân đi tới nơi) rồi tự chuyển sang người sau, để cả bàn kịp nhìn (bot cũng chờ như người). Người vừa đi chỉ nhận thông báo khi có chuyện đáng báo, ví dụ "Đã mua Huế." hoặc "Không đủ tiền mua Hà Nội."; vào đất người khác thì **luôn** báo số tiền thuê phải trả, hoặc lý do không mất tiền (thế chấp, cúp điện, Vé mời), và ghi vào nhật ký cho cả bàn xem; đi vào ô không có gì thì không báo. Nếu vừa đổ đôi thì không chờ mà về bước gieo luôn, kèm "Đổ đôi! Gieo tiếp 🎲". Trong 2 giây chờ vẫn bấm "Kết thúc lượt" để qua nhanh được.
 
 ### Tiền thuê
 - **Theo kiểu Business Tour** *(ANam chốt 25/12/2026, thay phương án A)*: đất càng đắt càng sinh lời. Đất kèm 3 nhà ở ô rẻ nhất thu 35% tiền bỏ ra, ở ô đắt nhất thu 60%. Công thức ở `rentAt` trong `typhu/engine.js`, làm tròn 5K$.
@@ -548,7 +548,7 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 ### Cơ hội
 - Một chồng **22 thẻ**, phỏng theo Business Tour *(ANam chốt 25/12/2026)*: ngoài thẻ may rủi còn có thẻ cho người rút chọn nhắm vào ô nào. Dừng ở ô Cơ hội thì máy hiện **vòng quay** rồi mới ra thẻ, dùng ngay (trừ Thẻ cứu hộ giữ lại được).
   - **Chọn ô của đối thủ:**
-    - *Động đất:* phá 1 nhà (ô phải đang có nhà).
+    - *Động đất:* phá 1 nhà (ô phải đang có nhà). Mỗi cấp là một căn to dần nên nhà chỉ nhỏ đi 1 cấp, còn 1 nhà mới biến mất; nút bấm và thông báo ghi rõ "3 nhà còn 2 nhà".
     - *Cúp điện:* 3 lượt của chủ ô không thu được tiền thuê, nhà tối đi và có dấu 🕯️ kèm số lượt còn lại. Đánh được cả Khách sạn.
     - *Giải toả mặt bằng:* ép bán ô cho ngân hàng, chủ ô nhận 100% giá trị như khi tự bán.
     - Bãi biển không bị tấn công; Khách sạn chỉ bị cúp điện. Được bỏ qua, không bắt buộc đánh ai.
@@ -612,7 +612,7 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 - **Rút Cơ hội** có vòng quay 3D 8 múi trong vành vàng gắn đèn.
 - Ô đang tổ chức **Lễ hội** có pháo hoa 3D bắn lên liên tục: 3 quả vàng, hồng, xanh lệch nhịp, tia rủ xuống rồi lấp lánh tắt dần. Hình là một ảnh gồm 48 khung (`hinh/dung/phaohoa.webp`, khoảng 290KB), CSS lật từng khung, một vòng 2,4 giây; máy bật giảm chuyển động thì ẩn. Ai sở hữu **trọn một nhóm màu** thì các ô nhóm đó viền vàng nhấp nháy, có vương miện, và cả bàn nhận thông báo lúc nhóm vừa trọn.
 - **Gieo xúc xắc** (0,8 giây): xúc xắc đỏ là ảnh 3D 6 mặt, dùng chung khối dựng với Cờ cá ngựa; xúc xắc rơi, lăn rồi nảy; mặt đổi ngẫu nhiên thưa dần, 300ms cuối hiện luôn số thật để mắt kịp đọc (không nháy tới khoảnh khắc cuối). Vẽ lại giữa lúc lăn thì mặt ban đầu cũng ngẫu nhiên, không loé số thật.
-- Quân cờ **đi từng ô** (0,25 giây một ô): gieo xúc xắc và thẻ Cơ hội đưa tới ô khác thì đi tiến; bay từ Sân bay và bị đưa ra Đảo hoang thì nhảy thẳng. Engine ghi dòng thời gian hiệu ứng (`anim`) để mọi máy vẽ giống nhau; nút hành động, thông báo, 2 giây chờ qua lượt và bot đều đợi quân tới nơi.
+- Quân cờ **đi từng ô** (0,25 giây một ô): gieo xúc xắc và thẻ Cơ hội đưa tới ô khác thì đi tiến; bay từ Sân bay và bị đưa ra Đảo hoang thì nhảy thẳng. Engine ghi dòng thời gian hiệu ứng (`anim`) để mọi máy vẽ giống nhau; **quân tới nơi rồi bàn mới đổi** (ANam chốt 25/12/2026): trong lúc xúc xắc lăn và quân đi, tiền, đất, nhật ký, lượt chơi, nút hành động, thông báo đều giữ như trước khi gieo (`midway` trong `typhu/engine.js`); chữ trên thẻ Cơ hội hiện khi vòng quay dừng. 2 giây chờ qua lượt và bot cũng đợi quân tới nơi.
 - Nút **📜 Nhật ký** bấm để xổ xuống: máy tính nằm dưới thẻ góc trái trên (để không che cổng Lễ hội), điện thoại nằm giữa cạnh trên.
 - Phía dưới bàn cờ: tiền của mọi người, đồng hồ đếm ngược nếu có giới hạn thời gian, các nút hành động của lượt hiện tại; lúc nợ hiện sẵn danh sách ô của mình để đánh dấu bán (kèm nút thế chấp đất trống).
 

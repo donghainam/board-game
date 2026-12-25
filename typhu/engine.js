@@ -51,6 +51,14 @@ export const EVENTS = [
 export const ANIM = { roll: 800, step: 250, spin: 1200 };
 export const segMs = (g) => (g.t === 'roll' ? ANIM.roll : g.t === 'spin' ? ANIM.spin : g.t === 'walk' ? g.steps * ANIM.step : 0);
 const seg = (s, g) => s._segs?.push(g);
+// Bàn để vẽ lúc quân còn đang đi (t = ms từ anim.at): giữ mọi thứ như prev, góc nhìn trước khi gieo, quân tới nơi mới đổi (ANam chốt).
+// Chữ trên thẻ Cơ hội thì hiện khi quay xong. prev không phải góc nhìn ngay trước (máy vừa vào, lỡ mất lượt) thì đành vẽ luôn v.
+export function midway(v, prev, t) {
+  if (!prev || (prev.anim?.n ?? 0) !== v.anim.n - 1) return v;
+  let end = 0, drawn = false;
+  for (const g of v.anim.segs) { end += segMs(g); if (g.t === 'spin') drawn = t >= end; }
+  return { ...prev, anim: v.anim, dice: v.dice, diceBy: v.diceBy, lastEvent: drawn ? v.lastEvent : prev.lastEvent };
+}
 
 // Lễ hội theo Business Tour (ANam chốt): mức nhân tăng chung cho cả bàn, ai tổ chức ở ô nào cũng tính.
 export const FEST_MAX = 10, FEST_FEE = 50 * K;
@@ -216,11 +224,15 @@ function land(s, p, rng) {
     }
     if (o.owner === p.id) return offerBuild(s, p, p.pos);
     let rent = rentOf(s, p.pos);
+    const mien = o.mort ? 'đang thế chấp' : o.dark ? 'đang bị cúp điện' : 'dùng Vé mời'; // lý do khi tiền thuê bằng 0
     if (rent && p.rentX != null) { rent *= p.rentX; p.rentX = null; } // thẻ gấp đôi / giảm nửa / miễn: áp 1 lần trả thuê
     if (b.t === 'land' && o.level < HOTEL && !o.mort) {
       if (!o.shield) s.offer.rebuy = p.pos;
       else if (p.cash - rent >= 2 * squareValue(s, p.pos)) { delete o.shield; s._chan = `Bùa hộ mệnh chặn mua lại ${b.name}.`; } // người không đủ tiền mua lại thì bùa chưa tốn
     }
+    const tien = `${rent.toLocaleString('vi-VN')}$`;
+    s._thue = rent ? `Phải trả ${tien} tiền thuê ${b.name}.` : `Không mất tiền thuê ${b.name}: ${mien}.`;
+    log(s, rent ? `${p.id} phải trả ${o.owner} ${tien} tiền thuê ${b.name}` : `${p.id} không mất tiền thuê ${b.name}: ${mien}`);
     charge(s, p, rent, o.owner);
     return;
   }
@@ -288,7 +300,7 @@ function useCard(s, p, k, pos) {
     return checkMonopoly(s, to.id);
   }
   if (o.shield) { delete o.shield; return tell(`${name} có bùa hộ mệnh, chặn được!`); }
-  if (k === 'quake') { o.level--; return tell(`Động đất: ${name} mất 1 nhà`); }
+  if (k === 'quake') { o.level--; return tell(`Động đất: ${name} từ ${o.level + 1} nhà còn ${o.level ? `${o.level} nhà` : 'đất trống'}`); }
   if (k === 'dark') { o.dark = 3; return tell(`${name} bị cúp điện 3 lượt`); }
   P(s, o.owner).cash += sellValue(s, pos);
   delete s.own[pos];
@@ -353,23 +365,25 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
   const r = step(state, id, action, rng, now);
   const s = r.state;
   if (!r.ok) return r;
-  const { _segs: segs, _chan: chan } = s;
-  delete s._segs; delete s._chan;
+  const { _segs: segs, _chan: chan, _thue: thue } = s;
+  delete s._segs; delete s._chan; delete s._thue;
+  const bao = (text) => { if (text) s.notice = { to: id, text, n: (s.notice?.n || 0) + 1 }; };
   if (segs?.length) {
     const until = now + segs.reduce((a, g) => a + segMs(g), 0);
     s.anim = { n: (s.anim?.n || 0) + 1, at: now, until, segs };
     s.busyUntil = until; // shared/table.js: bot chờ tới mốc này mới đi tiếp
   }
   // Xây nhà xong là hết lượt luôn, kể cả khi còn đủ tiền xây thêm cấp (ANam chốt).
-  if (s.phase !== 'act' || s.passAt || cur(s).id !== id || (action.type !== 'build' && hasChoice(s, cur(s)))) return r;
+  if (s.phase !== 'act' || s.passAt || cur(s).id !== id || (action.type !== 'build' && hasChoice(s, cur(s)))) { bao(thue); return r; }
   const p = cur(s), here = BOARD[p.pos];
   let why = DONE[action.type] ? `${DONE[action.type]} ${here.name}${action.type === 'buy' && s.own[p.pos]?.level ? ` (${s.own[p.pos].level} nhà)` : ''}.` : '';
   if (!why && ownable(p.pos) && !s.own[p.pos] && p.cash < buyCost(p.pos, here.t === 'land' ? 1 : 0)) why = `Không đủ tiền mua ${here.name}.`;
   if (!why && s.offer.rebuy !== undefined) why = `Không đủ tiền mua lại ${here.name}.`;
   if (!why && chan) why = chan;
+  if (thue) why = `${thue} ${why}`.trim();
   const again = (s.doubles || s.flew) && !p.jail;
   const text = again ? `${why} ${s.flew ? 'Bay xong! Gieo đi tiếp' : 'Đổ đôi! Gieo tiếp'} 🎲`.trim() : why;
-  if (text) s.notice = { to: id, text, n: (s.notice?.n || 0) + 1 };
+  bao(text);
   s.offer = {};
   if (again) s.phase = 'roll'; else s.passAt = Math.max(now, s.busyUntil || 0) + PASS_MS; // 2 giây tính từ lúc quân tới nơi
   return r;

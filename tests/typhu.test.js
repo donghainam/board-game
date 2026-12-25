@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ANIM, BOARD, EVENTS, GO, JAIL_FINE, PASS_MS, START_CASH as S, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, rentAt, buyCost, assets, THEME_IDS, FLY_FEE, FEST_FEE, taxOf, canPick } from '../typhu/engine.js';
+import { ANIM, BOARD, EVENTS, GO, JAIL_FINE, PASS_MS, START_CASH as S, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, rentAt, buyCost, assets, THEME_IDS, FLY_FEE, FEST_FEE, taxOf, canPick, midway } from '../typhu/engine.js';
 
 const T = 1_000_000;
 // rng cho ra lần lượt các mặt xúc xắc trong mảng (mỗi phần tử là 1 mặt 1..6).
@@ -379,6 +379,8 @@ test('động đất: phá 1 nhà đối thủ; Khách sạn, bãi biển, đấ
   assert.equal(pass(t).turn, 1, 'dùng xong thì hết lượt');
   assert.equal(chon(s, null).own[6].level, 2, 'được bỏ qua');
   assert.notEqual(rut(own(mk(), 31, 'B', 5), 'target', 'quake').phase, 'target', 'không có ô hợp lệ thì thẻ mất tác dụng');
+  assert.match(chon(rut(own(mk(), 6, 'B', 3), 'target', 'quake'), 6).lastEvent.text, /3 nhà còn 2 nhà/, 'nói rõ còn mấy nhà: nhà chỉ nhỏ đi 1 cấp chứ không biến mất');
+  assert.match(chon(rut(own(mk(), 6, 'B', 1), 'target', 'quake'), 6).lastEvent.text, /1 nhà còn đất trống/);
 });
 
 test('cúp điện: không thu tiền thuê trong 3 lượt của chủ ô', () => {
@@ -439,6 +441,38 @@ test('thuê gấp đôi / giảm nửa / miễn: áp đúng 1 lần trả thuê 
     s = { ...s, turn: 0, phase: 'roll', passAt: null, offer: {} }; s.players[0].pos = 0;
     assert.equal(cash(A(s, 'A', { type: 'roll' }, dice(2, 4)), 'A'), S - tra - 30_000, 'lần sau giá thường');
   }
+});
+
+test('midway: quân chưa tới nơi thì bàn giữ nguyên như trước khi gieo, chỉ có xúc xắc và đường đi là mới', () => {
+  const s = own(mk(), 21, 'B', 2); s.players[0].pos = 18;
+  const a = viewFor(s, 'A'), b = viewFor(A(s, 'A', { type: 'roll' }, dice(1, 2)), 'A');
+  const m = midway(b, a, 100);
+  assert.deepEqual([m.dice, m.diceBy, m.anim], [b.dice, 'A', b.anim]);
+  assert.deepEqual([m.players, m.own, m.log, m.phase, m.offer, m.notice], [a.players, a.own, a.log, 'roll', {}, a.notice], 'tiền, đất, nhật ký, nút, thông báo: chưa đổi');
+  assert.equal(midway(b, null, 100), b, 'máy vừa vào giữa chừng thì không có gì để giữ');
+  assert.equal(midway(b, { ...a, anim: { n: 5 } }, 100), b, 'lỡ mất lượt trước thì không vẽ lại bàn quá cũ');
+  // Cơ hội: chữ trên thẻ hiện khi quay xong, việc của thẻ thì đợi quân tới nơi
+  const e = mk(); e.players[0].pos = 9; e.deck = [EVENTS.findIndex((x) => x.moveTo === 30)];
+  const c = viewFor(e, 'A'), d = viewFor(A(e, 'A', { type: 'roll' }, dice(1, 2)), 'A'), quay = ANIM.roll + 3 * ANIM.step + ANIM.spin;
+  assert.equal(midway(d, c, quay - 1).lastEvent, null);
+  assert.match(midway(d, c, quay).lastEvent.text, /ô Thuế/);
+  assert.equal(midway(d, c, quay).players[0].pos, 9);
+});
+
+test('trả tiền thuê: luôn báo cho người vừa đi và ghi nhật ký, kể cả khi được miễn', () => {
+  const toi = (sua) => { const s = own(mk(), 21, 'B', 2); Object.assign(s, { festival: 21, festLv: 2 }); s.players[0].pos = 18; sua?.(s); return A(s, 'A', { type: 'roll' }, dice(1, 2)); };
+  let s = toi(); // còn quyền mua lại, chưa qua lượt: vẫn phải báo
+  assert.deepEqual([cash(s, 'A'), cash(s, 'B'), s.offer.rebuy], [S - 370_000, S + 370_000, 21]);
+  assert.match(s.notice.text, /370\.000\$ tiền thuê Lâm Đồng/);
+  assert.match(s.log.at(-1), /A .*B 370\.000\$/);
+  s = toi((x) => { x.players[0].cash = 1000; });
+  assert.equal(s.phase, 'debt'); assert.match(s.notice.text, /370\.000\$/);
+  for (const [sua, vi] of [[(x) => { x.own[21].dark = 2; }, /cúp điện/], [(x) => { x.own[21].mort = true; }, /thế chấp/], [(x) => { x.players[0].rentX = 0; }, /Vé mời/]]) {
+    s = toi(sua);
+    assert.equal(cash(s, 'A'), S); assert.match(s.notice.text, vi); assert.match(s.log.at(-1), vi);
+  }
+  s = toi((x) => { x.own[21].shield = true; });
+  assert.match(s.notice.text, /tiền thuê.*Bùa/, 'hai việc cùng lúc thì báo cả hai');
 });
 
 test('thẻ đi chỗ khác: ô đang có Lễ hội, ô Thuế; vé máy bay; đăng cai Lễ hội', () => {

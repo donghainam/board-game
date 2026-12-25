@@ -1,7 +1,7 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { confirmBox } from '../shared/confirm.js';
-import { ANIM, segMs, BOARD, rentAt, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, FEST_FEE, nextFest, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, canPick } from './engine.js?v=17'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, midway, BOARD, rentAt, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, FEST_FEE, nextFest, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, canPick } from './engine.js?v=18'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 import { THEMES } from './scenes.js?v=17';
 import { ANH } from './anh.js?v=1';
@@ -255,6 +255,7 @@ const die = (k, n, rolling, delay, dur = ANIM.roll) => {
 };
 
 let selected = null, logOpen = false;
+let settled = null; // góc nhìn gần nhất lúc quân đứng yên: vẽ bàn theo nó trong lúc quân đang đi (midway)
 const sellPick = new Set(); // ô đã đánh dấu để bán khi đang nợ (bán 1 lần)
 let closeDetail = null; // đóng bảng thông tin ô đang mở (phím Esc)
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail?.(); });
@@ -278,15 +279,16 @@ setInterval(() => {
 function renderTable(v, api) {
   const { me, nameOf, avatarOf, send, pending, rerender, endPanel } = api; // avatarOf: table.js bản cũ trong cache có thể chưa có
   hostNow = api.hostNow;
+  // Hiệu ứng (lăn xúc xắc → quân đi từng ô → quay Cơ hội…) chạy theo v.anim; vẽ lại mỗi bước tới khi xong.
+  const t = v.anim ? hostNow() - v.anim.at : 0;
+  const busy = t < animEnd(v);
+  if (busy) v = midway(v, settled, t); else settled = v;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const color = (id) => `var(--p${v.players.findIndex((p) => p.id === id)})`;
   const myTurn = v.turn === me && !v.winner;
   const meP = v.players.find((p) => p.id === me);
-  const can = myTurn && !pending;
+  const can = myTurn && !pending && !busy;
 
-  // Hiệu ứng (lăn xúc xắc → quân đi từng ô → quay Cơ hội…) chạy theo v.anim; vẽ lại mỗi bước tới khi xong.
-  const t = v.anim ? hostNow() - v.anim.at : 0;
-  const busy = t < animEnd(v);
   const seg = busy ? animAt(v, t) : null;
   clearTimeout(animTimer);
   // Đúng mốc bước kế tiếp của đoạn đang chạy (không cộng dồn độ trễ, nên không nhảy cóc ô).
@@ -429,7 +431,7 @@ function renderTable(v, api) {
     } else if (v.phase === 'target') {
       const [icon, what, tip] = TARGET[v.target], ok = pick(selected);
       status = `${icon} ${tip} Các ô chọn được đang sáng trắng.`;
-      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'target', pos }); } }, ok ? `${icon} ${what} ${BOARD[selected].name}${v.own[selected].shield && v.own[selected].owner !== me ? ' (có bùa 🧿, chỉ làm mất bùa)' : ''}` : 'Chạm 1 ô đang sáng'),
+      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'target', pos }); } }, ok ? `${icon} ${what} ${BOARD[selected].name}${v.own[selected].shield && v.own[selected].owner !== me ? ' (có bùa 🧿, chỉ làm mất bùa)' : v.target === 'quake' ? `: ${LEVEL_NAME[v.own[selected].level]} còn ${LEVEL_NAME[v.own[selected].level - 1] || 'đất trống'}` : ''}` : 'Chạm 1 ô đang sáng'),
         v.target === 'gift' ? '' : btn('Bỏ qua', { type: 'target', pos: null }));
     } else if (v.phase === 'fly') {
       status = `✈️ Bay tới đất trống hoặc đất của bạn, phí ${fmt(FLY_FEE)}. Chạm 1 ô đang sáng rồi bấm Bay${meP.fly ? ', hoặc gieo đi như thường' : ''}.`;
