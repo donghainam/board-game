@@ -39,6 +39,7 @@ Luật chi tiết và các quyết định thiết kế nằm trong [docs/THIET-
 Một số lưu ý:
 - Máy chủ bàn chạy luật chơi cho cả bàn, nên cần **để màn hình sáng và mở trang game ở phía trước**.
 - Ai rớt mạng thì mở lại trang là vào lại đúng ghế cũ.
+- Muốn có biểu tượng như app: mở trang chủ, chọn **Thêm vào màn hình chính**. Gom thú và Xếp khối chơi được cả khi mất mạng.
 - Chủ bàn có nút **Bỏ lượt hộ** cho người đang offline, và nút **Huỷ ván** khi cần dừng ván.
 
 ## Kiến trúc
@@ -49,6 +50,7 @@ Một số lưu ý:
 
 ```
 index.html          trang chủ
+manifest.webmanifest, sw.js   cài ra màn hình chính; trang chủ, Gom thú, Xếp khối mở được khi mất mạng
 shared/             phần dùng chung
   net.js            phòng P2P: tạo/vào phòng, heartbeat, tự nối lại
   lobby.js          biệt danh, phòng chờ, mã QR

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Biểu tượng app: xúc xắc đội nón lá. Hình chính nằm trong vòng 80% giữa để Android cắt tròn không phạm vào.
+       Sửa xong thì xuất lại icon-512.png, icon-192.png, icon-180.png (cách làm ở docs/THIET-KE.md, mục Cài ra màn hình chính). -->
+  <defs>
+    <radialGradient id="nen" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#ff9a4d"/><stop offset="1" stop-color="#c84607"/></radialGradient>
+    <linearGradient id="mat" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1dfc8"/></linearGradient>
+    <linearGradient id="non" x1="0" y1="0" x2="1" y2=".2"><stop offset="0" stop-color="#fff0c2"/><stop offset=".55" stop-color="#f0cf85"/><stop offset="1" stop-color="#c9973a"/></linearGradient>
+    <clipPath id="vien"><path d="M256 74 L436 226 Q256 292 76 226 Z"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="url(#nen)"/>
+  <ellipse cx="256" cy="436" rx="132" ry="16" fill="#6b2203" opacity=".35"/>
+  <rect x="146" y="206" width="220" height="222" rx="46" fill="#d9b98f"/>
+  <rect x="146" y="198" width="220" height="220" rx="46" fill="url(#mat)"/>
+  <g fill="#c8201c"><circle cx="203" cy="290" r="22"/><circle cx="309" cy="290" r="22"/><circle cx="256" cy="327" r="22"/><circle cx="203" cy="370" r="22"/><circle cx="309" cy="370" r="22"/></g>
+  <path d="M112 236 Q256 306 400 236 L366 254 Q256 296 146 254 Z" fill="#6b2203" opacity=".28"/>
+  <path d="M256 74 L436 226 Q256 292 76 226 Z" fill="url(#non)" stroke="#8a5a1c" stroke-width="6" stroke-linejoin="round"/>
+  <g clip-path="url(#vien)" fill="none" stroke="#a87424" stroke-width="4" opacity=".6">
+    <path d="M208 112 Q256 130 304 112M168 146 Q256 180 344 146M124 184 Q256 236 388 184"/><path d="M256 74 L176 262M256 74 L256 272M256 74 L336 262"/>
+  </g>
+</svg>

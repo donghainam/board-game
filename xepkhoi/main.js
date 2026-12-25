@@ -240,6 +240,7 @@ const RULES = [
   ['Phát khối', `${EASY} lượt đầu luôn có cách đặt hết cả 3 khối. Sau đó khối ra ngẫu nhiên, có thể gặp khối không đặt được.`],
 ];
 document.getElementById('tools').append(rulesButton(RULES), soundButton());
+navigator.serviceWorker?.register('../sw.js').catch(() => {}); // chơi được khi mất mạng
 
 if (!s.score) live.textContent = 'Kéo khối lên bàn, đầy hàng hoặc cột thì xoá.';
 function size() {

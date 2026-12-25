@@ -289,5 +289,6 @@ const RULES = [
   ['Sao', 'Không dùng trợ giúp: 3 sao. Dùng 1–3 lần: 2 sao. Nhiều hơn: 1 sao.'],
 ];
 document.getElementById('tools').append(rulesButton(RULES), soundButton());
+navigator.serviceWorker?.register('../sw.js').catch(() => {}); // chơi được khi mất mạng
 
 begin(s?.level ?? open, s ?? undefined);

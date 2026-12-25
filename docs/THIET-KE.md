@@ -97,6 +97,17 @@ Trang có 21 game; danh sách, số người và mã phòng nằm ở [README](.
 - Chủ bàn lưu trạng thái ván vào `localStorage` sau mỗi nước đi. Nếu chủ bàn tải lại trang thì phòng mở lại với cùng mã và các máy khác tự kết nối lại.
 - Không đặt giới hạn thời gian cho mỗi lượt, vì ngồi chung phòng, giục nhau trực tiếp được. *(em tự quyết)*
 
+### Cài ra màn hình chính, chơi khi mất mạng
+
+ANam duyệt 25/12/2026.
+
+- **Cài:** Android mở trang chủ bằng Chrome, chọn "Thêm vào màn hình chính"; iPhone mở bằng Safari, bấm Chia sẻ rồi "Thêm vào MH chính". Không bắt buộc, mở link vẫn chơi như cũ. Khai báo ở `manifest.webmanifest`.
+- **Mất mạng** (`sw.js`): trang chủ, Gom thú, Xếp khối mở được; game cần phòng thì hiện "Mất mạng rồi" kèm lối về trang chủ. Có mạng thì luôn lấy bản mới, bản lưu chỉ dùng khi mất mạng, nên không lo kẹt bản cũ.
+- Bản lưu khoảng 1 MB, tải khi mở Gom thú, Xếp khối, hoặc mở trang chủ từ app đã cài; người khác không phải tải thêm.
+- Thêm file mà 3 trang này cần thì ghi vào `FILES` trong `sw.js`; `tests/offline.test.js` báo nếu thiếu.
+- Trên iPhone, app cài ra và Safari lưu dữ liệu riêng: tên, nhân vật, cấp đã mở ở Safari không sang app. Link mời mở bằng Safari, muốn vào phòng từ app thì gõ mã phòng. *(chưa thử trên iPhone thật)*
+- **Biểu tượng:** xúc xắc đội nón lá, nguồn `shared/app/icon.svg`. Sửa xong thì mở bằng Chrome cỡ 512×512, chụp lại thành `icon-512.png`, rồi thu nhỏ ra `icon-192.png` và `icon-180.png` (iPhone).
+
 ### Giữ màn hình sáng
 
 - Trong lúc chơi, trang dùng Screen Wake Lock API trên mọi máy. Trình duyệt không hỗ trợ thì bỏ qua, không báo lỗi.

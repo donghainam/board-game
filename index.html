@@ -13,6 +13,8 @@
 <meta property="og:image:height" content="336">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="shared/app/icon-180.png">
 <link rel="stylesheet" href="shared/ui.css">
 <style>
   .hero { text-align:center; }
@@ -113,6 +115,7 @@
     if (!/^[A-Z0-9]{5}$/.test(c) || !g) { document.getElementById('err').textContent = 'Mã không đúng.'; return; }
     location.href = g.href + '?phong=' + c;
   });
+  if (matchMedia('(display-mode: standalone)').matches) navigator.serviceWorker?.register('sw.js'); // đã cài ra màn hình: mở được cả khi mất mạng
 </script>
 </body>
 </html>
