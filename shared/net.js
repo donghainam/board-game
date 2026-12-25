@@ -38,6 +38,17 @@ function openPeer(id, timeoutMs) {
   });
 }
 
+// Rớt khỏi máy chủ ghép phòng thì nối lại thưa dần (1, 2, 4… tới 30 giây). Nối lại ngay thì lúc bị từ chối mỗi máy gọi vài lần mỗi giây,
+// máy chủ chặn luôn cả mạng nhà (429, khoảng nửa tiếng). Ván đang chơi không ảnh hưởng: các máy đã nối thẳng với nhau.
+function keepBroker(peer, base) {
+  let delay = base;
+  peer.on('open', () => { delay = base; });
+  peer.on('disconnected', () => {
+    setTimeout(() => { if (peer.disconnected && !peer.destroyed) peer.reconnect(); }, delay);
+    delay = Math.min(delay * 2, 30 * base);
+  });
+}
+
 // Bí mật riêng của máy này, chỉ gửi trong 'hello'. playerId thì công khai (cả phòng đều thấy).
 export function getSecret() {
   try {
@@ -51,7 +62,7 @@ export function getSecret() {
 
 // secrets: object playerId → secret, lobby tự lưu lại; ghế đã có chủ thì phải đúng secret mới vào được.
 // onRetry(n): báo cho giao diện biết đang thử lại lần n (mã phòng đang bị giữ).
-export async function hostRoom(code, { hostId = null, secrets = {}, onRetry = () => {}, retryDelay = 3000, openTimeout = 15000 } = {}) {
+export async function hostRoom(code, { hostId = null, secrets = {}, onRetry = () => {}, retryDelay = 3000, openTimeout = 15000, retryBase = 1000 } = {}) {
   let peer;
   const deadline = Date.now() + 60000;
   for (let n = 1; ; n++) {
@@ -68,7 +79,7 @@ export async function hostRoom(code, { hostId = null, secrets = {}, onRetry = ()
   const emit = (k, ...a) => fns[k].forEach((f) => f(...a));
 
   peer.on('error', (e) => console.warn('peer', e?.type || e));
-  peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+  keepBroker(peer, retryBase);
   peer.on('connection', (conn) => {
     let pid = null;
     conn.on('data', (d) => {
@@ -140,7 +151,7 @@ export function joinRoom(code, hello, { retryBase = 1000 } = {}) {
       if (e?.type === 'peer-unavailable' || !conn?.open) dropAttempt(); // phòng chưa mở / lần thử hỏng
       if (!conn?.open) { conn = null; retry(); }
     });
-    peer.on('disconnected', () => { if (!closed && !peer.destroyed) peer.reconnect(); });
+    keepBroker(peer, retryBase);
     return new Promise((r) => peer.once('open', () => r(peer)));
   }
 

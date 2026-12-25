@@ -132,9 +132,10 @@ export async function mountLobby(root, { gameCode, maxPlayers, extra }) {
     try { session.host = await hostRoom(pick.code, { hostId: me.id, secrets, onRetry }); } catch (e) {
       // Giữ bg.hosting: lỗi có thể chỉ tạm thời (broker chập chờn, tab host khác còn mở).
       root.replaceChildren(el('div', { class: 'card-tile stack' },
-        el('p', {}, `Chưa mở lại được phòng ${pick.code} (${e.type || e.message}). Nếu phòng đang mở ở tab khác, hãy đóng tab đó.`),
+        el('p', {}, e.type === 'unavailable-id' ? `Chưa mở được phòng ${pick.code}: mã đang bị giữ. Nếu phòng đang mở ở tab khác, hãy đóng tab đó.`
+          : `Không nối được máy chủ ghép phòng (${e.type || e.message}). Đợi một lúc rồi thử lại, hoặc đổi sang mạng khác, vd 4G.`),
         el('button', { class: 'btn btn-primary', onclick: () => location.reload() }, 'Thử lại'),
-        el('button', { class: 'btn', onclick: giveUp }, 'Bỏ phòng này, tạo phòng mới')));
+        pick.resumed ? el('button', { class: 'btn', onclick: giveUp }, 'Bỏ phòng này, tạo phòng mới') : null));
       throw e;
     }
     store.set('bg.hosting.' + gameCode, pick.code);

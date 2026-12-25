@@ -106,3 +106,41 @@ test('client nối lại nhiều lần: các lần thử cũ phải được đ�
   assert.ok(attempts.length >= 3, 'đã thử lại nhiều lần');
   assert.equal(attempts.slice(0, -1).every((c) => c.closed), true, 'mọi lần thử cũ đều đã đóng');
 });
+
+test('máy chủ ghép phòng từ chối liên tục: chủ bàn và khách nối lại thưa dần, nối được thì tính lại từ đầu', async () => {
+  globalThis.document = { addEventListener() {}, visibilityState: 'visible' };
+  let calls = 0, refuse = true;
+  class Refused extends EventEmitter { // như PeerJS khi máy chủ trả 429: vừa nối lại là rớt ngay
+    constructor(id) { super(); this.id = id; this.destroyed = false; this.disconnected = false; Refused.last = this; setTimeout(() => this.up(), 0); }
+    up() { this.open = true; this.emit('open', this.id); }
+    drop() { this.open = false; this.disconnected = true; this.emit('error', { type: 'network' }); this.emit('disconnected'); }
+    reconnect() { calls++; this.disconnected = false; setTimeout(() => !this.destroyed && (refuse ? this.drop() : this.up()), 0); }
+    connect() { const c = new FakeConn(); c.open = false; return c; }
+    destroy() { this.destroyed = true; }
+  }
+  globalThis.window.Peer = Refused;
+  const { joinRoom } = await import('../shared/net.js');
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const host = await hostRoom('TDENY', { retryBase: 10 });
+  let guest;
+  try {
+  const peer = Refused.last;
+  peer.drop();
+  await wait(200);
+  assert.ok(calls >= 2 && calls <= 5, `chủ bàn gọi lại ${calls} lần`); // 10, 20, 40, 80ms…
+  refuse = false;
+  for (let i = 0; i < 50 && !peer.open; i++) await wait(10);
+  assert.equal(peer.open, true);
+  calls = 0; peer.drop();
+  await wait(60);
+  assert.equal(calls, 1, 'nối được rồi thì lần rớt sau lại nối nhanh');
+  host.close();
+
+  refuse = true; calls = 0;
+  guest = joinRoom('TDENY', { playerId: 'p', secret: 's', name: 'x' }, { retryBase: 10 });
+  await wait(5);
+  Refused.last.drop();
+  await wait(200);
+  assert.ok(calls >= 2 && calls <= 10, `khách gọi lại ${calls} lần`);
+  } finally { host.close(); guest?.close(); globalThis.window.Peer = FakePeer; }
+});

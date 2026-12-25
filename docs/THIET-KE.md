@@ -141,7 +141,7 @@ UNO, Exploding Kittens, BANG! hiện tên game, lá bài, nhân vật, vai theo 
 
 ### Rủi ro đã biết
 
-- **Broker miễn phí của PeerJS** có thể chậm hoặc chập chờn, và không có cam kết chất lượng dịch vụ. Nếu hay lỗi, có thể tự host PeerServer, nhưng việc đó cần một server.
+- **Broker miễn phí của PeerJS** có thể chậm hoặc chập chờn, và không có cam kết chất lượng dịch vụ. Nếu hay lỗi, có thể tự host PeerServer, nhưng việc đó cần một server. Gọi quá nhiều trong thời gian ngắn thì máy chủ trả 429 và chặn cả mạng nhà khoảng nửa tiếng (gặp ngày 25/12/2026, lúc thử tự động mở hàng chục phòng). Vì vậy rớt broker thì nối lại thưa dần, 1 tới 30 giây (`keepBroker` trong `shared/net.js`), và thử giao diện hàng loạt thì dùng broker giả trên máy.
 - **Mạng Wi-Fi có cách ly máy (client isolation) hoặc NAT chặt** có thể làm WebRTC không kết nối được nếu không có TURN server. Ngồi chung một Wi-Fi nhà thì thường không gặp. Chưa kiểm chứng.
 
 ## Trang chủ, âm thanh, chuyển động
