@@ -9,35 +9,40 @@ const EV = { t: 'event', name: 'Cơ hội' };
 
 // 32 ô, 4 góc: Xuất phát (0), Đảo hoang (8), Lễ hội (16), Sân bay (24).
 export const BOARD = [
-  { t: 'start', name: 'Xuất phát' }, L('Hà Giang', 1, 80), L('Cao Bằng', 1, 80), L('Lạng Sơn', 1, 100),
-  BEACH('Biển Trà Cổ'), L('Điện Biên', 2, 140), L('Sơn La', 2, 140), L('Ninh Bình', 2, 160),
-  { t: 'jail', name: 'Đảo hoang' }, L('Thanh Hoá', 3, 180), L('Nghệ An', 3, 180), L('Huế', 3, 220),
-  EV, L('Quảng Nam', 4, 240), BEACH('Biển Mỹ Khê'), L('Quảng Ngãi', 4, 260),
-  { t: 'festival', name: 'Lễ hội' }, L('Bình Định', 5, 300), BEACH('Biển Mũi Né'), L('Khánh Hoà', 5, 320),
-  EV, L('Lâm Đồng', 6, 340), L('An Giang', 6, 340), L('Cần Thơ', 6, 380),
-  { t: 'travel', name: 'Sân bay' }, BEACH('Biển Phú Quốc'), L('Quảng Ninh', 7, 400), L('Hải Phòng', 7, 420),
-  EV, L('Hà Nội', 8, 460), { t: 'tax', name: 'Thuế' }, L('TP. Hồ Chí Minh', 8, 540),
+  { t: 'start', name: 'Xuất phát' }, L('Hà Giang', 1, 80), L('Cao Bằng', 1, 80), L('Lạng Sơn', 1, 90),
+  BEACH('Biển Trà Cổ'), L('Điện Biên', 2, 120), L('Sơn La', 2, 120), L('Ninh Bình', 2, 140),
+  { t: 'jail', name: 'Đảo hoang' }, L('Thanh Hoá', 3, 150), L('Nghệ An', 3, 150), L('Huế', 3, 180),
+  EV, L('Quảng Nam', 4, 200), BEACH('Biển Mỹ Khê'), L('Quảng Ngãi', 4, 210),
+  { t: 'festival', name: 'Lễ hội' }, L('Bình Định', 5, 240), BEACH('Biển Mũi Né'), L('Khánh Hoà', 5, 250),
+  EV, L('Lâm Đồng', 6, 260), L('An Giang', 6, 260), L('Cần Thơ', 6, 290),
+  { t: 'travel', name: 'Sân bay' }, BEACH('Biển Phú Quốc'), L('Quảng Ninh', 7, 310), L('Hải Phòng', 7, 320),
+  EV, L('Hà Nội', 8, 350), { t: 'tax', name: 'Thuế' }, L('TP. Hồ Chí Minh', 8, 400),
 ];
 const N = BOARD.length, JAIL = 8, HOTEL = 5;
 
+// 21 thẻ Cơ hội, phỏng theo Business Tour (ANam chốt). target: thẻ cho chọn 1 ô (xem targetOk, useCard).
 export const EVENTS = [
   { text: 'Trúng vé số! Nhận 250.000$', cash: 250 * K },
   { text: 'Bão lũ: sửa nhà 40.000$ mỗi nhà, 150.000$ mỗi Khách sạn', repair: [40 * K, 150 * K] },
   { text: 'Đi nghỉ mát: tới bãi biển gần nhất phía trước', nextBeach: true },
   { text: 'Bị bắt quả tang trốn thuế: ra Đảo hoang!', jail: true },
   { text: 'Thẻ cứu hộ: giữ lại để rời Đảo hoang miễn phí', jailCard: true },
-  { text: 'Đi lạc đường: lùi lại 3 ô', back: 3 },
+  { text: 'Động đất: phá 1 nhà ở 1 ô của đối thủ', target: 'quake' },
   { text: 'Sinh nhật bạn: mỗi người tặng bạn 30.000$', fromEach: 30 * K },
-  { text: 'Mời cả bàn ăn phở: trả mỗi người 30.000$', toEach: 30 * K },
-  { text: 'Phạt vi phạm giao thông 50.000$', cash: -50 * K },
+  { text: 'Cúp điện: 1 ô của đối thủ không thu được tiền thuê trong 3 lượt', target: 'dark' },
+  { text: 'Giải toả mặt bằng: ép đối thủ bán 1 ô cho ngân hàng', target: 'evict' },
   { text: 'Nhận thưởng Tết 150.000$', cash: 150 * K },
   { text: 'Về ô Xuất phát', moveTo: 0 },
-  { text: 'Bay ra Hà Nội', moveTo: 29 },
+  { text: 'Bùa hộ mệnh: 1 ô của bạn chặn được 1 lần tấn công hoặc mua lại', target: 'shield' },
   { text: 'Đóng học phí 150.000$', cash: -150 * K },
-  { text: 'Bán hàng online có lãi: nhận 50.000$', cash: 50 * K },
-  { text: 'Đi khám bệnh: trả 50.000$', cash: -50 * K },
-  { text: 'Đi xem Lễ hội', moveTo: 16 },
+  { text: 'Nhường đất: tặng 1 ô của bạn cho người ít tài sản nhất', target: 'gift' },
+  { text: 'Gặp chủ nhà chặt chém: lần trả tiền thuê tới phải trả gấp đôi', rentX: 2 },
+  { text: 'Đi xem Lễ hội: tới ô đang có Lễ hội', toFest: true },
   { text: 'Nâng cấp miễn phí: chọn 1 ô đất của bạn để lên thêm 1 cấp', upgrade: true },
+  { text: 'Phiếu giảm giá: lần trả tiền thuê tới chỉ trả một nửa', rentX: 0.5 },
+  { text: 'Cơ quan thuế mời lên làm việc: tới ngay ô Thuế', moveTo: 30 },
+  { text: 'Vé máy bay: trả 50.000$ rồi bay ngay tới 1 ô bất kỳ', ticket: true },
+  { text: 'Đăng cai Lễ hội: chọn 1 ô đất của bạn để tổ chức', fest: true },
 ];
 
 // Dòng thời gian hiệu ứng của 1 hành động (lăn xúc xắc → quân đi từng ô → quay Cơ hội → ...), đơn vị ms.
@@ -65,10 +70,10 @@ export const THEME_IDS = ['bien', 'pho', 'ruong', 'tet'];
 export function start(ids, { config, lastWinner } = {}, rng = Math.random, now = Date.now()) {
   const minutes = [30, 45, 60].includes(config?.minutes) ? config.minutes : 0;
   return {
-    players: ids.map((id) => ({ id, cash: START_CASH, pos: 0, jail: 0, jailCard: false, out: false, laps: 0, fly: false })),
-    own: {}, turn: Math.max(0, ids.indexOf(lastWinner)), phase: 'roll', dice: null, diceBy: null, rolls: 0, doubles: 0,
+    players: ids.map((id) => ({ id, cash: START_CASH, pos: 0, jail: 0, jailCard: false, out: false, laps: 0, fly: false, rentX: null })),
+    own: {}, turn: Math.max(0, ids.indexOf(lastWinner)), phase: 'roll', dice: null, diceBy: null, rolls: 0, doubles: 0, flew: false,
     hot: shuffle([...OWNABLE], rng).slice(0, 3), // 3 ô được tăng sẵn tiền thuê ×HOT_X trong ván này
-    offer: {}, debt: null, festival: null, festLv: 2, deck: shuffle([...EVENTS.keys()], rng), lastEvent: null,
+    offer: {}, debt: null, festival: null, festLv: 2, deck: shuffle([...EVENTS.keys()], rng), lastEvent: null, target: null,
     log: [], endsAt: minutes ? now + minutes * 60000 : null, winner: null, winReason: null,
     theme: THEME_IDS.includes(config?.theme) ? config.theme : THEME_IDS[Math.floor(rng() * THEME_IDS.length)],
   };
@@ -90,14 +95,16 @@ export const sellValue = (s, pos) => squareValue(s, pos) - (s.own[pos]?.mort ? B
 export const taxOf = (s, id) => Math.round(TAX_RATE * Object.keys(s.own).filter((q) => s.own[q].owner === id).reduce((a, q) => a + squareValue(s, +q), 0));
 const ownsAll = (s, id, list) => list.every((p) => s.own[p]?.owner === id);
 
-// × giá đất theo số nhà: [0] chỉ còn cho ô đất trống (không xảy ra khi chơi, đất luôn mua kèm nhà), 1–4 nhà, Khách sạn.
-// Tăng đều, 3 nhà ≈ 52% giá mua (ANam chốt phương án A; bot đánh thử ~152 lần gieo/ván).
-export const RENT = [0.1, 0.35, 0.75, 1.3, 2, 3];
+// Tiền thuê theo kiểu Business Tour (ANam chốt): đất càng đắt càng sinh lời, 3 nhà thu 35% tiền bỏ ra ở ô rẻ nhất tới 60% ở ô đắt nhất.
+// RENT: so với lúc có 3 nhà; [0] là đất trống (không xảy ra khi chơi, đất luôn mua kèm nhà), 1–4 nhà, Khách sạn. Làm tròn 5K$.
+// Chỉ ô rẻ nhất và đắt nhất khớp số người chơi kể lại, các ô và cấp ở giữa là nội suy.
+const RENT = [0.077, 0.27, 0.577, 1, 1.4, 1.83];
+export const rentAt = (price, level) => Math.round(price * (0.89 + ((price / K - 80) / 320) * 0.61) * RENT[level] / 5000) * 5000;
 export function rentOf(s, pos) {
   const o = s.own[pos];
-  if (!o || o.mort) return 0;
+  if (!o || o.mort || o.dark) return 0;
   const b = BOARD[pos];
-  let r = b.t === 'beach' ? BEACH_RENT[BEACHES.filter((p) => s.own[p]?.owner === o.owner).length] : b.price * RENT[o.level];
+  let r = b.t === 'beach' ? BEACH_RENT[BEACHES.filter((p) => s.own[p]?.owner === o.owner).length] : rentAt(b.price, o.level);
   if (s.hot?.includes(pos)) r *= HOT_X;
   if (s.festival === pos) r *= s.festLv || 2; // Lễ hội ×2, tổ chức lại đúng ô đó thì ×3, ×4, tối đa ×5
   return Math.round(r);
@@ -122,23 +129,17 @@ const log = (s, text) => { s.log = [...s.log.slice(-11), text]; };
 function checkMonopoly(s, id) {
   if (s.winner) return;
   const groups = [1, 2, 3, 4, 5, 6, 7, 8].filter((g) => ownsAll(s, id, groupOf(g))).length;
-  if (groups >= 4 || SIDES.some((side) => ownsAll(s, id, side)) || ownsAll(s, id, BEACHES)) {
+  if (groups >= 3 || SIDES.some((side) => ownsAll(s, id, side)) || ownsAll(s, id, BEACHES)) {
     s.winner = id; s.winReason = 'doc-quyen'; s.phase = 'end';
   }
 }
 
-// Thu tiền; thiếu thì chuyển sang trạng thái nợ. to: id người nhận, null = ngân hàng, 'each' = chia đều cho mọi người còn chơi.
+// Thu tiền; thiếu thì chuyển sang trạng thái nợ. to: id người nhận, null = ngân hàng.
 function charge(s, payer, amount, to) {
   if (amount <= 0) return;
-  if (payer.cash >= amount) { payer.cash -= amount; credit(s, payer, amount, to); return; }
+  if (payer.cash >= amount) { payer.cash -= amount; if (to) P(s, to).cash += amount; return; }
   s.debt = { id: payer.id, amount, to, resume: s.phase === 'debt' ? s.debt?.resume : s.phase };
   s.phase = 'debt';
-}
-function credit(s, payer, amount, to) {
-  if (to === 'each') {
-    const others = s.players.filter((p) => !p.out && p.id !== payer.id);
-    others.forEach((p) => { p.cash += amount / others.length; });
-  } else if (to) P(s, to).cash += amount;
 }
 
 function settleDebt(s) {
@@ -146,7 +147,7 @@ function settleDebt(s) {
   const payer = P(s, d.id);
   if (payer.cash < d.amount) return;
   payer.cash -= d.amount;
-  credit(s, payer, d.amount, d.to);
+  if (d.to) P(s, d.to).cash += d.amount;
   s.debt = null;
   s.phase = d.resume || 'act';
 }
@@ -159,8 +160,9 @@ function goJail(s, p) {
 }
 
 function nextTurn(s) {
-  s.offer = {}; s.doubles = 0; s.passAt = null;
+  s.offer = {}; s.doubles = 0; s.flew = false; s.passAt = null;
   if (s.winner) return;
+  Object.values(s.own).forEach((o) => { if (o.dark && o.owner === cur(s).id && !--o.dark) delete o.dark; }); // cúp điện tính theo lượt của chủ ô
   const n = s.players.length;
   for (let k = 1; k <= n; k++) {
     const j = (s.turn + k) % n;
@@ -178,6 +180,8 @@ function moveTo(s, p, pos, rng, how = 'walk') {
   p.pos = pos;
   land(s, p, rng);
 }
+
+const canFest = (s, p) => Object.entries(s.own).some(([pos, o]) => o.owner === p.id && !o.mort && BOARD[pos].t === 'land');
 
 // Ô cho phép xây ở lượt này: cấp tối đa `max` (Khách sạn chỉ khi đã đủ 4 nhà từ trước và quay lại đúng ô).
 function offerBuild(s, p, pos) {
@@ -198,8 +202,12 @@ function land(s, p, rng) {
       return;
     }
     if (o.owner === p.id) return offerBuild(s, p, p.pos);
-    const rent = rentOf(s, p.pos);
-    if (b.t === 'land' && o.level < HOTEL && !o.mort) s.offer.rebuy = p.pos;
+    let rent = rentOf(s, p.pos);
+    if (rent && p.rentX) { rent *= p.rentX; p.rentX = null; } // thẻ gấp đôi / giảm nửa: áp 1 lần trả thuê
+    if (b.t === 'land' && o.level < HOTEL && !o.mort) {
+      if (!o.shield) s.offer.rebuy = p.pos;
+      else if (p.cash - rent >= 2 * squareValue(s, p.pos)) { delete o.shield; s._chan = `Bùa hộ mệnh chặn mua lại ${b.name}.`; } // người không đủ tiền mua lại thì bùa chưa tốn
+    }
     charge(s, p, rent, o.owner);
     return;
   }
@@ -208,7 +216,7 @@ function land(s, p, rng) {
   if (b.t === 'tax') { const t = taxOf(s, p.id); log(s, `${p.id} nộp thuế ${t.toLocaleString('vi-VN')}$`); return charge(s, p, t, null); }
   if (b.t === 'jail') return goJail(s, p);
   if (b.t === 'travel') { p.fly = true; s.doubles = 0; return charge(s, p, FLY_FEE, null); } // trả phí, bay ở lượt sau, hết quyền gieo tiếp
-  if (b.t === 'festival') { if (Object.entries(s.own).some(([pos, o]) => o.owner === p.id && !o.mort && BOARD[pos].t === 'land')) s.phase = 'festival'; return; }
+  if (b.t === 'festival') { if (canFest(s, p)) s.phase = 'festival'; return; }
   if (b.t === 'event') return drawEvent(s, p, rng);
 }
 
@@ -233,22 +241,49 @@ function drawEvent(s, p, rng) {
   } else if (e.nextBeach) moveTo(s, p, BEACHES.find((a) => a > p.pos) ?? BEACHES[0], rng);
   else if (e.jail) goJail(s, p);
   else if (e.jailCard) p.jailCard = true;
-  else if (e.back) {
-    const to = (p.pos + N - e.back) % N;
-    seg(s, { t: 'walk', id: p.id, from: p.pos, to, steps: e.back, dir: -1 });
-    p.pos = to;
-    land(s, p, rng);
-  }
   // Người khác không đủ tiền thì chỉ tặng phần đang có: không đẩy người ngoài lượt vào trạng thái nợ.
   else if (e.fromEach) s.players.filter((o) => !o.out && o !== p).forEach((o) => { const x = Math.min(o.cash, e.fromEach); o.cash -= x; p.cash += x; });
-  else if (e.toEach) charge(s, p, e.toEach * s.players.filter((o) => !o.out && o !== p).length, 'each');
   else if (e.moveTo !== undefined) moveTo(s, p, e.moveTo, rng);
-  else if (e.upgrade && Object.keys(s.own).some((pos) => upgradable(s, p, Number(pos)))) s.phase = 'upgrade';
+  else if (e.toFest) moveTo(s, p, s.festival ?? 16, rng);
+  else if (e.rentX) p.rentX = e.rentX;
+  else if (e.ticket) { if (p.cash >= FLY_FEE) { p.cash -= FLY_FEE; s.phase = 'fly'; } else s.lastEvent.text += ' (không đủ tiền)'; }
+  else {
+    s.target = e.target ?? null;
+    const ok = e.target ? Object.keys(s.own).some((pos) => targetOk(s, p, Number(pos))) : e.fest ? canFest(s, p) : Object.keys(s.own).some((pos) => upgradable(s, p, Number(pos)));
+    if (ok) s.phase = e.target ? 'target' : e.fest ? 'festival' : 'upgrade'; else { s.target = null; s.lastEvent.text += ' (không có ô phù hợp)'; }
+  }
+}
+
+// Ô chọn được cho thẻ đang dùng (s.target). Khách sạn và bãi biển không bị tấn công; ô có bùa vẫn chọn được nhưng chỉ làm mất bùa.
+export function targetOk(s, p, pos) {
+  const o = s.own[pos], k = s.target;
+  if (!o || !k) return false;
+  if (k === 'gift') return o.owner === p.id;
+  if (BOARD[pos].t !== 'land' || o.level === HOTEL) return false;
+  if (k === 'shield') return o.owner === p.id && !o.mort && !o.shield;
+  return o.owner !== p.id && (k !== 'quake' || o.level > 0) && (k !== 'dark' || (!o.mort && !o.dark));
+}
+function useCard(s, p, k, pos) {
+  const o = s.own[pos], name = BOARD[pos].name, tell = (text) => { s.lastEvent.text = text; log(s, `${p.id}: ${text}`); };
+  if (k === 'shield') { o.shield = true; return tell(`${name} được dán bùa hộ mệnh`); }
+  if (k === 'gift') {
+    const to = s.players.filter((x) => !x.out && x !== p).reduce((a, b) => (assets(s, b.id) < assets(s, a.id) ? b : a));
+    o.owner = to.id;
+    tell(`Nhường ${name} cho người ít tài sản nhất`); log(s, `${to.id} được tặng ${name}`);
+    return checkMonopoly(s, to.id);
+  }
+  if (o.shield) { delete o.shield; return tell(`${name} có bùa hộ mệnh, chặn được!`); }
+  if (k === 'quake') { o.level--; return tell(`Động đất: ${name} mất 1 nhà`); }
+  if (k === 'dark') { o.dark = 3; return tell(`${name} bị cúp điện 3 lượt`); }
+  P(s, o.owner).cash += sellValue(s, pos);
+  delete s.own[pos];
+  if (s.festival === pos) s.festival = null;
+  tell(`${name} bị giải toả, chủ nhận lại đủ tiền`);
 }
 
 function bankrupt(s, p) {
   const to = s.debt?.to;
-  const heir = to && to !== 'each' ? P(s, to) : null;
+  const heir = to ? P(s, to) : null;
   if (heir) heir.cash += p.cash;
   for (const [pos, o] of Object.entries(s.own)) {
     if (o.owner !== p.id) continue;
@@ -270,7 +305,7 @@ const isPos = (x) => Number.isInteger(x) && x >= 0 && x < N;
 function roll(s, p, rng) {
   const d = [1 + Math.floor(rng() * 6), 1 + Math.floor(rng() * 6)];
   const dbl = d[0] === d[1];
-  s.dice = d; s.diceBy = p.id; s.rolls++;
+  s.dice = d; s.diceBy = p.id; s.rolls++; s.flew = false;
   seg(s, { t: 'roll' });
   const sum = d[0] + d[1];
   if (p.jail) {
@@ -303,8 +338,8 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
   const r = step(state, id, action, rng, now);
   const s = r.state;
   if (!r.ok) return r;
-  const segs = s._segs;
-  delete s._segs;
+  const { _segs: segs, _chan: chan } = s;
+  delete s._segs; delete s._chan;
   if (segs?.length) {
     const until = now + segs.reduce((a, g) => a + segMs(g), 0);
     s.anim = { n: (s.anim?.n || 0) + 1, at: now, until, segs };
@@ -316,8 +351,9 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
   let why = DONE[action.type] ? `${DONE[action.type]} ${here.name}${action.type === 'buy' && s.own[p.pos]?.level ? ` (${s.own[p.pos].level} nhà)` : ''}.` : '';
   if (!why && ownable(p.pos) && !s.own[p.pos] && p.cash < buyCost(p.pos, here.t === 'land' ? 1 : 0)) why = `Không đủ tiền mua ${here.name}.`;
   if (!why && s.offer.rebuy !== undefined) why = `Không đủ tiền mua lại ${here.name}.`;
-  const again = s.doubles && !p.jail;
-  const text = again ? `${why} Đổ đôi! Gieo tiếp 🎲`.trim() : why;
+  if (!why && chan) why = chan;
+  const again = (s.doubles || s.flew) && !p.jail;
+  const text = again ? `${why} ${s.flew ? 'Bay xong! Gieo đi tiếp' : 'Đổ đôi! Gieo tiếp'} 🎲`.trim() : why;
   if (text) s.notice = { to: id, text, n: (s.notice?.n || 0) + 1 };
   s.offer = {};
   if (again) s.phase = 'roll'; else s.passAt = Math.max(now, s.busyUntil || 0) + PASS_MS; // 2 giây tính từ lúc quân tới nơi
@@ -387,7 +423,7 @@ function step(state, id, action, rng, now) {
   if (s.phase === 'fly') {
     if (type !== 'fly') return fail('Hãy chọn ô để bay tới.');
     if (!isPos(action.pos) || action.pos === p.pos) return fail('Chọn 1 ô khác trên bàn cờ.');
-    p.fly = false;
+    p.fly = false; s.flew = true; // bay xong được gieo đi tiếp ngay trong lượt này (ANam chốt)
     log(s, `${id} bay tới ${BOARD[action.pos].name}`);
     moveTo(s, p, action.pos, rng, 'jump');
     return { ok: true, state: s };
@@ -412,6 +448,15 @@ function step(state, id, action, rng, now) {
     s.own[action.pos].level++;
     log(s, `${id} nâng cấp ${BOARD[action.pos].name}`);
     s.phase = 'act';
+    return { ok: true, state: s };
+  }
+
+  if (s.phase === 'target') {
+    const k = s.target;
+    if (type !== 'target') return fail('Hãy chọn 1 ô cho thẻ vừa rút.');
+    if (action.pos === null ? k === 'gift' : !isPos(action.pos) || !targetOk(s, p, action.pos)) return fail('Không dùng thẻ này lên ô đó được.');
+    s.phase = 'act'; s.target = null;
+    if (action.pos !== null) useCard(s, p, k, action.pos);
     return { ok: true, state: s };
   }
 
@@ -471,7 +516,7 @@ function step(state, id, action, rng, now) {
     return { ok: true, state: s };
   }
   if (type === 'end') {
-    if (s.doubles && !p.jail) { s.phase = 'roll'; s.offer = {}; return { ok: true, state: s }; }
+    if ((s.doubles || s.flew) && !p.jail) { s.phase = 'roll'; s.offer = {}; return { ok: true, state: s }; }
     nextTurn(s);
     return { ok: true, state: s };
   }
@@ -512,6 +557,7 @@ export function forceSkip(state, rng = Math.random, now = Date.now()) {
     else if (s.phase === 'festival') a = { type: 'festival', pos: null };
     else if (s.phase === 'remote') a = { type: 'remote', pos: null };
     else if (s.phase === 'fly') a = { type: 'fly', pos: 0 };
+    else if (s.phase === 'target') a = { type: 'target', pos: s.target === 'gift' ? Number(Object.keys(s.own).find((pos) => targetOk(s, p, Number(pos)))) : null };
     else if (s.phase === 'upgrade') a = { type: 'upgrade', pos: Number(Object.keys(s.own).find((pos) => upgradable(s, p, Number(pos)))) };
     else a = { type: 'end' };
     const r = apply(s, p.id, a, rng, now);

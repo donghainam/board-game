@@ -1,6 +1,6 @@
 // Bot đơn giản cho Cờ Tỷ Phú (để test): chỉ nhìn đúng góc nhìn (view) của nó, trả về 1 hành động hợp lệ.
 // Mua / xây / mua lại khi vẫn còn RESERVE tiền dự phòng; nợ thì thế chấp, bán ô, hết cách mới phá sản.
-import { BOARD, buildCost, buyCost, rentOf, squareValue } from './engine.js';
+import { BOARD, buildCost, buyCost, rentOf, squareValue, targetOk } from './engine.js';
 
 const RESERVE = 200_000;
 const HOTEL = 5;
@@ -40,6 +40,13 @@ export function botAction(v) {
     const cap = me.laps ? HOTEL : 3;
     const ok = mineList.filter(([pos, o]) => BOARD[pos].t === 'land' && !o.mort && o.level < cap).sort(byPrice);
     return { type: 'upgrade', pos: ok[0]?.[0] };
+  }
+
+  // Thẻ chọn ô: đánh ô thu tiền thuê cao nhất của đối thủ, dán bùa cho ô đắt nhất của mình, nhường ô rẻ nhất.
+  if (v.phase === 'target') {
+    const ok = Object.keys(v.own).map(Number).filter((pos) => targetOk(v, me, pos));
+    const diem = v.target === 'gift' ? (q) => -squareValue(v, q) : v.target === 'shield' ? (q) => squareValue(v, q) : (q) => rentOf(v, q);
+    return { type: 'target', pos: ok.sort((a, b) => diem(b) - diem(a))[0] ?? null };
   }
 
   // phase 'act'

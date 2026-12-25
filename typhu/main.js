@@ -1,7 +1,7 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { confirmBox } from '../shared/confirm.js';
-import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, remoteOk } from './engine.js?v=13'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, BOARD, rentAt, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, remoteOk, targetOk } from './engine.js?v=15'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 import { THEMES } from './scenes.js?v=17';
 import { avatarSvg, avatarFor } from '../shared/avatars.js'; // file mới, không lấy từ lobby.js: lobby.js bản cũ trong cache chưa có
@@ -38,6 +38,7 @@ const CSS = `
   .sq.hot[style*="--own"]::after { box-shadow:inset 0 0 0 .35cqw var(--own), inset 0 0 0 .65cqw #ff922b; }
   .sq.mort::after { background:repeating-linear-gradient(45deg, rgb(255 255 255 / .6) 0 4px, transparent 4px 8px); }
   .sq.sel { outline:.5cqw solid var(--accent); z-index:1; }
+  .sq.can::after { background:rgb(255 255 255 / .28); box-shadow:inset 0 0 0 .5cqw #fff; animation:none; } /* ô chọn được cho thẻ vừa rút */
   .sq.corner { font-size:clamp(6px,1.3cqw,12px); }
   .sq .in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
   .s2 .in, .s4 .in { transform:rotate(-90deg); }
@@ -65,10 +66,12 @@ const CSS = `
   .bld { position:absolute; left:0; top:0; width:var(--bw); transform:translate(-50%,-79.2%); }
   .bld img, .art img, .banners img, .crown img, .sign img { display:block; width:100%; height:auto; }
   /* Nhãn Lễ hội, vương miện: đặt trên nóc nhà (--h = độ cao nóc theo khung vẽ 104 đơn vị của .bld), không đè lên nhà. */
-  .up.back { bottom:1.2cqw; } .up.back:has(.beach) { bottom:-.5cqw; } .up.back:has(.festival) { bottom:.1cqw; } .up.side { left:1.5cqw; bottom:-.4cqw; }
+  .up.back { bottom:1.2cqw; } .up.back:has(.beach) { bottom:-.5cqw; } .up.back:has(.festival) { bottom:-.55cqw; } /* chân cổng ở hai góc bên của ô, giữa để trống cho ô và quân cờ lộ ra */ .up.side { left:1.5cqw; bottom:-.4cqw; }
   .up.roof { bottom:calc(var(--bw) * var(--h) / 104); }
   .flag { font:900 clamp(8px,1.8cqw,16px)/1 system-ui, sans-serif; color:#fff; padding:.3cqw .8cqw; border-radius:99px; background:linear-gradient(#ff6b6b,#c92a2a);
           border:.2cqw solid #fff; box-shadow:0 .3cqw .5cqw rgb(0 0 0 / .35); text-shadow:0 1px 0 rgb(0 0 0 / .4); margin-bottom:.3cqw; }
+  .mark { font:900 clamp(8px,1.7cqw,15px)/1 system-ui, sans-serif; color:#fff; padding:.25cqw .6cqw; border-radius:99px; background:rgb(28 22 16 / .8); border:.15cqw solid #fff; margin-bottom:.2cqw; } /* bùa hộ mệnh, cúp điện */
+  .bld.toi { filter:brightness(.42) saturate(.6); }
   /* Pháo hoa ở ô Lễ hội (ve/dung3d.py): 48 khung hình xếp 8 cột × 6 hàng, lật từng khung bằng cách dời ảnh, một vòng 2,4s. */
   .fw { position:absolute; left:-10cqw; top:-22cqw; width:20cqw; height:22cqw; overflow:hidden; pointer-events:none; }
   .fw .phim { position:absolute; inset:0; animation:fwy 2.4s steps(6) infinite; animation-delay:var(--ph24); }
@@ -81,7 +84,7 @@ const CSS = `
   /* Hình đứng (hinh/dung): bề rộng theo từng hình. */
   .art, .banners, .crown { display:block; line-height:0; }
   .crown { width:4cqw; margin-bottom:.2cqw; filter:drop-shadow(0 .3cqw .2cqw rgb(0 0 0 / .4)); }
-  .art.jail { width:7.2cqw; } .art.festival { width:10.4cqw; } .art.travel { width:9.4cqw; } .art.beach { width:4.6cqw; }
+  .art.jail { width:7.2cqw; } .art.festival { width:13.6cqw; } .art.travel { width:9.4cqw; } .art.beach { width:4.6cqw; }
   .banners { width:3.2cqw; } /* ô tăng giá */
   /* Biển Xuất phát dựng ở mép trước ô: tâm ô ở (22, 26) trong khung 56×66, nhích lên cho chân cột nằm trong ô. */
   .sign { position:absolute; left:0; top:0; width:5.8cqw; transform:translate(-41%,-47%); }
@@ -161,7 +164,7 @@ function chibi(avatar, seat, color, cls) {
   return e;
 }
 // Mọi hình là ảnh xuất sẵn trong hinh/ (nguồn vẽ ở ve/). Giữ lại node theo từng chỗ dùng (key) giữa các lần vẽ lại bàn để hình không nháy.
-const PIC_V = 6; // tăng khi xuất lại hình
+const PIC_V = 7; // tăng khi xuất lại hình
 const pics = {};
 const img = (key, file, cls = null) => (pics[key + file] ??= el('img', { src: new URL(`./hinh/${file}.webp?v=${PIC_V}`, import.meta.url).href, alt: '', class: cls }));
 const pic = (i, big = false) => img(i, `o/${BOARD[i].t === 'event' ? 12 : i}${big ? '-to' : ''}`, big ? 'pic' : null); // 3 ô Cơ hội dùng chung một tranh
@@ -174,6 +177,14 @@ const ROOF = [0, 46, 64, 80, 95, 112], RESORT_ROOF = [0, 40, 42, 48, 48];
 const fmt = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M$` : `${+(n / 1000).toFixed(1)}K$`);
 const money = (n) => `${n.toLocaleString('vi-VN')}$`;
 const shortName = (b) => b.name.replace('Biển ', '').replace('TP. Hồ Chí Minh', 'TP.HCM');
+// Thẻ Cơ hội cho chọn ô (s.target): biểu tượng, chữ trên nút, lời hướng dẫn.
+const TARGET = {
+  quake: ['💥', 'Phá 1 nhà ở', 'Động đất: chọn 1 ô có nhà của đối thủ để phá 1 nhà.'],
+  dark: ['🕯️', 'Cúp điện', 'Cúp điện: chọn 1 ô của đối thủ, 3 lượt không thu được tiền thuê.'],
+  evict: ['🚧', 'Giải toả', 'Giải toả mặt bằng: chọn 1 ô của đối thủ, ô về ngân hàng, chủ nhận lại đủ tiền.'],
+  shield: ['🧿', 'Dán bùa cho', 'Bùa hộ mệnh: chọn 1 ô của bạn để chặn 1 lần tấn công hoặc mua lại.'],
+  gift: ['🎁', 'Nhường', 'Nhường đất: phải chọn 1 ô của bạn tặng cho người ít tài sản nhất.'],
+};
 const LEVEL_NAME = ['', '1 nhà', '2 nhà', '3 nhà', '4 nhà', 'Khách sạn'];
 
 // Dòng thời gian hiệu ứng do engine ghi (v.anim, giờ của máy chủ bàn): t = số ms kể từ anim.at.
@@ -283,7 +294,7 @@ function renderTable(v, api) {
   if (seenNotice !== null && nt && nt.n !== seenNotice && nt.to === me) setTimeout(() => toast(nt.text), Math.max(0, animEnd(v) - t));
   seenNotice = nt?.n ?? 0;
 
-  // Trọn nhóm màu (tiến gần thắng Độc quyền: 4 nhóm): ô sáng vàng + vương miện; nhóm mới thành thì báo cả bàn.
+  // Trọn nhóm màu (tiến gần thắng Độc quyền: 3 nhóm): ô sáng vàng + vương miện; nhóm mới thành thì báo cả bàn.
   const mono = {};
   const monoNow = [];
   for (let g = 1; g <= 8; g++) {
@@ -308,8 +319,8 @@ function renderTable(v, api) {
     const side = 1 + Math.floor(i / 8); // 1..4; cạnh 2 và 4 xoay chữ dọc theo cạnh bàn
     const hot = v.hot?.includes(i);
     tiles.push([r + c, el('button', {
-      class: `sq ${corner ? `corner k-${b.t}` : `s${side}`}${o?.level || (o && b.t === 'beach') ? ' built' : ''}${mono[i] ? ' mono' : ''}${o?.mort ? ' mort' : ''}${hot ? ' hot' : ''}${selected === i ? ' sel' : ''}`,
-      style: at + (o ? `;--own:${color(o.owner)}` : ''), 'aria-label': b.name + (hot ? `, tiền thuê ×${HOT_X}` : '') + (o ? `, chủ ${who(o.owner)}` : ''),
+      class: `sq ${corner ? `corner k-${b.t}` : `s${side}`}${o?.level || (o && b.t === 'beach') ? ' built' : ''}${mono[i] ? ' mono' : ''}${o?.mort ? ' mort' : ''}${hot ? ' hot' : ''}${selected === i ? ' sel' : ''}${myTurn && !busy && v.phase === 'target' && targetOk(v, meP, i) ? ' can' : ''}`,
+      style: at + (o ? `;--own:${color(o.owner)}` : ''), 'aria-label': b.name + (hot ? `, tiền thuê ×${HOT_X}` : '') + (o ? `, chủ ${who(o.owner)}${o.shield ? ', có bùa hộ mệnh' : ''}${o.dark ? `, cúp điện còn ${o.dark} lượt` : ''}` : ''),
       onclick: () => { selected = selected === i ? null : i; rerender(); },
     },
     el('span', { class: 'scene', 'aria-hidden': 'true' }, pic(i)),
@@ -319,11 +330,11 @@ function renderTable(v, api) {
     const toks = v.players.filter((p) => !p.out && p.id !== walking && shownPos(v, p, t) === i);
     const beachN = b.t === 'beach' && o ? BEACHES.filter((k) => v.own[k]?.owner === o.owner).length : 0;
     const seat = o && v.players.findIndex((p) => p.id === o.owner); // ảnh nhà xuất sẵn 6 màu, theo số ghế như --p0..--p5
-    const bld = o?.level ? el('span', { class: 'bld' }, img(i, `nha/${avatarFor(avatarOf?.(o.owner), seat)}-${o.level}-${seat}`) /* kiểu nhà theo nhân vật chủ ô: bị mua lại thì đổi sang kiểu của chủ mới */) : beachN ? el('span', { class: 'bld' }, img(i, `nghi/${beachN}-${seat}`)) : null;
+    const bld = o?.level ? el('span', { class: 'bld' + (o.dark ? ' toi' : '') }, img(i, `nha/${avatarFor(avatarOf?.(o.owner), seat)}-${o.level}-${seat}`) /* kiểu nhà theo nhân vật chủ ô: bị mua lại thì đổi sang kiểu của chủ mới */) : beachN ? el('span', { class: 'bld' }, img(i, `nghi/${beachN}-${seat}`)) : null;
     const art = beachN ? null : STAND_ART[b.t]; // bãi đã có chủ: khu nghỉ thay cho chiếc dù
-    if (bld || toks.length || v.festival === i || hot || art || mono[i] || b.t === 'start') {
+    if (bld || toks.length || v.festival === i || hot || art || mono[i] || o?.shield || o?.dark || b.t === 'start') {
       const [, sx, sy] = spotOf(i);
-      const badges = [v.festival === i ? el('span', { class: 'flag' }, `🎉×${v.festLv || 2}`) : null, mono[i] ? stand(i, 'crown', 'crown') : null];
+      const badges = [o?.shield ? el('span', { class: 'mark' }, '🧿') : null, o?.dark ? el('span', { class: 'mark' }, `🕯️${o.dark}`) : null, v.festival === i ? el('span', { class: 'flag' }, `🎉×${v.festLv || 2}`) : null, mono[i] ? stand(i, 'crown', 'crown') : null];
       const roofH = o?.level ? ROOF[o.level] : RESORT_ROOF[beachN];
       standing.push([r + c, el('div', { class: 'stand', style: `--x:${sx.toFixed(2)};--y:${sy.toFixed(2)}` + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, bld,
         // Hình đứng và cờ tăng giá có chỗ riêng phía sau quân, không xếp chung cột với quân: có quân vào ô thì hình vẫn đứng yên.
@@ -360,7 +371,7 @@ function renderTable(v, api) {
   // ----- Thẻ người chơi ở 4 góc -----
   const cards = v.players.map((p, k) => el('div', { class: `pcard c${k}${p.id === v.turn ? ' turn' : ''}${p.out ? ' out' : ''}`, style: `--c:${color(p.id)}` },
     (() => { const a = el('span', { class: 'ava', 'aria-hidden': 'true' }); a.innerHTML = avatarSvg(avatarFor(avatarOf?.(p.id), k), { head: true, c: k }); return a; })(),
-    el('span', { class: 'pinfo' }, el('b', {}, who(p.id), p.jail ? ' 🏝️' : '', p.fly ? ' ✈️' : '', p.jailCard ? ' 🛟' : ''), el('span', { class: 'cash' }, money(p.cash)))));
+    el('span', { class: 'pinfo' }, el('b', {}, who(p.id), p.jail ? ' 🏝️' : '', p.fly ? ' ✈️' : '', p.jailCard ? ' 🛟' : '', p.rentX ? (p.rentX > 1 ? ' 💸×2' : ' 🎟️½') : ''), el('span', { class: 'cash' }, money(p.cash)))));
 
   // ----- Nhật ký: nút giữa cạnh trên, bấm xổ xuống (giống BANG!) -----
   const lines = v.log.map((t) => v.players.reduce((x, p) => x.split(p.id).join(who(p.id)), t));
@@ -395,30 +406,35 @@ function renderTable(v, api) {
   if (myTurn && busy) status = 'Đang đi…'; // chờ quân tới nơi rồi mới hiện nút
   else if (myTurn) {
     if (v.phase === 'roll') {
-      status = meP.jail ? `Bạn đang ở Đảo hoang (lượt ${meP.jail}/3). Gieo ra đôi để rời đảo.` : v.doubles ? '🎲 Đổ đôi! Gieo tiếp.' : 'Gieo xúc xắc!';
+      status = meP.jail ? `Bạn đang ở Đảo hoang (lượt ${meP.jail}/3). Gieo ra đôi để rời đảo.` : v.flew ? '✈️ Bay xong! Gieo đi tiếp.' : v.doubles ? '🎲 Đổ đôi! Gieo tiếp.' : 'Gieo xúc xắc!';
       actions.append(btn('Gieo 🎲', { type: 'roll' }, true));
       if (meP.jail) actions.append(btn(`Thuê thuyền ${fmt(JAIL_FINE)}`, { type: 'pay-jail' }), meP.jailCard ? btn('Dùng thẻ cứu hộ', { type: 'use-card' }) : '');
     } else if (v.phase === 'festival') {
       status = `🎉 Chọn 1 ô đất của bạn để tổ chức Lễ hội (tiền thuê ×2; chọn lại đúng ô đang Lễ hội thì tăng thêm, tối đa ×${FEST_MAX}). Chạm ô rồi bấm chọn.`;
       const ok = selected !== null && v.own[selected]?.owner === me && !v.own[selected].mort;
-      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { send({ type: 'festival', pos: selected }); selected = null; } }, ok ? `Tổ chức ở ${BOARD[selected].name} (×${selected === v.festival ? Math.min(FEST_MAX, (v.festLv || 2) + 1) : 2})` : 'Chạm 1 ô đất của bạn'),
+      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'festival', pos }); } }, ok ? `Tổ chức ở ${BOARD[selected].name} (×${selected === v.festival ? Math.min(FEST_MAX, (v.festLv || 2) + 1) : 2})` : 'Chạm 1 ô đất của bạn'),
         btn('Bỏ qua', { type: 'festival', pos: null }));
+    } else if (v.phase === 'target') {
+      const [icon, what, tip] = TARGET[v.target], ok = selected !== null && targetOk(v, meP, selected);
+      status = `${icon} ${tip} Các ô chọn được đang sáng trắng.`;
+      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'target', pos }); } }, ok ? `${icon} ${what} ${BOARD[selected].name}${v.own[selected].shield && v.own[selected].owner !== me ? ' (có bùa 🧿, chỉ làm mất bùa)' : ''}` : 'Chạm 1 ô đang sáng'),
+        v.target === 'gift' ? '' : btn('Bỏ qua', { type: 'target', pos: null }));
     } else if (v.phase === 'fly') {
       status = '✈️ Chạm 1 ô bất kỳ trên bàn cờ rồi bấm Bay.';
       const ok = selected !== null && selected !== meP.pos;
-      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { send({ type: 'fly', pos: selected }); selected = null; } }, ok ? `✈️ Bay tới ${BOARD[selected].name}` : 'Chạm 1 ô để chọn'));
+      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'fly', pos }); } }, ok ? `✈️ Bay tới ${BOARD[selected].name}` : 'Chạm 1 ô để chọn'));
     } else if (v.phase === 'remote') {
       status = `🏗️ Dừng đúng ô Xuất phát: được xây thêm 1 cấp cho 1 ô đất của bạn ở bất kỳ đâu (trả tiền xây như thường). Chạm ô rồi bấm Xây, hoặc bỏ qua.`;
       const ok = selected !== null && remoteOk(v, meP, selected);
       const o = ok ? v.own[selected] : null;
-      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { send({ type: 'remote', pos: selected }); selected = null; } },
+      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'remote', pos }); } },
         ok ? `🏗️ Xây ${BOARD[selected].name} lên ${LEVEL_NAME[o.level + 1]} (${fmt(buildCost(selected, o.level + 1))})` : 'Chạm 1 ô đất của bạn'),
         btn('Bỏ qua', { type: 'remote', pos: null }));
     } else if (v.phase === 'upgrade') {
       status = '⬆️ Thẻ nâng cấp: chạm 1 ô đất của bạn rồi bấm Nâng cấp.';
       const o = selected !== null ? v.own[selected] : null;
       const ok = o?.owner === me && BOARD[selected].t === 'land' && !o.mort && o.level < (meP.laps ? 5 : 3);
-      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { send({ type: 'upgrade', pos: selected }); selected = null; } }, ok ? `⬆️ Nâng ${BOARD[selected].name} lên ${LEVEL_NAME[o.level + 1]}` : 'Chạm 1 ô đất của bạn'));
+      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'upgrade', pos }); } }, ok ? `⬆️ Nâng ${BOARD[selected].name} lên ${LEVEL_NAME[o.level + 1]}` : 'Chạm 1 ô đất của bạn'));
     } else if (v.phase === 'debt') {
       // Đánh dấu nhiều ô cùng lúc; đủ tiền trả nợ thì nút xác nhận mới bật, bán hết các ô đã chọn trong 1 lần (ANam chốt).
       const mineNow = Object.entries(v.own).filter(([, o]) => o.owner === me).map(([pos, o]) => [Number(pos), o]);
@@ -462,7 +478,7 @@ function renderTable(v, api) {
         }
         if (v.offer.max === 3) actions.append(el('p', { class: 'muted', style: 'width:100%;text-align:center;margin:0' }, 'Vòng đầu chỉ được xây tối đa 3 nhà.'));
       }
-      actions.append(btn(v.doubles ? 'Gieo tiếp (đổ đôi) ➜' : 'Kết thúc lượt ➜', { type: 'end' }));
+      actions.append(btn(v.flew ? 'Gieo đi tiếp ➜' : v.doubles ? 'Gieo tiếp (đổ đôi) ➜' : 'Kết thúc lượt ➜', { type: 'end' }));
     }
   }
 
@@ -474,16 +490,17 @@ function renderTable(v, api) {
     const o = v.own[selected];
     const rows = [selected % 8 ? pic(selected, true) : null, el('h3', {}, b.name)];
     if (b.price) rows.push(el('div', {}, `Giá: ${fmt(b.price)}`));
-    if (b.t === 'land') rows.push(el('div', { class: 'muted' }, `Thuê: ${RENT.slice(1).map((k) => fmt(b.price * k)).join(' / ')} (1–4 nhà / Khách sạn)`));
+    if (b.t === 'land') rows.push(el('div', { class: 'muted' }, `Thuê: ${[1, 2, 3, 4, 5].map((l) => fmt(rentAt(b.price, l))).join(' / ')} (1–4 nhà / Khách sạn)`));
     if (b.t === 'beach') rows.push(el('div', { class: 'muted' }, `Thuê theo số bãi biển cùng chủ: ${BEACH_RENT.slice(1).map(fmt).join(' / ')}`));
     if (v.hot?.includes(selected)) rows.push(el('div', {}, `🎏 Ô tăng giá ván này: tiền thuê ×${HOT_X}`));
     if (b.t === 'tax') rows.push(el('div', {}, `Nộp ${TAX_RATE * 100}% tổng giá trị đất đang sở hữu${meP ? ` (bạn đang phải nộp ${fmt(taxOf(v, me))})` : ''}`));
-    if (b.t === 'travel') rows.push(el('div', {}, `Trả ${fmt(FLY_FEE)}, lượt sau bay tới ô bất kỳ`));
+    if (b.t === 'travel') rows.push(el('div', {}, `Trả ${fmt(FLY_FEE)}, lượt sau bay tới ô bất kỳ rồi gieo đi tiếp`));
     if (b.t === 'jail') rows.push(el('div', {}, `Thuê thuyền ${fmt(JAIL_FINE)} để rời đảo sớm`));
     if (o) {
       rows.push(el('div', {}, `Chủ: ${who(o.owner)}${o.mort ? ' · đang thế chấp' : ''}${o.level ? ` · ${LEVEL_NAME[o.level]}` : ''}`),
-        o.mort ? null : el('div', {}, `Tiền thuê hiện tại: ${fmt(rentOf(v, selected))}`));
-      if (o.owner === me && myTurn && !['festival', 'fly', 'upgrade', 'remote', 'debt'].includes(v.phase)) {
+        o.mort ? null : el('div', {}, `Tiền thuê hiện tại: ${fmt(rentOf(v, selected))}`),
+        o.shield ? el('div', {}, '🧿 Có bùa hộ mệnh: chặn 1 lần tấn công hoặc mua lại') : null, o.dark ? el('div', {}, `🕯️ Cúp điện: còn ${o.dark} lượt của chủ ô không thu tiền thuê`) : null);
+      if (o.owner === me && myTurn && !['festival', 'fly', 'upgrade', 'remote', 'target', 'debt'].includes(v.phase)) {
         const row = el('div', { class: 'actions' });
         if (!o.mort && !o.level) row.append(btn(`Thế chấp (+${fmt(b.price / 2)})`, { type: 'mortgage', pos: selected }));
         else if (o.mort && v.phase !== 'debt') row.append(btn(`Chuộc (−${fmt(Math.round(b.price * 0.55))})`, { type: 'unmortgage', pos: selected }));
@@ -493,7 +510,7 @@ function renderTable(v, api) {
     } else if (b.price) rows.push(el('div', { class: 'muted' }, 'Chưa có chủ'));
     // Bảng thông tin nổi giữa màn hình (ANam chốt); bấm nền tối, nút ✕ hoặc Esc để đóng.
     // Lúc đang chọn ô để Lễ hội / Bay / Nâng cấp thì không hiện, để không che nút hành động bên dưới.
-    if (!['festival', 'fly', 'upgrade', 'remote'].includes(v.phase) || !myTurn) {
+    if (!['festival', 'fly', 'upgrade', 'remote', 'target'].includes(v.phase) || !myTurn) {
       const close = () => { selected = null; rerender(); };
       closeDetail = close;
       detail = el('div', { class: 'modal', onclick: (e) => e.target === e.currentTarget && close() },
@@ -523,14 +540,15 @@ function setupPanel(config, set) {
 const REASON = { 'doc-quyen': 'độc quyền', 'pha-san': 'các người chơi khác đã phá sản', 'het-gio': 'hết giờ – tổng tài sản cao nhất' };
 
 const RULES = [
-  ['Thắng', 'Người khác phá sản hết; hoặc có 4 nhóm màu trọn vẹn, trọn một cạnh bàn, hay cả 4 bãi biển; hoặc nhiều tài sản nhất khi hết giờ.'],
+  ['Thắng', 'Người khác phá sản hết; hoặc có 3 nhóm màu trọn vẹn, trọn một cạnh bàn, hay cả 4 bãi biển; hoặc nhiều tài sản nhất khi hết giờ.'],
   ['Gieo xúc xắc', 'Ra đôi được gieo thêm, 3 lần đôi liên tiếp thì ra Đảo hoang. Đi qua Xuất phát nhận 300.000$; dừng đúng ô đó còn được xây thêm 1 cấp ở 1 ô của mình.'],
   ['Mua đất', 'Đất trống mua kèm luôn 1 tới 3 nhà (từ vòng 2 được 4 nhà). Bãi biển không xây nhà, càng nhiều bãi tiền thuê càng cao.'],
   ['Xây nhà', 'Dừng lại ở đất của mình thì được xây thêm. Đủ 4 nhà rồi dừng lại lần nữa thì xây được Khách sạn. Xây xong là hết lượt.'],
-  ['Tiền thuê, mua lại', 'Vào đất người khác phải trả tiền thuê, sau đó được mua lại với giá gấp đôi. Không mua lại được bãi biển, ô đang thế chấp và ô có Khách sạn.'],
+  ['Tiền thuê, mua lại', 'Đất càng đắt càng sinh lời. Vào đất người khác phải trả tiền thuê, sau đó được mua lại với giá gấp đôi. Không mua lại được bãi biển, ô đang thế chấp và ô có Khách sạn.'],
   ['Ô có cờ', 'Ô tăng giá có tiền thuê ×2. Lễ hội ×2, tổ chức lại đúng ô đó thì tăng dần tới ×5.'],
+  ['Cơ hội', 'Quay ra 1 trong 21 thẻ: nhận hoặc trả tiền, đi tới ô khác, hay được chọn 1 ô để động đất (phá 1 nhà), cúp điện (3 lượt không thu tiền thuê), giải toả (ép bán cho ngân hàng), dán bùa hộ mệnh, nhường đất. Khách sạn, bãi biển không bị tấn công; ô có bùa 🧿 chặn được 1 lần.'],
   ['Đảo hoang', 'Ra bằng cách gieo đôi, trả 200.000$ hoặc dùng thẻ cứu hộ. Lần thứ 3 vẫn không ra đôi thì phải trả tiền rồi đi.'],
-  ['Sân bay', 'Trả 50.000$, lượt sau bay tới 1 ô bất kỳ.'],
+  ['Sân bay', 'Trả 50.000$, lượt sau bay tới 1 ô bất kỳ. Xong việc ở ô đó thì được gieo đi tiếp luôn.'],
   ['Thuế', 'Nộp 10% tổng giá trị đất và nhà đang có.'],
   ['Thiếu tiền', 'Thế chấp ô chưa có nhà (nhận 50% giá đất, chuộc lại 55%) hoặc bán cả ô lấy 100% giá trị. Vẫn không đủ thì phá sản.'],
 ];

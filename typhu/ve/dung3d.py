@@ -88,25 +88,24 @@ def den_dung(manh=1): sky('#dfe8ff', .50); lamp('AREA', (-4 * manh, -4 * manh, 6
 def men(h): return paint(h, .20, .8)
 def VANG(): return paint('#f4bc45', .22, .4, .92)
 
-# ================= Cổng tam quan ô Lễ hội =================
+# ================= Cổng tre hội làng ô Lễ hội: 1 đơn vị = 1cqw (khớp .art.festival trong main.js) =================
+# Hai chân đứng đúng hai góc bên của ô (đường chéo ô rộng 9,86), khoảng giữa để trống và vòm cao hơn quân cờ (6,5): ô và quân luôn lộ ra.
+def co_ngu_sac(x, z, a, goc, ngoai):  # cờ hội vuông năm màu, viền tua
+    def f():
+        for i, (r, h) in enumerate(((1, ngoai), (.78, '#1f6fd0'), (.57, '#ffd23a'), (.36, '#ffffff'), (.18, '#d8201a'))): wear(box((2 * a * r, .03 + .02 * i, 2 * a * r), (0, 0, 0), bevel=0), vai(h))
+        gieo(wear(box((.10, .03, .16), (0, 0, 0), bevel=0), vai('#ffd23a')), [Matrix.Rotation(math.pi / 2 * k, 4, 'Y') @ Matrix.Translation((-a + (i + .5) * 2 * a / 9, 0, -a - .07)) for k in range(4) for i in range(9)])
+    doi(cum(f), (x, 0, z), (0, goc, 0))
 def festival():
-    son, son2, vang, da, ngoi = paint('#c02318', .28, .6), paint('#7e120c', .35, .4), VANG(), chat('#d8cfba', '#aba18c', 5, .85, .4), paint('#e0922a', .24, .7); ngoi2 = paint('#a85a14', .4, .4)
-    wear(box((6.7, 1.5, .10), (0, 0, .05), bevel=.03), da); wear(box((6.3, 1.2, .10), (0, 0, .14), bevel=.03), da)
-    for x, h, r in ((-2.72, 2.25, .15), (-1.22, 3.0, .19), (1.22, 3.0, .19), (2.72, 2.25, .15)):
-        o = wear(lathe('chan', [(0, 0, 1), (r * 1.8, 0, 1), (r * 1.8, .12, 1), (r * 1.4, .16), (r * 1.55, .28), (r * 1.1, .38, 1), (0, .38, 1)], 48), da); o.location = (x, 0, .18); tru((x, 0, .5), (x, 0, h), r, son, 40); [torus(r * 1.02, .022, (x, 0, z), m=vang) for z in (.62, h - .30)]
-    for x, w, z in ((-2.0, 1.9, 2.02), (2.0, 1.9, 2.02), (0, 2.9, 2.86)): wear(box((w, .24, .26), (x, 0, z), bevel=.03), son); wear(box((w, .27, .04), (x, 0, z - .11), bevel=.006), vang)
-    wear(box((2.24, .16, .62), (0, -.06, 2.42), bevel=.03), vang); wear(box((2.10, .19, .50), (0, -.07, 2.42), bevel=.02), son2); chu('LỄ HỘI', (0, -.18, 2.42), .40, vang, font='timesbd.ttf', day=.025)
-    def mai(cx, W, D, z, H, cong_):  # mái cong bốn góc vểnh, ngói ống men vàng
-        for s in (-1, 1):
-            g = lambda u, v: V((cx + u * W * (1 - .24 * v), s * D * (1 - v), z + H * v ** 1.35 + cong_ * abs(u) ** 3.2 * (1 - v) ** 1.5)); U, V_ = np.meshgrid(np.linspace(-1, 1, 40), np.linspace(0, 1, 16)); P = np.array([[g(a, b) for a, b in zip(r1, r2)] for r1, r2 in zip(U, V_)]); luoi(P[..., 0], P[..., 1], P[..., 2], np.zeros((*U.shape, 3)), ngoi2)
-            n = round(W * 9); [limb([g(u, v) + V((0, 0, .02)) for v in np.linspace(0, .98, 7)], [.052] * 7, ngoi) for u in np.linspace(-.97, .97, n)]; limb([g(u, 0) + V((0, s * .01, -.05)) for u in np.linspace(-1, 1, 21)], [.045] * 21, vang)
-            for e in (-1, 1): limb([g(e, v) + V((0, 0, .03)) for v in np.linspace(0, 1, 7)] , [.060] * 7, vang); q0 = g(e, 0); limb([q0, q0 + V((e * .12, s * .06, .08)), q0 + V((e * .16, s * .08, .22))], (.06, .045, .012), vang)
-        w = W * .76; limb([(cx + u * w, 0, z + H + .05 + .10 * abs(u) ** 3) for u in np.linspace(-1.02, 1.02, 13)], [.075] * 13, vang); [wear(ball(.085, (cx + e * w, 0, z + H + .17)), vang) for e in (-1, 1)]
-        wear(box((W * 1.5, D * 1.1, .12), (cx, 0, z - .03), bevel=.01), son)
-    mai(-2.12, 1.10, .62, 2.24, .46, .22); mai(2.12, 1.10, .62, 2.24, .46, .22); mai(0, 1.86, .80, 3.10, .60, .34); wear(box((1.7, .42, .42), (0, 0, 3.86), bevel=.02), son); mai(0, 1.28, .66, 4.10, .52, .28); wear(ball(.15, (0, 0, 4.86)), vang); wear(ball(.09, (0, 0, 5.05)), vang)
-    dd, dv = nham(sang('#f03020', 1.6), .4), nham(sang('#ffb42a', 1.6), .4)
-    for x, z, r, m in ((-.62, 2.02, .27, dd), (.62, 2.02, .27, dd), (-2.0, 1.86, .21, dv), (2.0, 1.86, .21, dv)): den_long((x, -.08, z), r, m, son)
-    den_dung(1.6); luu('festival', 420, 300, 7.5, (.05, 0, 2.46), 26, 0)
+    X, tre, moc, do_ = 4.6, go('#e0c86a', '#b89a3e', (1, 1, .35), .45), go('#a88a38', '#8a6e28', (1, 1, 1)), vai('#c8281e')
+    for s in (-1, 1):  # chân cổng: bó tre buộc vải đỏ, mỗi bên hai lá cờ
+        for i in range(5): b = 2 * math.pi * i / 5; x, y = s * X + .24 * math.cos(b), .24 * math.sin(b); tru((x, y, 0), (x, y, 8.0 + .5 * (i % 3)), .13, tre, 16); [torus(.135, .028, (x, y, z), m=moc) for z in np.arange(.8, 8, 1.15)]
+        [torus(.42, .10, (s * X, 0, z), m=do_) for z in (1.1, 4.2, 7.1)]
+        for z, dx, a, h in ((7.9, 1.15, .74, '#2f9e44'), (5.2, 1.0, .60, '#8a3ac0')): tru((s * X, .14, z - 1.4), (s * (X + dx + .55), .14, z + 1.0), .05, tre, 10); co_ngu_sac(s * (X + dx), z, a, s * -10, h)
+    vom = lambda u, k: V((u * X, 0, 7.1 + k + 1.35 * (1 - u * u))); [limb([vom(u, k) for u in np.linspace(-1, 1, 25)], [.12] * 25, tre) for k in (0, 1.45)]; [tru(vom(u, 0), vom(max(-1, min(1, u + e * .11)), 1.45), .05, tre, 8) for u in np.linspace(-.95, .95, 18) for e in (-1, 1)]
+    n = 40; U = np.stack([np.linspace(-3.35, 3.35, n)] * 2); luoi(U, np.full(U.shape, -.22), 7.82 + 1.35 * (1 - (U / X) ** 2) + np.array([[-.62], [.62]]), np.zeros((*U.shape, 3)), do_)  # băng vải đỏ
+    for i, c in enumerate('LỄ HỘI'): x = (i - 2.5) * .98; c != ' ' and chu(c, (x, -.27, 7.76 + 1.35 * (1 - (x / X) ** 2)), 1.28, vai('#ffe07a'), font='timesbd.ttf', day=.03)
+    day = lambda u: V((u * 4.2, -.10, 7.95 - .95 * u * u)); limb([day(u) for u in np.linspace(-1, 1, 25)], [.035] * 25, VANG()); mau = [nham(sang(h, 1.1), .4) for h in ('#e8241a', '#ffb01e')]; [den_long(day(u), .34, mau[i % 2], DO) for i, u in enumerate(np.linspace(-1, 1, 8)[1:-1])]
+    den_dung(2.6); luu('festival', 448, 400, 13.6, (0, 0, 5.72), 14, 0)
 
 # ================= Vương miện độc quyền =================
 def crown():
