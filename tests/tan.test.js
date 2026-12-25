@@ -84,19 +84,32 @@ test('forceSkip: người đỡ offline thì bốc; người mở tấn offline 
 
 test('toàn bot: mọi hành động hợp lệ và ván luôn kết thúc', () => {
   for (let g = 0; g < 300; g++) {
-    const ids = Array.from({ length: 2 + (g % 5) }, (_, i) => 'bot' + i);
-    let s = newGame(ids, { rng: seeded(g + 1) });
+    const ids = Array.from({ length: 2 + (g % 5) }, (_, i) => 'bot' + i), rng = seeded(g + 1);
+    let s = newGame(ids, { rng });
     let steps = 0;
     while (!s.winner && steps++ < 5000) {
       const v0 = viewFor(s, ids[0]);
       const actor = v0.turn || v0.waitingOn[0];
-      const r = applyAction(s, actor, botAction(viewFor(s, actor)));
+      const r = applyAction(s, actor, botAction(viewFor(s, actor), undefined, rng));
       assert.equal(r.ok, true, `ván ${g}, bước ${steps}: ${r.error}`);
       s = r.state;
     }
     assert.ok(s.winner, `ván ${g} không kết thúc`);
     const cards = s.players.flatMap((p) => p.hand).length;
     assert.ok(s.deck.length === 0 && cards >= 0);
+  }
+});
+
+test('toàn bot: thế 3 người chuyền nhau mãi mấy lá Q♥, 9, 10 (ván thật từng lặp) vẫn kết thúc', () => {
+  for (let g = 1; g <= 50; g++) {
+    const rng = seeded(g * 7919);
+    let s = mk(['9♠ 9♣ 9♥ 10♣ 10♦ 10♥ A♠ A♦', '5♠ Q♠ Q♥ K♦', '10♠ J♥'], '', { trump: 0, att: 1, def: 2 });
+    let steps = 0;
+    while (!s.winner && steps++ < 10000) {
+      const v0 = viewFor(s, 'A'), actor = v0.turn || v0.waitingOn[0];
+      s = applyAction(s, actor, botAction(viewFor(s, actor), undefined, rng)).state;
+    }
+    assert.ok(s.winner, `seed ${g} không kết thúc`);
   }
 });
 

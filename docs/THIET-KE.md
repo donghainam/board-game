@@ -949,7 +949,7 @@ Mã phòng `D` · 2–6 người · thư mục `tan/`
 - Bấm **Bốc** là **chịu bốc** (ANam chốt): người đỡ chưa bốc ngay; những người còn lại được ném thêm lá cùng số với bài trên bàn (không phải đỡ), không giới hạn số lá; ai cũng bấm Xong thì người đỡ bốc hết bài trên bàn.
 - Đổi 2 chủ làm tự động lúc chia (luôn có lợi).
 - Người offline: đang đỡ thì chịu bốc hộ, đang mở lượt tấn thì tấn hộ lá nhỏ nhất, đang được tấn thêm thì bấm Xong hộ.
-- **Bot:** mở tấn bằng lá thường nhỏ nhất; đỡ bằng lá nhỏ nhất đỡ được (lá thường trước, chủ sau), không có thì bốc; tấn thêm lá thường nhỏ nhất cùng số, không tấn thêm bằng chủ.
+- **Bot:** mở tấn bằng lá thường nhỏ nhất (hết chồng bài thì 1/10 lần mở bằng lá bất kỳ, để 3 người không chuyền nhau mãi mấy lá làm ván không dứt); đỡ bằng lá nhỏ nhất đỡ được (lá thường trước, chủ sau), không có thì bốc; tấn thêm lá thường nhỏ nhất cùng số, không tấn thêm bằng chủ.
 
 ## Sâm Lốc
 
