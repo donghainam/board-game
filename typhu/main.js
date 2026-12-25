@@ -3,7 +3,7 @@ import { runTable } from '../shared/table.js';
 import { confirmBox } from '../shared/confirm.js';
 import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, remoteOk } from './engine.js?v=13'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
-import { THEMES } from './scenes.js?v=15';
+import { THEMES } from './scenes.js?v=17';
 import { avatarSvg, avatarFor } from '../shared/avatars.js'; // file mới, không lấy từ lobby.js: lobby.js bản cũ trong cache chưa có
 
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
@@ -319,7 +319,7 @@ function renderTable(v, api) {
     const toks = v.players.filter((p) => !p.out && p.id !== walking && shownPos(v, p, t) === i);
     const beachN = b.t === 'beach' && o ? BEACHES.filter((k) => v.own[k]?.owner === o.owner).length : 0;
     const seat = o && v.players.findIndex((p) => p.id === o.owner); // ảnh nhà xuất sẵn 6 màu, theo số ghế như --p0..--p5
-    const bld = o?.level ? el('span', { class: 'bld' }, img(i, `nha/${o.level}-${seat}`)) : beachN ? el('span', { class: 'bld' }, img(i, `nghi/${beachN}-${seat}`)) : null;
+    const bld = o?.level ? el('span', { class: 'bld' }, img(i, `nha/${avatarFor(avatarOf?.(o.owner), seat)}-${o.level}-${seat}`) /* kiểu nhà theo nhân vật chủ ô: bị mua lại thì đổi sang kiểu của chủ mới */) : beachN ? el('span', { class: 'bld' }, img(i, `nghi/${beachN}-${seat}`)) : null;
     const art = beachN ? null : STAND_ART[b.t]; // bãi đã có chủ: khu nghỉ thay cho chiếc dù
     if (bld || toks.length || v.festival === i || hot || art || mono[i] || b.t === 'start') {
       const [, sx, sy] = spotOf(i);

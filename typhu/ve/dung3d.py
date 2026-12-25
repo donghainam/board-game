@@ -72,14 +72,15 @@ def mesh_mau(ten, vs, fs, mau):
 # ================= Đồ nghề cho hình có nền trong =================
 def khoi(pts, z0, z1, m, bevel=.01):  # khối dày, viền là đa giác (x, y)
     n = len(pts); return wear(finish(mesh('khoi', [(x, y, z0) for x, y in pts] + [(x, y, z1) for x, y in pts], [tuple(range(n)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)]), bevel, False), m)
-def luu(ten, w, h, rong, tam=(0, 0, 0), nghieng=0, bong=None, q_=88):  # chụp nền trong khung w×h, bề ngang `rong` đơn vị; nghieng: độ nhìn từ trên xuống (90 là thẳng từ trên); bong: độ cao sàn hứng bóng
-    K_ = 3; a = math.radians(nghieng); d = V((0, -math.cos(a), math.sin(a))); cam.data.type, cam.data.ortho_scale, cam.data.clip_end, cam.data.dof.use_dof = 'ORTHO', rong * max(w, h) / w, 100, False; cam.location = V(tam) + d * 20; cam.rotation_euler = (math.radians(90 - nghieng), 0, 0)
-    if bong is not None: bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, bong)); bpy.context.object.is_shadow_catcher = True
-    scene.render.film_transparent, scene.cycles.samples, scene.cycles.use_denoising = True, 128, True; scene.render.resolution_x, scene.render.resolution_y = w * K_, h * K_; scene.view_settings.view_transform, scene.view_settings.look = 'Standard', 'None'  # hình nhỏ: giữ màu tươi, không nén sáng như cảnh nền
+def luu(ten, w, h, rong, tam=(0, 0, 0), nghieng=0, bong=None, q_=88, mo=6, K_=3, hat=128):  # mo: bóng mờ dần trong mấy điểm ảnh sát mép; K_, hat: vẽ to gấp mấy lần rồi thu nhỏ, số hạt; chụp nền trong khung w×h, bề ngang `rong` đơn vị; nghieng: độ nhìn từ trên xuống (90 là thẳng từ trên); bong: độ cao sàn hứng bóng
+    a = math.radians(nghieng); d = V((0, -math.cos(a), math.sin(a))); cam.data.type, cam.data.ortho_scale, cam.data.clip_end, cam.data.dof.use_dof = 'ORTHO', rong * max(w, h) / w, 100, False; cam.location = V(tam) + d * 20; cam.rotation_euler = (math.radians(90 - nghieng), 0, 0)
+    # lọc MESH: đèn trong Blender cũng bật sẵn is_shadow_catcher
+    if bong is not None and not any(o.type == 'MESH' and o.is_shadow_catcher for o in scene.objects): bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, bong)); bpy.context.object.is_shadow_catcher = True
+    scene.render.film_transparent, scene.cycles.samples, scene.cycles.use_denoising = True, hat, True; scene.render.resolution_x, scene.render.resolution_y = w * K_, h * K_; scene.view_settings.view_transform, scene.view_settings.look = 'Standard', 'None'  # hình nhỏ: giữ màu tươi, không nén sáng như cảnh nền
     f = scene.render.image_settings; f.file_format, f.color_mode = 'PNG', 'RGBA'
     with tempfile.TemporaryDirectory() as tmp:
         scene.render.filepath = os.path.join(tmp, 'a.png'); bpy.ops.render.render(write_still=True); im = bpy.data.images.load(scene.render.filepath); px = np.empty(w * h * K_ * K_ * 4, 'f4'); im.pixels.foreach_get(px); bpy.data.images.remove(im)
-    px = px.reshape(h * K_, w * K_, 4); px[..., :3] *= px[..., 3:]; p = px.reshape(h, K_, w, K_, 4).mean((1, 3)); mep = np.minimum(1, np.minimum(np.arange(w), np.arange(w)[::-1]) / 6)[None, :] * np.minimum(1, np.minimum(np.arange(h), np.arange(h)[::-1]) / 6)[:, None]
+    px = px.reshape(h * K_, w * K_, 4); px[..., :3] *= px[..., 3:]; p = px.reshape(h, K_, w, K_, 4).mean((1, 3)); mep = np.minimum(1, np.minimum(np.arange(w), np.arange(w)[::-1]) / mo)[None, :] * np.minimum(1, np.minimum(np.arange(h), np.arange(h)[::-1]) / mo)[:, None]
     if bong is not None:  # chỉ giữ bóng quanh chân, tắt dần về phía sau và sát mép ảnh
         chan = h / 2 + (bong - tam[2]) * math.cos(a) * w / rong; sau = 1 - ss(chan, chan + .16 * h, np.arange(h))[:, None]; p[..., 3] = np.maximum(0, p[..., 3] - .05) / .95; p = np.where(p[..., 3:] < .80, p * (mep * sau)[..., None], p)
     p[..., :3] /= np.maximum(p[..., 3:], 1e-4); img = bpy.data.images.new('ra', w, h, alpha=True); img.pixels.foreach_set(p.clip(0, 1).astype('f4').ravel()); img.file_format, img.filepath_raw = 'WEBP', os.path.join(RA_DUNG, f'{ten}.webp'); img.save(quality=q_)

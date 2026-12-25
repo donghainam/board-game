@@ -7,7 +7,7 @@
 //   node typhu/ve/xuat.mjs sacbai       54 lá 240×336 của UNO, ra sacbai/hinh
 //   node typhu/ve/xuat.mjs bia          19 tranh bìa trang chủ, ra shared/bia (Cờ vua, Cờ cá ngựa: shared/ve/bia3d.py)
 //   node typhu/ve/xuat.mjs xem          ảnh xem trước 640×336 .jpg khi gửi link, cắt từ bìa có sẵn, ra shared/bia/xem-truoc; xuất bia (hoặc bia/T) thì tự kèm
-//   node typhu/ve/xuat.mjs o/1 nha/3    chỉ xuất tranh ô 1 và nhà 3 tầng (đủ 6 màu); ghi "nghi" thì xuất cả nhóm khu nghỉ
+//   node typhu/ve/xuat.mjs o/1 nghi/3   chỉ xuất tranh ô 1 và khu nghỉ 3 bãi (đủ 6 màu); ghi "nghi" thì xuất cả nhóm khu nghỉ
 // Cần Chrome; máy để chỗ khác thì đặt biến môi trường CHROME.
 import { execFile } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { O } from './o.js';
-import { NHA, NGHI } from './nha.js';
+import { NGHI } from './nha.js';
 import { DUNG } from './dung.js';
 import { NEN, NEN_SIZE } from './nen.js';
 import { BIA } from '../../shared/ve/bia.js';
@@ -29,7 +29,7 @@ const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application
 const out = fileURLToPath(new URL('../hinh/', import.meta.url));
 const TRANGCHU = '../../shared/bia', XEM = `${TRANGCHU}/xem-truoc`, GHEPANH = '../../ghepanh/anh', NOITHU = '../../noithu/hinh', MASOI = '../../masoi/hinh', BOMXIT = '../../bomxit/hinh', SACBAI = '../../sacbai/hinh';
 const tmp = mkdtempSync(join(tmpdir(), 'typhu-ve-'));
-for (const g of ['o', 'nha', 'nghi', 'dung', 'nen', TRANGCHU, XEM, GHEPANH, NOITHU, MASOI, BOMXIT, SACBAI]) mkdirSync(join(out, g), { recursive: true });
+for (const g of ['o', 'nghi', 'dung', 'nen', TRANGCHU, XEM, GHEPANH, NOITHU, MASOI, BOMXIT, SACBAI]) mkdirSync(join(out, g), { recursive: true });
 const COLORS = AVATAR_COLORS.slice(0, 6); // = --p0..--p5 trong main.js
 
 function shot(worker, html, w, h, file) {
@@ -53,7 +53,7 @@ const ANH = Object.fromEntries(readdirSync(join(out, GHEPANH)).filter((f) => /\.
 // Mỗi việc: vẽ một lần ở cỡ lớn, rồi thu nhỏ ra các file [tên, rộng, cao].
 const jobs = [
   ...Object.keys(O).map((id) => ({ key: `o/${id}`, svg: O[id], ...(id % 8 ? { w: 640, h: 480, files: [[`o/${id}-to`, 640, 480], [`o/${id}`, 320, 240]] } : { w: 480, h: 480, files: [[`o/${id}`, 240, 240]] }) })),
-  ...Object.entries({ nha: NHA, nghi: NGHI }).flatMap(([g, set]) => Object.keys(set).flatMap((id) => COLORS.map((c, k) => ({ key: `${g}/${id}`, svg: () => set[id]().replaceAll('var(--own)', c), w: 520, h: 770, files: [[`${g}/${id}-${k}`, 260, 385]] })))),
+  ...Object.keys(NGHI).flatMap((id) => COLORS.map((c, k) => ({ key: `nghi/${id}`, svg: () => NGHI[id]().replaceAll('var(--own)', c), w: 520, h: 770, files: [[`nghi/${id}-${k}`, 260, 385]] }))),
   ...Object.entries(DUNG).map(([id, { svg, size: [w, h] }]) => ({ key: `dung/${id}`, svg, w: w * 2, h: h * 2, files: [[`dung/${id}`, w, h]] })),
   ...Object.entries(NEN).flatMap(([id, set]) => Object.keys(set).map((part) => { const [w, h] = NEN_SIZE[part]; return { key: `nen/${id}`, svg: set[part], w, h, files: [[`nen/${id}-${part}`, w, h]] }; })),
   // Bìa Cờ Tỷ Phú ghép từ ảnh đã xuất trong ../hinh.

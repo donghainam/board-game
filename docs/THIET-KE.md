@@ -483,7 +483,34 @@ Game mua đất, xây nhà, thu tiền thuê trên bàn cờ 32 ô mang tên cá
 2. Dừng ở **ô đất chưa có chủ**: **mua luôn đất kèm 1, 2 hoặc 3 nhà** trong một lần bấm (từ vòng 2 được tới 4 nhà), giá = tiền đất + tiền nhà; không có kiểu mua đất trống. Không đủ tiền mua đất + 1 nhà thì báo "Không đủ tiền mua X". Dừng ở **bãi biển chưa có chủ**: mua như cũ (không có nhà). Mua xong là hết lượt. *(ANam chốt)*
 3. Dừng ở **đất của người khác**: trả tiền thuê. Sau đó được **Mua lại** ô đó với giá **gấp đôi giá trị ô** (đất + nhà). Người chủ cũ nhận số tiền này. Không mua lại được bãi biển, ô đang thế chấp hoặc ô đã có Khách sạn.
 4. Dừng ở **đất của mình**: được xây thêm, nhiều cấp một lúc nếu đủ tiền.
-   - Thứ tự: nhà 1 → 2 → 3 → 4 → **Khách sạn**. Trên bàn cờ mỗi cấp là **một căn nhà to và cao dần** (vẽ trong `typhu/ve/nha.js`): 1 nhà = nhà ba gian mái ngói, hiên cột gỗ, sân gạch; 2 nhà = nhà 2 tầng mái ngói, ban công hoa giấy; 3 nhà = nhà phố 3 tầng có cửa hàng, mái hiên sọc, bồn nước inox; 4 nhà = biệt thự 4 tầng mái ngói, cửa vòm. Khách sạn là tháp 9 tầng có ban công kính, sảnh sáng đèn, biển dọc HOTEL, bãi đáp trực thăng. Mái, biển hiệu, mái hiên tô màu người chủ.
+   - Thứ tự: nhà 1 → 2 → 3 → 4 → **Khách sạn**. Trên bàn cờ mỗi cấp là **một căn nhà to và cao dần**, kiểu nhà theo nhân vật của chủ ô.
+   - **Mỗi nhân vật một kiểu nhà** (ANam chốt 25/12/2026), giữ nguyên kiểu và to dần qua 5 cấp, Khách sạn cũng theo kiểu đó và có biển HOTEL. Ô bị mua lại thì đổi sang kiểu của chủ mới, giữ nguyên cấp. Hai người trùng nhân vật thì cùng kiểu, khác màu. Khu nghỉ bãi biển vẫn dùng chung.
+     - **Màu chủ:** mái ngói tô màu chủ; mái rạ, mái lá, mái nón giữ màu tự nhiên, màu chủ nằm ở viền mái, rèm, cờ, mái hiên, biển HOTEL.
+     - **Nhìn ra cấp:** cấp nào cũng cao như nhau ở mọi kiểu nhà (`CAO_CAP` trong `ve/nha3d.py`, khớp `ROOF` trong `main.js`).
+     - **Nhìn ra người:** lên cấp cao vẫn phải khác dáng nhau khi thu còn 30px, không để nhiều nhà cùng thành tháp mái cong. Được làm nhà tưởng tượng.
+
+     | Nhân vật | Kiểu nhà | Lên cấp thì thêm |
+     |---|---|---|
+     | Tóc ngắn | Nhà tranh vách đất | Con trâu, tầng tranh chồng lên, cánh diều bay cao dần |
+     | Mũ lưỡi trai | Nhà ống treo cờ đỏ sao vàng | Tầng, ban công; Khách sạn là tháp tròn có sân vận động trên đỉnh |
+     | Búi hai bên | Nhà phố Hàng Mã | Đèn ông sao mỗi tầng, ngôi sao lớn trên nóc |
+     | Nón lá | Nhà thuỷ tạ mái nón giữa đầm sen | Tầng nón, xuồng, cò |
+     | Tóc dài kẹp nơ | Đình làng Kinh Bắc | Tầng mái đao vươn xa, nón quai thao dựng trước sân |
+     | Kính cận | Nhà học kiểu Khuê Văn Các | Gác cửa tròn sao Khuê, bia tiến sĩ, bút lông |
+     | Áo dài khăn đóng | Nhà rường, cung điện Huế | Tầng son thếp vàng, hồ sen, lọng, bình phong |
+     | Áo dài | Biệt thự Đông Dương | Tháp tròn, ban công, mái vòm |
+     | Mũ bảo hiểm | Khu tập thể, dưới là quán phở | Tầng chuồng cọp; bát phở khổng lồ trên nóc |
+     | Khăn rằn | Nhà lá ven kênh Nam Bộ | Tầng, cầu khỉ, hàng cau; viền khăn rằn |
+     | Tóc tết | Nhà sàn gỗ vùng cao (hình tượng chung) | Tầng, dải thổ cẩm, cây sa mộc |
+     | Ông Địa | Miếu Thần Tài, thỏi vàng trên nóc | Tháp chồng xu vàng |
+     | Bà cụ | Nhà ba gian Bắc Bộ | Hiên, giàn trầu, hàng cau, tầng |
+     | Chị Hằng | Cung trăng trên mây | Vầng trăng lớn dần, tầng, thỏ ngọc |
+     | Trà sữa | Quán hình ly trà sữa trân châu | Ban công và biển neon, tầng quán bên dưới |
+     | Đầu bếp | Lò bánh mì | Tầng; cấp 4 trở lên có mũ đầu bếp trên nóc |
+     | Thánh Gióng | Thành đá có vọng lâu | Bậc thành, ngựa sắt, luỹ tre |
+     | Chú Tễu | Thuỷ đình múa rối nước | Tầng mái, rối Tễu, rồng nước, cờ hội |
+     | Ông Táo | Lò gạch tròn rực lửa | Tầng cửa vòm; cấp 3 trở lên có cá chép cưỡi mây |
+     | Múa lân | Hội quán | Tầng tường hồng dưới một mái lớn, đầu lân trên cột mai hoa thung |
    - Mỗi nhà giá 50% giá đất; Khách sạn giá bằng giá đất.
    - **Vòng đầu** (chưa qua Xuất phát lần nào) chỉ xây tối đa 3 nhà; từ vòng sau được tới 4 nhà.
    - **Khách sạn** chỉ xây được khi ô đã đủ 4 nhà từ trước và mình dừng lại đúng ô đó.
@@ -540,7 +567,7 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 
 ### Giao diện
 - Bàn cờ lưới 9×9 (vòng 32 ô quanh viền), **xoay nghiêng 45°**: Xuất phát ở dưới cùng, Đảo hoang bên trái, Sân bay bên phải. Ô góc có hình riêng; nhà, cờ treo, cờ Lễ hội và quân cờ **dựng đứng** trên ô.
-- **Hình kiểu thật, nhiều chi tiết** (ANam chốt 22/12/2026): không viền đen, ánh sáng từ trên-trái, có bóng đổ và vân vật liệu (ngói, gạch, đá, gỗ, nước). Mọi hình là **ảnh WebP xuất sẵn** trong `typhu/hinh/`: bộ nền và hiệu ứng dựng 3D bằng Blender, tranh ô, nhà và vài hình đứng vẽ bằng code SVG, nguồn đều ở `typhu/ve/` (xem "Sửa hình" bên dưới).
+- **Hình kiểu thật, nhiều chi tiết** (ANam chốt 22/12/2026): không viền đen, ánh sáng từ trên-trái, có bóng đổ và vân vật liệu (ngói, gạch, đá, gỗ, nước). Mọi hình là **ảnh WebP xuất sẵn** trong `typhu/hinh/`: bộ nền, nhà và hiệu ứng dựng 3D bằng Blender, tranh ô, khu nghỉ và vài hình đứng vẽ bằng code SVG, nguồn đều ở `typhu/ve/` (xem "Sửa hình" bên dưới).
 - **Bộ nền chọn được** (ANam chọn): chủ phòng chọn ở sảnh chờ, dưới ô "Giới hạn thời gian"; mặc định **Ngẫu nhiên mỗi ván**. Cả bàn thấy cùng một nền (lưu ở `state.theme`). Cả 4 nền dựng 3D bằng Blender (`ve/nen3d.py`, ANam chốt 25/12/2026). Mỗi nền là một ảnh gồm cả cảnh quanh bàn, sập gụ khảm xà cừ dưới bàn và mặt giữa bàn, chụp thẳng góc từ trên cao đúng độ nghiêng của bàn nên không có chân trời:
   - **Biển đảo**: biển xanh ngọc có vệt nắng dưới nước và bọt sóng, đảo đá vôi phủ cây, thuyền buồm nâu, thuyền câu, cá heo nhảy, hải âu; sập gỗ sáng màu đặt trên cồn cát có dừa, sao biển, vỏ ốc; giữa bàn là phá nước cạn viền cát và dây thừng, có san hô, rùa biển, cá; trống đồng gỉ xanh.
   - **Phố cổ đêm đèn lồng**: dãy nhà vàng mái ngói sáng đèn trên bờ kè đá, dây đèn lồng nhiều màu giăng ngang phố, sông đêm in bóng đèn, hoa đăng trôi, ghe có mui; sập đặt trên bến gỗ có cọc buộc dây thừng và đèn lồng đứng; giữa bàn là hồ trong kè đá có sen, cá koi, hoa đăng; trống đồng vàng.
@@ -563,10 +590,10 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 - Phía dưới bàn cờ: tiền của mọi người, đồng hồ đếm ngược nếu có giới hạn thời gian, các nút hành động của lượt hiện tại; lúc nợ hiện sẵn danh sách ô của mình để đánh dấu bán (kèm nút thế chấp đất trống).
 
 ### Sửa hình
-1. Sửa code SVG trong `typhu/ve/`: `o.js` tranh ô, `nha.js` nhà và khu nghỉ, `dung.js` Đảo hoang, máy bay, dù biển, biển Xuất phát, `nen.js` hoa văn trống đồng và ảnh biển của bìa trang chủ (`nen/bien-canh`, game không tải), `chung.js` đồ nghề dùng chung (vân vật liệu, nước, núi, cây, mái ngói).
-2. Chạy `node typhu/ve/xuat.mjs` (xuất hết) hoặc thêm tên để xuất riêng, ví dụ `o/1 nha/3 dung/jail`. Cần Chrome; để chỗ khác thì đặt biến môi trường `CHROME`.
+1. Sửa code SVG trong `typhu/ve/`: `o.js` tranh ô, `nha.js` khu nghỉ, `dung.js` Đảo hoang, máy bay, dù biển, biển Xuất phát, `nen.js` hoa văn trống đồng và ảnh biển của bìa trang chủ (`nen/bien-canh`, game không tải), `chung.js` đồ nghề dùng chung (vân vật liệu, nước, núi, cây, mái ngói).
+2. Chạy `node typhu/ve/xuat.mjs` (xuất hết) hoặc thêm tên để xuất riêng, ví dụ `o/1 nghi/3 dung/jail`. Cần Chrome; để chỗ khác thì đặt biến môi trường `CHROME`.
 3. Tăng `PIC_V` trong `typhu/main.js` để trình duyệt tải ảnh mới.
-- **Phần dựng 3D** (cần Blender 5.3, Node, Chrome): bộ nền sửa `typhu/ve/nen3d.py`; pháo hoa, cổng Lễ hội, vương miện, cột cờ tăng giá, vòng quay, xúc xắc sửa `typhu/ve/dung3d.py`. Chạy `blender -b --factory-startup --python-exit-code 1 -P typhu/ve/nen3d.py` (thêm `-- bien`, `pho`, `ruong` hoặc `tet` để xuất một nền; `dung3d.py` thì thêm `-- festival`, `xucxac`…). Mỗi nền khoảng 1–1,5 phút trên card RTX; đặt biến môi trường `RONG=980` để xem nháp. Hai file này theo GPL-3.0-or-later. Xuất xong cũng tăng `PIC_V`. Đổi số khung hoặc cỡ khung pháo hoa thì sửa cả `.fw` trong `main.js` (có test báo lệch). Sửa khối xúc xắc hoặc `ban3d.py`, `la.py` mà nó mượn đồ nghề thì xem lại cả hình bên này.
+- **Phần dựng 3D** (cần Blender 5.3, Node, Chrome): bộ nền sửa `typhu/ve/nen3d.py`; pháo hoa, cổng Lễ hội, vương miện, cột cờ tăng giá, vòng quay, xúc xắc sửa `typhu/ve/dung3d.py`. Chạy `blender -b --factory-startup --python-exit-code 1 -P typhu/ve/nen3d.py` (thêm `-- bien`, `pho`, `ruong` hoặc `tet` để xuất một nền; `dung3d.py` thì thêm `-- festival`, `xucxac`…). Mỗi nền khoảng 1–1,5 phút trên card RTX; đặt biến môi trường `RONG=980` để xem nháp. Nhà sửa `typhu/ve/nha3d.py`, thêm `-- ba-cu` (cả bộ) hoặc `-- ba-cu/3` (một cấp); đặt `NHAP=1 MAU=0` để xem nháp nhanh một màu (nhớ xuất lại bản thật); cả 20 nhân vật mất khoảng 20 phút. Thêm nhân vật mới thì thêm một hàm cùng tên vào đó, test báo nếu thiếu. Ba file này theo GPL-3.0-or-later. Xuất xong cũng tăng `PIC_V`. Đổi số khung hoặc cỡ khung pháo hoa thì sửa cả `.fw` trong `main.js` (có test báo lệch). Sửa khối xúc xắc hoặc `ban3d.py`, `la.py` mà nó mượn đồ nghề thì xem lại cả hình bên này.
 - Mỗi hình chỉ có một nguồn vẽ, SVG hoặc Blender, có test báo.
 
 - Màu nhà và màu áo nhân vật lấy từ `AVATAR_COLORS` trong `shared/avatars.js`, phải trùng `--p0`..`--p5` trong `main.js` (có test báo lệch). Đổi màu người chơi thì sửa cả hai chỗ rồi xuất lại.
@@ -576,7 +603,7 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 - **Xuất sẵn thành ảnh** vì vẽ SVG có vân vật liệu ngay trên trình duyệt có hình mất hơn 1 giây, mà bàn cờ phải vẽ lại nhiều lần trong ván. `main.js` giữ lại node ảnh giữa các lần vẽ nên hình không nháy.
 - **Quân đang đi** đứng riêng một chỗ (`mover` trong `main.js`): mỗi bước chỉ dời quân đó, hết đoạn đi mới vẽ lại bàn.
 - **Tranh ô có 2 cỡ:** 320×240 cho bàn, 640×480 chỉ tải khi mở bảng thông tin. Nhà chỉ tải khi có người xây.
-- **Dung lượng đã đo:** cả thư mục hình khoảng 5MB; vào ván tải khoảng 1,0–1,2MB (một ảnh nền 400–580KB), thêm 290KB pháo hoa khi có Lễ hội và nhà khi có người xây.
+- **Dung lượng đã đo:** cả thư mục hình khoảng 14MB, trong đó 600 ảnh nhà gần 10MB. Vào ván tải khoảng 1,0–1,2MB (một ảnh nền 400–580KB), thêm 290KB pháo hoa khi có Lễ hội; nhà chỉ tải khi có người xây, mỗi ảnh khoảng 16KB.
 - Không dùng ảnh chụp, không thêm thư viện vào trang.
 
 ### Tạm hoãn: phóng gần trên điện thoại (ANam hoãn 22/12/2026)
