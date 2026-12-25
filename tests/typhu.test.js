@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ANIM, BOARD, EVENTS, GO, JAIL_FINE, PASS_MS, START_CASH as S, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, rentAt, buyCost, assets, THEME_IDS, FLY_FEE, taxOf } from '../typhu/engine.js';
+import { ANIM, BOARD, EVENTS, GO, JAIL_FINE, PASS_MS, START_CASH as S, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, rentAt, buyCost, assets, THEME_IDS, FLY_FEE, taxOf, canPick } from '../typhu/engine.js';
 
 const T = 1_000_000;
 // rng cho ra lần lượt các mặt xúc xắc trong mảng (mỗi phần tử là 1 mặt 1..6).
@@ -18,6 +18,16 @@ const cash = (s, id) => s.players.find((p) => p.id === id).cash;
 const UPGRADE = EVENTS.findIndex((e) => e.upgrade);
 // Hết việc để làm thì engine hẹn passAt (2 giây); chạy tới mốc đó để lượt chuyển sang người sau.
 const pass = (s) => { assert.ok(s.passAt, 'phải đang chờ tự qua lượt'); return onTimer(s, s.passAt); };
+
+test('canPick: ô sáng ở mỗi bước chọn 1 ô đúng bằng ô engine nhận', () => {
+  const s0 = () => { const s = own(own(own(own(own(mk(), 1, 'A', 1), 2, 'A', 0, true), 3, 'A', 5), 4, 'A'), 5, 'B', 1); s.turn = 0; s.players[0].laps = 1; return s; };
+  const steps = [['festival', null, [1, 3]], ['remote', null, [1]], ['upgrade', null, [1]], ['target', 'shield', [1]], ['target', 'gift', [1, 2, 3, 4]], ['target', 'quake', [5]], ['act', null, []]];
+  for (const [phase, target, want] of steps) {
+    const s = { ...s0(), phase, target, lastEvent: {} }, all = BOARD.map((_, i) => i);
+    assert.deepEqual(all.filter((i) => canPick(s, s.players[0], i)), want, target || phase);
+    if (phase !== 'act') assert.deepEqual(all.filter((pos) => apply(s, 'A', { type: phase, pos }, () => 0, T).ok), want, `engine: ${target || phase}`);
+  }
+});
 
 test('bàn cờ 32 ô: 20 tỉnh (4 nhóm 3 + 4 nhóm 2), 4 biển, 3 cơ hội, 1 thuế, 4 góc', () => {
   assert.equal(BOARD.length, 32);

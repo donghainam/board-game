@@ -1,7 +1,7 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { confirmBox } from '../shared/confirm.js';
-import { ANIM, segMs, BOARD, rentAt, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, remoteOk, targetOk } from './engine.js?v=15'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, BOARD, rentAt, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, canPick } from './engine.js?v=16'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 import { THEMES } from './scenes.js?v=17';
 import { avatarSvg, avatarFor } from '../shared/avatars.js'; // file mới, không lấy từ lobby.js: lobby.js bản cũ trong cache chưa có
@@ -38,7 +38,10 @@ const CSS = `
   .sq.hot[style*="--own"]::after { box-shadow:inset 0 0 0 .35cqw var(--own), inset 0 0 0 .65cqw #ff922b; }
   .sq.mort::after { background:repeating-linear-gradient(45deg, rgb(255 255 255 / .6) 0 4px, transparent 4px 8px); }
   .sq.sel { outline:.5cqw solid var(--accent); z-index:1; }
-  .sq.can::after { background:rgb(255 255 255 / .28); box-shadow:inset 0 0 0 .5cqw #fff; animation:none; } /* ô chọn được cho thẻ vừa rút */
+  .sq.can::after { background:rgb(255 255 255 / .28); box-shadow:inset 0 0 0 .5cqw #fff; animation:none; } /* ô chọn được */
+  /* Đang chọn 1 ô: ô không liên quan (xem keep) tối đi, nhà và dấu hiệu trên đó ẩn để không che ô cần chọn. */
+  .focus .sq:not(.keep)::after { background:rgb(20 14 8 / .6); box-shadow:none; animation:none; }
+  .focus .stand:not(.keep) :is(.bld, .mark, .flag, .crown, .fw) { display:none; }
   .sq.corner { font-size:clamp(6px,1.3cqw,12px); }
   .sq .in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
   .s2 .in, .s4 .in { transform:rotate(-90deg); }
@@ -309,6 +312,12 @@ function renderTable(v, api) {
   });
   seenMono = monoNow;
 
+  // Đang chọn 1 ô: ô chọn được thì sáng; trên bàn chỉ để lại nhà mình, hoặc các ô đánh được nếu là thẻ đánh đối thủ (ANam chốt).
+  const pick = (i) => myTurn && !busy && i !== null && canPick(v, meP, i);
+  const focus = myTurn && !busy && ['festival', 'remote', 'upgrade', 'target'].includes(v.phase);
+  const attack = v.phase === 'target' && !['shield', 'gift'].includes(v.target);
+  const keep = (i) => (attack ? pick(i) : v.own[i]?.owner === me);
+
   // ----- Bàn cờ nghiêng: lớp ô phẳng (bấm được) + lớp nhà/quân/cờ đứng (chỉ để nhìn) -----
   const tiles = [], standing = [];
   BOARD.forEach((b, i) => {
@@ -319,7 +328,7 @@ function renderTable(v, api) {
     const side = 1 + Math.floor(i / 8); // 1..4; cạnh 2 và 4 xoay chữ dọc theo cạnh bàn
     const hot = v.hot?.includes(i);
     tiles.push([r + c, el('button', {
-      class: `sq ${corner ? `corner k-${b.t}` : `s${side}`}${o?.level || (o && b.t === 'beach') ? ' built' : ''}${mono[i] ? ' mono' : ''}${o?.mort ? ' mort' : ''}${hot ? ' hot' : ''}${selected === i ? ' sel' : ''}${myTurn && !busy && v.phase === 'target' && targetOk(v, meP, i) ? ' can' : ''}`,
+      class: `sq ${corner ? `corner k-${b.t}` : `s${side}`}${o?.level || (o && b.t === 'beach') ? ' built' : ''}${mono[i] ? ' mono' : ''}${o?.mort ? ' mort' : ''}${hot ? ' hot' : ''}${selected === i ? ' sel' : ''}${keep(i) ? ' keep' : ''}${pick(i) ? ' can' : ''}`,
       style: at + (o ? `;--own:${color(o.owner)}` : ''), 'aria-label': b.name + (hot ? `, tiền thuê ×${HOT_X}` : '') + (o ? `, chủ ${who(o.owner)}${o.shield ? ', có bùa hộ mệnh' : ''}${o.dark ? `, cúp điện còn ${o.dark} lượt` : ''}` : ''),
       onclick: () => { selected = selected === i ? null : i; rerender(); },
     },
@@ -336,7 +345,7 @@ function renderTable(v, api) {
       const [, sx, sy] = spotOf(i);
       const badges = [o?.shield ? el('span', { class: 'mark' }, '🧿') : null, o?.dark ? el('span', { class: 'mark' }, `🕯️${o.dark}`) : null, v.festival === i ? el('span', { class: 'flag' }, `🎉×${v.festLv || 2}`) : null, mono[i] ? stand(i, 'crown', 'crown') : null];
       const roofH = o?.level ? ROOF[o.level] : RESORT_ROOF[beachN];
-      standing.push([r + c, el('div', { class: 'stand', style: `--x:${sx.toFixed(2)};--y:${sy.toFixed(2)}` + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, bld,
+      standing.push([r + c, el('div', { class: 'stand' + (keep(i) ? ' keep' : ''), style: `--x:${sx.toFixed(2)};--y:${sy.toFixed(2)}` + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, bld,
         // Hình đứng và cờ tăng giá có chỗ riêng phía sau quân, không xếp chung cột với quân: có quân vào ô thì hình vẫn đứng yên.
         art ? el('div', { class: 'up back' }, stand(i, art, `art ${art}`)) : null,
         hot ? el('div', { class: 'up side' }, stand(i, 'hot', 'banners')) : null,
@@ -389,7 +398,7 @@ function renderTable(v, api) {
   // Bàn được vẽ lại liên tục (mỗi bước quân đi), phần tử mới thì hiệu ứng lặp chạy lại từ đầu → pháo hoa / viền độc quyền /
   // quân nhún bị "reset". Delay âm theo đồng hồ chung: phần tử vẽ lại tiếp đúng nhịp cũ. --ph24: chu kỳ 2,4s, --ph10: 1s.
   const nowMs = Date.now();
-  const stage = el('div', { class: 'stage', style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, el('div', { class: 'canh', 'aria-hidden': 'true' }, img('nen', `nen/${theme}`)), board, standLayer, cards, logBox, center);
+  const stage = el('div', { class: 'stage' + (focus ? ' focus' : ''), style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, el('div', { class: 'canh', 'aria-hidden': 'true' }, img('nen', `nen/${theme}`)), board, standLayer, cards, logBox, center);
 
   // ----- Hành động -----
   const actions = el('div', { class: 'actions' });
@@ -410,12 +419,12 @@ function renderTable(v, api) {
       actions.append(btn('Gieo 🎲', { type: 'roll' }, true));
       if (meP.jail) actions.append(btn(`Thuê thuyền ${fmt(JAIL_FINE)}`, { type: 'pay-jail' }), meP.jailCard ? btn('Dùng thẻ cứu hộ', { type: 'use-card' }) : '');
     } else if (v.phase === 'festival') {
-      status = `🎉 Chọn 1 ô đất của bạn để tổ chức Lễ hội (tiền thuê ×2; chọn lại đúng ô đang Lễ hội thì tăng thêm, tối đa ×${FEST_MAX}). Chạm ô rồi bấm chọn.`;
-      const ok = selected !== null && v.own[selected]?.owner === me && !v.own[selected].mort;
-      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'festival', pos }); } }, ok ? `Tổ chức ở ${BOARD[selected].name} (×${selected === v.festival ? Math.min(FEST_MAX, (v.festLv || 2) + 1) : 2})` : 'Chạm 1 ô đất của bạn'),
+      status = `🎉 Chọn 1 ô đất của bạn để tổ chức Lễ hội (tiền thuê ×2; chọn lại đúng ô đang Lễ hội thì tăng thêm, tối đa ×${FEST_MAX}). Chạm 1 ô đang sáng rồi bấm chọn.`;
+      const ok = pick(selected);
+      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'festival', pos }); } }, ok ? `Tổ chức ở ${BOARD[selected].name} (×${selected === v.festival ? Math.min(FEST_MAX, (v.festLv || 2) + 1) : 2})` : 'Chạm 1 ô đang sáng'),
         btn('Bỏ qua', { type: 'festival', pos: null }));
     } else if (v.phase === 'target') {
-      const [icon, what, tip] = TARGET[v.target], ok = selected !== null && targetOk(v, meP, selected);
+      const [icon, what, tip] = TARGET[v.target], ok = pick(selected);
       status = `${icon} ${tip} Các ô chọn được đang sáng trắng.`;
       actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'target', pos }); } }, ok ? `${icon} ${what} ${BOARD[selected].name}${v.own[selected].shield && v.own[selected].owner !== me ? ' (có bùa 🧿, chỉ làm mất bùa)' : ''}` : 'Chạm 1 ô đang sáng'),
         v.target === 'gift' ? '' : btn('Bỏ qua', { type: 'target', pos: null }));
@@ -424,17 +433,16 @@ function renderTable(v, api) {
       const ok = selected !== null && selected !== meP.pos;
       actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'fly', pos }); } }, ok ? `✈️ Bay tới ${BOARD[selected].name}` : 'Chạm 1 ô để chọn'));
     } else if (v.phase === 'remote') {
-      status = `🏗️ Dừng đúng ô Xuất phát: được xây thêm 1 cấp cho 1 ô đất của bạn ở bất kỳ đâu (trả tiền xây như thường). Chạm ô rồi bấm Xây, hoặc bỏ qua.`;
-      const ok = selected !== null && remoteOk(v, meP, selected);
+      status = `🏗️ Dừng đúng ô Xuất phát: được xây thêm 1 cấp cho 1 ô đất của bạn ở bất kỳ đâu (trả tiền xây như thường). Chạm 1 ô đang sáng rồi bấm Xây, hoặc bỏ qua.`;
+      const ok = pick(selected);
       const o = ok ? v.own[selected] : null;
       actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'remote', pos }); } },
-        ok ? `🏗️ Xây ${BOARD[selected].name} lên ${LEVEL_NAME[o.level + 1]} (${fmt(buildCost(selected, o.level + 1))})` : 'Chạm 1 ô đất của bạn'),
+        ok ? `🏗️ Xây ${BOARD[selected].name} lên ${LEVEL_NAME[o.level + 1]} (${fmt(buildCost(selected, o.level + 1))})` : 'Chạm 1 ô đang sáng'),
         btn('Bỏ qua', { type: 'remote', pos: null }));
     } else if (v.phase === 'upgrade') {
-      status = '⬆️ Thẻ nâng cấp: chạm 1 ô đất của bạn rồi bấm Nâng cấp.';
-      const o = selected !== null ? v.own[selected] : null;
-      const ok = o?.owner === me && BOARD[selected].t === 'land' && !o.mort && o.level < (meP.laps ? 5 : 3);
-      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'upgrade', pos }); } }, ok ? `⬆️ Nâng ${BOARD[selected].name} lên ${LEVEL_NAME[o.level + 1]}` : 'Chạm 1 ô đất của bạn'));
+      status = '⬆️ Thẻ nâng cấp: chạm 1 ô đang sáng rồi bấm Nâng cấp.';
+      const ok = pick(selected), o = v.own[selected];
+      actions.append(el('button', { class: 'btn btn-primary', disabled: !can || !ok, onclick: () => { const pos = selected; selected = null; send({ type: 'upgrade', pos }); } }, ok ? `⬆️ Nâng ${BOARD[selected].name} lên ${LEVEL_NAME[o.level + 1]}` : 'Chạm 1 ô đang sáng'));
     } else if (v.phase === 'debt') {
       // Đánh dấu nhiều ô cùng lúc; đủ tiền trả nợ thì nút xác nhận mới bật, bán hết các ô đã chọn trong 1 lần (ANam chốt).
       const mineNow = Object.entries(v.own).filter(([, o]) => o.owner === me).map(([pos, o]) => [Number(pos), o]);

@@ -181,7 +181,8 @@ function moveTo(s, p, pos, rng, how = 'walk') {
   land(s, p, rng);
 }
 
-const canFest = (s, p) => Object.entries(s.own).some(([pos, o]) => o.owner === p.id && !o.mort && BOARD[pos].t === 'land');
+const festOk = (s, p, pos) => s.own[pos]?.owner === p.id && !s.own[pos].mort && BOARD[pos].t === 'land';
+const canFest = (s, p) => Object.keys(s.own).some((pos) => festOk(s, p, Number(pos)));
 
 // Ô cho phép xây ở lượt này: cấp tối đa `max` (Khách sạn chỉ khi đã đủ 4 nhà từ trước và quay lại đúng ô).
 function offerBuild(s, p, pos) {
@@ -263,6 +264,8 @@ export function targetOk(s, p, pos) {
   if (k === 'shield') return o.owner === p.id && !o.mort && !o.shield;
   return o.owner !== p.id && (k !== 'quake' || o.level > 0) && (k !== 'dark' || (!o.mort && !o.dark));
 }
+// Ô chọn được ở bước đang chờ chọn 1 ô: bàn cờ sáng đúng các ô này và chỉ bật nút khi chọn trúng.
+export const canPick = (s, p, pos) => !!{ festival: festOk, remote: remoteOk, upgrade: upgradable, target: targetOk }[s.phase]?.(s, p, pos);
 function useCard(s, p, k, pos) {
   const o = s.own[pos], name = BOARD[pos].name, tell = (text) => { s.lastEvent.text = text; log(s, `${p.id}: ${text}`); };
   if (k === 'shield') { o.shield = true; return tell(`${name} được dán bùa hộ mệnh`); }
@@ -462,7 +465,7 @@ function step(state, id, action, rng, now) {
 
   if (s.phase === 'festival') {
     if (type !== 'festival') return fail('Hãy chọn đất để tổ chức Lễ hội.');
-    if (action.pos !== null && (!mine(action.pos) || s.own[action.pos].mort || BOARD[action.pos].t !== 'land')) return fail('Chọn 1 ô đất (không phải bãi biển) của bạn.');
+    if (action.pos !== null && (!isPos(action.pos) || !festOk(s, p, action.pos))) return fail('Chọn 1 ô đất (không phải bãi biển) của bạn.');
     // Tổ chức lại đúng ô đang Lễ hội: tiền thuê cộng dần ×2 → ×3 → ×4 → ×5 (ANam chốt); ô khác thì về ×2.
     if (action.pos !== null) {
       s.festLv = action.pos === s.festival ? Math.min(FEST_MAX, (s.festLv || 2) + 1) : 2;
