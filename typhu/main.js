@@ -3,7 +3,7 @@ import { runTable } from '../shared/table.js';
 import { confirmBox } from '../shared/confirm.js';
 import { ANIM, segMs, BOARD, RENT, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, remoteOk } from './engine.js?v=13'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
-import { THEMES } from './scenes.js?v=13';
+import { THEMES } from './scenes.js?v=15';
 import { avatarSvg, avatarFor } from '../shared/avatars.js'; // file mới, không lấy từ lobby.js: lobby.js bản cũ trong cache chưa có
 
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
@@ -15,16 +15,11 @@ const CSS = `
   /* Sân khấu: bàn cờ xoay 45° và nghiêng 55° (isometric); 4 góc trống đặt thẻ người chơi. Đơn vị cqw = % bề rộng sân khấu. */
   .stage { --bt:53%; --bw:7.4cqw; position:relative; width:100%; aspect-ratio:1.4; container-type:inline-size; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);
            background:#8fd3f4; }
-  .sea { position:absolute; inset:0; }
-  .sea img { display:block; width:100%; height:100%; object-fit:cover; }
-  /* Khối bàn (thành gỗ, bãi cát, bóng) vẽ phẳng ngay dưới bàn: SVG 100×70cqw, gốc toạ độ trùng tâm bàn. */
-  .slab { position:absolute; left:0; top:calc(var(--bt) - 35cqw); width:100cqw; height:70cqw; pointer-events:none; }
-  .slab img { display:block; width:100%; height:100%; }
+  /* Bộ nền (ve/nen3d.py): một ảnh gồm cả cảnh, sập và mặt giữa bàn, khung 100×83,3cqw có tâm bàn ở 57% chiều cao. */
+  .canh { position:absolute; left:0; top:calc(var(--bt) - 47.5cqw); width:100cqw; }
+  .canh img { display:block; width:100%; }
   .board3d { position:absolute; left:50%; top:var(--bt); width:66cqw; aspect-ratio:1; display:grid; grid-template:repeat(9,1fr)/repeat(9,1fr); gap:.3cqw; padding:.4cqw;
-             background:#d9cbb4; border-radius:.3cqw; transform:translate(-50%,-50%) rotateX(55deg) rotateZ(45deg); transform-style:preserve-3d; }
-  .field img { display:block; width:100%; height:100%; }
-  /* Nền giữa bàn là tranh nối tiếp cảnh của bộ nền (scenes.js CENTER): phá nước / sông đêm / ruộng nước / chiếu hoa. */
-  .field { grid-row:2/9; grid-column:2/9; border-radius:.6cqw; overflow:hidden; }
+             transform:translate(-50%,-50%) rotateX(55deg) rotateZ(45deg); transform-style:preserve-3d; }
   /* Ô là khối đất: thành ô vẽ bằng box-shadow xếp lớp lệch về (+x,+y) — sau khi xoay 45° và nghiêng 55° chính là hướng xuống màn hình.
      Trên là mép đá sáng, dưới là gỗ nâu sẫm dần, cuối là bóng đổ. Ô được vẽ từ xa đến gần (renderTable sắp theo r+c) để ô gần che thành ô xa. */
   .sq { box-shadow:.15cqw .15cqw 0 #fff6df, .35cqw .35cqw 0 #efe2c4, .55cqw .55cqw 0 #d9c69c, .75cqw .75cqw 0 #bfa878, .95cqw .95cqw 0 #7a4f2a, 1.2cqw 1.2cqw 0 #6b4425,
@@ -70,27 +65,23 @@ const CSS = `
   .bld { position:absolute; left:0; top:0; width:var(--bw); transform:translate(-50%,-79.2%); }
   .bld img, .art img, .banners img, .crown img, .sign img { display:block; width:100%; height:auto; }
   /* Nhãn Lễ hội, vương miện: đặt trên nóc nhà (--h = độ cao nóc theo khung vẽ 104 đơn vị của .bld), không đè lên nhà. */
-  .up.back { bottom:1.2cqw; } .up.back:has(.beach) { bottom:-.5cqw; } .up.side { left:1.5cqw; bottom:-.4cqw; }
+  .up.back { bottom:1.2cqw; } .up.back:has(.beach) { bottom:-.5cqw; } .up.back:has(.festival) { bottom:.1cqw; } .up.side { left:1.5cqw; bottom:-.4cqw; }
   .up.roof { bottom:calc(var(--bw) * var(--h) / 104); }
   .flag { font:900 clamp(8px,1.8cqw,16px)/1 system-ui, sans-serif; color:#fff; padding:.3cqw .8cqw; border-radius:99px; background:linear-gradient(#ff6b6b,#c92a2a);
           border:.2cqw solid #fff; box-shadow:0 .3cqw .5cqw rgb(0 0 0 / .35); text-shadow:0 1px 0 rgb(0 0 0 / .4); margin-bottom:.3cqw; }
-  /* Pháo hoa ở ô Lễ hội: 3 quả bắn lên rồi nở (chấm vẽ bằng box-shadow, nở bằng scale), lặp lệch nhịp nhau. */
-  .fw { position:absolute; left:0; top:0; width:0; height:0; pointer-events:none; }
-  .fw i { position:absolute; left:0; top:0; width:.6cqw; height:.6cqw; margin:-.3cqw; border-radius:50%; background:#fff; --c:#ffd43b;
-          box-shadow:2.6cqw 0 0 .2cqw var(--c), 1.8cqw 1.8cqw 0 .2cqw var(--c), 0 2.6cqw 0 .2cqw var(--c), -1.8cqw 1.8cqw 0 .2cqw var(--c),
-                     -2.6cqw 0 0 .2cqw var(--c), -1.8cqw -1.8cqw 0 .2cqw var(--c), 0 -2.6cqw 0 .2cqw var(--c), 1.8cqw -1.8cqw 0 .2cqw var(--c);
-          animation:fw 2.4s ease-out infinite; animation-delay:var(--ph24); opacity:0; }
-  .fw i:nth-child(2) { left:-3cqw; --c:#ff6b9d; animation-delay:calc(var(--ph24) + .8s); }
-  .fw i:nth-child(3) { left:3cqw; --c:#4dabf7; animation-delay:calc(var(--ph24) + 1.6s); }
-  @keyframes fw { 0% { transform:translateY(0) scale(.12); opacity:1; } 35% { transform:translateY(-10cqw) scale(.12); opacity:1; }
-                  45% { transform:translateY(-10cqw) scale(.7); opacity:1; } 100% { transform:translateY(-8cqw) scale(1.3); opacity:0; } }
+  /* Pháo hoa ở ô Lễ hội (ve/dung3d.py): 48 khung hình xếp 8 cột × 6 hàng, lật từng khung bằng cách dời ảnh, một vòng 2,4s. */
+  .fw { position:absolute; left:-10cqw; top:-22cqw; width:20cqw; height:22cqw; overflow:hidden; pointer-events:none; }
+  .fw .phim { position:absolute; inset:0; animation:fwy 2.4s steps(6) infinite; animation-delay:var(--ph24); }
+  .fw img { display:block; width:800%; animation:fwx .4s steps(8) infinite; animation-delay:var(--ph24); }
+  @keyframes fwx { to { transform:translateX(-100%); } }
+  @keyframes fwy { to { transform:translateY(-600%); } }
   /* Độc quyền nhóm màu: ô nhấp nháy viền vàng, vương miện đứng trên ô. */
   .sq.mono::after { animation:mono 1.2s ease-in-out infinite alternate; animation-delay:var(--ph24); }
   @keyframes mono { to { box-shadow:inset 0 0 0 .35cqw var(--own, #ffd43b), inset 0 0 1.4cqw .5cqw #ffd43b; } }
   /* Hình đứng (hinh/dung): bề rộng theo từng hình. */
   .art, .banners, .crown { display:block; line-height:0; }
-  .crown { width:3.4cqw; margin-bottom:.2cqw; filter:drop-shadow(0 .3cqw .2cqw rgb(0 0 0 / .4)); }
-  .art.jail { width:7.2cqw; } .art.festival { width:9cqw; } .art.travel { width:9.4cqw; } .art.beach { width:4.6cqw; }
+  .crown { width:4cqw; margin-bottom:.2cqw; filter:drop-shadow(0 .3cqw .2cqw rgb(0 0 0 / .4)); }
+  .art.jail { width:7.2cqw; } .art.festival { width:10.4cqw; } .art.travel { width:9.4cqw; } .art.beach { width:4.6cqw; }
   .banners { width:3.2cqw; } /* ô tăng giá */
   /* Biển Xuất phát dựng ở mép trước ô: tâm ô ở (22, 26) trong khung 56×66, nhích lên cho chân cột nằm trong ô. */
   .sign { position:absolute; left:0; top:0; width:5.8cqw; transform:translate(-41%,-47%); }
@@ -120,13 +111,10 @@ const CSS = `
   .pcard .pinfo b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   /* Xúc xắc + thông báo ở giữa sân cỏ */
   .center { position:absolute; left:50%; top:47%; transform:translate(-50%,-50%); width:34cqw; display:flex; flex-direction:column; align-items:center; gap:1cqw; text-align:center; pointer-events:none; }
-  .dice { display:flex; gap:2cqw; }
-  /* Xúc xắc đỏ bóng: mặt cong có vệt sáng góc trái trên, thành dày bên dưới, chấm trắng khoét lõm. */
-  .die { width:clamp(26px,6.5cqw,56px); aspect-ratio:1; padding:13%; display:grid; grid-template:repeat(3,1fr)/repeat(3,1fr); border-radius:22%;
-         background:radial-gradient(circle at 28% 20%, #ff9d8f 0, #ee4335 30%, #c91c15 68%, #9d0f0b 100%);
-         box-shadow:inset 0 .2cqw .3cqw rgb(255 255 255 / .55), inset 0 -.3cqw .5cqw rgb(70 0 0 / .55), 0 .25cqw 0 #8a0d09, 0 .5cqw 0 #6d0805, 0 .75cqw 0 #560503, .4cqw 1.7cqw 1.3cqw rgb(0 0 0 / .5); }
-  .die i { display:block; }
-  .die .pip { border-radius:50%; margin:7%; background:radial-gradient(circle at 60% 68%, #fff 0 38%, #e9dfd8 70%, #b9a49c 100%); box-shadow:inset .1cqw .15cqw .25cqw rgb(60 0 0 / .6), 0 .08cqw 0 rgb(255 255 255 / .4); }
+  .dice { display:flex; gap:1.4cqw; }
+  /* Xúc xắc là ảnh 3D 6 mặt (hinh/dung/x1..x6), mặt trước là số gieo được. */
+  .die { width:clamp(34px,8.6cqw,76px); aspect-ratio:1; filter:drop-shadow(.2cqw .7cqw .5cqw rgb(0 0 0 / .5)); }
+  .die img { display:block; width:100%; }
   .die.rolling { animation:tumble .8s ease-out; }
   .dice .die.rolling:nth-child(2) { animation-duration:.7s; }
   @keyframes tumble { 0% { transform:translateY(-120%) rotate(0); } 45% { transform:translateY(0) rotate(300deg); } 70% { transform:translateY(-25%) rotate(420deg); } 100% { transform:none; } }
@@ -173,12 +161,13 @@ function chibi(avatar, seat, color, cls) {
   return e;
 }
 // Mọi hình là ảnh xuất sẵn trong hinh/ (nguồn vẽ ở ve/). Giữ lại node theo từng chỗ dùng (key) giữa các lần vẽ lại bàn để hình không nháy.
-const PIC_V = 4; // tăng khi xuất lại hình
+const PIC_V = 6; // tăng khi xuất lại hình
 const pics = {};
 const img = (key, file, cls = null) => (pics[key + file] ??= el('img', { src: new URL(`./hinh/${file}.webp?v=${PIC_V}`, import.meta.url).href, alt: '', class: cls }));
 const pic = (i, big = false) => img(i, `o/${BOARD[i].t === 'event' ? 12 : i}${big ? '-to' : ''}`, big ? 'pic' : null); // 3 ô Cơ hội dùng chung một tranh
 const stand = (i, name, cls) => el('span', { class: cls }, img(i, `dung/${name}`));
-img('quay', 'dung/wheel'); img('quay', 'dung/rim'); // tải sẵn: vòng quay chỉ hiện hơn 1 giây, tải lúc đó thì không kịp
+img('quay', 'dung/wheel'); img('quay', 'dung/rim'); // tải sẵn: vòng quay, mặt xúc xắc chỉ hiện chốc lát, tải lúc đó thì không kịp
+for (let n = 1; n <= 6; n++) { img('xucxac0', `dung/x${n}`); img('xucxac1', `dung/x${n}`); }
 BOARD.forEach((_, i) => pic(i)); // tranh ô cũng tải từ phòng chờ, lúc vào ván chỉ còn chờ ảnh nền
 // Độ cao nóc trong khung vẽ .bld, để đặt nhãn lên trên nóc: nhà cấp 1–5, khu nghỉ 1–4 bãi.
 const ROOF = [0, 46, 64, 80, 95, 112], RESORT_ROOF = [0, 40, 42, 48, 48];
@@ -186,7 +175,6 @@ const fmt = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M$` : `${+(n / 1000).toF
 const money = (n) => `${n.toLocaleString('vi-VN')}$`;
 const shortName = (b) => b.name.replace('Biển ', '').replace('TP. Hồ Chí Minh', 'TP.HCM');
 const LEVEL_NAME = ['', '1 nhà', '2 nhà', '3 nhà', '4 nhà', 'Khách sạn'];
-const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 
 // Dòng thời gian hiệu ứng do engine ghi (v.anim, giờ của máy chủ bàn): t = số ms kể từ anim.at.
 const animEnd = (v) => (v.anim ? v.anim.until - v.anim.at : 0);
@@ -242,11 +230,12 @@ function cellOf(i) {
 
 // rolling: delay = số ms âm đã lăn được (vẽ lại giữa chừng vẫn nối tiếp hiệu ứng); data-end = lúc xúc xắc dừng hẳn (đồng hồ máy này).
 // Vẽ lại giữa lúc lăn thì mặt ban đầu cũng là mặt ngẫu nhiên, không loé số thật rồi mới quay tiếp.
-const die = (n, rolling, delay, dur = ANIM.roll) => {
+const matXucXac = (k, n) => img(`xucxac${k}`, `dung/x${n}`); // k: viên thứ mấy, hai viên cùng số vẫn là hai ảnh riêng
+const die = (k, n, rolling, delay, dur = ANIM.roll) => {
   const settle = !rolling || dur + delay < 300, face = settle ? n : 1 + Math.floor(Math.random() * 6);
   return el('div', { class: 'die' + (rolling ? ' rolling' : ''), style: rolling ? `animation-delay:${delay}ms` : null,
-    'data-n': n, 'data-face': face, 'data-end': rolling ? performance.now() + dur + delay : null, 'aria-label': `Xúc xắc ${n}` },
-    [...Array(9).keys()].map((k) => el('i', { class: PIPS[face].includes(k) ? 'pip' : '' })));
+    'data-k': k, 'data-n': n, 'data-face': face, 'data-end': rolling ? performance.now() + dur + delay : null, 'aria-label': `Xúc xắc ${n}` },
+    matXucXac(k, face));
 };
 
 let selected = null, logOpen = false;
@@ -265,8 +254,8 @@ setInterval(() => {
   const now = performance.now();
   document.querySelectorAll('.die.rolling').forEach((d) => {
     const left = Number(d.dataset.end) - now, n = Number(d.dataset.n);
-    if (left < 300) { if (d.dataset.face !== String(n)) { d.dataset.face = n; d.replaceChildren(...die(n).children); } return; }
-    if (Math.random() < Math.min(1, left / 500)) { const f = 1 + Math.floor(Math.random() * 6); d.dataset.face = f; d.replaceChildren(...die(f).children); }
+    if (left < 300) { if (d.dataset.face !== String(n)) { d.dataset.face = n; d.replaceChildren(matXucXac(d.dataset.k, n)); } return; }
+    if (Math.random() < Math.min(1, left / 500)) { const f = 1 + Math.floor(Math.random() * 6); d.dataset.face = f; d.replaceChildren(matXucXac(d.dataset.k, f)); }
   });
 }, 90);
 
@@ -340,7 +329,7 @@ function renderTable(v, api) {
         // Hình đứng và cờ tăng giá có chỗ riêng phía sau quân, không xếp chung cột với quân: có quân vào ô thì hình vẫn đứng yên.
         art ? el('div', { class: 'up back' }, stand(i, art, `art ${art}`)) : null,
         hot ? el('div', { class: 'up side' }, stand(i, 'hot', 'banners')) : null,
-        v.festival === i ? el('span', { class: 'fw' }, el('i'), el('i'), el('i')) : null, el('div', { class: 'up' },
+        v.festival === i ? el('span', { class: 'fw' }, stand(i, 'phaohoa', 'phim')) : null, el('div', { class: 'up' },
         roofH ? null : badges,
         toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(avatarOf?.(p.id), v.players.indexOf(p), color(p.id), p.id === v.turn && !busy ? 'now' : ''))) : null),
         roofH ? el('div', { class: 'up roof', style: `--h:${roofH}` }, badges) : null,
@@ -348,8 +337,7 @@ function renderTable(v, api) {
     }
   });
   const theme = THEMES[v.theme] ? v.theme : 'bien'; // ván lưu từ trước khi có bộ nền: dùng Biển đảo
-  const nen = (part, cls) => el('div', { class: cls, 'aria-hidden': 'true' }, img('nen', `nen/${theme}-${part}`)); // cảnh quanh bàn, chân bàn + thành gỗ, mặt giữa bàn có trống đồng
-  const board = el('div', { class: 'board3d' }, nen('giua', 'field'), tiles.sort((a, b) => a[0] - b[0]).map(([, e]) => e)); // nền giữa vẽ trước để thành ô hiện lên trên
+  const board = el('div', { class: 'board3d' }, tiles.sort((a, b) => a[0] - b[0]).map(([, e]) => e));
   // Vẽ từ xa tới gần (r + c tăng dần) để nhà phía trước che nhà phía sau.
   standing.sort((a, b) => a[0] - b[0]);
   const standLayer = el('div', { class: 'standing' }, standing.map(([, e]) => e));
@@ -383,14 +371,14 @@ function renderTable(v, api) {
   const center = el('div', { class: 'center' },
     spinning
       ? el('div', { class: 'spinner', 'aria-label': 'Đang quay Cơ hội' }, el('span', { class: 'wheel', style: `animation-delay:${seg.start - t}ms` }, img('quay', 'dung/wheel')), el('span', { class: 'rim' }, img('quay', 'dung/rim')))
-      : el('div', { class: 'dice' }, v.dice ? v.dice.map((d, k) => die(d, rolling, rolling ? seg.start - t : 0, k ? 700 : ANIM.roll)) /* xúc xắc 2 lăn .7s (CSS) */ : [die(6), die(6)]),
+      : el('div', { class: 'dice' }, v.dice ? v.dice.map((d, k) => die(k, d, rolling, rolling ? seg.start - t : 0, k ? 700 : ANIM.roll)) /* xúc xắc 2 lăn .7s (CSS) */ : [die(0, 6), die(1, 6)]),
     v.dice && !rolling && !spinning ? el('span', { class: 'who-rolled' }, `${who(v.diceBy)} gieo ${v.dice[0]}-${v.dice[1]}`) : null,
     el('b', { class: 'whose' }, v.winner && !busy ? `🏆 ${v.winner === me ? 'Bạn' : nameOf(v.winner)} thắng!` : myTurn ? 'Lượt của bạn' : `Lượt của ${nameOf(v.turn)}`),
     v.lastEvent && !rolling && !spinning ? el('div', { class: 'bubble' }, `🎡 ${who(v.lastEvent.by)}: ${v.lastEvent.text}`) : null);
   // Bàn được vẽ lại liên tục (mỗi bước quân đi), phần tử mới thì hiệu ứng lặp chạy lại từ đầu → pháo hoa / viền độc quyền /
   // quân nhún bị "reset". Delay âm theo đồng hồ chung: phần tử vẽ lại tiếp đúng nhịp cũ. --ph24: chu kỳ 2,4s, --ph10: 1s.
   const nowMs = Date.now();
-  const stage = el('div', { class: 'stage', style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, nen('canh', 'sea'), nen('chan', 'slab'), board, standLayer, cards, logBox, center);
+  const stage = el('div', { class: 'stage', style: `--ph24:-${nowMs % 2400}ms;--ph10:-${nowMs % 1000}ms` }, el('div', { class: 'canh', 'aria-hidden': 'true' }, img('nen', `nen/${theme}`)), board, standLayer, cards, logBox, center);
 
   // ----- Hành động -----
   const actions = el('div', { class: 'actions' });
