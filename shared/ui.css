@@ -68,6 +68,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
 .icon-btn, .host-menu > summary, .room-code > summary { display:grid; place-items:center; min-width:40px; min-height:44px; margin-block:-9px; }
 .top > a { padding-block:12px; margin-block:-12px; }
 @media (max-width:400px) { .top > a { flex:none; width:32px; overflow:hidden; word-spacing:32px; font-size:20px; line-height:1; } } /* màn hẹp: chỉ còn mũi tên, chữ sau dấu cách bị đẩy ra ngoài, nhường chỗ cho tên game */
+@media (max-width:340px) { .top > b { font-size:.8em; } }
 /* Điện thoại xoay ngang: bàn cờ bên trái, chữ và nút bên phải. --chua: chỗ các bàn chừa theo chiều cao, xem CSS .board, .caro, … của từng game */
 @media (orientation:landscape) and (max-height:500px) {
   .wrap:has(> #app > :is(.board, .caro, .mines-wrap, .stage, .lboard)) { max-width:900px; padding:8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); gap:8px; }

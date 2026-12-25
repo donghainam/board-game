@@ -4,7 +4,7 @@
 import { OPENINGS } from './bot.js';
 import { start, apply, viewFor, legalMoves } from './engine.js';
 
-export const LEVELS = ['Chiếu hết 1 nước', 'Chiếu hết 2 nước'];
+export const LEVELS = ['Chiếu hết 1 nước', 'Chiếu hết 2 nước', 'Chiếu hết 3 nước'];
 
 export const PUZZLES = [
   { id: 'v1', level: 0, title: 'Chiếu hết hàng cuối', side: 'w', mate: 1, line: ['a1a8'],
@@ -23,12 +23,46 @@ export const PUZZLES = [
     rows: ['k.......', '........', '.K......', '........', '........', '........', '........', '..Q.....'] },
   { id: 'v8', level: 0, title: 'Tốt phong Hậu chiếu hết', side: 'w', mate: 1, line: ['a7a8q'],
     rows: ['.......k', 'P.......', '......K.', '........', '........', '........', '........', '........'] },
+  { id: 'v12', level: 0, title: 'Hai tượng chéo nhau (Boden)', side: 'w', mate: 1, line: ['e2a6'],
+    rows: ['..kr....', '...p....', '........', '........', '.....B..', '........', '....B...', '......K.'] },
+  { id: 'v13', level: 0, title: 'Xe mã sát biên (Anastasia)', side: 'w', mate: 1, line: ['a3h3'],
+    rows: ['........', '....N.pk', '........', '........', '........', 'R.......', '........', '......K.'] },
+  { id: 'v14', level: 0, title: 'Hậu dựa tốt g6 (Damiano)', side: 'w', mate: 1, line: ['h5h7'],
+    rows: ['.....rk.', '......p.', '......P.', '.......Q', '........', '........', '........', '......K.'] },
+  { id: 'v15', level: 0, title: 'Hậu dựa tốt f6 (Lolli)', side: 'w', mate: 1, line: ['h6g7'],
+    rows: ['.....rk.', '.....p.p', '.....PpQ', '........', '........', '........', '........', '......K.'] },
+  { id: 'v16', level: 0, title: 'Vua kẹt giữa hai xe', side: 'w', mate: 1, line: ['b3e6'],
+    rows: ['...rkr..', '........', '........', '........', '........', '.Q......', '........', '......K.'] },
+  { id: 'v17', level: 0, title: 'Bên Đen: mã ngạt thở', side: 'b', mate: 1, line: ['e4f2'],
+    rows: ['......k.', '........', '........', '........', '....n...', '........', '......PP', '......RK'] },
   { id: 'v9', level: 1, title: 'Hai xe đè hàng cuối', side: 'w', mate: 2, line: ['e2e8', 'd8e8', 'e1e8'],
     rows: ['...r..k.', '.....ppp', '........', '........', '........', '........', '....R...', '....R.K.'] },
   { id: 'v10', level: 1, title: 'Thí Hậu, mã ngạt thở', side: 'w', mate: 2, line: ['e6g8', 'f8g8', 'h6f7'],
     rows: ['.....r.k', '......pp', '....Q..N', '........', '........', '........', '........', '......K.'] },
   { id: 'v11', level: 1, title: 'Xe cắt đường, xe chiếu', side: 'w', mate: 2, line: ['b2b7', 'e8f8', 'a1a8'],
     rows: ['....k...', '........', '........', '........', '........', '........', '.R......', 'R.....K.'] },
+  { id: 'v18', level: 1, title: 'Ván cờ nhà hát (Morphy)', side: 'w', mate: 2, line: ['b3b8', 'd7b8', 'd1d8'],
+    rows: ['....kb.r', 'p..n.ppp', '....q...', '....p.B.', '....P...', '.Q......', 'PPP..PPP', '..KR....'] },
+  { id: 'v19', level: 1, title: 'Bẫy Légal', side: 'w', mate: 2, line: ['c4f7', 'e8e7', 'c3d5'],
+    rows: ['rn.qkbnr', 'ppp..p.p', '...p..p.', '....N...', '..B.P...', '..N.....', 'PPPP.PPP', 'R.BbK..R'] },
+  { id: 'v20', level: 1, title: 'Thí Hậu mở đường chéo (Boden)', side: 'w', mate: 2, line: ['f3c6', 'b7c6', 'e2a6'],
+    rows: ['..kr....', 'pp.n....', '..p.....', '........', '.....B..', '.....Q..', '....B...', '......K.'] },
+  { id: 'v21', level: 1, title: 'Thí Hậu mở cột h (Anastasia)', side: 'w', mate: 2, line: ['h5h7', 'h8h7', 'a3h3'],
+    rows: ['.....r.k', '....N.pp', '........', '.......Q', '........', 'R.......', '........', '......K.'] },
+  { id: 'v22', level: 1, title: 'Xe mã dồn góc', side: 'w', mate: 2, line: ['a1a7', 'h7h6', 'a7h7'],
+    rows: ['.......k', '.......p', '.....N..', '........', '........', '........', '........', 'R.....K.'] },
+  { id: 'v23', level: 1, title: 'Bên Đen: thí Hậu hàng cuối', side: 'b', mate: 2, line: ['d5d1', 'a1d1', 'd8d1'],
+    rows: ['...r..k.', '.....ppp', '........', '...q....', '........', '........', '.....PPP', 'R.....K.'] },
+  { id: 'v24', level: 2, title: 'Mã ngạt thở đủ đòn', side: 'w', mate: 3, line: ['f7h6', 'g8h8', 'b3g8', 'd8g8', 'h6f7'],
+    rows: ['...r..k.', 'p....Npp', '........', '........', '........', '.Q......', '........', '......K.'] },
+  { id: 'v25', level: 2, title: 'Thí Xe, Hậu chốt (Damiano)', side: 'w', mate: 3, line: ['h1h8', 'g8h8', 'd1h5', 'h8g8', 'h5h7'],
+    rows: ['.....rk.', '......p.', '....p.P.', '........', '........', '........', '........', '...Q..KR'] },
+  { id: 'v26', level: 2, title: 'Thí Hậu, chiếu đôi (Réti – Tartakower 1910)', side: 'w', mate: 3, line: ['d3d8', 'e8d8', 'd2g5', 'd8e8', 'd1d8'],
+    rows: ['rnb.kb.r', 'pp...ppp', '..p.....', '....q...', '....n...', '...Q....', 'PPPB.PPP', '..KR.BNR'] },
+  { id: 'v27', level: 2, title: 'Mã dọn đường, thí Hậu (Anastasia)', side: 'w', mate: 3, line: ['d5e7', 'g8h8', 'h5h7', 'h8h7', 'a3h3'],
+    rows: ['.....rk.', '.....ppp', '........', '...N...Q', '........', 'R.......', '........', '......K.'] },
+  { id: 'v28', level: 2, title: 'Bên Đen: mã ngạt thở đủ đòn', side: 'b', mate: 3, line: ['f2h3', 'g1h1', 'b6g1', 'd1g1', 'h3f2'],
+    rows: ['......k.', '........', '.q......', '........', '........', '........', 'P....nPP', '...R..K.'] },
 ];
 
 // Giải thích từng nước của sổ khai cuộc (cùng thứ tự với OPENINGS trong bot.js).

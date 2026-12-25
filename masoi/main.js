@@ -1,6 +1,7 @@
 import { el, avatarEl } from '../shared/lobby.js';
-import { runTable } from '../shared/table.js';
+import { runTable } from '../shared/table.js?v=2'; // ?v: bot ban đêm cần botDue, không ghép với table.js cũ trong cache
 import { validate, start, apply, viewFor, forceSkip, nextTimer, onTimer, SPECIAL } from './engine.js?v=2'; // ?v: màn quản trò cần luật mới, không ghép với engine.js cũ trong cache
+import { botAction } from './bot.js';
 
 const ROLE = {
   soi: ['Sói', 'Mỗi đêm cùng bầy chọn 1 người để cắn (phải thống nhất).'],
@@ -67,7 +68,7 @@ function setupPanel(config, set, { seats = [] }) {
     el('label', { class: 'row' }, 'Quản trò: ',
       el('select', { class: 'input', style: 'width:auto', onchange: (e) => upd({ gm: e.target.value || null }) },
         el('option', { value: '', selected: !c.gm }, 'Máy (ai cũng được chơi)'),
-        seats.map((s) => el('option', { value: s.id, selected: c.gm === s.id }, s.name)),
+        seats.filter((s) => !s.bot).map((s) => el('option', { value: s.id, selected: c.gm === s.id }, s.name)),
         c.gm && !seats.some((s) => s.id === c.gm) ? el('option', { value: c.gm, selected: true }, '(đã rời phòng)') : null)),
     c.gm ? el('small', { class: 'muted' }, 'Quản trò không nhận vai, thấy hết việc ban đêm và bấm Công bố khi trời sáng. Cần ít nhất 5 người chơi còn lại.') : null,
     el('label', { class: 'row' }, 'Số Sói thường: ',
@@ -276,6 +277,7 @@ runTable({
   setup: { initial: { wolves: 1, talkMin: 3 }, render: setupPanel },
   engine: { validate, start, apply: (s, id, a) => apply(s, id, a), viewFor, forceSkip: (s) => forceSkip(s), nextTimer, onTimer },
   renderTable,
+  bot: botAction, botDue: (v) => !!botAction(v),
   soundOf: (p, v) => (p.phase === v.phase ? null : v.phase === 'night' ? 'night' : 'bell'), // chỉ theo pha chung của cả làng, không lộ vai
   resultOf: (v, nameOf) => ({
     title: { soi: '🐺 Phe Sói thắng!', dan: '🧑‍🌾 Phe Dân thắng!', doi: '💘 Cặp đôi thắng!', chandoi: '🥀 Kẻ chán đời thắng!' }[v.winTeam],

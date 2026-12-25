@@ -42,7 +42,8 @@ export function learnPage(root, g) {
           el('button', { class: 'btn btn-small', onclick: () => openOpening(o, c) }, `Cầm ${name}`)))))];
     }
     const done = g.puzzles.filter((p) => solved.has(p.id)).length;
-    const levelOpen = (lv) => lv === 0 || (() => { const prev = g.puzzles.filter((p) => p.level === lv - 1); return prev.filter((p) => solved.has(p.id)).length >= Math.ceil(prev.length * 2 / 3); })();
+    // Đã giải bài nào ở cấp này thì cấp vẫn mở: thêm bài mới vào cấp trước không khoá lại người chơi cũ.
+    const levelOpen = (lv) => lv === 0 || g.puzzles.some((p) => p.level === lv && solved.has(p.id)) || (() => { const prev = g.puzzles.filter((p) => p.level === lv - 1); return prev.filter((p) => solved.has(p.id)).length >= Math.ceil(prev.length * 2 / 3); })();
     return [tabs, el('p', { class: 'muted', style: 'text-align:center' }, `Đã giải ${done}/${g.puzzles.length} bài`),
       ...g.levels.map((name, lv) => {
         const open = levelOpen(lv);

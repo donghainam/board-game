@@ -24,7 +24,7 @@ Board game tiếng Việt để cả hội **ngồi chung một phòng, mỗi ng
 | 🐴 Cờ cá ngựa | 2–4 | `N` |
 | 🌈 UNO | 2–10 | `S` |
 | 💣 Exploding Kittens | 2–5 | `B` |
-| 🐺 Ma Sói (máy hoặc một người làm quản trò) | 5–16 | `M` |
+| 🐺 Ma Sói (máy hoặc một người làm quản trò, có bot chơi thử) | 5–16 | `M` |
 | 🏙️ Cờ Tỷ Phú | 2–6 | `P` |
 | 🤠 BANG! | 4–8 | `W` |
 

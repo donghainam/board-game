@@ -19,6 +19,8 @@ export async function runTable({
   // botLevels: game có chọn mức bot (vd ['Dễ', 'Vừa', 'Khó']) thì phòng chờ có 1 nút thêm bot cho mỗi mức; bot(v, level) nhận mức ở ghế,
   // được trả Promise (bot nghĩ trong Web Worker).
   botLevels = null,
+  // botDue(v, id): lúc này bot có việc không. Ma Sói giấu waitingOn ban đêm với người chơi nên bot tự xét theo góc nhìn của nó.
+  botDue = (v, id) => v.turn === id || v.waitingOn?.includes(id),
   // lobbyExtra: { href, title, text } — thẻ thêm ở màn chọn phòng (xem chooseRoom trong lobby.js).
   lobbyExtra = null,
   // soundOf(p, v): tên tiếng (shared/sound.js) khi góc nhìn đổi từ p sang v, null = im. Mặc định cho game bài: nhật ký có dòng mới.
@@ -91,7 +93,7 @@ export async function runTable({
     if (!bot || !state || state.winner) return;
     const bots = session.seats.filter((s) => s.bot).map((s) => s.id);
     // passAt: engine đang hẹn giờ tự qua lượt (Cờ Tỷ Phú chờ 2 giây) → bot đứng chờ như người, không tự bấm kết thúc.
-    const due = bots.find((b) => { const v = engine.viewFor(state, b); return v && !v.passAt && (v.turn === b || v.waitingOn?.includes(b)); });
+    const due = bots.find((b) => { const v = engine.viewFor(state, b); return v && !v.passAt && botDue(v, b); });
     if (!due) return;
     // busyUntil: engine báo hiệu ứng (vd quân đang đi từng ô) chạy tới mốc này → bot chờ xong rồi mới đi tiếp.
     const wait = 900 + Math.max(0, (engine.viewFor(state, due).busyUntil || 0) - Date.now());

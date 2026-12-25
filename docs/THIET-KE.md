@@ -166,7 +166,7 @@ UNO, Exploding Kittens, BANG! hiện tên game, lá bài, nhân vật, vai theo 
 - **Quân cờ chuyển động** (`shared/motion.js`): cờ vua, cờ tướng trượt từ ô cũ sang ô mới (~0,24 giây, nhập thành thì xe trượt theo); ca rô nảy quân mới; cá ngựa nhảy từng ô, tới nơi thì ngựa bị đá mới bay về chuồng. Vẽ lại giữa chừng thì chạy tiếp. Máy bật "giảm chuyển động" thì bỏ qua.
 - **Bàn cờ vừa màn hình:** Cờ tướng, Cờ vua, Ca rô, Dò mìn, Cá ngựa, Tỷ Phú co theo cả bề ngang lẫn chiều cao (`--chua` là phần chừa cho tiêu đề, chữ và nút), để nút bấm không bị đẩy xuống dưới mép màn. Dò mìn giữ ô từ 24px, màn lớn thì vẫn cuộn. Điện thoại xoay ngang: bàn bên trái, chữ và nút bên phải (cuối `shared/ui.css`).
 - **Màu nút chính:** chữ trên nền cam phải tương phản từ 4,5:1. Nền sáng: cam `#c84607` chữ trắng; nền tối: cam `#ff7a2e` chữ nâu `#2a1200`. Chữ đặt trên nền `--accent` thì dùng `--accent-text`, không ghi cứng màu trắng.
-- **Thanh tiêu đề** ở màn từ 400px trở xuống: "← Trang chủ" chỉ còn mũi tên, nhường chỗ cho tên game.
+- **Thanh tiêu đề** ở màn từ 400px trở xuống: "← Trang chủ" chỉ còn mũi tên, nhường chỗ cho tên game. Từ 340px trở xuống tên game nhỏ lại 20% để tên dài không bị cắt.
 - **Mục Luật** (`shared/rules.js`, Gom thú và Xếp khối cũng dùng): `runTable({ rules: [[tên mục, nội dung], …] })` thêm nút 📖 trên thanh tiêu đề, mở được từ phòng chờ và giữa ván. Có ở Cờ tướng, Cờ vua, Ca rô, Dò mìn, Cá ngựa, Tỷ Phú, Ma Sói, Ghép ảnh, Nối thú, Xếp gạch. Các game bài tây có bảng Luật ngay trên bàn; UNO, Exploding Kittens, BANG! có bảng Lá bài.
 
 ## Các game bài: phần dùng chung
@@ -450,6 +450,15 @@ Dành cho lúc cả hội ngồi chung và muốn có người dẫn chuyện (A
 ### Giao diện
 
 - 16 chân dung vai (`masoi/hinh/`) hiện ở thẻ vai, bảng luật, cài đặt và kết quả. Danh sách người chơi hiện mặt nhân vật đã chọn cạnh tên.
+
+### Bot chơi thử
+
+Chủ bàn bấm "🤖 Thêm bot" ở phòng chờ (`masoi/bot.js`) để xem trước ván chơi một mình, hoặc cho đủ 5 người. Bot chọn gần như ngẫu nhiên, không để đấu trí *(em tự quyết)*:
+- Chỉ dùng góc nhìn của ghế nó như người chơi, không biết thêm gì.
+- Sói bot không cắn, không treo đồng bọn; bầy có người thật thì chờ và cắn theo người đó.
+- Tiên tri bot soi ra Sói thì bỏ phiếu treo người đó; bot khác nửa số lần hùa theo người đang nhiều phiếu, để làng bớt hoà phiếu.
+- Bot không nói chuyện: tới lúc thảo luận chủ bàn bấm **Bỏ phiếu luôn**. Bot không làm quản trò.
+- Đêm không gửi danh sách đang chờ cho người chơi (kẻo lộ), nên bot tự xét mình có việc không: `botDue` trong `runTable`.
 
 ### Không làm
 
@@ -887,7 +896,7 @@ Khung giống Cờ tướng: 2 người đánh, những người còn lại xem,
 ## Học thế cờ (cờ vua, cờ tướng)
 
 (ANam chốt) Ở màn chọn phòng của Cờ vua / Cờ tướng có thẻ **📚 Học thế cờ** (`runTable({ lobbyExtra })` → `chooseRoom` trong `shared/lobby.js`), mở trang `hoc.html` của game: chơi một mình với máy, không cần phòng. Phần chung `shared/learn.js` (giao diện) + `shared/mate.js` (kiểm "chiếu bí trong n nước"); mỗi game có `lessons.js` (bài + giải thích, phần thuần logic để test), `hoc.js`, và `board.js` / `board.css` (vẽ bàn, bàn chơi và trang học dùng chung).
-- **Giải thế cờ:** bài chia cấp (Chiếu hết / Sát cục 1 nước, 2 nước); giải được 2/3 số bài cấp trước thì mở cấp sau *(em tự quyết tỉ lệ 2/3)*; bài đã giải lưu trên máy (`bg.hoc.<game>`). Đi sai: báo "chưa đúng", cho thử lại. **Gợi ý** tô xanh ô quân cần đi; **Xem lời giải** tự đi hết lời giải (không tính là đã giải). Nước khác lời giải mà vẫn chiếu bí kịp số nước cũng tính đúng; máy đỡ theo lời giải, ra khỏi lời giải thì đỡ bằng nước hợp lệ bất kỳ. Bài tự soạn từ các đòn kinh điển (cờ vua 11 bài: hàng cuối, mã ngạt thở, Scholar, Fool's mate, Ả Rập, phong cấp…; cờ tướng 9 bài: song xe, pháo trùng, mã ngọa tào, mã hậu pháo…), test `tests/covua-lessons.test.js`, `tests/cotuong-lessons.test.js` kiểm lời giải đúng luật, đúng số nước, không có cách nhanh hơn, máy đỡ kiểu nào cũng không thoát. *(em tự quyết: chưa lấy kho bài Lichess vì phải tải file rất lớn (hàng triệu bài); bài cờ tướng mới có 9, ít hơn mức 20–30 đã đề xuất.)*
+- **Giải thế cờ:** bài chia cấp (Chiếu hết / Sát cục 1, 2, 3 nước); giải được 2/3 số bài cấp trước thì mở cấp sau *(em tự quyết tỉ lệ 2/3)*; bài đã giải lưu trên máy (`bg.hoc.<game>`). Đi sai: báo "chưa đúng", cho thử lại. **Gợi ý** tô xanh ô quân cần đi; **Xem lời giải** tự đi hết lời giải (không tính là đã giải). Nước khác lời giải mà vẫn chiếu bí kịp số nước cũng tính đúng; máy đỡ theo lời giải, ra khỏi lời giải thì đỡ bằng nước hợp lệ bất kỳ. Bài soạn từ các đòn kinh điển và vài ván thật (cờ vua 28 bài: hàng cuối, mã ngạt thở, Boden, Anastasia, Damiano, bẫy Légal, ván nhà hát của Morphy, Réti – Tartakower 1910…; cờ tướng 29 bài: song xe, pháo trùng, mã ngọa tào, thí xe phá sĩ, thí mã mở đường…). Thêm bài: ghi vào `lessons.js`, test (`tests/covua-lessons.test.js`, `tests/cotuong-lessons.test.js`) kiểm chiếu bí đúng số nước, không nhanh hơn, máy đỡ kiểu nào cũng không thoát; nên chọn thế chỉ có một nước mở đầu đúng. Bài 3 nước để ít quân: đi sai thì máy phải tính hết mới báo, thế đông quân làm điện thoại đứng vài giây. Đã giải bài nào ở một cấp thì cấp đó luôn mở, nên thêm bài vào cấp trước không khoá lại người chơi cũ. *(em tự quyết: chưa lấy kho bài Lichess vì phải tải file rất lớn, hàng triệu bài.)*
 - **Học khai cuộc:** chọn khai cuộc (cùng sổ với bot) và màu quân; máy đi bên kia theo sổ, mỗi nước (của mình và của máy) kèm 1 câu giải thích tiếng Việt (cờ tướng gọi theo kiểu "Pháo 2 bình 5"). Đi lệch sổ: báo, tô ô quân cần đi, không đi. Hết sổ: đánh tiếp với bot Vừa tới hết ván.
 
 ## Tiến Lên miền Bắc
