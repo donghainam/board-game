@@ -399,8 +399,9 @@ function step(state, id, action, rng, now) {
   if (!p || p.id !== id) return fail('Chưa tới lượt bạn.');
   const mine = (pos) => isPos(pos) && s.own[pos]?.owner === id;
 
-  // Thế chấp / chuộc / bán nhà: được làm trong lượt của mình (kể cả khi đang nợ).
+  // Thế chấp / chuộc: được làm trong lượt của mình (kể cả khi đang nợ). Bán ô: chỉ khi đang nợ, không tự bỏ nhà mình được (ANam chốt).
   if (type === 'mortgage' || type === 'unmortgage' || type === 'sell') {
+    if (type === 'sell' && s.phase !== 'debt') return fail('Chỉ bán được ô khi thiếu tiền trả nợ.');
     // Bán: pos là 1 ô hoặc danh sách ô (đang nợ thì chọn nhiều ô bán 1 lần, ANam chốt). Kiểm tra hết rồi mới bán, sai 1 ô thì không bán ô nào.
     const list = type === 'sell' && Array.isArray(action.pos) ? action.pos : [action.pos];
     if (!list.length || new Set(list).size !== list.length || !list.every(mine)) return fail('Đây không phải đất của bạn.');
@@ -415,7 +416,7 @@ function step(state, id, action, rng, now) {
         log(s, `${id} bán ${BOARD[q].name} cho ngân hàng`);
       }
     } else if (type === 'mortgage') {
-      if (o.mort || o.level) return fail(o.level ? 'Bán hết nhà trước khi thế chấp.' : 'Đã thế chấp rồi.');
+      if (o.mort || o.level) return fail(o.level ? 'Ô đã có nhà thì không thế chấp được.' : 'Đã thế chấp rồi.');
       o.mort = true; p.cash += BOARD[pos].price / 2;
       if (s.festival === pos) s.festival = null;
       if (s.offer.build === pos) s.offer = {};

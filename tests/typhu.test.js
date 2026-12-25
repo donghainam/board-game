@@ -644,21 +644,31 @@ test('xây nhà xong là hết lượt luôn, kể cả khi còn đủ tiền x�
   assert.deepEqual([d.players[d.turn].id, d.phase], ['A', 'roll']);
 });
 
-test('bán ô: nhận 100% giá trị (đất + nhà), ô về ngân hàng, người khác dừng vào mua được', () => {
-  let s = own(own(mk(), 11, 'A', 2), 9, 'A', 0, true);
+test('dừng ở nhà mình: còn lên cấp được thì mới mời xây; không nợ thì không tự bán được', () => {
+  const toi = (level, laps = 1, sua) => { const s = own(mk(), 6, 'A', level); s.players[0].laps = laps; sua?.(s); return A(s, 'A', { type: 'roll' }, dice(2, 4)); };
+  assert.deepEqual([toi(1).offer, toi(4).offer, toi(2, 0).offer], [{ build: 6, max: 4 }, { build: 6, max: 5 }, { build: 6, max: 3 }]);
+  for (const s of [toi(5), toi(3, 0), toi(1, 1, (x) => { x.players[0].cash = 1000; }), toi(0, 1, (x) => { x.own[6].mort = true; })]) {
+    assert.deepEqual([s.offer, !!s.passAt], [{}, true], 'hết cấp / vòng đầu đủ 3 nhà / thiếu tiền / đang thế chấp: không có gì để chọn');
+  }
+  for (const s of [own(mk(), 6, 'A', 2), toi(1), toi(5)]) NO(s, 'A', { type: 'sell', pos: 6 });
+});
+
+test('bán ô khi nợ: nhận 100% giá trị (đất + nhà), ô về ngân hàng, người khác dừng vào mua được', () => {
+  let s = own(own(own(mk(), 11, 'A', 2), 9, 'A', 0, true), 31, 'B', 1);
+  Object.assign(s.players[0], { cash: 10_000, pos: 29 });
+  s = A(s, 'A', { type: 'roll' }, dice(1, 1)); // thuê TP.HCM 1 nhà: 160K
   s.festival = 11;
-  s = A(s, 'A', { type: 'sell', pos: 11 }); // Huế 180K + 2 nhà × 90K
-  assert.equal(cash(s, 'A'), S + 360_000);
+  s = A(s, 'A', { type: 'sell', pos: 9 }); // Thanh Hoá đang thế chấp: đã nhận 50% đất trước, giờ nhận nốt 50%
+  assert.deepEqual([s.phase, cash(s, 'A')], ['debt', 10_000 + 75_000]);
+  s = A(s, 'A', { type: 'sell', pos: 11 }); // Huế 180K + 2 nhà × 90K, đủ tiền nên tự trả nợ
+  assert.equal(cash(s, 'A'), 10_000 + 75_000 + 360_000 - 160_000);
   assert.equal(s.own[11], undefined);
   assert.equal(s.festival, null, 'bán ô đang Lễ hội thì mất Lễ hội');
-  s = A(s, 'A', { type: 'sell', pos: 9 }); // Thanh Hoá đang thế chấp: đã nhận 50% đất trước, giờ nhận nốt 50%
-  assert.equal(cash(s, 'A'), S + 360_000 + 75_000);
-  NO(s, 'A', { type: 'sell', pos: 11 });
   // B đi vào Huế: được mua như đất trống, không phải trả thuê
-  s = { ...s, turn: 1 }; s.players[1].pos = 8;
+  s = { ...s, turn: 1, phase: 'roll', passAt: null, offer: {} }; s.players[1].pos = 8;
   const b = A(s, 'B', { type: 'roll' }, dice(1, 2));
   assert.equal(b.offer.buy, 11);
-  assert.equal(cash(b, 'B'), S);
+  assert.equal(cash(b, 'B'), S + 160_000);
 });
 
 test('Lễ hội: mỗi lần tổ chức cả bàn tăng thêm 1 (×2 → ×3 … ×10), ai, ở ô nào cũng tính; phí mỗi lần 50K$', () => {

@@ -1,7 +1,7 @@
 import { el, toast } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { confirmBox } from '../shared/confirm.js';
-import { ANIM, segMs, midway, BOARD, rentAt, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, FEST_FEE, nextFest, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, canPick } from './engine.js?v=18'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
+import { ANIM, segMs, midway, BOARD, rentAt, BEACH_RENT, BEACHES, JAIL_FINE, start, apply, viewFor, forceSkip, nextTimer, onTimer, rentOf, buildCost, buyCost, squareValue, sellValue, FEST_MAX, FEST_FEE, nextFest, THEME_IDS, FLY_FEE, HOT_X, TAX_RATE, taxOf, canPick } from './engine.js?v=19'; // ?v: main.js mới luôn đi với engine.js mới, không lấy bản cũ trong cache
 import { botAction } from './bot.js';
 import { THEMES } from './scenes.js?v=17';
 import { ANH } from './anh.js?v=1';
@@ -407,14 +407,7 @@ function renderTable(v, api) {
 
   // ----- Hành động -----
   const actions = el('div', { class: 'actions' });
-  // ask: câu hỏi xác nhận trước khi gửi (bán ô không lấy lại được).
-  const btn = (label, action, primary = false, ask = null) => el('button', { class: 'btn' + (primary ? ' btn-primary' : ''), disabled: !can, onclick: async () => (!ask || await confirmBox(ask)) && send(action) }, label);
-  const sellBtn = (pos, label) => {
-    const lv = v.own[pos].level;
-    const what = lv ? `đất + ${LEVEL_NAME[lv]}` : 'đất';
-    return btn(`${label} (+${fmt(sellValue(v, pos))})`, { type: 'sell', pos }, false,
-      `Bán cả ô ${BOARD[pos].name} (${what}) cho ngân hàng, nhận ${fmt(sellValue(v, pos))}? Ô sẽ thành đất trống, người khác mua được.`);
-  };
+  const btn = (label, action, primary = false) => el('button', { class: 'btn' + (primary ? ' btn-primary' : ''), disabled: !can, onclick: () => send(action) }, label);
   if (v.phase !== 'debt' || !myTurn) sellPick.clear();
   let status = myTurn ? '' : `Đang chờ ${nameOf(v.turn)}…`;
   if (myTurn && busy) status = 'Đang đi…'; // chờ quân tới nơi rồi mới hiện nút
@@ -517,12 +510,9 @@ function renderTable(v, api) {
       rows.push(el('div', {}, `Chủ: ${who(o.owner)}${o.mort ? ' · đang thế chấp' : ''}${o.level ? ` · ${LEVEL_NAME[o.level]}` : ''}`),
         o.mort ? null : el('div', {}, `Tiền thuê hiện tại: ${fmt(rentOf(v, selected))}`),
         o.shield ? el('div', {}, '🧿 Có bùa hộ mệnh: chặn 1 lần tấn công hoặc mua lại') : null, o.dark ? el('div', {}, `🕯️ Cúp điện: còn ${o.dark} lượt của chủ ô không thu tiền thuê`) : null);
-      if (o.owner === me && myTurn && !['festival', 'fly', 'upgrade', 'remote', 'target', 'debt'].includes(v.phase)) {
-        const row = el('div', { class: 'actions' });
-        if (!o.mort && !o.level) row.append(btn(`Thế chấp (+${fmt(b.price / 2)})`, { type: 'mortgage', pos: selected }));
-        else if (o.mort && v.phase !== 'debt') row.append(btn(`Chuộc (−${fmt(Math.round(b.price * 0.55))})`, { type: 'unmortgage', pos: selected }));
-        row.append(sellBtn(selected, 'Bán ô'));
-        rows.push(row);
+      if (o.owner === me && myTurn && !['festival', 'fly', 'upgrade', 'remote', 'target', 'debt'].includes(v.phase) && (o.mort || !o.level)) {
+        rows.push(el('div', { class: 'actions' }, o.mort ? btn(`Chuộc (−${fmt(Math.round(b.price * 0.55))})`, { type: 'unmortgage', pos: selected })
+          : btn(`Thế chấp (+${fmt(b.price / 2)})`, { type: 'mortgage', pos: selected })));
       }
     } else if (b.price) rows.push(el('div', { class: 'muted' }, 'Chưa có chủ'));
     // Bảng thông tin nổi giữa màn hình (ANam chốt); bấm nền tối, nút ✕ hoặc Esc để đóng.
@@ -567,7 +557,7 @@ const RULES = [
   ['Đảo hoang', 'Ra bằng cách gieo đôi, trả 200.000$ hoặc dùng thẻ cứu hộ. Lần thứ 3 vẫn không ra đôi thì phải trả tiền rồi đi.'],
   ['Sân bay', 'Lượt sau trả 50.000$ để bay tới đất trống hoặc đất của mình, xong việc ở đó thì được gieo đi tiếp luôn. Không muốn bay thì gieo như thường.'],
   ['Thuế', 'Nộp 10% tổng giá trị đất và nhà đang có.'],
-  ['Thiếu tiền', 'Thế chấp ô chưa có nhà (nhận 50% giá đất, chuộc lại 55%) hoặc bán cả ô lấy 100% giá trị. Vẫn không đủ thì phá sản.'],
+  ['Thiếu tiền', 'Thế chấp ô chưa có nhà (nhận 50% giá đất, chuộc lại 55%) hoặc bán cả ô lấy 100% giá trị. Chỉ bán được ô khi thiếu tiền trả nợ. Vẫn không đủ thì phá sản.'],
 ];
 
 runTable({
