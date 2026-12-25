@@ -1099,8 +1099,8 @@ Mã phòng `H` · 1–8 người · thư mục `noithu/` · xong 22/12/2026
 - **Cỡ ô** = `min(vừa bề ngang, max(vừa bề dọc, 40px))`, bàn được rộng hơn khung trang như bàn Ghép ảnh. Quanh bàn chừa 0,35 ô cho đường nối vòng ra ngoài. Mức Khó trên điện thoại rộng 360px: ô khoảng 36px, bàn cao khoảng 605px, vừa trọn màn cao 740px; máy thấp hơn thì phải cuộn.
 - Mỗi ô là một nút có tên con vật cho trình đọc màn hình, bấm được bằng bàn phím.
 - **24 con:** vịt, cá voi, ong, rùa, ốc sên, cua, hươu cao cổ, hồng hạc, chim cánh cụt, mèo, cú, gà, heo, cáo, gấu trúc, sư tử, thỏ, ếch, voi, bạch tuộc, bướm, rắn, bọ rùa, sao biển.
-  - Mỗi con một dáng (nằm ngang, đứng cao, cổ dài, hình sao…), không dùng loạt khuôn mặt tròn nhìn thẳng vì dễ na ná nhau; hai con gần màu thì dáng phải khác hẳn, để người mù màu cũng chơi được.
-  - Kiểu **cắt giấy** (ANam chọn trong 5 phong cách vẽ thử): màu phẳng, không nét viền, mỗi mảnh đổ bóng mỏng lên mảnh dưới.
+  - Mỗi con một dáng (nằm ngang, đứng cao, cổ dài, hình sao…), nhóm ngồi nhìn thẳng khác nhau ở tai, bờm, đuôi và màu; hai con gần màu thì dáng phải khác hẳn, để người mù màu cũng chơi được.
+  - Phong cách **game nối thú cổ điển** (ANam chọn 25/12/2026, thay kiểu cắt giấy; không làm 3D): viền đậm cùng tông, tô bóng từng mảng rõ, màu tươi, mắt to long lanh, vẽ cả thân với dáng và đồ riêng (chim cánh cụt quàng khăn, mèo đeo chuông, gấu trúc cầm trúc, thỏ ôm cà rốt).
 
 ### Cách làm
 - **`shared/race.js`**: phần ván đua (`startRace`, `apply`, `viewFor`, `forceSkip`, `NONE`, định dạng giờ, các dòng xếp hạng), Ghép ảnh, Nối thú, Xếp gạch dùng chung.
@@ -1109,7 +1109,7 @@ Mã phòng `H` · 1–8 người · thư mục `noithu/` · xong 22/12/2026
   - `fall(cells, W, dir)`: dồn các con theo một kiểu. `turnDir` cho biết hướng sắp tới của màn đổi hướng, tính từ số con đã dọn. `LEVELS[].falls` là danh sách màn, thêm màn thì thêm hướng vào đó.
   - `link(cells, W, a, b)`: các điểm gấp của đường nối, `null` nếu không nối được. Tìm theo từng đoạn thẳng, tối đa 3 đoạn, nên luôn ra đường ít gấp nhất.
   - `hint(cells, W)`: một cặp đang nối được, `null` là bàn bí.
-- **Hình:** nguồn SVG ở `noithu/ve.js`, xuất bằng `node typhu/ve/xuat.mjs noithu` (hoặc `noithu/meo` cho 1 con) rồi tăng `?v=` của hình trong `main.js` của cả Nối thú và Gom thú, ra `noithu/hinh/<tên>.webp`, 160×160, tổng khoảng 75KB. Tải trước từ phòng chờ. Danh sách tên ở `THU` trong `engine.js`. Bìa `H` ghép từ các ảnh này nên xuất sau khi đổi hình.
+- **Hình:** nguồn SVG ở `noithu/ve.js`, xuất bằng `node typhu/ve/xuat.mjs noithu` (hoặc `noithu/meo` cho 1 con) rồi tăng `?v=` của hình trong `main.js` của cả Nối thú và Gom thú, ra `noithu/hinh/<tên>.webp`, 192×192, tổng khoảng 120KB. Tải trước từ phòng chờ. Danh sách tên ở `THU` trong `engine.js`. Bìa `H` ghép từ các ảnh này nên xuất sau khi đổi hình.
 - **`noithu/main.js`:** ô là lưới nút HTML, đường nối là một SVG phủ lên. Giữ nguyên bàn giữa các lần `runTable` vẽ lại.
 - **Lưu chỗ đang chơi** trên máy từng người (`localStorage`, khoá `bg.noithu`), ghi sau mỗi cặp. Dữ liệu hỏng hoặc khác ván thì bỏ, chia lại từ hạt giống.
 - **Báo hết giờ:** máy người chơi gửi `out` kèm điểm và màn. Người hết giờ cũng nằm trong `quit` của `shared/race.js`, phần điểm nằm ở `out` trong `noithu/engine.js`.

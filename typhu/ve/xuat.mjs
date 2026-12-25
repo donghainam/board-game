@@ -1,7 +1,7 @@
 // Xuất hình SVG viết bằng code (thư mục này) ra ảnh WebP trong ../hinh cho game dùng. Chỉ cần chạy khi sửa hình.
 //   node typhu/ve/xuat.mjs              xuất hết
 //   node typhu/ve/xuat.mjs ghepanh      cắt ảnh .jpg/.png trong ghepanh/anh về dọc 3×4 cho Ghép ảnh, kèm ảnh thu nhỏ
-//   node typhu/ve/xuat.mjs noithu       24 con vật 160×160 của Nối thú, ra noithu/hinh
+//   node typhu/ve/xuat.mjs noithu       24 con vật 192×192 của Nối thú, ra noithu/hinh
 //   node typhu/ve/xuat.mjs masoi        16 vai 240×240 của Ma Sói, ra masoi/hinh
 //   node typhu/ve/xuat.mjs bomxit       13 lá 192×192 của Exploding Kittens, ra bomxit/hinh
 //   node typhu/ve/xuat.mjs sacbai       54 lá 240×336 của UNO, ra sacbai/hinh
@@ -53,7 +53,7 @@ const jobs = [
   // Bìa Cờ Tỷ Phú ghép từ ảnh đã xuất trong ../hinh.
   ...Object.entries(BIA).map(([id, svg]) => ({ key: `bia/${id}`, svg: () => svg((file) => pathToFileURL(join(out, `${file}.webp`)).href), w: 640, h: 400, files: [[`${TRANGCHU}/${id}`, 640, 400]] })),
   ...Object.entries(ANH).map(([id, svg]) => ({ key: `ghepanh/${id}`, svg, w: 1536, h: 2048, files: [[`${GHEPANH}/${id}`, 1536, 2048], [`${GHEPANH}/${id}-nho`, 210, 280]] })),
-  ...Object.entries(THU).map(([id, svg]) => ({ key: `noithu/${id}`, svg, w: 480, h: 480, files: [[`${NOITHU}/${id}`, 160, 160]] })),
+  ...Object.entries(THU).map(([id, svg]) => ({ key: `noithu/${id}`, svg, w: 576, h: 576, files: [[`${NOITHU}/${id}`, 192, 192]] })),
   ...Object.entries(VAI).map(([id, svg]) => ({ key: `masoi/${id}`, svg, w: 480, h: 480, files: [[`${MASOI}/${id}`, 240, 240]] })),
   ...Object.entries(MEO).map(([id, svg]) => ({ key: `bomxit/${id}`, svg, w: 384, h: 384, files: [[`${BOMXIT}/${id}`, 192, 192]] })),
   ...Object.entries(UNO).map(([id, svg]) => ({ key: `sacbai/${id}`, svg, w: 480, h: 672, files: [[`${SACBAI}/${id}`, 240, 336]] })),

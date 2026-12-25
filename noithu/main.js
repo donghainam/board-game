@@ -7,7 +7,7 @@ import { fmt, rankLines } from '../shared/race.js';
 import { start, apply, viewFor, forceSkip, deal, mix, fall, turnDir, link, hint, LEVELS, THU, NONE, BONUS, POINTS } from './engine.js';
 
 // Tải trước ngay từ phòng chờ để vào ván là có hình.
-const pics = THU.map(({ file }) => { const p = new Image(); p.src = new URL(`./hinh/${file}.webp?v=3`, import.meta.url).href; return p; });
+const pics = THU.map(({ file }) => { const p = new Image(); p.src = new URL(`./hinh/${file}.webp?v=4`, import.meta.url).href; return p; });
 const nameOfLevel = ({ name, w, h, falls }) => `${name} · ${falls.length > 1 ? falls.length + ' màn ' : ''}${w}×${h}`;
 
 // ---------------- Bàn của máy này ----------------
