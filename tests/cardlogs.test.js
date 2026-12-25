@@ -7,7 +7,7 @@ import * as BX from '../bomxit/engine.js';
 const seeded = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647);
 
 test('nhật ký nước đi: 3 game bài ghi logs bằng id, tối đa 12 dòng, có trong view', () => {
-  let t = TL.newGame(['A', 'B']);
+  let t = TL.newGame(['A', 'B'], { rng: seeded(1) }); // bài cố định: chia ngẫu nhiên thỉnh thoảng có người tới trắng, ván xong luôn
   const cur = t.players[t.turn];
   const c = t.mustInclude ?? Math.min(...cur.hand);
   t = TL.applyAction(t, cur.id, { type: 'play', cards: [c] }).state;
