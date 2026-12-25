@@ -1,4 +1,4 @@
-// Lớp mạng dùng chung: phòng chơi P2P qua PeerJS (window.Peer nạp từ CDN ở từng trang).
+// Lớp mạng dùng chung: phòng chơi P2P qua PeerJS (window.Peer nạp từ lib/ ở từng trang).
 // Không biết gì về luật game: chỉ chuyển object JSON giữa host và các máy.
 
 const PREFIX = 'bgchoi-';

@@ -61,6 +61,7 @@ shared/             phần dùng chung
   covers.js         tranh bìa các game ở trang chủ; ảnh ở bia/, nguồn vẽ ở ve/bia.js và ve/bia3d.py
   avatars.js        20 nhân vật; ảnh ở nhanvat/, nguồn dựng 3D ở ve/nguoi3d.py
   ui.css, cards.css giao diện chung
+  lib/              thư viện chép sẵn: PeerJS (kết nối), QR (mã vào phòng), đều giấy phép MIT
   ve/               nguồn vẽ dùng chung (SVG và Blender), chỉ chạy khi sửa hình
 <game>/engine.js    luật thuần (không DOM, không mạng), có test
 <game>/main.js      vẽ bàn chơi

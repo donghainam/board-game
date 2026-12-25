@@ -65,7 +65,7 @@ Trang có 21 game; danh sách, số người và mã phòng nằm ở [README](.
 - **Mạng:** PeerJS (WebRTC P2P). Dùng broker miễn phí mặc định của PeerJS (`0.peerjs.com`) để các máy tìm thấy nhau.
 - **Thiết bị:** điện thoại, màn hình dọc, Chrome/Safari bản mới. Máy tính chỉ cần dùng được, không cần đẹp.
 - **Ngôn ngữ giao diện:** tiếng Việt.
-- **Code:** HTML, CSS, JavaScript thuần, không framework, không bước build. PeerJS và thư viện QR nạp từ CDN, ghi rõ phiên bản. *(em tự quyết)*
+- **Code:** HTML, CSS, JavaScript thuần, không framework, không bước build. PeerJS và thư viện QR chép sẵn trong `shared/lib/`, tên file ghi rõ phiên bản (ANam chốt 25/12/2026): trước đây nạp từ jsDelivr, bên đó chậm là trang trắng. Nâng phiên bản thì lấy file từ npm, đổi tên file ở `shared/lib/`, trong các `index.html`, `shared/lobby.js` và `tests/lib.test.js`.
 
 ### Mô hình "chủ bàn"
 

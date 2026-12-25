@@ -1,5 +1,5 @@
 // Phòng chờ dùng chung: biệt danh, tạo/vào phòng, danh sách ghế, QR. Không biết luật game.
-import { qrcode } from 'https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.mjs';
+import { qrcode } from './lib/qrcode-2.0.4.js';
 import { makeCode, getPlayerId, getSecret, hostRoom, joinRoom } from './net.js';
 import { AVATARS, isAvatar, avatarFor, avatarSvg } from './avatars.js';
 
