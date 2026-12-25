@@ -23,3 +23,17 @@ test('mặt bàn đánh bài: ảnh trong cards.css có thật', () => {
   const css = readFileSync(new URL('../shared/cards.css', import.meta.url), 'utf8');
   assert.ok(existsSync(new URL('../shared/' + css.match(/\.rt-felt \{[^}]*url\(([^?)]+)/)[1], import.meta.url)));
 });
+
+test('gửi link qua Zalo, Messenger: trang nào cũng có tên, mô tả khớp trang chủ và ảnh xem trước; không có og:url', () => {
+  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'), home = read('index.html');
+  const games = [...home.matchAll(/name: '([^']+)', desc: '([^']+)', ppl: '[^']+', href: '(\w+)\/', (?:code|bia): '(\w+)'/g)].map(([, name, desc, dir, id]) => [`${dir}/index.html`, name, desc, id]);
+  assert.equal(games.length, 21);
+  for (const [page, name, desc, id] of [['index.html', 'Board Game Hội Bạn', null, 'trangchu'], ...games]) {
+    const html = page === 'index.html' ? home : read(page), og = (k) => html.match(new RegExp(`<meta property="og:${k}" content="([^"]*)">`))?.[1];
+    assert.equal(og('title'), name, page);
+    if (desc) assert.equal(og('description'), desc, `${page}: mô tả phải giống trong GROUPS của index.html`); else assert.ok(og('description'));
+    assert.equal(og('image'), `https://donghainam.github.io/board-game/shared/bia/xem-truoc/${id}.jpg`, page); // phải là địa chỉ đầy đủ
+    assert.ok(existsSync(new URL(`../shared/bia/xem-truoc/${id}.jpg`, import.meta.url)), `thiếu ảnh ${id}.jpg, chạy: node typhu/ve/xuat.mjs xem`);
+    assert.equal(og('url'), undefined, `${page}: og:url làm Facebook gom mọi link mời về một trang, rơi mất ?phong=`);
+  }
+});

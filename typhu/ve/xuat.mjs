@@ -6,6 +6,7 @@
 //   node typhu/ve/xuat.mjs bomxit       13 lá 192×192 của Exploding Kittens, ra bomxit/hinh
 //   node typhu/ve/xuat.mjs sacbai       54 lá 240×336 của UNO, ra sacbai/hinh
 //   node typhu/ve/xuat.mjs bia          19 tranh bìa trang chủ, ra shared/bia (Cờ vua, Cờ cá ngựa: shared/ve/bia3d.py)
+//   node typhu/ve/xuat.mjs xem          ảnh xem trước 640×336 .jpg khi gửi link, cắt từ bìa có sẵn, ra shared/bia/xem-truoc; xuất bia (hoặc bia/T) thì tự kèm
 //   node typhu/ve/xuat.mjs o/1 nha/3    chỉ xuất tranh ô 1 và nhà 3 tầng (đủ 6 màu); ghi "nghi" thì xuất cả nhóm khu nghỉ
 // Cần Chrome; máy để chỗ khác thì đặt biến môi trường CHROME.
 import { execFile } from 'node:child_process';
@@ -26,9 +27,9 @@ import { AVATAR_COLORS } from '../../shared/avatars.js';
 
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const out = fileURLToPath(new URL('../hinh/', import.meta.url));
-const TRANGCHU = '../../shared/bia', GHEPANH = '../../ghepanh/anh', NOITHU = '../../noithu/hinh', MASOI = '../../masoi/hinh', BOMXIT = '../../bomxit/hinh', SACBAI = '../../sacbai/hinh';
+const TRANGCHU = '../../shared/bia', XEM = `${TRANGCHU}/xem-truoc`, GHEPANH = '../../ghepanh/anh', NOITHU = '../../noithu/hinh', MASOI = '../../masoi/hinh', BOMXIT = '../../bomxit/hinh', SACBAI = '../../sacbai/hinh';
 const tmp = mkdtempSync(join(tmpdir(), 'typhu-ve-'));
-for (const g of ['o', 'nha', 'nghi', 'dung', 'nen', TRANGCHU, GHEPANH, NOITHU, MASOI, BOMXIT, SACBAI]) mkdirSync(join(out, g), { recursive: true });
+for (const g of ['o', 'nha', 'nghi', 'dung', 'nen', TRANGCHU, XEM, GHEPANH, NOITHU, MASOI, BOMXIT, SACBAI]) mkdirSync(join(out, g), { recursive: true });
 const COLORS = AVATAR_COLORS.slice(0, 6); // = --p0..--p5 trong main.js
 
 function shot(worker, html, w, h, file) {
@@ -63,16 +64,21 @@ const jobs = [
   ...Object.entries(MEO).map(([id, svg]) => ({ key: `bomxit/${id}`, svg, w: 384, h: 384, files: [[`${BOMXIT}/${id}`, 192, 192]] })),
   ...Object.entries(UNO).map(([id, svg]) => ({ key: `sacbai/${id}`, svg, w: 480, h: 672, files: [[`${SACBAI}/${id}`, 240, 336]] })),
 ];
-const want = process.argv.slice(2), queue = jobs.filter((j) => !want.length || want.some((a) => j.key === a || j.key.startsWith(a + '/')));
-const count = queue.length;
+// Ảnh hiện ra khi gửi link qua Zalo, Messenger. JPG vì không chắc nơi nào cũng nhận WebP; 640×336 đủ mức 600×315 để ra thẻ lớn. Làm sau cùng vì cắt từ bìa đã xuất.
+const bia = (id, style) => `<img src="${pathToFileURL(join(out, TRANGCHU, `${id}.webp`)).href}" style="object-fit:cover;${style ?? ''}">`;
+const xem = readdirSync(join(out, TRANGCHU)).filter((f) => f.endsWith('.webp') && f !== 'ban.webp').map((f) => f.slice(0, -5))
+  .map((id) => [id, () => bia(id)]).concat([['trangchu', () => `<div style="display:grid;grid-template-columns:repeat(3,1fr);width:640px;height:336px">${['T', 'W', 'S', 'P', 'M', 'X'].map((id) => bia(id, 'width:100%;height:168px')).join('')}</div>`]])
+  .map(([id, svg]) => ({ key: `bia/${id}`, alt: `xem/${id}`, svg, w: 640, h: 336, ext: 'jpg', files: [[`${XEM}/${id}`, 640, 336]] }));
+const want = process.argv.slice(2), pick = (list) => list.filter((j) => !want.length || want.some((a) => [j.key, j.alt].some((k) => k === a || k?.startsWith(a + '/'))));
+const queues = [pick(jobs), pick(xem)], count = queues.flat().length;
 let total = 0;
 try {
-  await Promise.all(Array.from({ length: Math.max(2, Math.floor(availableParallelism() * .75)) }, async (_, worker) => {
+  for (const queue of queues) await Promise.all(Array.from({ length: Math.max(2, Math.floor(availableParallelism() * .75)) }, async (_, worker) => {
     for (let j; (j = queue.shift());) {
-      const big = join(tmp, `${worker}.webp`);
+      const ext = j.ext ?? 'webp', big = join(tmp, `${worker}.${ext}`);
       await shot(worker, j.svg(), j.w, j.h, big);
       for (const [name, w, h] of j.files) {
-        const file = join(out, `${name}.webp`);
+        const file = join(out, `${name}.${ext}`);
         if (w === j.w) copyFileSync(big, file); else await shot(worker, `<img src="${pathToFileURL(big).href}">`, w, h, file);
         total += statSync(file).size;
       }

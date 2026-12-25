@@ -83,6 +83,7 @@ Trang có 21 game; danh sách, số người và mã phòng nằm ở [README](.
   - Danh sách ghế ở màn chờ hiện mặt nhân vật cạnh tên. Game lấy nhân vật qua `avatarOf(id)` của `runTable`; Cờ Tỷ Phú dùng làm quân cờ trên bàn và ảnh trên thẻ người chơi.
 - Chủ bàn bấm "Tạo phòng" và nhận **mã 5 ký tự** (chữ in hoa và số, bỏ các ký tự dễ nhầm như 0/O, 1/I). Mã này cũng chính là PeerJS id của chủ bàn, có thêm tiền tố riêng của dự án.
 - Màn chờ của chủ bàn hiện mã phòng, **mã QR** và nút copy link `…/tienlen/?phong=ABCDE`.
+- Nút **Chia sẻ** mở bảng chia sẻ của điện thoại (Zalo, Messenger…) kèm tên game, mã phòng và link; máy không hỗ trợ thì chỉ còn Copy link. Link gửi đi hiện tên game, mô tả và ảnh bìa nhờ các thẻ `og:` trong từng `index.html`. **Không đặt `og:url`**: Facebook sẽ gom mọi link mời về một trang và rơi mất mã phòng.
 - Người khác vào phòng bằng một trong ba cách: nhập mã, quét QR hoặc mở link.
 - Chủ bàn bấm "Bắt đầu" khi đủ số người của game.
 - **Mã phòng:** ký tự đầu là mã game (`T` = Tiến Lên miền Nam). Nhờ vậy trang chủ biết phải chuyển tới game nào mà không cần hỏi mạng. *(em tự quyết)*
@@ -147,7 +148,7 @@ UNO, Exploding Kittens, BANG! hiện tên game, lá bài, nhân vật, vai theo 
 
 - **Trang chủ:** game chia 3 nhóm (Bài tây / Cờ và trí tuệ / Vui cả hội), mỗi game một tranh bìa. Điện thoại hiện 2 cột: tranh, tên, số người; máy tính hiện thêm mô tả. *(em tự quyết cách chia nhóm và thứ tự)*
 - **Ô "Vào phòng bằng mã":** nhập mã thì chuyển thẳng tới đúng game của phòng đó, dựa vào ký tự đầu của mã.
-- **Thêm game mới:** thẻ trong `GROUPS` của `index.html` (`code` là ký tự đầu mã phòng, game không có phòng thì dùng `bia`), tranh bìa (xem [Tranh bìa và mặt bàn đánh bài](#tranh-bìa-và-mặt-bàn-đánh-bài)), dòng trong bảng game của `README.md`, số game trong `tests/covers.test.js`. Test báo nếu thiếu thẻ hoặc bìa.
+- **Thêm game mới:** thẻ trong `GROUPS` của `index.html` (`code` là ký tự đầu mã phòng, game không có phòng thì dùng `bia`), tranh bìa (xem [Tranh bìa và mặt bàn đánh bài](#tranh-bìa-và-mặt-bàn-đánh-bài)), dòng trong bảng game của `README.md`, số game trong `tests/covers.test.js`. Trong `index.html` của game thì chép các thẻ `og:`, tên và mô tả giống hệt trong `GROUPS`, ảnh xem trước xuất bằng `node typhu/ve/xuat.mjs xem`. Test báo nếu thiếu thẻ, thiếu bìa hoặc lệch mô tả.
 - **Âm thanh** (`shared/sound.js`): tiếng tự tổng hợp bằng Web Audio, không có file nhạc. Nút **🔊 / 🔇** ở góc phải thanh tiêu đề của mọi game và trang Học thế cờ; mặc định bật, lưu trên máy (`bg.mute`), dùng chung mọi game. Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên; tab đang ẩn thì im.
   - `shared/table.js` so góc nhìn cũ / mới: tới lượt mình (bàn trên 2 người), mình thắng, hết ván. Tiếng riêng do game khai qua `runTable({ soundOf })`: cờ vua / cờ tướng (đi, ăn quân, chiếu), ca rô, cá ngựa (xúc xắc, ngựa chạy, đá), Tỷ Phú (xúc xắc, tiền), Dò mìn, Exploding Kittens (nổ). Game bài không khai thì có tiếng lá bài mỗi khi nhật ký có dòng mới.
   - **Ma Sói:** chỉ kêu khi cả làng đổi pha (đêm / ngày), mọi máy kêu giống nhau, để tiếng không làm lộ ai có việc ban đêm.
@@ -1385,6 +1386,7 @@ Hình là ảnh WebP xuất sẵn, nguồn vẽ là SVG viết bằng code hoặ
 **Sửa hình:**
 1. Sửa `shared/ve/bia.js`. Thêm game mới thì thêm một mục trong `BIA`. Riêng **Cờ vua (`V`) và Cờ cá ngựa (`N`)** (ANam chốt 24/12/2026) dựng 3D từ chính quân cờ, ngựa, bàn, xúc xắc trong game: sửa `shared/ve/bia3d.py`, chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/bia3d.py` (thêm `-- V` hoặc `-- N` để xuất một bìa), rồi làm bước 3. Mỗi bìa chỉ để ở một nguồn, có test báo.
 2. Chạy `node typhu/ve/xuat.mjs bia` (hoặc `bia/T` cho một bìa); mặt bàn thì chạy `blender -b --factory-startup --python-exit-code 1 -P shared/ve/ban3d.py` (thêm `-- bai`, `-- bang` hoặc `-- vua` để xuất một bàn). Bìa Cờ Tỷ Phú ghép từ ảnh trong `typhu/hinh/` nên xuất sau khi đổi ảnh Tỷ Phú.
+   - Ảnh xem trước khi gửi link (`shared/bia/xem-truoc/`, 640×336 .jpg) tự xuất kèm; bìa V, N dựng bằng Blender xong thì chạy thêm `node typhu/ve/xuat.mjs xem`. Zalo, Facebook giữ ảnh cũ một thời gian, muốn mới ngay thì dùng công cụ kiểm tra chia sẻ của họ.
 3. Tăng `BIA_V` trong `shared/covers.js`; mặt bàn thì tăng `?v=` của ảnh: bàn trà trong `shared/cards.css` (kèm `cards.css?v=` trong các `index.html`), bàn BANG! trong `loanda/index.html`, bàn Cờ vua trong `covua/board.js`.
 
 - **Dung lượng:** 21 bìa khoảng 630KB, bàn trà khoảng 155KB (tải một lần, 8 game dùng chung), bàn BANG! 93KB, bàn Cờ vua 40KB.

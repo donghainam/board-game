@@ -252,6 +252,9 @@ export function roomInfo(session, { canKick = false } = {}) {
     el('div', { class: 'row', style: 'justify-content:space-between;align-items:flex-start' },
       el('div', { class: 'stack', style: 'gap:6px' },
         el('span', { class: 'muted' }, 'Mã phòng'), el('span', { class: 'code-big' }, session.code),
+        // Mở bảng chia sẻ của điện thoại (Zalo, Messenger…). Máy không có, hoặc mở qua http://IP-LAN, thì chỉ còn Copy link.
+        navigator.share ? el('button', { class: 'btn btn-small', onclick: () => navigator.share({ title: document.title, text: `Vào chơi ${document.title} với mình, mã phòng ${session.code}:`, url: link })
+          .catch((e) => e.name !== 'AbortError' && toast(link)) }, 'Chia sẻ') : null, // AbortError: bấm Chia sẻ rồi đóng lại
         el('button', { class: 'btn btn-small', onclick: () => (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Đã copy link'), () => toast(link)) }, 'Copy link')),
       qrBox),
     list, pickBox);
