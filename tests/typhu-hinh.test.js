@@ -27,7 +27,8 @@ test('Tỷ Phú: 4 ô góc vẽ SVG, 26 ô còn lại có tranh nhỏ dựng 3D,
 test('Tỷ Phú: khu nghỉ 4 mức có đủ ảnh 6 màu, đủ hình đứng, vòng quay, xúc xắc', () => {
   for (let n = 1; n <= BOARD.filter((b) => b.t === 'beach').length; n++) for (let k = 0; k < 6; k++) for (const quay of ['', '-p']) has(`nghi/${n}-${k}${quay}`, `${BLENDER} typhu/ve/nghi3d.py -- ${n}`);
   ['jail', 'travel', 'beach', 'start', 'festival', 'crown', 'hot', 'wheel', 'rim'].forEach((name) => { assert.ok(DUNG3D.includes(`\ndef ${name}():`), name); has(`dung/${name}`, `${BLENDER} typhu/ve/dung3d.py -- ${name}`); });
-  assert.equal(Number(DUNG3D.match(/^HE_SO = (\d+)/m)[1]), HOT_X, 'số trên biển ô tăng giá, sửa HE_SO rồi xuất lại dung/hot');
+  has('dung/hot-p', `${BLENDER} typhu/ve/dung3d.py -- hot`); // cổng tăng giá cho cạnh 2, 4
+  assert.equal(Number(DUNG3D.match(/^HE_SO = (\d+)/m)[1]), HOT_X, 'số trên cổng ô tăng giá, sửa HE_SO rồi xuất lại dung/hot');
   for (let n = 1; n <= 6; n++) has(`dung/x${n}`, `${BLENDER} typhu/ve/dung3d.py -- xucxac`); // 6 mặt xúc xắc do hàm xucxac xuất
 });
 

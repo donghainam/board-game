@@ -143,23 +143,27 @@ def start():  # biển Xuất phát: tấm tôn men xanh viền trắng trên ha
     phien(khung(.83, .29, .07), y - .02, .05, men_, .008); phien(khung(.80, .26, .06), y - .047, .008, trang, 0); phien(khung(.77, .23, .06), y - .052, .008, men_, 0); phien([(x - .76, .71), (x - .61, .84), (x - .61, .765), (x - .49, .765), (x - .49, .655), (x - .61, .655), (x - .61, .58)], y - .060, .014, paint('#ffd23a', .35, .4), .002); chu('XUẤT PHÁT', (x + .20, y - .062, .71), .285, trang, font='arialbd.ttf', day=.006); luu_iso('start', 224, 264, 56, 6, -7)
 
 # ================= Cổng tre hội làng ô Lễ hội: 1 đơn vị = 1cqw (khớp .art.festival trong main.js) =================
-# Hai chân đứng đúng hai góc bên của ô (đường chéo ô rộng 9,86), khoảng giữa để trống và vòm cao hơn quân cờ (6,5): ô và quân luôn lộ ra.
+# Hai chân đứng đúng hai góc bên của ô (đường chéo ô rộng 9,86), khoảng giữa để trống và lòng vòm ngang đầu quân cờ (6,5): ô và quân luôn lộ ra.
 def co_ngu_sac(x, z, a, goc, ngoai):  # cờ hội vuông năm màu, viền tua
     def f():
         for i, (r, h) in enumerate(((1, ngoai), (.78, '#1f6fd0'), (.57, '#ffd23a'), (.36, '#ffffff'), (.18, '#d8201a'))): wear(box((2 * a * r, .03 + .02 * i, 2 * a * r), (0, 0, 0), bevel=0), vai(h))
         gieo(wear(box((.10, .03, .16), (0, 0, 0), bevel=0), vai('#ffd23a')), [Matrix.Rotation(math.pi / 2 * k, 4, 'Y') @ Matrix.Translation((-a + (i + .5) * 2 * a / 9, 0, -a - .07)) for k in range(4) for i in range(9)])
     doi(cum(f), (x, 0, z), (0, goc, 0))
+CAO_CONG = 5.6  # chân cổng, chung cho cổng Lễ hội và cổng tăng giá (ANam bảo hạ thấp): lòng vòm vừa ngang đầu quân cờ
+def cong_tre(X, bang):  # khung cổng: hai chân bó tre buộc vải đỏ ở x = ±X, vòm hai thân tre đan chéo, băng vải đỏ rộng ±bang; trả về đường vòm
+    tre, moc, do_ = go('#e0c86a', '#b89a3e', (1, 1, .35), .45), go('#a88a38', '#8a6e28', (1, 1, 1)), vai('#c8281e')
+    for s in (-1, 1):
+        for i in range(5): b = 2 * math.pi * i / 5; x, y = s * X + .24 * math.cos(b), .24 * math.sin(b); tru((x, y, 0), (x, y, CAO_CONG + .5 * (i % 3)), .13, tre, 16); [torus(.135, .028, (x, y, z), m=moc) for z in np.arange(.8, CAO_CONG, 1.15)]
+        [torus(.42, .10, (s * X, 0, z), m=do_) for z in (.9, CAO_CONG / 2, CAO_CONG - .9)]
+    vom = lambda u, k: V((u * X, 0, CAO_CONG - .9 + k + 1.35 * (1 - u * u))); [limb([vom(u, k) for u in np.linspace(-1, 1, 25)], [.12] * 25, tre) for k in (0, 1.45)]; [tru(vom(u, 0), vom(max(-1, min(1, u + e * .11)), 1.45), .05, tre, 8) for u in np.linspace(-.95, .95, 18) for e in (-1, 1)]
+    U = np.stack([np.linspace(-bang, bang, 40)] * 2); luoi(U, np.full(U.shape, -.22), CAO_CONG - .18 + 1.35 * (1 - (U / X) ** 2) + np.array([[-.62], [.62]]), np.zeros((*U.shape, 3)), do_)
+def co_cong(X, ds):  # cờ hội hai bên cổng: (cao, chìa ra, nửa cạnh, màu)
+    for s in (-1, 1): [(tru((s * X, .14, z - 1.4), (s * (X + dx + .55), .14, z + 1.0), .05, go('#e0c86a', '#b89a3e', (1, 1, .35), .45), 10), co_ngu_sac(s * (X + dx), z, a, s * -10, h)) for z, dx, a, h in ds]
 def festival():
-    X, tre, moc, do_ = 4.6, go('#e0c86a', '#b89a3e', (1, 1, .35), .45), go('#a88a38', '#8a6e28', (1, 1, 1)), vai('#c8281e')
-    for s in (-1, 1):  # chân cổng: bó tre buộc vải đỏ, mỗi bên hai lá cờ
-        for i in range(5): b = 2 * math.pi * i / 5; x, y = s * X + .24 * math.cos(b), .24 * math.sin(b); tru((x, y, 0), (x, y, 8.0 + .5 * (i % 3)), .13, tre, 16); [torus(.135, .028, (x, y, z), m=moc) for z in np.arange(.8, 8, 1.15)]
-        [torus(.42, .10, (s * X, 0, z), m=do_) for z in (1.1, 4.2, 7.1)]
-        for z, dx, a, h in ((7.9, 1.15, .74, '#2f9e44'), (5.2, 1.0, .60, '#8a3ac0')): tru((s * X, .14, z - 1.4), (s * (X + dx + .55), .14, z + 1.0), .05, tre, 10); co_ngu_sac(s * (X + dx), z, a, s * -10, h)
-    vom = lambda u, k: V((u * X, 0, 7.1 + k + 1.35 * (1 - u * u))); [limb([vom(u, k) for u in np.linspace(-1, 1, 25)], [.12] * 25, tre) for k in (0, 1.45)]; [tru(vom(u, 0), vom(max(-1, min(1, u + e * .11)), 1.45), .05, tre, 8) for u in np.linspace(-.95, .95, 18) for e in (-1, 1)]
-    n = 40; U = np.stack([np.linspace(-3.35, 3.35, n)] * 2); luoi(U, np.full(U.shape, -.22), 7.82 + 1.35 * (1 - (U / X) ** 2) + np.array([[-.62], [.62]]), np.zeros((*U.shape, 3)), do_)  # băng vải đỏ
-    for i, c in enumerate('LỄ HỘI'): x = (i - 2.5) * .98; c != ' ' and chu(c, (x, -.27, 7.76 + 1.35 * (1 - (x / X) ** 2)), 1.28, vai('#ffe07a'), font='timesbd.ttf', day=.03)
-    day = lambda u: V((u * 4.2, -.10, 7.95 - .95 * u * u)); limb([day(u) for u in np.linspace(-1, 1, 25)], [.035] * 25, VANG()); mau = [nham(sang(h, 1.1), .4) for h in ('#e8241a', '#ffb01e')]; [den_long(day(u), .34, mau[i % 2], DO) for i, u in enumerate(np.linspace(-1, 1, 8)[1:-1])]
-    den_dung(2.6); luu('festival', 448, 400, 13.6, (0, 0, 5.72), 14, 0)
+    X = 4.6; cong_tre(X, 3.35); co_cong(X, ((CAO_CONG - .1, 1.15, .74, '#2f9e44'), (CAO_CONG - 2.4, 1.0, .60, '#8a3ac0')))
+    for i, c in enumerate('LỄ HỘI'): x = (i - 2.5) * .98; c != ' ' and chu(c, (x, -.27, CAO_CONG - .24 + 1.35 * (1 - (x / X) ** 2)), 1.28, vai('#ffe07a'), font='timesbd.ttf', day=.03)
+    day = lambda u: V((u * 4.2, -.10, CAO_CONG - .05 - .95 * u * u)); limb([day(u) for u in np.linspace(-1, 1, 25)], [.035] * 25, VANG()); mau = [nham(sang(h, 1.1), .4) for h in ('#e8241a', '#ffb01e')]; [den_long(day(u), .34, mau[i % 2], DO) for i, u in enumerate(np.linspace(-1, 1, 8)[1:-1])]
+    den_dung(2.6); luu('festival', 448, 324, 13.6, (0, 0, 4.53), 14, 0)
 
 # ================= Vương miện độc quyền =================
 def crown():
@@ -173,13 +177,23 @@ def crown():
         a = math.pi / 4 * i; wear(ball(.095, (1.17 * math.cos(a), 1.17 * math.sin(a), 1.04)), v); a += math.pi / 8 * 0; m = trong_(('#e0182a', '#1c6ae0')[i % 2], 1.6, .5); wear(ball(.095, (1.075 * math.cos(a), 1.075 * math.sin(a), .42), (1, 1, 1.35)), m); o = torus(.10, .018, (0, 0, 0), m=v); o.matrix_world = Matrix.Translation((1.075 * math.cos(a), 1.075 * math.sin(a), .42)) @ V((math.cos(a), math.sin(a), 0)).to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((1.3, 1, 1, 1))
     doi([o for o in scene.objects if o.type in ('MESH', 'CURVE')], rot=(0, 0, 90 / 4 + 67.5)); den_dung(.8); luu('crown', 150, 114, 2.72, (0, 0, .50), 20)
 
-# ================= Biển ô tăng giá: mũi tên lên men đỏ viền vàng trên đống xu =================
-HE_SO = 2  # số ghi trên biển, bằng HOT_X trong engine.js (có test báo lệch)
+# ================= Cổng ô tăng giá: cổng tre như Lễ hội nhưng hai chân cùng đứng trên cạnh sau lưng nhà, giữa vòm là mũi tên lên. 1 đơn vị = 1cqw =================
+HE_SO = 2  # số ghi trên mũi tên, bằng HOT_X trong engine.js (có test báo lệch)
+def soi_guong(obs):  # lật cảnh qua trục dọc màn hình cho cạnh 2, 4 của bàn: đèn giữ nguyên nên nắng vẫn từ bên trái, riêng chữ lật lại cho đọc được
+    lat = Matrix.Scale(-1, 4, (1, 0, 0)); bpy.context.view_layer.update()
+    for o in obs: o.matrix_world = lat @ o.matrix_world @ (lat if o.type == 'FONT' else Matrix())
 def hot():
-    v, k = VANG(), lambda d: [(-.86 - d, .30 - d), (.86 + d, .30 - d), (.86 + d, 1.62 - d * .6), (1.42 + d * 2.1, 1.62 - d * .6), (0, 3.02 + d * 1.3), (-1.42 - d * 2.1, 1.62 - d * .6), (-.86 - d, 1.62 - d * .6)]; r = random.Random(3)
-    def xu(): tru((0, 0, 0), (0, 0, .12), .36, v, 48, .025); torus(.28, .022, (0, 0, .12), m=v)
-    for i, a in enumerate(np.linspace(0, 4 * math.pi, 11)): x = r.uniform(.15, 1); doi(cum(xu), (1.05 * x * math.cos(a), .65 * x * math.sin(a), .02 + .11 * (i % 3)), (r.uniform(-14, 14), r.uniform(-14, 14), 0))
-    phien(k(.13), .06, .30, v, .05); phien(k(0), -.10, .12, men('#d3170f'), .03); chu(f'×{HE_SO}', (0, -.19, 1.22), 1.72, paint('#fff6da', .3, .5), font='arialbd.ttf', day=.06); den_dung(1.1); luu('hot', 180, 216, 3.30, (0, 0, 1.62), 14, 0)
+    X, v = 3.1, VANG(); cong_tre(X, 2.6); co_cong(X, ((CAO_CONG - .4, .75, .50, '#e0281c'),)); r = random.Random(3)
+    def xu(): tru((0, 0, 0), (0, 0, .14), .40, v, 48, .025); torus(.31, .025, (0, 0, .14), m=v)
+    for s in (-1, 1): [doi(cum(xu), (s * X + r.uniform(-.75, .75), -.45 + r.uniform(-.4, .3), .02 + .13 * (i % 3)), (r.uniform(-14, 14), r.uniform(-14, 14), 0)) for i in range(7)]  # đống xu hai chân cổng
+    day = lambda u: V((u * 2.8, -.10, CAO_CONG - .1 - .9 * u * u)); limb([day(u) for u in np.linspace(-1, 1, 25)], [.035] * 25, v); [doi(cum(xu), day(u) - V((0, .07, .42)), (90, 0, 0)) for u in (-.86, -.58, .58, .86)]
+    def ten():
+        k = lambda d: [(-.86 - d, .30 - d), (.86 + d, .30 - d), (.86 + d, 1.62 - d * .6), (1.42 + d * 2.1, 1.62 - d * .6), (0, 3.02 + d * 1.3), (-1.42 - d * 2.1, 1.62 - d * .6), (-.86 - d, 1.62 - d * .6)]
+        phien(k(.13), .06, .30, v, .05); phien(k(0), -.10, .12, men('#d3170f'), .03); chu(f'×{HE_SO}', (0, -.19, 1.22), 1.72, paint('#fff6da', .3, .5), font='arialbd.ttf', day=.06)
+    doi(cum(ten), (3.1, -1.2, CAO_CONG - .5), (0, 0, 45), 1.25)  # mũi tên quay thẳng về người xem, treo ở trụ ngoài cho nhà cao khỏi che số
+    obs = [o for o in scene.objects if o.type in ('MESH', 'CURVE', 'FONT')]; doi(doi(obs, (0, 2.45, 0)), rot=(0, 0, -45))  # cạnh sau của ô tính từ chỗ nhà đứng (spotOf trong main.js)
+    sky('#dfe8ff', .52); lamp('SUN', (-6, -2.2, 8), (0, 0, 0), 2.5, (1, .94, .84), .06); lamp('AREA', (10, -15, 8), (0, 0, 5), 1100, (.92, .95, 1), 10)
+    for huong_ in ('', '-p'): huong_ and soi_guong(obs); luu('hot' + huong_, 300, 318, 10, (-1.73 if huong_ else 1.73, 0, 4.3 / C35), 35, 0)
 
 # ================= Vòng quay Cơ hội: 1 đơn vị = 100 của khung 280×300, tâm vành ở (140, 160), đĩa bán kính 112 (khớp .wheel trong main.js) =================
 def sao5_(r, r2): return [((r if k % 2 == 0 else r2) * math.sin(math.pi * k / 5), (r if k % 2 == 0 else r2) * math.cos(math.pi * k / 5)) for k in range(10)]

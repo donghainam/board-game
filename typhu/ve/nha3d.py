@@ -22,12 +22,10 @@ def son_chu(pha=lambda h: h, rough=.40, coat=.4): m = paint('#ffffff', rough, co
 def ngoi_chu():  # ngói men màu chủ, mỗi viên đậm nhạt khác nhau
     m = chat('#ffffff', '#888888', 3, .62, .35, .24, .05, .3); a, b = next(n for n in m.node_tree.nodes if n.type == 'VALTORGB').color_ramp.elements; CHU.extend(((a, lambda h: mix(h, '#1a0c06', .66)), (b, lambda h: mix(h, '#ffffff', .94)))); return m
 def xuat_mau(ten):  # chụp cảnh đang dựng theo từng màu người chơi; ten(màu) là tên file. Mỗi màu hai hướng: cổng quay sang trái, và đuôi -p cổng quay sang phải cho cạnh 2, 4 của bàn
-    obs = [o for o in scene.objects if o.type in ('MESH', 'CURVE', 'FONT')]; doi(obs, rot=(0, 0, -45)); lat = Matrix.Scale(-1, 4, (1, 0, 0))
+    obs = [o for o in scene.objects if o.type in ('MESH', 'CURVE', 'FONT')]; doi(obs, rot=(0, 0, -45))
     sky('#dfe8ff', .52); lamp('SUN', (-6, -2.2, 8), (0, 0, 0), 2.5, (1, .94, .84), .06); lamp('AREA', (4, -6, 3), (0, 0, 1), 150, (.90, .94, 1), 4); scene.render.use_persistent_data = scene.cycles.denoising_use_gpu = True  # sáu màu dùng chung một cảnh, chỉ thay màu
     for huong_ in ('', '-p'):
-        if huong_:  # soi gương cả cảnh qua trục dọc màn hình chứ không lật ảnh: nắng vẫn từ bên trái, riêng chữ lật lại cho đọc được
-            for o in obs: o.matrix_world = lat @ o.matrix_world @ (lat if o.type == 'FONT' else Matrix())
-            lamp('AREA', (6, -5, 3), (0, 0, 1), 190, (1, .95, .86), 3)  # mặt tiền lúc này khuất nắng, thêm đèn phụ
+        if huong_: soi_guong(obs); lamp('AREA', (6, -5, 3), (0, 0, 1), 190, (1, .95, .86), 3)  # mặt tiền lúc này khuất nắng, thêm đèn phụ
         if os.environ.get('HUONG', huong_) != huong_: continue
         for c in [int(os.environ['MAU'])] if 'MAU' in os.environ else range(6): to_mau(MAU_CHU[c]); luu(ten(c) + huong_, 260, 385, 104 / DON_VI, (0, 0, 45 / (DON_VI * C35)), 35, 0, 84, 34, *((1, 32) if 'NHAP' in os.environ else (2, 48)))
 
