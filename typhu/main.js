@@ -42,7 +42,7 @@ const CSS = `
   .sq.can::after { background:rgb(255 255 255 / .28); box-shadow:inset 0 0 0 .5cqw #fff; animation:none; } /* ô chọn được */
   /* Đang chọn 1 ô: ô không liên quan (xem keep) tối đi, nhà và dấu hiệu trên đó ẩn để không che ô cần chọn. Lúc chọn chỗ bay thì vẫn để nhà: bay xong gieo tiếp, cần thấy nhà đối thủ mà tránh. */
   .focus .sq:not(.keep)::after { background:rgb(20 14 8 / .6); box-shadow:none; animation:none; }
-  .focus:not(.bay) .stand:not(.keep) :is(.bld, .mark, .flag, .crown, .fw) { display:none; }
+  .focus:not(.bay) .stand:not(.keep) :is(.bld, .mark, .flag, .crown, .tang, .fw) { display:none; }
   .sq.corner { font-size:clamp(6px,1.3cqw,12px); }
   .sq .in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
   .s2 .in, .s4 .in { transform:rotate(-90deg); }
@@ -68,9 +68,9 @@ const CSS = `
   .stand .up { position:absolute; left:0; bottom:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; white-space:nowrap; line-height:1; }
   /* Nhà, khu nghỉ là ảnh xuất sẵn (khung 104×154, bóng đổ vẽ sẵn), tâm ô nằm ở 122/154 chiều cao; rộng 72% ô để chừa đủ 2 dòng của dải tên. */
   .bld { position:absolute; left:0; top:0; width:var(--bw); transform:translate(-50%,-79.2%); }
-  .bld img, .art img, .banners img, .crown img, .sign img { display:block; width:100%; height:auto; }
+  .bld img, .art img, .tang img, .crown img, .sign img { display:block; width:100%; height:auto; }
   /* Nhãn Lễ hội, vương miện: đặt trên nóc nhà (--h = độ cao nóc theo khung vẽ 104 đơn vị của .bld), không đè lên nhà. */
-  .up.back { bottom:1.2cqw; } .up.back:has(.beach) { bottom:-.5cqw; } .up.back:has(.festival) { bottom:-.55cqw; } /* chân cổng ở hai góc bên của ô, giữa để trống cho ô và quân cờ lộ ra */ .up.back:has(.travel) { bottom:-.5cqw; } .up.back:has(.jail) { bottom:0; } /* máy bay đậu trên đường băng, dừa đứng trên đảo */ .up.side { left:1.5cqw; bottom:-.4cqw; }
+  .up.back { bottom:1.2cqw; } .up.back:has(.beach) { bottom:-.5cqw; } .up.back:has(.festival) { bottom:-.55cqw; } /* chân cổng ở hai góc bên của ô, giữa để trống cho ô và quân cờ lộ ra */ .up.back:has(.travel) { bottom:-.5cqw; } .up.back:has(.jail) { bottom:0; } /* máy bay đậu trên đường băng, dừa đứng trên đảo */ .up.sau { left:1.7cqw; bottom:1cqw; } .up.sau-p { left:-1.7cqw; bottom:1cqw; } /* biển tăng giá đứng ở mép ô phía xa dải tên, quân vào ô không che mất chữ */
   .up.roof { bottom:calc(var(--bw) * var(--h) / 104); }
   .flag { font:900 clamp(8px,1.8cqw,16px)/1 system-ui, sans-serif; color:#fff; padding:.3cqw .8cqw; border-radius:99px; background:linear-gradient(#ff6b6b,#c92a2a);
           border:.2cqw solid #fff; box-shadow:0 .3cqw .5cqw rgb(0 0 0 / .35); text-shadow:0 1px 0 rgb(0 0 0 / .4); margin-bottom:.3cqw; }
@@ -86,10 +86,10 @@ const CSS = `
   .sq.mono::after { animation:mono 1.2s ease-in-out infinite alternate; animation-delay:var(--ph24); }
   @keyframes mono { to { box-shadow:inset 0 0 0 .35cqw var(--own, #ffd43b), inset 0 0 1.4cqw .5cqw #ffd43b; } }
   /* Hình đứng (hinh/dung): bề rộng theo từng hình. */
-  .art, .banners, .crown { display:block; line-height:0; }
+  .art, .tang, .crown { display:block; line-height:0; }
   .crown { width:4cqw; margin-bottom:.2cqw; filter:drop-shadow(0 .3cqw .2cqw rgb(0 0 0 / .4)); }
   .art.jail { width:7.2cqw; } .art.festival { width:13.6cqw; } .art.travel { width:9.4cqw; } .art.beach { width:4.6cqw; }
-  .banners { width:3.2cqw; } /* ô tăng giá */
+  .tang { width:max(4.4cqw, 20px); } .roof .tang { width:max(3.8cqw, 19px); margin-bottom:-.4cqw; } .hang { display:flex; align-items:flex-end; } .hang .crown + .tang { margin-left:-.8cqw; } /* ô tăng giá; có cả vương miện thì đứng cạnh nhau cho cột khỏi cao quá mép trên */
   /* Biển Xuất phát dựng ở mép trước ô: tâm ô ở (22, 26) trong khung 56×66, nhích lên cho chân cột nằm trong ô. */
   .sign { position:absolute; left:0; top:0; width:5.8cqw; transform:translate(-41%,-47%); }
   /* Quân chibi: to hơn hẳn chấm tròn cũ để thấy rõ trên điện thoại; nhiều người cùng ô thì đứng chồng sát nhau. */
@@ -169,7 +169,7 @@ function chibi(avatar, seat, color, cls) {
   return e;
 }
 // Mọi hình là ảnh xuất sẵn trong hinh/ (nguồn vẽ ở ve/). Giữ lại node theo từng chỗ dùng (key) giữa các lần vẽ lại bàn để hình không nháy.
-const PIC_V = 8; // tăng khi xuất lại hình
+const PIC_V = 9; // tăng khi xuất lại hình
 const pics = {};
 const img = (key, file, cls = null) => (pics[key + file] ??= el('img', { src: new URL(`./hinh/${file}.webp?v=${PIC_V}`, import.meta.url).href, alt: '', class: cls }));
 const pic = (i, big = false) => img(i, `o/${BOARD[i].t === 'event' ? 12 : i}${big ? '-to' : ''}`, big ? 'pic' : null); // 3 ô Cơ hội dùng chung một tranh
@@ -341,16 +341,17 @@ function renderTable(v, api) {
     const toks = v.players.filter((p) => !p.out && p.id !== walking && shownPos(v, p, t) === i);
     const beachN = b.t === 'beach' && o ? BEACHES.filter((k) => v.own[k]?.owner === o.owner).length : 0;
     const seat = o && v.players.findIndex((p) => p.id === o.owner); // ảnh nhà xuất sẵn 6 màu, theo số ghế như --p0..--p5
-    const bld = o?.level ? el('span', { class: 'bld' + (o.dark ? ' toi' : '') }, img(i, `nha/${avatarFor(avatarOf?.(o.owner), seat)}-${o.level}-${seat}`) /* kiểu nhà theo nhân vật chủ ô: bị mua lại thì đổi sang kiểu của chủ mới */) : beachN ? el('span', { class: 'bld' }, img(i, `nghi/${beachN}-${seat}`)) : null;
+    const quay = side % 2 ? '' : '-p'; // cổng nhà quay ra dải tên, về phía người nhìn: cạnh 1, 3 sang trái, cạnh 2, 4 sang phải
+    const bld = o?.level ? el('span', { class: 'bld' + (o.dark ? ' toi' : '') }, img(i, `nha/${avatarFor(avatarOf?.(o.owner), seat)}-${o.level}-${seat}${quay}`) /* kiểu nhà theo nhân vật chủ ô: bị mua lại thì đổi sang kiểu của chủ mới */) : beachN ? el('span', { class: 'bld' }, img(i, `nghi/${beachN}-${seat}${quay}`)) : null;
     const art = beachN ? null : STAND_ART[b.t]; // bãi đã có chủ: khu nghỉ thay cho chiếc dù
     if (bld || toks.length || v.festival === i || hot || art || mono[i] || o?.shield || o?.dark || b.t === 'start') {
       const [, sx, sy] = spotOf(i);
-      const badges = [o?.shield ? el('span', { class: 'mark' }, '🧿') : null, o?.dark ? el('span', { class: 'mark' }, `🕯️${o.dark}`) : null, v.festival === i ? el('span', { class: 'flag' }, `🎉×${v.festLv || 2}`) : null, mono[i] ? stand(i, 'crown', 'crown') : null];
+      const badges = [o?.shield ? el('span', { class: 'mark' }, '🧿') : null, o?.dark ? el('span', { class: 'mark' }, `🕯️${o.dark}`) : null, v.festival === i ? el('span', { class: 'flag' }, `🎉×${v.festLv || 2}`) : null, mono[i] || (hot && bld) ? el('span', { class: 'hang' }, mono[i] ? stand(i, 'crown', 'crown') : null, hot && bld ? stand(i, 'hot', 'tang') : null) : null];
       const roofH = o?.level ? ROOF[o.level] : RESORT_ROOF[beachN];
       standing.push([r + c, el('div', { class: 'stand' + (keep(i) ? ' keep' : ''), style: `--x:${sx.toFixed(2)};--y:${sy.toFixed(2)}` + (o ? `;--own:${color(o.owner)}` : ''), 'aria-hidden': 'true' }, bld,
-        // Hình đứng và cờ tăng giá có chỗ riêng phía sau quân, không xếp chung cột với quân: có quân vào ô thì hình vẫn đứng yên.
+        // Hình đứng và biển tăng giá của ô trống có chỗ riêng phía sau quân, không xếp chung cột với quân: có quân vào ô thì hình vẫn đứng yên.
         art ? el('div', { class: 'up back' }, stand(i, art, `art ${art}`)) : null,
-        hot ? el('div', { class: 'up side' }, stand(i, 'hot', 'banners')) : null,
+        hot && !bld ? el('div', { class: `up sau${quay}` }, stand(i, 'hot', 'tang')) : null, // có nhà thì biển nằm trên nóc, xem badges
         v.festival === i ? el('span', { class: 'fw' }, stand(i, 'phaohoa', 'phim')) : null, el('div', { class: 'up' },
         roofH ? null : badges,
         toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(avatarOf?.(p.id), v.players.indexOf(p), color(p.id), p.id === v.turn && !busy ? 'now' : ''))) : null),
@@ -505,7 +506,7 @@ function renderTable(v, api) {
     if (b.price) rows.push(el('div', {}, `Giá: ${fmt(b.price)}`));
     if (b.t === 'land') rows.push(el('div', { class: 'muted' }, `Thuê: ${[1, 2, 3, 4, 5].map((l) => fmt(rentAt(b.price, l))).join(' / ')} (1–4 nhà / Khách sạn)`));
     if (b.t === 'beach') rows.push(el('div', { class: 'muted' }, `Thuê theo số bãi biển cùng chủ: ${BEACH_RENT.slice(1).map(fmt).join(' / ')}`));
-    if (v.hot?.includes(selected)) rows.push(el('div', {}, `🎏 Ô tăng giá ván này: tiền thuê ×${HOT_X}`));
+    if (v.hot?.includes(selected)) rows.push(el('div', {}, `📈 Ô tăng giá ván này: tiền thuê ×${HOT_X}`));
     if (mono[selected]) rows.push(el('div', {}, '👑 Trọn nhóm màu: tiền thuê ×2'));
     if (b.t === 'tax') rows.push(el('div', {}, `Nộp ${TAX_RATE * 100}% tổng giá trị đất đang sở hữu${meP ? ` (bạn đang phải nộp ${fmt(taxOf(v, me))})` : ''}`));
     if (b.t === 'travel') rows.push(el('div', {}, `Lượt sau trả ${fmt(FLY_FEE)} để bay tới đất trống hoặc đất của mình, rồi gieo đi tiếp`));
@@ -559,7 +560,7 @@ const RULES = [
   ['Mua đất', 'Đất trống mua kèm luôn 1 tới 3 nhà (từ vòng 2 được 4 nhà). Bãi biển không xây nhà, càng nhiều bãi tiền thuê càng cao.'],
   ['Xây nhà', 'Dừng lại ở đất của mình thì được xây thêm. Đủ 4 nhà rồi dừng lại lần nữa thì xây được Khách sạn. Xây xong là hết lượt.'],
   ['Tiền thuê, mua lại', 'Đất càng đắt càng sinh lời. Có trọn nhóm màu thì tiền thuê nhóm đó ×2. Vào đất người khác phải trả tiền thuê, sau đó được mua lại với giá gấp đôi. Không mua lại được bãi biển, ô đang thế chấp và ô có Khách sạn.'],
-  ['Ô có cờ', 'Ô tăng giá có tiền thuê ×2. Lễ hội phí 50.000$: lần đầu ×2, sau đó mỗi lần có người tổ chức (ai, ở ô nào cũng tính) lại tăng thêm 1, tối đa ×10. Nhiều hệ số trên một ô thì cộng phần tăng thêm: trọn nhóm ×2 và Lễ hội ×2 thành ×3.'],
+  ['Ô tăng giá, Lễ hội', 'Ô có biển mũi tên ×2 là ô tăng giá, tiền thuê ×2. Lễ hội phí 50.000$: lần đầu ×2, sau đó mỗi lần có người tổ chức (ai, ở ô nào cũng tính) lại tăng thêm 1, tối đa ×10. Nhiều hệ số trên một ô thì cộng phần tăng thêm: trọn nhóm ×2 và Lễ hội ×2 thành ×3.'],
   ['Cơ hội', 'Quay ra 1 trong 22 thẻ: nhận hoặc trả tiền, đi tới ô khác, hay được chọn 1 ô để động đất (phá 1 nhà), cúp điện (3 lượt không thu tiền thuê), giải toả (ép bán cho ngân hàng), dán bùa hộ mệnh, nhường đất. Bãi biển không bị tấn công, Khách sạn chỉ bị cúp điện; ô có bùa 🧿 chặn được 1 lần.'],
   ['Đảo hoang', 'Ra bằng cách gieo đôi, trả 200.000$ hoặc dùng thẻ cứu hộ. Lần thứ 3 vẫn không ra đôi thì phải trả tiền rồi đi.'],
   ['Sân bay', 'Lượt sau trả 50.000$ để bay tới đất trống hoặc đất của mình, xong việc ở đó thì được gieo đi tiếp luôn. Không muốn bay thì gieo như thường.'],

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # (Riêng file này theo GPL vì gọi API của Blender; ảnh xuất ra thì không.)
-# Khu nghỉ trên ô bãi biển đã có chủ, 4 mức theo số bãi đang có × 6 màu người chơi, ra typhu/hinh/nghi/<số bãi>-<màu>.webp. Khung ảnh, góc nhìn như nhà (nha3d.py):
+# Khu nghỉ trên ô bãi biển đã có chủ, 4 mức theo số bãi đang có × 6 màu người chơi × 2 hướng (đuôi -p: quay sang phải), ra typhu/hinh/nghi/<số bãi>-<màu>[-p].webp. Khung ảnh, góc nhìn như nhà (nha3d.py):
 #   blender -b --factory-startup --python-exit-code 1 -P typhu/ve/nghi3d.py               cả bộ
 #   blender -b --factory-startup --python-exit-code 1 -P typhu/ve/nghi3d.py -- 4          một mức; MAU=0, NHAP=1 để xem nháp
 # Xuất xong thì tăng PIC_V trong typhu/main.js.
@@ -35,4 +35,4 @@ def nghi(n):
 if __name__ == '__main__':
     assert set(want) <= set('1234'), f'mức lạ: {want}'
     for n in map(int, want or '1234'):
-        wipe(); CHU.clear(); q.seed(n); nghi(n); doi([o for o in scene.objects if o.type in ('MESH', 'CURVE', 'FONT')], rot=(0, 0, -45)); xuat_mau(lambda c: f'../nghi/{n}-{c}'); print('XONG', n, flush=True)
+        wipe(); CHU.clear(); q.seed(n); nghi(n); xuat_mau(lambda c: f'../nghi/{n}-{c}'); print('XONG', n, flush=True)

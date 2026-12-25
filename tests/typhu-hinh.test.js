@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { BOARD } from '../typhu/engine.js';
+import { BOARD, HOT_X } from '../typhu/engine.js';
 import { O } from '../typhu/ve/o.js';
 import { ANH } from '../typhu/anh.js';
 import { THEMES } from '../typhu/scenes.js';
@@ -25,16 +25,17 @@ test('Tỷ Phú: 4 ô góc vẽ SVG, 26 ô còn lại có tranh nhỏ dựng 3D,
 });
 
 test('Tỷ Phú: khu nghỉ 4 mức có đủ ảnh 6 màu, đủ hình đứng, vòng quay, xúc xắc', () => {
-  for (let n = 1; n <= BOARD.filter((b) => b.t === 'beach').length; n++) for (let k = 0; k < 6; k++) has(`nghi/${n}-${k}`, `${BLENDER} typhu/ve/nghi3d.py -- ${n}`);
+  for (let n = 1; n <= BOARD.filter((b) => b.t === 'beach').length; n++) for (let k = 0; k < 6; k++) for (const quay of ['', '-p']) has(`nghi/${n}-${k}${quay}`, `${BLENDER} typhu/ve/nghi3d.py -- ${n}`);
   ['jail', 'travel', 'beach', 'start', 'festival', 'crown', 'hot', 'wheel', 'rim'].forEach((name) => { assert.ok(DUNG3D.includes(`\ndef ${name}():`), name); has(`dung/${name}`, `${BLENDER} typhu/ve/dung3d.py -- ${name}`); });
+  assert.equal(Number(DUNG3D.match(/^HE_SO = (\d+)/m)[1]), HOT_X, 'số trên biển ô tăng giá, sửa HE_SO rồi xuất lại dung/hot');
   for (let n = 1; n <= 6; n++) has(`dung/x${n}`, `${BLENDER} typhu/ve/dung3d.py -- xucxac`); // 6 mặt xúc xắc do hàm xucxac xuất
 });
 
-test('Tỷ Phú: nhân vật nào cũng có nhà riêng đủ 5 cấp × 6 màu và hàm dựng trong nha3d.py', () => {
+test('Tỷ Phú: nhân vật nào cũng có nhà riêng đủ 5 cấp × 6 màu × 2 hướng cổng và hàm dựng trong nha3d.py', () => {
   const src = readFileSync(new URL('../typhu/ve/nha3d.py', import.meta.url), 'utf8');
   for (const { id: nv } of AVATARS) {
     assert.ok(src.includes(`\ndef ${nv.replaceAll('-', '_')}(cap):`), `${nv} trong nha3d.py`);
-    for (let l = 1; l <= 5; l++) for (let k = 0; k < 6; k++) has(`nha/${nv}-${l}-${k}`, `${BLENDER} typhu/ve/nha3d.py -- ${nv}/${l}`);
+    for (let l = 1; l <= 5; l++) for (let k = 0; k < 6; k++) for (const quay of ['', '-p']) has(`nha/${nv}-${l}-${k}${quay}`, `${BLENDER} typhu/ve/nha3d.py -- ${nv}/${l}`);
   }
 });
 

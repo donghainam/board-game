@@ -173,14 +173,13 @@ def crown():
         a = math.pi / 4 * i; wear(ball(.095, (1.17 * math.cos(a), 1.17 * math.sin(a), 1.04)), v); a += math.pi / 8 * 0; m = trong_(('#e0182a', '#1c6ae0')[i % 2], 1.6, .5); wear(ball(.095, (1.075 * math.cos(a), 1.075 * math.sin(a), .42), (1, 1, 1.35)), m); o = torus(.10, .018, (0, 0, 0), m=v); o.matrix_world = Matrix.Translation((1.075 * math.cos(a), 1.075 * math.sin(a), .42)) @ V((math.cos(a), math.sin(a), 0)).to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((1.3, 1, 1, 1))
     doi([o for o in scene.objects if o.type in ('MESH', 'CURVE')], rot=(0, 0, 90 / 4 + 67.5)); den_dung(.8); luu('crown', 150, 114, 2.72, (0, 0, .50), 20)
 
-# ================= Cột cờ ô tăng giá =================
+# ================= Biển ô tăng giá: mũi tên lên men đỏ viền vàng trên đống xu =================
+HE_SO = 2  # số ghi trên biển, bằng HOT_X trong engine.js (có test báo lệch)
 def hot():
-    da, v = chat('#cfc6b2', '#9c927e', 6, .85, .4), VANG(); o = wear(lathe('de', [(0, 0, 1), (.46, 0, 1), (.46, .10, 1), (.34, .14), (.28, .26, 1), (0, .26, 1)], 64), da); tru((0, 0, .2), (0, 0, 5.2), .085, go('#b07a42', '#6e4420', (4, 4, .8), .4), 32); wear(ball(.20, (0, 0, 5.34)), v); torus(.12, .035, (0, 0, 5.16), m=v)
-    def co(z, W, H, h, soc):  # lá cờ đuôi nheo bay trong gió
-        U, V_ = np.meshgrid(np.linspace(0, 1, 60), np.linspace(-.5, .5, 31)); duoi = 1 - .24 * (1 - np.abs(V_) * 2); X = .08 + U * W * duoi; Y = -.26 * np.sin(U * 7.0 + .3) * U ** .6 - .05 * V_; Z = z + V_ * H * (1 - .10 * U) - .10 * U + .10 * np.sin(U * 5)
-        C = np.where((np.abs(V_) < .13)[..., None], np.array(lin(rgb(soc))), np.array(lin(rgb(h)))); luoi(X, Y, Z, C, mat_mau(.75, .25)); [limb([(X[i, j], Y[i, j], Z[i, j]) for j in range(0, 60, 4)] + [(X[i, 59], Y[i, 59], Z[i, 59])], [.022] * 16, v) for i in (0, 30 - 0)]
-        [torus(.10, .022, (0, 0, z + s * H * .42), m=v) for s in (-1, 1)]
-    co(4.35, 2.9, 1.30, '#d8201a', '#ffd23a'); co(2.72, 2.35, 1.12, '#f2a81c', '#c81e18'); den_dung(1.5); luu('hot', 162, 234, 3.78, (1.24, 0, 2.86), 18, 0)
+    v, k = VANG(), lambda d: [(-.86 - d, .30 - d), (.86 + d, .30 - d), (.86 + d, 1.62 - d * .6), (1.42 + d * 2.1, 1.62 - d * .6), (0, 3.02 + d * 1.3), (-1.42 - d * 2.1, 1.62 - d * .6), (-.86 - d, 1.62 - d * .6)]; r = random.Random(3)
+    def xu(): tru((0, 0, 0), (0, 0, .12), .36, v, 48, .025); torus(.28, .022, (0, 0, .12), m=v)
+    for i, a in enumerate(np.linspace(0, 4 * math.pi, 11)): x = r.uniform(.15, 1); doi(cum(xu), (1.05 * x * math.cos(a), .65 * x * math.sin(a), .02 + .11 * (i % 3)), (r.uniform(-14, 14), r.uniform(-14, 14), 0))
+    phien(k(.13), .06, .30, v, .05); phien(k(0), -.10, .12, men('#d3170f'), .03); chu(f'×{HE_SO}', (0, -.19, 1.22), 1.72, paint('#fff6da', .3, .5), font='arialbd.ttf', day=.06); den_dung(1.1); luu('hot', 180, 216, 3.30, (0, 0, 1.62), 14, 0)
 
 # ================= Vòng quay Cơ hội: 1 đơn vị = 100 của khung 280×300, tâm vành ở (140, 160), đĩa bán kính 112 (khớp .wheel trong main.js) =================
 def sao5_(r, r2): return [((r if k % 2 == 0 else r2) * math.sin(math.pi * k / 5), (r if k % 2 == 0 else r2) * math.cos(math.pi * k / 5)) for k in range(10)]

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # (Riêng file này theo GPL vì gọi API của Blender; ảnh xuất ra thì không.)
-# Nhà riêng của từng nhân vật, 5 cấp × 6 màu người chơi, ra typhu/hinh/nha/<nhân vật>-<cấp>-<màu>.webp. Cần Blender 5.3 và Node; mượn đồ nghề của dung3d.py, nen3d.py:
+# Nhà riêng của từng nhân vật, 5 cấp × 6 màu người chơi × 2 hướng cổng (đuôi -p: quay sang phải), ra typhu/hinh/nha/<nhân vật>-<cấp>-<màu>[-p].webp. Cần Blender 5.3 và Node; mượn đồ nghề của dung3d.py, nen3d.py:
 #   blender -b --factory-startup --python-exit-code 1 -P typhu/ve/nha3d.py                       mọi nhân vật
 #   blender -b --factory-startup --python-exit-code 1 -P typhu/ve/nha3d.py -- ba-cu chu-teu/3     cả bộ của Bà cụ, cấp 3 của Chú Tễu
-# Đặt biến môi trường MAU=0 để chỉ xuất một màu, NHAP=1 để xuất nhanh khi xem nháp. Xuất xong thì tăng PIC_V trong typhu/main.js.
+# Đặt biến môi trường MAU=0 để chỉ xuất một màu, HUONG=-p để chỉ xuất hướng cổng sang phải, NHAP=1 để xuất nhanh khi xem nháp. Xuất xong thì tăng PIC_V trong typhu/main.js.
 import os, random, re, sys
 sys.dont_write_bytecode = True
 HERE_ = os.path.dirname(os.path.abspath(__file__))
@@ -21,9 +21,15 @@ def to_mau(h):
 def son_chu(pha=lambda h: h, rough=.40, coat=.4): m = paint('#ffffff', rough, coat); CHU.append((bsdf(m).inputs['Base Color'], pha)); return m
 def ngoi_chu():  # ngói men màu chủ, mỗi viên đậm nhạt khác nhau
     m = chat('#ffffff', '#888888', 3, .62, .35, .24, .05, .3); a, b = next(n for n in m.node_tree.nodes if n.type == 'VALTORGB').color_ramp.elements; CHU.extend(((a, lambda h: mix(h, '#1a0c06', .66)), (b, lambda h: mix(h, '#ffffff', .94)))); return m
-def xuat_mau(ten):  # chụp cảnh đang dựng theo từng màu người chơi; ten(màu) là tên file
+def xuat_mau(ten):  # chụp cảnh đang dựng theo từng màu người chơi; ten(màu) là tên file. Mỗi màu hai hướng: cổng quay sang trái, và đuôi -p cổng quay sang phải cho cạnh 2, 4 của bàn
+    obs = [o for o in scene.objects if o.type in ('MESH', 'CURVE', 'FONT')]; doi(obs, rot=(0, 0, -45)); lat = Matrix.Scale(-1, 4, (1, 0, 0))
     sky('#dfe8ff', .52); lamp('SUN', (-6, -2.2, 8), (0, 0, 0), 2.5, (1, .94, .84), .06); lamp('AREA', (4, -6, 3), (0, 0, 1), 150, (.90, .94, 1), 4); scene.render.use_persistent_data = scene.cycles.denoising_use_gpu = True  # sáu màu dùng chung một cảnh, chỉ thay màu
-    for c in [int(os.environ['MAU'])] if 'MAU' in os.environ else range(6): to_mau(MAU_CHU[c]); luu(ten(c), 260, 385, 104 / DON_VI, (0, 0, 45 / (DON_VI * C35)), 35, 0, 84, 34, *((1, 32) if 'NHAP' in os.environ else (2, 48)))
+    for huong_ in ('', '-p'):
+        if huong_:  # soi gương cả cảnh qua trục dọc màn hình chứ không lật ảnh: nắng vẫn từ bên trái, riêng chữ lật lại cho đọc được
+            for o in obs: o.matrix_world = lat @ o.matrix_world @ (lat if o.type == 'FONT' else Matrix())
+            lamp('AREA', (6, -5, 3), (0, 0, 1), 190, (1, .95, .86), 3)  # mặt tiền lúc này khuất nắng, thêm đèn phụ
+        if os.environ.get('HUONG', huong_) != huong_: continue
+        for c in [int(os.environ['MAU'])] if 'MAU' in os.environ else range(6): to_mau(MAU_CHU[c]); luu(ten(c) + huong_, 260, 385, 104 / DON_VI, (0, 0, 45 / (DON_VI * C35)), 35, 0, 84, 34, *((1, 32) if 'NHAP' in os.environ else (2, 48)))
 
 # ================= Đồ nghề nhà cửa =================
 def nen_vuong(a, z0, z1, m, bevel=.012, at=(0, 0)): return wear(box((2 * a, 2 * a, z1 - z0), (*at, (z0 + z1) / 2), bevel=bevel), m)
@@ -603,6 +609,6 @@ if __name__ == '__main__':
     for ten, f in NHA3D.items():
         for cap in range(1, 6):
             if want and ten not in want and f'{ten}/{cap}' not in want: continue
-            wipe(); CHU.clear(); q.seed(cap * 7 + len(ten)); f(cap); doi([o for o in scene.objects if o.type in ('MESH', 'CURVE', 'FONT')], rot=(0, 0, -45))
+            wipe(); CHU.clear(); q.seed(cap * 7 + len(ten)); f(cap)
             xuat_mau(lambda c: f'../nha/{ten}-{cap}-{c}')
             print('XONG', ten, cap, flush=True)
