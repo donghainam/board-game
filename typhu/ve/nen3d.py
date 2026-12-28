@@ -128,10 +128,10 @@ def tron(C, h, k): return C + (np.array(lin(rgb(h))) - C) * np.clip(k, 0, 1)[...
 def canh_luoi(nx=1080, ny=1480): return np.meshgrid(np.linspace(-5.4, 5.4, nx), np.linspace(-5.6, 9.6, ny))
 def giua_luoi(a, n=620): U, V_ = np.meshgrid(np.linspace(-a, a, n), np.linspace(-a, a, n)); return (U - V_) / math.sqrt(2), (U + V_) / math.sqrt(2)
 def xa_ban(X, Y, p=10): return ((np.abs(X + Y) / math.sqrt(2)) ** p + (np.abs(Y - X) / math.sqrt(2)) ** p) ** (1 / p)  # xa tâm bao nhiêu theo cạnh bàn; mép sập ở 3,42
-def nuoc_bien(s, X, Y, cat=.02, z0=0):  # s: xa bờ bao nhiêu (âm là trên cát). Trả về độ cao, màu
+def nuoc_bien(s, X, Y, cat=.02, z0=0, vet=1):  # s: xa bờ bao nhiêu (âm là trên cát); vet: vệt nắng và bọt xa bờ rõ bao nhiêu. Trả về độ cao, màu
     n1, n2 = nhieu(X, Y, 2.3, 4, 1), nhieu(X, Y, 6, 3, 2); C = dai(s + .8 * (n1 - .5) * ss(.2, 1.5, s), ((-.35, '#f4dcaa'), (-.10, '#e8ca90'), (-.015, '#b98f58'), (.02, '#c4e4cc'), (.12, '#6fe4d2'), (.38, '#16b8bc'), (.85, '#078cae'), (1.6, '#04649a'), (3, '#034a80')))
-    van = (1 - np.abs(2 * nhieu(X + .25 * n1, Y * 1.25, 2.6, 2, 3) - 1)) ** 14 * ss(.05, .3, s) * (1 - ss(.5, 1.3, s)) * .36  # vệt nắng dưới nước
-    bot = sum(w * np.exp(-((s - c - r * (n1 - .5)) / d) ** 2) * ss(l, l + .25, n2) for w, c, r, d, l in ((1, .035, .02, .030, .22), (.8, .20, .12, .018, .34), (.5, .42, .2, .016, .44)))
+    van = (1 - np.abs(2 * nhieu(X + .25 * n1, Y * 1.25, 2.6, 2, 3) - 1)) ** 14 * ss(.05, .3, s) * (1 - ss(.5, 1.3, s)) * .36 * vet  # vệt nắng dưới nước
+    bot = sum(w * np.exp(-((s - c - r * (n1 - .5)) / d) ** 2) * ss(l, l + .25, n2) for w, c, r, d, l in ((1, .035, .02, .030, .22), (.8 * vet, .20, .12, .018, .34), (.5 * vet, .42, .2, .016, .44)))
     a = ss(0, .05, s); Z = z0 - .03 - .09 * ss(-.12, .12, s) + a * .085 * (nhieu(X, Y * 1.8, 1.7, 5, 7) - .5) + (1 - a) * cat * (n2 - .5); return Z, np.dstack((tron(C, '#ffffff', (van + bot) * .92), a))
 
 # ================= Cây cỏ, thuyền, người =================
@@ -197,7 +197,7 @@ def mai_ngoi(x0, cot, hang, ye, ze, doc, m, lot):  # mái dốc về phía ngư�
     gieo(ngoi, [Matrix.Translation((x0 + i * .172 + (r % 2) * .086, ye + r * .128 * math.cos(doc), ze + r * .128 * math.sin(doc) + .012)) @ xoay @ Matrix.Rotation(math.radians(-5) + q.uniform(-.02, .02), 4, 'X') @ Matrix.Rotation(q.uniform(-.03, .03), 4, 'Y') for i in range(cot) for r in range(hang)])
 
 DO, DO_SAM, VANG_, SU, LAM = paint('#d3201b', .5, .15), paint('#a01212', .5, .15), paint('#f2bf4a', .28, .3, .85), paint('#f6f7fb', .14, .7), paint('#1f4fa8', .25, .5)
-SON_DO, GACH_, NHUY = paint('#a81f16', .30, .5), chat('#b8705a', '#8a4e3c', 1.6, .85, .6, .24), paint('#f6c22e', .5, .1)
+SON_DO, GACH_, NHUY = paint('#a81f16', .30, .5), chat('#a8685a', '#985c4e', 1.2, .92, .3, .06), paint('#f6c22e', .5, .1)
 
 # ================= Sập gụ dưới bàn (chung cho mọi nền) =================
 def sap(go1='#7a3d20', go2='#4a200e', kham='#efe6d2'):
@@ -225,11 +225,7 @@ def tet():
         a = 3.98; wear(box((2 * a, 2 * a, .03), (0, 0, 0), bevel=.01), dan('#ecd79c', '#dcc27e', '#a8894a'))
         for x0, x1, h in ((a, a - .16, '#b3231d'), (a - .20, a - .25, '#2f7d46'), (a - .28, a - .32, '#e0a42c')): khung_chieu(x0, x1, dan(h, mix(h, '#000000', .85), mix(h, '#000000', .5)), .017)
         t = tru((0, 0, 0), (0, .17, 0), .011, dan('#f0dfae', '#e0c888', '#b09058'), 8); gieo(t, [Matrix.Rotation(math.pi / 2 * k, 4, 'Z') @ Matrix.Translation((-a + .06 + i * .115, a, 0)) @ Matrix.Rotation(q.uniform(-.2, .2), 4, 'Z') for k in range(4) for i in range(69)])
-    cheo(cum(chieu), DAT + .02); cheo(cum(sap)); hien_nha(); mat_giua(); cay_dao(cho(10, 26.5)); cay_quat(cho(90.5, 27.5)); cay_mai(cho(76.5, 17.6)); banh_chung(cho(12.5, 55.5)); ngu_qua(cho(87.5, 55)); dua_hau(cho(76.5, 65.5)); phao_cuon(cho(25, 65.5))
-    # cánh hoa, xác pháo rơi
-    for r, h, n in ((.075, '#ff9fbe', 150), (.075, '#ffd23a', 70)):
-        c = la_cay(r, r * .4, vai(h)); gieo(c, [huong(cho(q.uniform(1, 99), q.uniform(13, 71)) + V((0, 0, .035)), (q.uniform(-.2, .2), q.uniform(-.2, .2), 1), q.uniform(0, 6.3), q.uniform(.8, 1.2)) for _ in range(n)])
-    x = wear(box((.06, .03, .006), (0, 0, 0), bevel=0), vai('#d3201b')); gieo(x, [huong(cho(q.gauss(25, 7), q.gauss(62, 5)) + V((0, 0, .03)), (q.uniform(-.2, .2), q.uniform(-.2, .2), 1), q.uniform(0, 6.3)) for _ in range(150)])
+    cheo(cum(chieu), DAT + .02); cheo(cum(sap)); hien_nha(); mat_giua(); cay_dao(cho(10, 26.5)); cay_quat(cho(90.5, 27.5)); banh_chung(cho(12.5, 55.5)); ngu_qua(cho(90.5, 58.4))  # mâm không được chạm mép sập: diu() làm tối theo mép đó
     sky('#cfe0ff', .62); lamp('SUN', (-6, -1.2, 7), (0, 0, 0), 3.6, (1, .90, .74), .05); lamp('AREA', (4, -7, 6), (0, 0, 0), 160, (1, .93, .84), 6)
     for x in (-3.6, 0, 3.6): lamp('AREA', (x, 4.75, .95), (x, 5.4, .1), 9, (1, .80, .54), 1.2)  # ánh đèn hắt vào hiên
 
@@ -247,7 +243,7 @@ def hien_nha():  # hiên nhà gỗ lợp ngói, đèn lồng, câu đối, tràn
     ye, ze, doc = y0 + .02, 1.10, math.radians(31)  # mép mái
     gieo(wear(box((.05, 1.2, .07), (0, ye + .6, ze + .54 * math.tan(doc) - .10), (doc, 0, 0), .008), toi), [Matrix.Translation((-5.6 + i * .238, 0, 0)) for i in range(48)])
     wear(box((13, .05, .11), (0, ye - .01, ze - .06), (doc, 0, 0), .012), SON_DO); wear(box((13, .055, .022), (0, ye - .035, ze - .045), (doc, 0, 0), 0), VANG_)
-    mai_ngoi(-5.8, 68, 16, ye, ze, doc, chat('#a8563c', '#6e3626', 3, .85, .5, .34), toi)
+    mai_ngoi(-5.8, 68, 16, ye, ze, doc, chat('#94503a', '#7c4232', 1.2, .92, .3, .08), toi)
     den_do, den_vang = nham(sang('#e0281c', .9), .4), nham(sang('#f0a01e', 1.0), .4)
     for k, x in enumerate((-3.62, -1.81, 0, 1.81, 3.62)): den_long((x, y0 + .10, ze - .06), .185, den_do if k % 2 else den_vang, DO)
     for x in (-2.35, 2.35):  # tràng pháo treo
@@ -288,13 +284,6 @@ def cay_quat(at):  # chậu quất sai quả
     gieo(wear(ball(.074, (0, 0, 0), (1, 1, .94)), chat('#ff9416', '#f57c08', 8, .32, .25, .08, .4, .5)), [Matrix.Translation(p) for p in qua])
     for p in q.sample([p for p in qua if p.y < goc.y - .25], 5): li_xi(p + V((0, -.12, -.12)), q.uniform(-14, 14), .56, 82)
     torus(.40, .030, goc + V((0, 0, .02)), m=DO)
-def cay_mai(at):  # mai vàng dáng bonsai trên thềm
-    chau_su(at, .30, .34); ngon = []; goc = at + V((0, 0, .28)); cay(goc, (-.30, 0, 1), .62, .060, 3, go('#5a3e2a', '#2e1c10', (9, 9, 3), .8), ngon, 1.0, .05); ms, la = [], []
-    for p, d, bac in ngon:
-        for _ in range(3): n = V((q.uniform(-1, 1), q.uniform(-1.3, .5), q.uniform(-.2, 1.2))).normalized(); ms.append(huong(p + n * q.uniform(.02, .07), n, q.uniform(0, 6.3), q.uniform(.8, 1.15)))
-        if q.random() < .35: la.append(huong(p, V((q.uniform(-1, 1), q.uniform(-1, .4), q.uniform(0, 1))), q.uniform(0, 6.3), q.uniform(.8, 1.2)))
-    gieo(hoa(.074, vai('#ffdc2e'), paint('#e07b12', .5, .1)), ms); gieo(la_cay(.12, .030, vai('#8fb83a')), la); treo(ngon, 3, 0)
-
 def met(at, r):  # mẹt tre
     o = wear(lathe('met', [(0, .02, 1), (r * .92, .02), (r, .09, 1), (r * 1.03, .09, 1), (r * .95, 0, 1), (0, 0, 1)]), dan('#e6c88a', '#cfa95e', '#8a6632', .10, .05)); o.location = at; torus(r * 1.01, .026, at + V((0, 0, .085)), m=go('#d8ac62', '#a87a38', (6, 6, 6), .6))
 def banh_chung(at):
@@ -317,23 +306,7 @@ def ngu_qua(at):  # mâm ngũ quả trên mâm đồng chân cao
     for m, r, ps in ((cam_, .15, ((-.42, .05, .16), (.44, .02, .16), (-.22, -.16, .30), (.30, .34, .22))), (hong_, .14, ((.22, -.18, .29), (-.44, .30, .18), (.56, .26, .14))), (tao, .15, ((0, -.28, .27), (-.36, .02, .40), (.38, .04, .40)))):
         for p in ps: wear(ball(r, c + V(p), (1, 1, .90)), m); tru(c + V(p) + V((0, 0, r * .82)), c + V(p) + V((.01, 0, r * 1.02)), .010, vai('#4a3a1a'), 8)
     nho = nham(paint('#5a2a6e', .25, .4), .5); gieo(wear(ball(.062, (0, 0, 0)), nho), [Matrix.Translation(c + V((.52 + q.uniform(-.13, .13), -.30 + q.uniform(-.13, .13), .20 - .05 * k / 8 + q.uniform(-.03, .06)))) for k in range(18)])
-def dua_hau(at):  # cặp dưa hấu dán giấy đỏ
-    truoc = set(scene.objects)
-    vo = chat('#5fa544', '#3f8436', 2, .28, .05, 0, .5, .5)
-    for x, y, g in ((-.42, .02, -8), (.40, -.10, 10)):
-        p = at + V((x, y, .37)); wear(ball(.38, p, (1, 1, .98)), vo)
-        for k in range(9): a = 2 * math.pi * k / 9; limb([p + V((.384 * math.sin(t) * math.cos(a + .10 * math.sin(9 * t + k)), .384 * math.sin(t) * math.sin(a + .10 * math.sin(9 * t + k)), .377 * math.cos(t))) for t in np.linspace(.18, 2.7, 26)], [.004] + [.015] * 24 + [.004], paint('#17401a', .3, .4))
-        limb([p + V((0, 0, .37)), p + V((.03, -.02, .44)), p + V((.10, -.03, .46))], (.022, .016, .012), vai('#7a8a3a'))
-        def dan_(): wear(box((.26, .26, .012), (0, 0, 0), (0, 0, math.pi / 4), .003), DO); chu('Lộc' if x > 0 else 'Phúc', (0, 0, .010), .115, VANG_, (0, 0, 0), 'timesbi.ttf', .004)
-        n = V((math.sin(math.radians(g)), -.76, .64)).normalized(); t = cum(dan_); m = Matrix.Translation(p + n * .392) @ n.to_track_quat('Z', 'Y').to_matrix().to_4x4()
-        for o in t: o.matrix_world = m @ o.matrix_world
-    doi(moi(truoc), k=1.18, goc=at)
 def phao(cho_): o = join([tru((0, 0, 0), (0, 0, .13), .027, DO, 14), tru((0, 0, .13), (0, 0, .143), .0275, VANG_, 14)]); gieo(o, [huong(p, d) for p, d in cho_])  # từng quả pháo: (gốc, hướng)
-def phao_cuon(at):  # bánh pháo cuộn tròn trên sân
-    ds = []
-    for k in range(64): a, r = .42 * k ** .88, .10 + .0144 * k ** .94; ds += [(at + V((r * math.cos(a), r * math.sin(a), .035 + .055 * s)), (math.cos(a + 1.1), math.sin(a + 1.1), .2)) for s in (0, 1)]
-    phao(ds)
-
 def mat_giua():  # chiếu hoa viền hồi văn, mặt trống đồng, mứt trà lì xì ở bốn góc
     def f():
         a, z = GIUA + .06, SAP + .004; wear(box((2 * a, 2 * a, .02), (0, 0, z), bevel=0), dan('#f3e4b4', '#e6cf92', '#b89a5a')); do_ = dan('#b8231b', '#a01a14', '#5e0c08')
@@ -367,13 +340,11 @@ def nui_da(at, R, H, hat):  # đảo đá vôi: vách dựng đứng có khía d
     X, Y = at[0] + r * np.cos(th), at[1] + r * np.sin(th); C = dai(san * .6 + ria * .4, ((.25, '#5f5a4e'), (.45, '#a39b86'), (.70, '#ded5bd'))); C = tron(C, '#3a3a34', np.exp(-((t - .03) / .03) ** 2) * .8); xanh = ss(.52, .60, nhieu(th * R * 3, t * H * 3, 1.3, 3, hat + 3) + .42 * t - .22); C = tron(C, '#4f7f34', xanh); luoi(X, Y, z, C, mat_mau(.9, .2, .5, 16))
     cho_ = np.argwhere((xanh > .6) & (np.sin(th) < .5)); cho_ = cho_[np.random.RandomState(hat).permutation(len(cho_))[:int(190 * R * H)]]
     for h in ('#4f8a34', '#6fa83e', '#34682a'): l = bui(.105, 26, nham(paint(h, .6, .1), .25)); gieo(l, [Matrix.Translation((X[i, j], Y[i, j], z[i, j])) @ Matrix.Rotation(q.uniform(0, 6.3), 4, 'Z') @ Matrix.Scale(q.uniform(.7, 1.35), 4) for i, j in cho_[::3 if h[1] != '6' else 2]])
-def san_ho(at, h, k=1, kieu=0):
+def san_ho(at, h, k=1):
     def f():
         m = chat(h, mix(h, '#ffffff', .6), 14, .7, .5); ng = []
-        if kieu: [wear(ball(r, (x, y, .02), (1, 1, .75)), chat(h, mix(h, '#000000', .6), 26, .8, 1)) for r, x, y in ((.13, 0, 0), (.09, .15, .06), (.07, -.10, .11))]
-        else:
-            for i in range(7): a = 2 * math.pi * i / 7; cay((0, 0, 0), (math.cos(a), math.sin(a), .9), .13, .024, 1, m, ng, .8, .02)
-            gieo(wear(ball(.020, (0, 0, 0)), m), [Matrix.Translation(p) for p, _, _ in ng])
+        for i in range(7): a = 2 * math.pi * i / 7; cay((0, 0, 0), (math.cos(a), math.sin(a), .9), .13, .024, 1, m, ng, .8, .02)
+        gieo(wear(ball(.020, (0, 0, 0)), m), [Matrix.Translation(p) for p, _, _ in ng])
     return doi(cum(f), at, (0, 0, q.uniform(0, 360)), k)
 def rua(at, goc, k=1):  # rùa biển
     def f():
@@ -387,21 +358,17 @@ def ca_heo(at, goc, k=1):  # cá heo đang nhảy
     return doi(cum(f), at, (0, 0, goc), k)
 def bien():
     X, Y = canh_luoi(); bo = xa_ban(X, Y, 7) - 3.98 - .44 * (nhieu(X, Y, .9, 3, 5) - .5); nuoc = DAT - .10
-    dao = [(*cho(15.5, 20)[:2], .74, 1.85), (*cho(25.5, 13)[:2], .50, 1.0), (*cho(5.5, 9)[:2], .60, 1.2), (*cho(85, 19)[:2], .70, 1.75), (*cho(95, 24)[:2], .46, .85), (*cho(72, 7)[:2], .52, 1.0), (*cho(48, -2)[:2], .62, 1.1), (*cho(90, 2)[:2], .60, 1.3), (*cho(22, -3)[:2], .5, 1.1)]
+    dao = [(*cho(15.5, 20)[:2], .74, 1.85), (*cho(5.5, 9)[:2], .60, 1.2), (*cho(85, 19)[:2], .70, 1.75), (*cho(48, -2)[:2], .62, 1.1), (*cho(90, 2)[:2], .60, 1.3)]
     vat = [(*cho(10, 57)[:2], .30), (*cho(89, 56)[:2], .22), (*cho(24, 67)[:2], .12)]
-    s = np.minimum.reduce([bo] + [np.hypot(X - x, (Y - y)) - r * .86 for x, y, r, _ in dao] + [np.hypot((X - x) * .55, Y - y) - r + .10 for x, y, r in vat]); Z, C = nuoc_bien(s, X, Y, .03, DAT); luoi(X, Y, Z, C, mat_mau(.9, .5, .25, 60, .10))
+    s = np.minimum.reduce([bo] + [np.hypot(X - x, (Y - y)) - r * .86 for x, y, r, _ in dao] + [np.hypot((X - x) * .55, Y - y) - r + .10 for x, y, r in vat]); Z, C = nuoc_bien(s, X, Y, .03, DAT, .28); luoi(X, Y, Z, C, mat_mau(.9, .5, .25, 60, .10))
     for i, (x, y, r, h) in enumerate(dao): nui_da((x, y, nuoc - .06), r, h, 10 + i * 5)
-    cheo(cum(sap, '#c89a62', '#8e6436', '#fff6e4')); thuyen_buom((*vat[0][:2], nuoc - .05), 18, 1.02); ghe((*vat[1][:2], nuoc - .03), -14, 1.15); ca_heo((*vat[2][:2], nuoc + .02), 200, .95); ca_heo((*cho(30.5, 64.5)[:2], nuoc - .02), 205, .78); ghe((*cho(77.5, 67)[:2], nuoc - .03), 24, .9, ('#c8752c', '#8e4a18'), ('#2f5f8a',))
-    thuyen_buom((*cho(62, 3)[:2], nuoc - .05), -20, .5); dua(cho(27.5, 27), 1.05, (-.30, .05), .80); dua(cho(24.6, 28.8), .80, (-.42, -.05), .72); dua(cho(74, 27.5), 1.0, (.34, .05), .80)
-    for sx, sy, r, h, g in ((17.5, 50.6, .13, '#f0762e', 10), (31, 60.5, .11, '#e8504a', 40), (69, 60.2, .13, '#f0762e', 0), (84.5, 49.4, .10, '#d8486a', 20)): sao_bien(cho(sx, sy) + V((0, 0, -.01)), r, h, g)
-    for sx, sy in ((22.5, 54.2), (39, 65.6), (62.5, 64.6), (79, 53.6), (36, 21.6), (66, 23)): p = cho(sx, sy); limb([p + V((r * math.cos(a), r * math.sin(a), .03 + .5 * (.07 - r))) for a, r in [(j * .55, .070 * (1 - j / 20)) for j in range(19)]], [.026 * (1 - j / 22) for j in range(19)], chat('#ffe9d2', '#d8a27c', 16, .4, .2))
-    chim = [manh([(0, .05, 0), (0, -.06, 0), (s * .16, .03, .07), (s * .34, -.05, .03), (s * .15, -.05, .06)], [(0, 1, 4, 2), (2, 4, 3)], (vai('#ffffff'),), [0, 0]) for s in (-1, 1)]; ms = [Matrix.Translation(cho(a, b, 1.2)) @ Matrix.Rotation(q.uniform(-.8, .8), 4, 'Z') @ Matrix.Scale(k, 4) for a, b, k in ((36, 6, .8), (40, 9.5, .6), (91, 38, .8), (6, 45, .7), (94, 34, .55))]; [gieo(c, ms) for c in chim]
+    cheo(cum(sap, '#c89a62', '#8e6436', '#fff6e4')); thuyen_buom((*vat[0][:2], nuoc - .05), 18, 1.02); ghe((*vat[1][:2], nuoc - .03), -14, 1.15); ca_heo((*vat[2][:2], nuoc + .02), 200, .95)
+    dua(cho(27.5, 27), 1.05, (-.30, .05), .80); dua(cho(24.6, 28.8), .80, (-.42, -.05), .72); dua(cho(74, 27.5), 1.0, (.34, .05), .80)
+    chim = [manh([(0, .05, 0), (0, -.06, 0), (s * .16, .03, .07), (s * .34, -.05, .03), (s * .15, -.05, .06)], [(0, 1, 4, 2), (2, 4, 3)], (vai('#ffffff'),), [0, 0]) for s in (-1, 1)]; ms = [Matrix.Translation(cho(a, b, 1.2)) @ Matrix.Rotation(q.uniform(-.8, .8), 4, 'Z') @ Matrix.Scale(k, 4) for a, b, k in ((36, 6, .8), (40, 9.5, .6))]; [gieo(c, ms) for c in chim]
     # giữa bàn: phá nước cạn trong viền cát, trống đồng gỉ xanh
-    a, y = GIUA + .06, .14; X, Y = giua_luoi(a); s = 2.22 + .14 * (nhieu(X, Y, 1.6, 3, 9) - .5) - xa_ban(X, Y - .08, 4); Z, C = nuoc_bien(s, X, Y, .02, SAP + .06); luoi(X, Y, np.maximum(Z, SAP + .004), C, mat_mau(.9, .5, .25, 60, .10)); thung = dan('#e2c488', '#c8a464', '#7a5a2c', .05, .03); cheo(cum(lambda: [limb([(-a * c - a * s_, -a * s_ + a * c, 0), (a * c - a * s_, a * s_ + a * c, 0)], (.045, .045), thung) for c, s_ in ((1, 0), (0, 1), (-1, 0), (0, -1))]), SAP + .03); trong_dong(1.88, SAP + .07, y, '#e8c87a', '#1f6f68'); tru((0, y, SAP), (0, y, SAP + .07), 1.91, paint('#3f7f74', .5, .1, .5), 128); z = SAP + .02
-    for x, y_, h, k, kieu in ((-2.36, .30, '#ff6f8f', 1, 0), (-2.52, -.02, '#ffa03a', .8, 0), (-2.28, -.24, '#b06ae0', .8, 1), (2.36, .26, '#ff8a3a', 1, 0), (2.50, -.08, '#e85a9a', .85, 0), (.34, 2.30, '#ff6f8f', .8, 0), (-.36, 2.28, '#b06ae0', .8, 1), (0, 2.46, '#ffa03a', .75, 0), (.42, -2.34, '#ff7a5a', .85, 0), (-.40, -2.36, '#f0b03a', .85, 1)): san_ho((x, y_ + y, z), h, k, kieu)
+    a, y = GIUA + .06, .14; X, Y = giua_luoi(a); s = 2.22 + .14 * (nhieu(X, Y, 1.6, 3, 9) - .5) - xa_ban(X, Y - .08, 4); Z, C = nuoc_bien(s, X, Y, .02, SAP + .06, .28); luoi(X, Y, np.maximum(Z, SAP + .004), C, mat_mau(.9, .5, .25, 60, .10)); thung = dan('#e2c488', '#c8a464', '#7a5a2c', .05, .03); cheo(cum(lambda: [limb([(-a * c - a * s_, -a * s_ + a * c, 0), (a * c - a * s_, a * s_ + a * c, 0)], (.045, .045), thung) for c, s_ in ((1, 0), (0, 1), (-1, 0), (0, -1))]), SAP + .03); trong_dong(1.88, SAP + .07, y, '#e8c87a', '#1f6f68'); tru((0, y, SAP), (0, y, SAP + .07), 1.91, paint('#3f7f74', .5, .1, .5), 128); z = SAP + .02
+    for x, y_, h, k in ((-2.36, .30, '#ff6f8f', 1), (2.36, .26, '#ff8a3a', 1), (0, 2.46, '#ffa03a', .75), (.42, -2.34, '#ff7a5a', .85)): san_ho((x, y_ + y, z), h, k)
     rua((-1.62, -1.36 + y, z + .03), 205, .95); rua((1.66, 1.30 + y, z + .03), 25, .85)
-    for i, (x, y_, g) in enumerate(((1.55, -1.52, 160), (1.80, -1.32, 150), (1.70, -1.66, 170), (-1.55, 1.50, -20), (-1.78, 1.34, -10), (.10, -2.48, 80))): ca((x, y_ + y, z + .05), g, paint(('#ffb020', '#3a8af0', '#ff6a2a')[i % 3], .3, .5), paint('#ffffff', .4), .9)
-    for x, y_, r, h in ((-3.12, .08, .13, '#f0762e'), (3.14, .12, .13, '#e8504a'), (.05, 3.02, .12, '#f0762e'), (.10, -3.02, .13, '#d8486a')): sao_bien((x, y_ + y - .06, SAP + .05), r, h, q.uniform(0, 72))
     sky('#cfe6ff', .52); lamp('SUN', (-6, -1.2, 7), (0, 0, 0), 3.3, (1, .94, .82), .04)
 
 # ================= Phố cổ đêm đèn lồng: bến gỗ trên sông, dãy nhà vàng phía sau =================
@@ -491,24 +458,25 @@ def ruong():
     def dat_doi(X, Y):  # độ cao sườn đồi chia bậc; trả về độ cao, số bậc, phần lẻ trong bậc
         H = .20 * (Y + .6) + 1.05 * (nhieu(X, Y, .30, 2, 21) - .5) + .16 * (nhieu(X, Y, 1.0, 2, 22) - .5) + .10 * np.abs(X) * ss(1, 6, Y); H = H * ss(3.7, 6.3, xa_ban(X, Y, 8)); L = H / bac; t = np.floor(L); f = L - t; return bac * t, t, f
     X, Y = canh_luoi(1080, 1480); z0, t, f = dat_doi(X, Y); xa = xa_ban(X, Y, 8) + .22 * (nhieu(X, Y, .8, 3, 8) - .5); gan = 1 - ss(3.98, 4.20, xa); n1, n2 = nhieu(X, Y, 3, 4, 1), nhieu(X, Y, 14, 3, 2)
-    chin = np.floor(nhieu(X * .9, t * 1.7, .55, 1, 33) * 7.3 + t * 1.37) % 5 == 1  # thửa lúa chín, còn lại lúa xanh
-    vach, bo = ss(.86, .97, f), (1 - ss(.05, .09, f)); Z = DAT + z0 + bac * vach + .028 * bo
-    C = np.where(chin[..., None], dai(n1, ((.2, '#7c8a2c'), (.8, '#9a9c38'))), dai(n1, ((.2, '#3f6a20'), (.8, '#5f8f2c')))); C = tron(C, '#5c4422', vach * (.55 + .5 * n2)); C = tron(C, '#6f9a34', np.maximum(bo, .55 * vach * (n1 > .5)) * (.6 + .5 * n2))
-    co_ = dai(n1 * .5 + n2 * .5, ((.25, '#5a8a2c'), (.75, '#86b244'))); C = C + (co_ - C) * gan[..., None]; Z = Z * (1 - gan) + (DAT + .012 * (n2 - .5)) * gan; luoi(X, Y, Z, np.dstack((C, np.zeros(X.shape))), mat_mau(.95, .35, .5, 40, .06))
+    loai = np.floor(nhieu(X * .9, t * 1.7, .55, 1, 33) * 7.3 + t * 1.37) % 5  # 0, 3: lúa xanh; 1: lúa chín; 2: ruộng nước; 4: mạ non
+    vach, bo = ss(.86, .97, f), (1 - ss(.05, .09, f)); Z = DAT + z0 + bac * vach + .028 * bo; nuoc = np.isin(loai, (2, 4)) & (f > .09) & (f < .86)
+    C = np.select([loai[..., None] == 1, nuoc[..., None]], [dai(n1, ((.2, '#b08a24'), (.8, '#d8b43c'))), dai(n1, ((.2, '#4f8296'), (.8, '#8fbccb')))], dai(n1, ((.2, '#3f6a20'), (.8, '#5f8f2c')))); C = tron(C, '#5c4422', vach * (.55 + .5 * n2)); C = tron(C, '#6f9a34', np.maximum(bo, .55 * vach * (n1 > .5)) * (.6 + .5 * n2))
+    co_ = dai(n1 * .5 + n2 * .5, ((.25, '#5a8a2c'), (.75, '#86b244'))); C = C + (co_ - C) * gan[..., None]; Z = Z * (1 - gan) + (DAT + .012 * (n2 - .5)) * gan; luoi(X, Y, Z, np.dstack((C, nuoc * (1 - gan))), mat_mau(.95, .35, .5, 40, .06))
     # rải lúa lên từng thửa
-    b = .074; gx, gy = np.meshgrid(np.arange(-5.4, 5.4, b), np.arange(-5.5, 9.4, b)); R = np.random.RandomState(4); gx, gy = gx + R.uniform(-.026, .026, gx.shape), gy + R.uniform(-.026, .026, gy.shape); z0, t, f = dat_doi(gx, gy); xa = xa_ban(gx, gy, 8) + .22 * (nhieu(gx, gy, .8, 3, 8) - .5); chin = np.floor(nhieu(gx * .9, t * 1.7, .55, 1, 33) * 7.3 + t * 1.37) % 5 == 1
+    b = .074; gx, gy = np.meshgrid(np.arange(-5.4, 5.4, b), np.arange(-5.5, 9.4, b)); R = np.random.RandomState(4); gx, gy = gx + R.uniform(-.026, .026, gx.shape), gy + R.uniform(-.026, .026, gy.shape); z0, t, f = dat_doi(gx, gy); xa = xa_ban(gx, gy, 8) + .22 * (nhieu(gx, gy, .8, 3, 8) - .5); lo = np.floor(nhieu(gx * .9, t * 1.7, .55, 1, 33) * 7.3 + t * 1.37) % 5
     tot, k = (f > .11) & (f < .84) & (xa > 4.16), np.arange(gx.size).reshape(gx.shape)
     def trong_lua(chon, o): gieo(o, [Matrix.Translation((x, y, DAT + z)) @ Matrix.Rotation(q.uniform(0, 6.3), 4, 'Z') @ Matrix.Scale(q.uniform(.8, 1.2), 4) for x, y, z in zip(gx[chon], gy[chon], z0[chon])])
-    trong_lua(tot & ~chin & (k % 2 == 0), khom(.17, .0085, 6, vai('#7fc03c'))); trong_lua(tot & ~chin & (k % 2 == 1), khom(.16, .0085, 6, vai('#6cac34'))); trong_lua(tot & chin, khom(.17, .0095, 6, vai('#b4b040')))
+    trong_lua(tot & np.isin(lo, (0, 3)) & (k % 2 == 0), khom(.17, .0085, 6, vai('#7fc03c'))); trong_lua(tot & np.isin(lo, (0, 3)) & (k % 2 == 1), khom(.16, .0085, 6, vai('#5a9c2c'))); trong_lua(tot & (lo == 1), khom(.17, .0095, 6, vai('#e8c040'))); trong_lua(tot & (lo == 4) & (k % 3 == 0), khom(.11, .0065, 5, vai('#a4d84c')))
     vien = (xa > 3.55) & (xa < 4.12) & (R.rand(*gx.shape) < .55); gieo(khom(.09, .008, 5, vai('#8cc04a')), [Matrix.Translation((x, y, DAT)) @ Matrix.Rotation(q.uniform(0, 6.3), 4, 'Z') @ Matrix.Scale(q.uniform(.6, 1.2), 4) for x, y in zip(gx[vien], gy[vien])])
+    for h in ('#ffffff', '#ffd83a', '#e86aa8'): gieo(hoa(.036, vai(h), NHUY), [huong((x, y, DAT + .075), (q.uniform(-.3, .3), q.uniform(-.7, 0), 1), q.uniform(0, 6)) for x, y in zip(gx[vien], gy[vien]) if q.random() < .035])
     def dat_len(sx, sy):  # chỗ đứng trên sườn đồi hiện ở (sx, sy)
         z = DAT
         for _ in range(12): p = cho(sx, sy, z); z = z * .5 + .5 * (DAT + float(dat_doi(np.array([[p.x]]), np.array([[p.y]]))[0][0, 0]))
         return V((p.x, p.y, z))
-    nha_san(dat_len(13, 20), 14, 1.25); nha_san(dat_len(88, 17.5), -16, 1.2); cay_tan(dat_len(4, 24), .62, .52); cay_tan(dat_len(97, 26), .55, .46, ('#6a9a34', '#93bf4c')); dua(dat_len(20, 24), 1.05, (.10, 0), .62); dua(dat_len(80, 23), 1.0, (-.10, 0), .60)
-    trau(dat_len(11, 60), 20, 1.35); nguoi_non(dat_len(17.5, 56), '#2f5f9a', 40, 1.25); trau(dat_len(88, 61), 200, 1.3)
-    co(dat_len(27.5, 68), 160, 1.0)
-    rom = chat('#e6c060', '#c4963a', 26, .95, .7); doi(cum(lambda: wear(lathe('rom', [(0, 0, 1), (.30, 0, 1), (.33, .14), (.26, .34), (.12, .52), (.02, .62), (0, .62)]), rom)), dat_len(27, 21), k=.95)
+    nha_san(dat_len(13, 20), 14, 1.25); nha_san(dat_len(88, 17.5), -16, 1.2); nha_san(dat_len(33, -.5), 6, .95); cay_tan(dat_len(4, 24), .62, .52); cay_tan(dat_len(23.5, 14), .55, .46); cay_tan(dat_len(76, 12), .60, .48); cay_tan(dat_len(97, 26), .55, .46, ('#6a9a34', '#93bf4c')); cay_tan(dat_len(62, 1), .5, .42); dua(dat_len(20, 24), 1.05, (.10, 0), .62); dua(dat_len(80, 23), 1.0, (-.10, 0), .60)
+    trau(dat_len(11, 60), 20, 1.35); nguoi_non(dat_len(17.5, 56), '#2f5f9a', 40, 1.25); trau(dat_len(88, 61), 200, 1.3); nguoi_non(dat_len(81, 65.5), '#a8322a', -30, 1.25, 38); nguoi_non(dat_len(74.5, 68.5), '#5a3a8a', 20, 1.25, 42); nguoi_non(dat_len(94.5, 52.5), '#e8dcc0', 150, 1.2)
+    for a, b_, g, k_ in ((22, 65.5, 20, 1.1), (27.5, 68, 160, 1.0), (4, 50.5, 0, 1.0), (96, 45.5, 200, 1.0), (70, 20.5, 180, .85)): co(dat_len(a, b_), g, k_)
+    rom = chat('#e6c060', '#c4963a', 26, .95, .7); [doi(cum(lambda: wear(lathe('rom', [(0, 0, 1), (.30, 0, 1), (.33, .14), (.26, .34), (.12, .52), (.02, .62), (0, .62)]), rom)), dat_len(*p), k=k_) for p, k_ in (((27, 21), .95), ((71.5, 15.5), .8))]
     cheo(cum(sap, '#8e5c34', '#54301a', '#f2e4c0'))
     # giữa bàn: thửa ruộng vừa cấy trong bờ cỏ, trống đồng rêu
     a, y = GIUA + .06, .14; X, Y = giua_luoi(a); xa = xa_ban(X, Y, 14); n1, n2 = nhieu(X, Y, 3, 4, 1), nhieu(X, Y, 14, 3, 2); w = 1 - ss(a - .36, a - .30, xa + .08 * (n1 - .5)); C = dai(n1 * .5 + n2 * .5, ((.25, '#5a8a2c'), (.75, '#8ab848'))); C = tron(C, '#6a4c28', np.exp(-((xa - a + .33) / .035) ** 2) * .9); C = C * (1 - w[..., None]) + dai(n1, ((.2, '#86abb8'), (.8, '#bcd6dc'))) * w[..., None]
@@ -520,7 +488,7 @@ def ruong():
             if m_ < a - .42 and (p.xy - V((0, y)).xy).length > 2.02: ma.append(Matrix.Translation((p.x + q.uniform(-.015, .015), p.y + q.uniform(-.015, .015), SAP)) @ Matrix.Rotation(q.uniform(0, 6.3), 4, 'Z') @ Matrix.Scale(q.uniform(.85, 1.15), 4))
     gieo(khom(.15, .0085, 6, vai('#8fd044')), ma)
     for _ in range(520): d, e = q.uniform(-a + .05, a - .05), a - q.uniform(.04, .28); s = q.randrange(4); u, v_ = ((d, e), (d, -e), (e, d), (-e, d))[s]; co_v.append(Matrix.Translation(((u - v_) / math.sqrt(2), (u + v_) / math.sqrt(2), SAP + .06)) @ Matrix.Rotation(q.uniform(0, 6.3), 4, 'Z') @ Matrix.Scale(q.uniform(.6, 1.1), 4))
-    gieo(khom(.075, .008, 5, vai('#92c44c')), co_v)
+    gieo(khom(.075, .008, 5, vai('#92c44c')), co_v); gieo(hoa(.036, vai('#ffffff'), NHUY), [m_ @ Matrix.Translation((.02, 0, .07)) for m_ in co_v[::16]]); gieo(hoa(.036, vai('#ffd83a'), NHUY), [m_ @ Matrix.Translation((.02, 0, .07)) for m_ in co_v[5::16]])
     for i, (x, y_, g) in enumerate(((-2.40, .10, 10), (-2.66, -.06, 5), (-2.42, -.26, 20), (2.40, .20, 170), (2.68, .04, 185))): vit((x, y_ + y, SAP + .01), g, .95, '#fff6dc' if i % 2 == 0 else '#e8b84a')
     non = lambda x, y_: doi(cum(lambda: wear(lathe('non', [(.24, 0, 1), (.23, .006, 1), (0, .16, 1), (0, .15, 1), (.22, 0, 1)], 48), dan('#f4e2b4', '#e8d096', '#b8975a', .05, .02))), (x, y_ + y, SAP + .08), (8, 0, 0)); non(.24, 2.62); non(-.26, 2.60); non(.02, -2.62)
     sky('#cfe4ff', .70); lamp('SUN', (-6, -1.2, 6), (0, 0, 0), 3.7, (1, .90, .72), .05)
@@ -536,9 +504,9 @@ def diu(file, toi, mau, mo=2):  # ngoài mép sập: tối đi, nhạt màu, m�
     im.pixels.foreach_set(a.ravel()); im.save(quality=82)
 
 BO = {f.__name__: f for f in (bien, pho, ruong, tet)}
-DIU = {'pho': (.70, .80), 'ruong': (.74, .75)}  # nền: độ sáng, độ đậm màu còn lại ngoài mép sập. ANam giữ nguyên bien, tet
+DIU = {'bien': (.80, .75), 'pho': (.70, .80), 'tet': (.72, .80)}  # nền: độ sáng, độ đậm màu còn lại ngoài mép sập. ANam giữ nguyên ruong
 if __name__ == '__main__':
     assert set(want) <= set(BO), f'tên lạ: {set(want) - set(BO)}'
     rong = int(os.environ.get('RONG', 1400))  # đủ nét cho điện thoại 3x (rộng khoảng 1200 điểm ảnh) và máy tính; to hơn thì mạng yếu chờ lâu mới hiện. RONG=700 để xem nháp cho nhanh
-    for ten in want or BO:  # Khung 100 × 83,3cqw, tâm bàn ở 57% chiều cao: đủ cho màn điện thoại, màn máy tính thì cắt bớt mép trên
-        wipe(); t0 = time.time(); BO[ten](); print(f'DUNG {ten} {time.time() - t0:.0f}s', len(scene.objects)); cam.data.shift_y = .0583; chup(f'typhu/hinh/nen/{ten}.webp', rong, round(rong / 1.2), 10, 35, 100 if ten in DIU else 82); ten in DIU and diu(f'typhu/hinh/nen/{ten}.webp', *DIU[ten]); print('XONG', ten)
+    for ten in want or BO:  # ruộng nhiều lá nhỏ nên nén mạnh hơn. Khung 100 × 83,3cqw, tâm bàn ở 57% chiều cao: đủ cho màn điện thoại, màn máy tính thì cắt bớt mép trên
+        wipe(); t0 = time.time(); BO[ten](); print(f'DUNG {ten} {time.time() - t0:.0f}s', len(scene.objects)); cam.data.shift_y = .0583; chup(f'typhu/hinh/nen/{ten}.webp', rong, round(rong / 1.2), 10, 35, 100 if ten in DIU else 70); ten in DIU and diu(f'typhu/hinh/nen/{ten}.webp', *DIU[ten]); print('XONG', ten)
