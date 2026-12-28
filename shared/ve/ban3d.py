@@ -24,10 +24,6 @@ SIN_ = math.sin(math.radians(NGHIENG))
 def goc(px, py): return (px - 500) / 100, (510 - py) / 100 / SIN_  # điểm trên sàn hiện đúng ở điểm ảnh (px, py)
 def phang(pts, z, m): return wear(mesh('phang', [(x, y, z) for x, y in pts], [tuple(range(len(pts)))]), m)
 def vong_(x, y, r, k=48, a0=0, a1=360): return [(x + r * math.cos(math.radians(a0 + (a1 - a0) * t / k)), y + r * math.sin(math.radians(a0 + (a1 - a0) * t / k))) for t in range(k + (a1 - a0 < 360))]
-def rai(obs, cho):  # rải nhiều bản sao dùng chung lưới
-    o = join(obs) if len(obs) > 1 else obs[0]
-    for x, y in cho: c = o.copy(); scene.collection.objects.link(c); c.matrix_world = Matrix.Translation((x, y, 0)) @ o.matrix_world
-    bpy.data.objects.remove(o)
 def ni(h, h2): return nham(wood(h, h2, (14, 14, 14), 1, 0), .05)
 def ban_tron(vanh, nep, mat_ni):  # vành bán kính 4,32, lòng nỉ 3,80 ở z = 0; dựng thêm đồ trên mặt rồi gọi ke_ban()
     truoc = set(scene.objects); wear(lathe('vanh', [(3.78, -.10, 1), (3.80, .02), (3.88, .14), (4.05, .19), (4.22, .15), (4.32, .02), (4.31, -.16), (4.22, -.26, 1), (3.78, -.26, 1)], 160), vanh)
@@ -35,34 +31,19 @@ def ban_tron(vanh, nep, mat_ni):  # vành bán kính 4,32, lòng nỉ 3,80 ở z
 def ke_ban(truoc): doi(moi(truoc), (0, -CAO / math.tan(math.radians(NGHIENG)), CAO))  # nhấc lên độ cao bàn, dời xuôi theo hướng nhìn để tâm vẫn ở giữa ảnh
 def den(am): sky('#fff0dc', .42); lamp('AREA', (-6, 6, 9), (0, 0, 0), 1500, am, 2.6); lamp('AREA', (7, -5, 8), (0, 0, 0), 420, (.86, .92, 1), 5)
 
-def bai():  # bàn trà hội bạn: gạch bông tối cho tên người chơi nổi, vành gỗ khảm xà cừ, nỉ dập hoa văn trống đồng
-    gach = lambda h: nham(paint(h, .62, .05), .25); do_, kem, ngoc, vang = (gach(h) for h in ('#6e3222', '#94805a', '#1f4c50', '#8a6a34'))
-    for i, nen in enumerate((gach('#182a2f'), gach('#262e36'))):
-        t = [wear(box((.975, .975, .10), (0, 0, -.05), bevel=.012), nen)]
-        for a, b, g in ((1, 1, 180), (-1, 1, 270), (-1, -1, 0), (1, -1, 90)):
-            t += [phang([(a * .487, b * .487), *vong_(a * .487, b * .487, r, 14, g, g + 90)], z, m) for r, m, z in ((.40, do_, .002), (.30, kem, .004), (.19, ngoc, .006))]; t.append(phang([(0, 0), (a * .05, b * .14), (a * .20, b * .20), (a * .14, b * .05)], .003, vang))
-        rai(t, [(x - 4.5, y - 5.5) for x in range(10) for y in range(12) if (x + y) % 2 == i])
-    wear(box((14, 16, .1), (0, 0, -.12), bevel=0), vai('#101a1c')); noi, xa_cu = ni('#41906b', '#37805e'), paint('#e4f2ea', .15, .9, .15); truoc = ban_tron(go('#8a4a22', '#6a3416', (1.1, 1.1, 5), .34), DONG, ni('#256a4b', '#1e583e'))
+def bai():  # bàn trà hội bạn: sàn ván gỗ tối, vân mờ cho đỡ rối mắt, vành gỗ khảm xà cừ, nỉ dập hoa văn trống đồng
+    for k in range(9): wear(box((1.585, 16, .1), (k * 1.6 - 6.4, 0, -.05), bevel=.010), nham(wood(('#3d2a1e', '#402c20', '#3a281c')[k % 3], ('#33221a', '#35241a', '#302018')[k % 3], (2.2, .30, 2.2), .95, 0), .05))  # lì hẳn: bóng một chút là đèn hắt vệt sáng ở mép trái
+    wear(box((14, 16, .1), (0, 0, -.12), bevel=0), vai('#140c08')); noi, xa_cu = ni('#41906b', '#37805e'), paint('#e4f2ea', .15, .9, .15); truoc = ban_tron(go('#8a4a22', '#6a3416', (1.1, 1.1, 5), .34), DONG, ni('#256a4b', '#1e583e'))
     for k in range(48): a = 2 * math.pi * k / 48; o = phien([(-.075, 0), (0, -.12), (.075, 0), (0, .12)], 0, .03, xa_cu, .004); o.matrix_world = Matrix.Translation((4.055 * math.cos(a), 4.055 * math.sin(a), .185)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'X')
     [torus(r, w, (0, 0, 0), m=noi) for r, w in ((.78, .018), (.92, .012), (1.34, .012), (1.46, .018), (2.02, .012), (2.62, .018), (2.76, .012), (3.10, .012), (3.22, .020), (3.46, .012))]
     phang([((.27 if k % 2 else .70) * math.sin(math.pi * k / 14), (.27 if k % 2 else .70) * math.cos(math.pi * k / 14)) for k in range(28)], .012, noi); [torus(.075, .012, (1.13 * math.cos(a), 1.13 * math.sin(a), 0), m=noi) for a in [2 * math.pi * k / 30 for k in range(30)]]
     [phang([(r * math.cos(a + s), r * math.sin(a + s)) for r, s in ((2.80, 0), (3.07, .018), (2.80, .036))], .010, noi) for a in [2 * math.pi * k / 90 for k in range(90)]]; chim = [(-.36, .02), (-.18, -.05), (-.05, -.03), (.06, -.17), (.09, -.03), (.22, -.10), (.48, -.07), (.25, -.01), (0, .08), (-.14, .17), (-.13, .06)]
     for k in range(14): a = 2 * math.pi * k / 14; dat(phang(chim, .010, noi), (2.32 * math.cos(a), 2.32 * math.sin(a), 0), 0, 0, math.degrees(a) + 90)
     ke_ban(truoc); su, lam = paint('#f8f6ef', .18, .6), paint('#2456a8', .25, .5)
-    # ấm trà, chén, đĩa hạt dưa
-    gom, (x, y) = nham(paint('#b0583a', .5, .25), .4), goc(118, 122); t = set(scene.objects); wear(lathe('am', [(0, 0, 1), (.42, 0, 1), (.60, .16), (.66, .38), (.52, .64), (.30, .74, 1), (.32, .78), (.18, .86), (0, .88)]), gom); wear(ball(.09, (0, 0, .94)), gom); torus(.31, .020, (0, 0, .75), m=nham(paint('#7a3420', .5, .2), .4)); limb([(.55, 0, .30), (.86, 0, .42), (1.04, 0, .74)], (.15, .10, .065), gom); limb([(-.52, 0, .58), (-.90, 0, .66), (-.96, 0, .32), (-.58, 0, .20)], (.055,) * 4, gom); doi(moi(t), (x, y, 0), (0, 0, -32), 1.05)
-    for px, py in ((238, 60), (52, 250)): x, y = goc(px, py); o = wear(lathe('chen', [(0, 0, 1), (.17, 0, 1), (.20, .05), (.35, .22), (.41, .36, 1), (.34, .36, 1), (.27, .20), (0, .12, 1)]), su); o.location = (x, y, 0); torus(.375, .018, (x, y, .358), m=lam); phang(vong_(x, y, .305), .27, nham(paint('#a85a16', .5, 0), .1))
+    # ấm trà ở góc trái dưới (góc trái trên có nút Nhật ký che), đĩa hạt dưa
+    gom, (x, y) = nham(paint('#b0583a', .5, .25), .4), goc(112, 900); t = set(scene.objects); wear(lathe('am', [(0, 0, 1), (.42, 0, 1), (.60, .16), (.66, .38), (.52, .64), (.30, .74, 1), (.32, .78), (.18, .86), (0, .88)]), gom); wear(ball(.09, (0, 0, .94)), gom); torus(.31, .020, (0, 0, .75), m=nham(paint('#7a3420', .5, .2), .4)); limb([(.55, 0, .30), (.86, 0, .42), (1.04, 0, .74)], (.15, .10, .065), gom); limb([(-.52, 0, .58), (-.90, 0, .66), (-.96, 0, .32), (-.58, 0, .20)], (.055,) * 4, gom); doi(moi(t), (x, y, 0), (0, 0, -32), 1.0)
     x, y = goc(884, 118); o = wear(lathe('dia', [(0, .02, 1), (.50, .02, 1), (.80, .16, 1), (.82, .19, 1), (.78, .19, 1), (.50, .07), (0, .06, 1)]), su); o.location = (x, y, 0); torus(.75, .018, (x, y, .175), m=lam); [wear(ball(.035, (x + .665 * math.cos(a), y + .665 * math.sin(a), .140), (1, 1, .3)), lam) for a in [2 * math.pi * k / 26 for k in range(26)]]; hat = [nham(paint(h, .4, .2), .4) for h in ('#5a1418', '#7a1c1e', '#2a1210')]
     for _ in range(210): r, a = .52 * rnd.random() ** .5, rnd.uniform(0, 6.283); dat(wear(ball(.062, (0, 0, 0)), rnd.choice(hat)), (x + r * math.cos(a), y + r * math.sin(a), .12 + .14 * (1 - r / .52) + rnd.uniform(0, .05)), rnd.uniform(-30, 30), rnd.uniform(-30, 30), rnd.uniform(0, 360)).matrix_world @= Matrix.Diagonal((1.35, .72, .34, 1))
-    # quạt nan đan, bộ bài úp
-    x, y = goc(112, 902); t, nan, vien = set(scene.objects), [go(a, b, (9, 1.2, 4), .75) for a, b in (('#f0d69a', '#d8b468'), ('#d8b064', '#b88c40'))], go('#a83a2a', '#7a2418'); n = 13; q = 1.36 / n
-    for i in range(n):
-        for j in range(n):
-            u, v = (i - n // 2) * q, (j - n // 2) * q
-            if (u / .70) ** 2 + (v / .78) ** 2 < .92: c = (i + j) % 2; o = wear(box((q * .96, q * .80, .035) if c else (q * .80, q * .96, .035), (u, v, .06), bevel=.012), nan[c])
-    torus(.70, .045, (0, 0, .06), m=vien, k=(1.0, 1.11, 1)); limb([(0, -.72, .07), (0, -1.10, .07), (0, -1.50, .07)], (.055, .060, .070), go('#a8703a', '#6e4420')); doi(moi(t), (x, y, 0), (0, 0, 128), .98)
-    x, y = goc(872, 910); lung, mep = paint('#a8242a', .4, .3), vai('#fbf4e4')
-    for i, g in enumerate((-24, -4, 18)): t = set(scene.objects); wear(box((.66, .96, .02), (0, 0, 0), bevel=.008), mep); wear(box((.56, .86, .022), (0, 0, .001), bevel=.006), lung); [torus(r, .010, (0, 0, .012), m=DONG) for r in (.20, .15)]; phang(sao5(0, 0, .11, .45), .014, DONG); doi(moi(t), (x + .18 * i, y - .03 * i, .03 + .03 * i), (0, 0, -g))
     den((1, .90, .74)); chup('shared/bia/ban.webp', 1000, 1020, 10, NGHIENG)
 def bang():  # bàn poker quán rượu: nỉ xanh (ANam chọn), hạ tối cho mũi tên cam trong shared/cards.css nổi từ 3:1
     for i in range(12):

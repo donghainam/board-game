@@ -1461,8 +1461,8 @@ Hình là ảnh WebP xuất sẵn, nguồn vẽ là SVG viết bằng code hoặ
 ### Tranh bìa và mặt bàn đánh bài
 
 - **21 tranh bìa** 640×400 (`shared/bia/<ký tự đầu mã phòng>.webp`, Gom thú, Xếp khối không có phòng nên là `gomthu.webp`, `xepkhoi.webp`), mỗi game một cảnh riêng. Lá J, Q, K trên bìa dùng nhân vật Áo dài khăn đóng, Áo dài, Ông Địa. Hình UNO, BANG!, Exploding Kittens tự vẽ, không có logo hay nhân vật gốc.
-- **Mặt bàn** cho mọi game dùng `roundTable`, dựng 3D bằng Blender (ANam chốt 24/12/2026, thay hình SVG). Ảnh đặt ở `.rt-felt`, đúng tỉ lệ 1:1,02 của `.rt-stage`; vành bàn trùng vòng ghế, đồ bày chỉ nằm ở bốn góc sàn. Tên và dòng phụ của ghế có nhãn nền tối để đọc được ở cả giao diện sáng và tối.
-  - **Bàn trà** (`shared/bia/ban.webp`), 8 game bài dùng chung: nỉ xanh dập hoa văn trống đồng, vành gỗ khảm xà cừ, nền gạch bông, ấm trà, đĩa hạt dưa, quạt nan. Gạch giữ tông tối, để sáng thì chói và lấn tên người chơi.
+- **Mặt bàn** cho mọi game dùng `roundTable`, dựng 3D bằng Blender (ANam chốt 24/12/2026, thay hình SVG). Ảnh đặt ở `.rt-felt`, đúng tỉ lệ 1:1,02 của `.rt-stage`; vành bàn trùng vòng ghế, đồ bày chỉ nằm ở góc sàn. Tên và dòng phụ của ghế có nhãn nền tối để đọc được ở cả giao diện sáng và tối.
+  - **Bàn trà** (`shared/bia/ban.webp`), 8 game bài dùng chung: nỉ xanh dập hoa văn trống đồng, vành gỗ khảm xà cừ, sàn ván gỗ tối vân mờ, đĩa hạt dưa ở góc phải trên, ấm trà ở góc trái dưới (góc trái trên có nút Nhật ký che). ANam chọn sàn này 28/12/2026 thay gạch bông vì hoa văn gạch nổi ngang lá bài, rối mắt: nền quanh bàn phải dịu hơn lá bài và tên người chơi.
   - **Bàn poker quán rượu** (`loanda/hinh/mat-ban.webp`), riêng BANG!: nỉ xanh sẫm dập sao cảnh sát, móng ngựa, dây thừng; vành da đóng đinh đồng, sàn ván gỗ, chai rượu, phỉnh, súng, mũ. ANam chọn nỉ xanh; nỉ hạ tối để mũi tên cam "ai bắn ai" tương phản 3,8:1. Không đặt tên `ban.webp` vì đó là hình lá Bang!, có test báo.
 
 **Sửa hình:**
@@ -1471,7 +1471,7 @@ Hình là ảnh WebP xuất sẵn, nguồn vẽ là SVG viết bằng code hoặ
    - Ảnh xem trước khi gửi link (`shared/bia/xem-truoc/`, 640×336 .jpg) tự xuất kèm; bìa V, N dựng bằng Blender xong thì chạy thêm `node typhu/ve/xuat.mjs xem`. Zalo, Facebook giữ ảnh cũ một thời gian, muốn mới ngay thì dùng công cụ kiểm tra chia sẻ của họ.
 3. Tăng `BIA_V` trong `shared/covers.js`; mặt bàn thì tăng `?v=` của ảnh: bàn trà trong `shared/cards.css` (kèm `cards.css?v=` trong các `index.html`), bàn BANG! trong `loanda/index.html`, bàn Cờ vua trong `covua/board.js`.
 
-- **Dung lượng:** 21 bìa khoảng 630KB, bàn trà khoảng 155KB (tải một lần, 8 game dùng chung), bàn BANG! 93KB, bàn Cờ vua 40KB.
+- **Dung lượng:** 21 bìa khoảng 630KB, bàn trà khoảng 87KB (tải một lần, 8 game dùng chung), bàn BANG! 93KB, bàn Cờ vua 40KB.
 
 ### Hình trong từng game
 
