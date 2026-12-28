@@ -2,6 +2,7 @@
 // Lá bài = số 0..51: rank = c>>2 (0 là '3' … 11 là 'A', 12 là '2'), suit = c&3 (♠ ♣ ♦ ♥).
 
 import { shuffle, fail } from '../shared/util.js';
+import { addLog } from '../shared/cards.js';
 
 export const RANKS = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2'];
 export const SUITS = ['♠', '♣', '♦', '♥'];
@@ -137,9 +138,6 @@ function settle(s) {
 // sau cùng trả, người trước đó thoát, không cộng dồn. Cộng vào điểm lúc hết ván.
 const chopValue = (t) => (rankOf(t.combo.top) === HEO ? t.cards.reduce((a, c) => a + ((c & 3) >= 2 ? 4 : 2), 0)
   : t.combo.type === 'quad' ? 5 : t.combo.len === 3 ? 4 : 6);
-
-// Nhật ký nước đi (12 dòng gần nhất) cho ô 📜 trên bàn; id người chơi được giao diện thay bằng tên.
-const addLog = (s, t) => ({ ...s, logs: [...(s.logs || []).slice(-11), t] });
 
 export function applyAction(s, id, action) {
   if (s.winner) return fail('Ván đã kết thúc.');

@@ -1,8 +1,8 @@
 // Bot đơn giản cho Sâm Lốc: không báo Sâm; liệt kê mọi bộ lấy được, đánh bộ hợp luật nhỏ nhất (đi trước: xả lá nhỏ nhất kèm bộ dài nhất).
 import { classify, playError } from './engine.js';
+import { subsets } from '../shared/cards.js';
 
 const rankOf = (c) => c >> 2;
-const subsets = (a, k) => (k === 0 ? [[]] : a.flatMap((x, i) => subsets(a.slice(i + 1), k - 1).map((s) => [x, ...s])));
 const LOW = [11, 12, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // A 2 3 … K
 
 export function combos(hand) {

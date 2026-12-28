@@ -1,23 +1,11 @@
-import { cardArt } from '../shared/playingcard.js'; // mặt lá bài tây (SVG dùng chung)
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
-import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
+import { comboTable } from '../shared/combotable.js'; // bàn chơi chung của Tiến Lên miền Nam, miền Bắc, Sâm Lốc
 import { handRows } from '../shared/endview.js'; // hết ván: khung lộ bài mọi người
-import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
-import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
-import * as handsort from '../shared/handsort.js'; // nút Xếp lấy kiểu namespace: handsort.js bản cũ trong cache chưa có thì chỉ ẩn nút
-const sortButton = handsort.sortButton || (() => null);
-import { turnText } from '../shared/turntext.js'; // dòng trạng thái: đi trước hay đang chặn bộ gì
-import { suggest, suggestRun } from '../shared/suggest.js'; // chạm lá đầu tiên thì tự rút cả bộ đánh được; còn 1 lá thì chạm lá khác số rút sảnh
-import { newGame, applyAction, forceSkip, viewFor, classify, playError, RANKS, SUITS } from './engine.js';
+import { newGame, applyAction, forceSkip, viewFor, classify, playError, RANKS } from './engine.js';
 import { botAction } from './bot.js';
 
 const REASON = { 'het-bai': 'đánh hết bài', sam: 'báo Sâm thành công', 'chan-sam': 'chặn được Sâm' };
-
-let selected = new Set(); // chạm lá để chọn (lá rút lên), bấm Đánh mới đánh
-
-const pc = (c, attrs = {}) => el('button', { class: 'pc' + ((c & 3) >= 2 ? ' red' : ''), 'aria-label': RANKS[c >> 2] + ' ' + SUITS[c & 3], ...attrs },
-  cardArt(RANKS[c >> 2], c & 3));
 
 const RULES = [
   ['Rác / Đôi / Sám', '1 / 2 / 3 lá cùng số. Không xét chất: chặn bằng bộ cùng loại, số lớn hơn.'],
@@ -29,61 +17,27 @@ const RULES = [
   ['Thứ tự', '3 < 4 < … < K < A < 2.'],
 ];
 
-function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
-  selected = new Set(fresh ? [] : [...selected].filter((c) => v.me.hand.includes(c)));
-  const myTurn = v.turn === me;
-  const who = (id) => (id === me ? 'Bạn' : nameOf(id));
-  const count = Object.fromEntries(v.others.map((o) => [o.id, o.count]));
-  count[me] = v.me.hand.length;
-  dealFx({ order: v.order, me, counts: count, logs: v.logs });
-
-  const seat = (id) => [
-    seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt', role: 'img', 'aria-label': `${count[id]} lá` }, `🂠${count[id]}`),
-      v.sam === id ? el('span', { class: 'rt-flag' }, '🔥') : count[id] === 1 ? el('span', { class: 'rt-flag' }, '☝️') : null),
-    el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
-    el('div', { class: 'rt-sub' }, [v.sam === id ? 'báo Sâm' : count[id] === 1 && 'báo 1 lá',
-      v.passed.includes(id) && 'bỏ lượt', v.waitingOn.includes(id) && 'đang nghĩ…'].filter(Boolean).join(' · ')),
-  ];
-  const seatAttrs = (id) => ({ cls: v.turn === id || v.waitingOn.includes(id) ? 'turn' : '' });
-  const center = v.trick
-    ? [el('div', { class: 'cards' }, v.trick.cards.map((c) => pc(c, { tabindex: -1 }))), el('div', { class: 'msg' }, `${who(v.trick.by)} vừa đánh`)]
-    : [el('div', { class: 'msg' }, v.turn ? `Vòng mới · ${myTurn ? 'bạn' : nameOf(v.turn)} được đi trước` : `Chờ báo Sâm · ${who(v.leader)} đi trước`)];
-
-  let statusText = v.turn === null ? (v.asked ? 'Chờ người khác quyết báo Sâm…' : 'Bạn có báo Sâm không?')
-    : myTurn ? turnText(v.trick, v.trick && classify(v.trick.cards)?.type, (c) => RANKS[c >> 2] + SUITS[c & 3]) : `Đang chờ ${nameOf(v.turn)}…`;
-  if (v.sam) statusText = `${who(v.sam)} báo Sâm · ` + statusText;
-  if (v.passed.includes(me)) statusText = 'Bạn đã bỏ lượt vòng này';
-  const status = el('div', { class: 'status' + (myTurn || !v.asked ? ' me' : ''), role: 'status' }, statusText);
-
-  const hand = fanHand(handOrder(v.me.hand, fresh).map((c) => pc(c, { ...dragAttrs(c, rerender),
-    class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (selected.has(c) ? ' sel' : ''),
-    'aria-pressed': selected.has(c) ? 'true' : 'false',
-    onclick: () => {
-      const err = (cards) => playError(v.me.hand, cards, v.trick && classify(v.trick.cards));
-      const run = selected.size === 1 && !selected.has(c) && suggestRun(v.me.hand, [...selected][0], c, err, classify);
-      if (!selected.size) suggest(v.me.hand, c, v.trick?.cards || null, err, classify).forEach((x) => selected.add(x));
-      else if (run) run.forEach((x) => selected.add(x));
-      else selected.has(c) ? selected.delete(c) : selected.add(c);
-      rerender();
-    },
-  })), 46);
-
-  const err = selected.size ? playError(v.me.hand, [...selected], v.trick && classify(v.trick.cards)) : null;
-  const note = v.asked ? selected.size && err : 'Chắc đánh hết bài mà không ai chặn được thì báo.';
-  const info = note ? el('small', { class: 'muted', style: 'text-align:center' }, note) : null;
+const { pc, renderTable } = comboTable({
+  ranks: RANKS, rules: RULES, classify,
+  error: (v, cards, trick) => playError(v.me.hand, cards, trick),
+  seat: (v, id, count) => ({
+    flag: v.sam === id ? '🔥' : count === 1 ? '☝️' : null,
+    sub: [v.sam === id ? 'báo Sâm' : count === 1 && 'báo 1 lá', v.passed.includes(id) && 'bỏ lượt', v.waitingOn.includes(id) && 'đang nghĩ…'].filter(Boolean).join(' · '),
+    ...(v.waitingOn.includes(id) && { cls: 'turn' }),
+  }),
+  status: (v, text, { me, who }) => (v.sam && !v.passed.includes(me) ? `${who(v.sam)} báo Sâm · ${text}` : text),
   // Hỏi báo Sâm ngay ở hàng nút: lúc này chưa đánh được, và phải thấy hết bài mới quyết được nên không làm khung nổi.
-  const actions = el('div', { class: 'actions' }, !v.asked ? [
-    el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'sam', yes: false }) }, 'Không'),
-    el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'sam', yes: true }) }, '🔥 Báo Sâm')] : [
-    el('button', { class: 'btn', disabled: !myTurn || !v.trick || pending, onclick: () => send({ type: 'pass' }) }, 'Bỏ lượt'),
-    el('button', { class: 'btn', disabled: !selected.size, onclick: () => { selected.clear(); rerender(); } }, 'Bỏ chọn'),
-    el('button', { class: 'btn btn-primary', disabled: !myTurn || !selected.size || !!err || pending,
-      onclick: () => { const cards = [...selected]; selected.clear(); send({ type: 'play', cards }); } }, 'Đánh')]);
-
-  const left = { icon: '📖', title: 'Luật', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
-  const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
-  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: endPanel ? [endPanel] : [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { classify })), hand, info, actions].filter(Boolean) })] })];
-}
+  asking: (v, { who, send, pending }) => (v.turn !== null ? null : {
+    center: `Chờ báo Sâm · ${who(v.leader)} đi trước`,
+    status: v.asked ? 'Chờ người khác quyết báo Sâm…' : 'Bạn có báo Sâm không?',
+    ...(!v.asked && {
+      mine: true, note: 'Chắc đánh hết bài mà không ai chặn được thì báo.',
+      buttons: [
+        el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'sam', yes: false }) }, 'Không'),
+        el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'sam', yes: true }) }, '🔥 Báo Sâm')],
+    }),
+  }),
+});
 
 runTable({
   gameCode: 'L', minPlayers: 2, maxPlayers: 5,

@@ -1,12 +1,10 @@
-import { cardArt } from '../shared/playingcard.js'; // mặt lá bài tây (SVG dùng chung)
+import { cardMaker, rulesPanel } from '../shared/cardui.js';
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
 import { handRows } from '../shared/endview.js'; // hết ván: khung lộ bài mọi người
 import { roundTable, seatPos, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
-import { handOrder, dragAttrs } from '../shared/handsort.js'; // kéo thả để xếp bài trên tay
-import * as handsort from '../shared/handsort.js'; // nút Xếp lấy kiểu namespace: handsort.js bản cũ trong cache chưa có thì chỉ ẩn nút
-const sortButton = handsort.sortButton || (() => null);
+import { handOrder, dragAttrs, sortButton } from '../shared/handsort.js'; // kéo thả và nút Xếp bài trên tay
 import { newGame, applyAction, forceSkip, viewFor, arrange, points, RANKS, SUITS } from './engine.js';
 import { botAction } from './bot.js';
 
@@ -16,8 +14,7 @@ const PLACE = ['Nhất', 'Nhì', 'Ba', 'Bét'];
 let sel = null; // chạm lá để chọn (lá rút lên), bấm Đánh mới đánh
 
 const lb = (c) => RANKS[c >> 2] + SUITS[c & 3];
-const pc = (c, attrs = {}) => el(attrs.onclick ? 'button' : 'span', { class: 'pc' + ((c & 3) >= 2 ? ' red' : ''), 'aria-label': RANKS[c >> 2] + ' ' + SUITS[c & 3], ...attrs },
-  cardArt(RANKS[c >> 2], c & 3));
+const pc = cardMaker(RANKS, (attrs) => (attrs.onclick ? 'button' : 'span'));
 
 const RULES = [
   ['Chia bài', 'Mỗi người 9 lá, người đi trước 10 lá và đánh luôn.'],
@@ -96,7 +93,7 @@ function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, re
   const laid = v.seats.filter((x) => x.melds);
   const right = { icon: '🂡', title: 'Đã hạ', body: laid.length ? laid.map((x) => el('div', { class: 'chr' }, el('b', {}, `${who(x.id)} · ${x.mom ? 'Móm' : ''} ${points(x.dead)} điểm`),
     el('small', {}, [...x.melds.map((m) => '[' + m.map(lb).join(' ') + ']'), x.dead.length ? 'rác: ' + x.dead.map(lb).join(' ') : ''].join(' ')))) : [el('p', { class: 'muted' }, 'Chưa ai hạ.')] };
-  const left = { icon: '📖', title: 'Luật', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
+  const left = rulesPanel(RULES);
   const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
   return [sideLayout({ left, right, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)],
     ctrl: endPanel ? [endPanel] : [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { groups: (h) => arrange(h, v.me.eaten)?.melds || [], kinds: ['bo', 'so', 'chat'], names: { bo: 'phỏm' } })), hand, hint && el('small', { class: 'muted', style: 'text-align:center' }, hint), actions].filter(Boolean) })] })];

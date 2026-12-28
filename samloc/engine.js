@@ -4,6 +4,7 @@
 // tứ quý chặt heo; đầu ván được báo Sâm; ai hết bài trước thắng.
 
 import { shuffle, fail } from '../shared/util.js';
+import { addLog } from '../shared/cards.js';
 
 export const RANKS = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2'];
 export const SUITS = ['♠', '♣', '♦', '♥'];
@@ -48,7 +49,6 @@ export function playError(hand, cards, trick) {
   return null;
 }
 
-const addLog = (s, t) => ({ ...s, logs: [...(s.logs || []).slice(-11), t] });
 
 // opts.deck chỉ dùng cho test. Ván đầu chọn ngẫu nhiên người đi trước, ván sau người thắng đi trước.
 export function newGame(ids, opts = {}) {

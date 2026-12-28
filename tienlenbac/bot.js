@@ -1,10 +1,9 @@
 // Bot đơn giản cho Tiến Lên miền Bắc: chỉ nhìn góc nhìn (view) của nó.
 // Liệt kê mọi bộ lấy được từ bài trên tay, giữ bộ hợp luật (playError của engine), đánh bộ nhỏ nhất; chặt bằng tứ quý sau cùng.
 import { classify, playError } from './engine.js';
+import { subsets } from '../shared/cards.js';
 
 const rankOf = (c) => c >> 2;
-
-const subsets = (a, k) => (k === 0 ? [[]] : a.flatMap((x, i) => subsets(a.slice(i + 1), k - 1).map((s) => [x, ...s])));
 
 export function combos(hand) {
   const out = hand.map((c) => [c]);

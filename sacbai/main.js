@@ -2,6 +2,7 @@ import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bàn + hiệu ứng chia / bốc bài
 import { handRows } from '../shared/endview.js'; // hết ván: khung lộ bài mọi người
+import { rulesPanel } from '../shared/cardui.js';
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { start, apply, viewFor, forceSkip, COLORS } from './engine.js';
 import * as engineNs from './engine.js'; // canPlay lấy kiểu namespace: engine.js bản cũ trong cache chưa có thì không vỡ trang
@@ -88,7 +89,7 @@ function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, re
       v.penalty ? `Bốc phạt ${v.penalty.n}` : 'Bốc'),
     el('button', { class: 'btn', disabled: !myTurn || !v.drew || pending, onclick: () => send({ type: 'pass' }) }, 'Qua'));
 
-  const left = { icon: '📖', title: 'Lá bài', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
+  const left = rulesPanel(RULES, 'Lá bài');
   const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
   // Nút UNO! và chọn màu là khung nổi (như BANG!): bàn không co lại khi chúng hiện ra
   const pops = [bao && el('div', { class: 'card-tile stack', style: 'align-items:center' }, bao), swatches && el('div', { class: 'card-tile' }, swatches)].filter(Boolean);

@@ -6,7 +6,7 @@
 // Không có gợi ý hợp lệ thì chỉ chọn đúng lá vừa chạm.
 // err(cards): lý do không đánh được (null = được) — dùng đúng hàm kiểm tra của engine. classify(cards).top: to nhỏ của bộ.
 
-const subsets = (a, k) => (k === 0 ? [[]] : a.flatMap((x, i) => subsets(a.slice(i + 1), k - 1).map((s) => [x, ...s])));
+import { subsets } from './cards.js';
 
 // So từng phần tử, phần tử đầu khác nhau quyết định.
 const less = (a, b) => { const i = a.findIndex((v, j) => v !== b[j]); return i >= 0 && a[i] < b[i]; };

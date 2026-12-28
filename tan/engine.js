@@ -6,6 +6,7 @@
 // Đang tấn mà hết bài trên tay thì bốc ngay cho đủ 8 rồi đánh tiếp. Chồng bài hết, ai hết bài trước thắng; người cầm bài cuối thua.
 
 import { shuffle, fail } from '../shared/util.js';
+import { addLog } from '../shared/cards.js';
 
 export const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 export const SUITS = ['♠', '♣', '♦', '♥'];
@@ -18,7 +19,6 @@ export const label = (c) => RANKS[rankOf(c)] + SUITS[suitOf(c)];
 
 export const beats = (d, a, trump) => (suitOf(d) === suitOf(a) ? rankOf(d) > rankOf(a) : suitOf(d) === trump);
 
-const addLog = (s, t) => ({ ...s, logs: [...(s.logs || []).slice(-11), t] });
 const active = (s) => s.players.map((p, i) => i).filter((i) => !s.players[i].out);
 // Người còn chơi kế tiếp sau ghế i (theo vòng).
 function nextActive(s, i) {

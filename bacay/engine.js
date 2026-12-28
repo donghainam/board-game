@@ -2,6 +2,7 @@
 // Lá bài = số 0..51 như các game bài khác: rank = c>>2 (0 là '3' … 11 là 'A', 12 là '2'), suit = c&3 (♠ ♣ ♦ ♥).
 
 import { shuffle, fail } from '../shared/util.js';
+import { addLog } from '../shared/cards.js';
 
 export const RANKS = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2'];
 export const SUITS = ['♠', '♣', '♦', '♥'];
@@ -16,7 +17,6 @@ export const FLIP_MS = 20000; // hết giờ thì máy tự lật bài cho ngư�
 export const score = (hand) => (hand.every(TAY) ? 10 : hand.reduce((a, c) => a + VALUE[c >> 2], 0) % 10);
 export const scoreText = (hand) => { const n = score(hand); return n === 10 ? 'ba tây' : n === 0 ? 'bù' : `${n} nút`; };
 
-const addLog = (s, t) => ({ ...s, logs: [...(s.logs || []).slice(-11), t] });
 
 // opts.dealer: chỉ số ghế làm cái (xoay vòng theo ván); opts.deck chỉ dùng cho test.
 export function newGame(ids, opts = {}) {

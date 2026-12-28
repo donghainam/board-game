@@ -4,6 +4,7 @@
 // không có đôi thông, chỉ tứ quý chặt heo / đôi heo; không được về bằng heo; không có tới trắng.
 
 import { shuffle, fail } from '../shared/util.js';
+import { addLog } from '../shared/cards.js';
 
 export const RANKS = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2'];
 export const SUITS = ['♠', '♣', '♦', '♥'];
@@ -101,7 +102,6 @@ function advance(s) {
   return s;
 }
 
-const addLog = (s, t) => ({ ...s, logs: [...(s.logs || []).slice(-11), t] });
 
 export function applyAction(s, id, action) {
   s = { thoi: [], chay: [], done: [], played: [], ...s }; // ván lưu từ bản cũ (chủ bàn tải lại trang) chưa có các trường này

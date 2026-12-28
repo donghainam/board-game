@@ -1,16 +1,14 @@
-import { cardArt } from '../shared/playingcard.js'; // mặt lá bài tây (SVG dùng chung)
+import { cardMaker, rulesPanel } from '../shared/cardui.js';
 import { el } from '../shared/lobby.js';
 import { runTable } from '../shared/table.js';
 import { dealFx } from '../shared/deal.js'; // hiệu ứng chia bài từ giữa bàn
 import { handRows } from '../shared/endview.js'; // hết ván: khung lộ bài mọi người
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
-import { newGame, applyAction, forceSkip, viewFor, nextTimer, onTimer, FLIP_MS, RANKS, SUITS } from './engine.js';
+import { newGame, applyAction, forceSkip, viewFor, nextTimer, onTimer, FLIP_MS, RANKS } from './engine.js';
 import { botAction } from './bot.js';
 
-const pc = (c, attrs = {}) => (c === null
-  ? el('button', { class: 'pc back', 'aria-label': 'Lá úp, chạm để lật', ...attrs })
-  : el('button', { class: 'pc' + ((c & 3) >= 2 ? ' red' : ''), 'aria-label': RANKS[c >> 2] + ' ' + SUITS[c & 3], ...attrs },
-    cardArt(RANKS[c >> 2], c & 3)));
+const face = cardMaker(RANKS);
+const pc = (c, attrs = {}) => (c === null ? el('button', { class: 'pc back', 'aria-label': 'Lá úp, chạm để lật', ...attrs }) : face(c, attrs));
 
 const RULES = [
   ['Nút', 'A = 1, 2–9 theo số, 10/J/Q/K = 0. Cộng 3 lá, lấy hàng đơn vị: 9 nút to nhất, 0 là bù.'],
@@ -40,7 +38,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, hostNow, 
   const actions = el('div', { class: 'actions' },
     el('button', { class: 'btn btn-primary', disabled: mine || pending, onclick: () => send({ type: 'flipAll' }) }, 'Lật hết'));
 
-  const left = { icon: '📖', title: 'Luật', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
+  const left = rulesPanel(RULES);
   const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
   return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)],
     ctrl: endPanel ? [endPanel] : [el('div', { class: 'row', style: 'justify-content:center' }, status), hand, actions] })] })];

@@ -6,6 +6,7 @@
 // Ù: 9 lá (trừ lá sắp đánh) đều nằm trong phỏm → thắng ngay. Ù khan: chia ra không có cạ nào → thắng ngay. Đền chỉ ghi chú.
 
 import { shuffle, fail } from '../shared/util.js';
+import { addLog, subsets } from '../shared/cards.js';
 
 export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 export const SUITS = ['♠', '♣', '♦', '♥'];
@@ -23,8 +24,6 @@ export function isMeld(cards) {
   if (s.every((c) => rankOf(c) === rankOf(s[0]))) return true;
   return s.every((c, i) => suitOf(c) === suitOf(s[0]) && (i === 0 || rankOf(c) === rankOf(s[i - 1]) + 1));
 }
-
-const subsets = (a, k) => (k === 0 ? [[]] : a.flatMap((x, i) => subsets(a.slice(i + 1), k - 1).map((s) => [x, ...s])));
 
 function meldsIn(cards) {
   const out = [];
@@ -70,7 +69,6 @@ const canU = (hand, eaten) => hand.some((x) => !eaten.includes(x) && arrange(han
 // Cạ: 2 lá cùng số, hoặc cùng chất cách nhau 1–2 số. Không có cạ nào là ù khan.
 const noCa = (hand) => hand.every((a) => hand.every((b) => a === b || (rankOf(a) !== rankOf(b) && (suitOf(a) !== suitOf(b) || Math.abs(rankOf(a) - rankOf(b)) > 2))));
 
-const addLog = (s, t) => ({ ...s, logs: [...(s.logs || []).slice(-11), t] });
 const setP = (s, i, f) => ({ ...s, players: s.players.map((p, j) => (j === i ? { ...p, ...f(p) } : p)) });
 
 // opts.deck chỉ dùng cho test. Ván đầu ngẫu nhiên người đi trước, ván sau người thắng đi trước.
