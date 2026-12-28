@@ -114,7 +114,7 @@ ANam duyệt 25/12/2026.
 
 ### Phần dùng chung `shared/table.js`
 
-Phần này (`runTable`) lo mọi việc không phụ thuộc luật game:
+Phần này (`runTable`) lo mọi việc không phụ thuộc luật game. Việc của chủ bàn (giữ ván, chạy engine, góc nhìn, điểm, hàng chờ, bot, hẹn giờ) nằm riêng ở `shared/host.js`, không đụng giao diện và mạng để test được bằng Node (`tests/host.test.js`); `table.js` lo phần nhìn thấy. Máy chủ bàn cũng gửi thao tác và nhận góc nhìn như máy khác, chỉ khác là không qua mạng.
 - host gửi góc nhìn riêng cho từng người;
 - lưu trạng thái vào `localStorage`;
 - bảng điểm cả buổi (số ván thắng, hoặc điểm game tự tính qua `state.points`), chưa ai có điểm thì ẩn để phòng chờ ngắn lại; đóng phòng thì mất;
@@ -131,7 +131,7 @@ Phần này (`runTable`) lo mọi việc không phụ thuộc luật game:
 - Bảng bên dài thì truyền `body` là hàm cho `sideLayout`: chỉ dựng khi bảng đang hiện (BANG! đang dùng).
 - Hỏi lại trước khi làm thì dùng `confirmBox` (`shared/confirm.js`), **không dùng `confirm()` của trình duyệt**: nó dừng cả trang, chủ bàn để yên khoảng 10 giây là cả phòng mất kết nối. Test báo nếu có file dùng lại.
 
-`net.js`, `lobby.js`, `table.js` **không biết luật của game nào**. Mỗi game cung cấp hàm **vẽ bàn chơi** từ `view` và một **engine** thuần (không DOM, không mạng, có test bằng `node:test`) gồm:
+`net.js`, `lobby.js`, `host.js`, `table.js` **không biết luật của game nào**. Mỗi game cung cấp hàm **vẽ bàn chơi** từ `view` và một **engine** thuần (không DOM, không mạng, có test bằng `node:test`) gồm:
 - `start(ids, ctx)`: tạo ván mới. `ctx` gồm `{lastWinner, round, config}`.
 - `apply(state, id, action)`: trả `{ok, state}` hoặc `{ok:false, error}`.
 - `viewFor(state, id)`: góc nhìn của một người. Trả `null` thì người đó thấy màn "Chờ ván sau".
@@ -884,7 +884,7 @@ Khung giống Cờ tướng: 2 người đánh, những người còn lại xem,
   - Chiếu hết: bên bị chiếu hết thua. Đầu hàng: đối thủ thắng.
   - Hoà tự động: hết nước đi mà không bị chiếu; thiếu quân (chỉ còn vua, vua + 1 mã hoặc 1 tượng, hoặc chỉ còn tượng đi cùng màu ô); thế cờ lặp lại 3 lần; 50 nước liền không ăn quân, không đi tốt.
   - Hoà thoả thuận: một bên xin, bên kia đồng ý.
-  - Ván hoà lưu là `winner: []`: `shared/table.js` vẫn coi là hết ván, và không cộng điểm cho ai. *(em tự quyết)*
+  - Ván hoà lưu là `winner: []`: `shared/host.js` vẫn coi là hết ván, và không cộng điểm cho ai. *(em tự quyết)*
 - **Xin đi lại / Xin hoà:** Xin đi lại giống Cờ tướng. Xin hoà gửi được bất cứ lúc nào. Mỗi lúc chỉ có một lời xin, và chưa trả lời thì chưa ai đi tiếp được.
 - **Bot** (`covua/bot.js`): xem mục "Bot cờ vua, cờ tướng 3 mức"; phong cấp luôn lên Hậu. Luôn cho đi lại, luôn từ chối hoà. *(em tự quyết phần trả lời lời xin, ANam chốt giữ)*
 - **Giao diện:** đánh dấu nước vừa đi, ô vua đang bị chiếu, chấm các ô đi được. Đi tốt tới hàng cuối thì hiện hàng nút chọn quân phong cấp.

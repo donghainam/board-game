@@ -13,7 +13,7 @@ test('toàn bot: mọi hành động bot chọn đều hợp lệ và ván luôn
     let s = start(ids, { config: { stack: g % 2 === 1 } }, rng);
     let steps = 0;
     while (!s.winner && steps++ < 5000) {
-      // Chọn bot như shared/table.js driveBots: tới lượt, hoặc đang được chờ (BÁO).
+      // Chọn bot như shared/host.js driveBots: tới lượt, hoặc đang được chờ (BÁO).
       const actor = ids.find((b) => { const v = viewFor(s, b); return v.turn === b || v.waitingOn.includes(b); });
       const a = botAction(viewFor(s, actor));
       if (a.type === 'bao') baos++;

@@ -54,7 +54,8 @@ manifest.webmanifest, sw.js   cài ra màn hình chính; trang chủ, Gom thú, 
 shared/             phần dùng chung
   net.js            phòng P2P: tạo/vào phòng, heartbeat, tự nối lại
   lobby.js          biệt danh, phòng chờ, mã QR
-  table.js          vòng lặp chủ bàn: gửi góc nhìn, bảng điểm, hẹn giờ, bỏ lượt hộ
+  host.js           phần chủ bàn, không đụng giao diện: gửi góc nhìn, bảng điểm, hàng chờ, bot, hẹn giờ, bỏ lượt hộ
+  table.js          phòng chờ, vẽ bàn, khung Kết quả; nối giao diện với host.js
   sound.js          âm thanh tổng hợp + nút tắt tiếng
   redraw.js         có tin mới lúc đang bấm thì chờ bấm xong mới vẽ lại
   confirm.js        hộp hỏi Đồng ý / Huỷ (không dùng confirm() của trình duyệt)

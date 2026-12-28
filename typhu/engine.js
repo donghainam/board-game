@@ -371,7 +371,7 @@ export function apply(state, id, action, rng = Math.random, now = Date.now()) {
   if (segs?.length) {
     const until = now + segs.reduce((a, g) => a + segMs(g), 0);
     s.anim = { n: (s.anim?.n || 0) + 1, at: now, until, segs };
-    s.busyUntil = until; // shared/table.js: bot chờ tới mốc này mới đi tiếp
+    s.busyUntil = until; // shared/host.js: bot chờ tới mốc này mới đi tiếp
   }
   // Xây nhà xong là hết lượt luôn, kể cả khi còn đủ tiền xây thêm cấp (ANam chốt).
   if (s.phase !== 'act' || s.passAt || cur(s).id !== id || (action.type !== 'build' && hasChoice(s, cur(s)))) { bao(thue); return r; }

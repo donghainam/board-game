@@ -185,6 +185,6 @@ export function viewFor(s, id) {
     peek: s.peek?.id === id ? s.peek.cards.map((c) => ({ t: c.t })) : null,
     log: s.log, logs: s.logs || [], winner: s.winner,
     left: s.winner ? s.players.map((p) => ({ id: p.id, hand: p.hand })) : null, // hết ván: lộ bài còn lại của mọi người
-    busyUntil: s.pending?.until, // bot (shared/table.js) chờ hết cửa sổ Nope rồi mới đi tiếp
+    busyUntil: s.pending?.until, // bot (shared/host.js) chờ hết cửa sổ Nope rồi mới đi tiếp
   };
 }

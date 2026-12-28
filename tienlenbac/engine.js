@@ -80,7 +80,7 @@ const isOut = (s, j) => outIds(s).includes(s.players[j].id);
 const PLACE = ['Nhất', 'Nhì', 'Ba', 'Tư'];
 
 // Còn ≤ 1 người đang chơi thì hết ván: xếp hạng = người về theo thứ tự, rồi người cuối còn bài, rồi thối 2 / cháy (bét).
-// Bảng điểm (shared/table.js) cộng 1 ván thắng cho winner = người Nhất.
+// Bảng điểm (shared/host.js) cộng 1 ván thắng cho winner = người Nhất.
 function settle(s) {
   const left = s.players.map((p) => p.id).filter((id) => !outIds(s).includes(id));
   if (left.length > 1) return advance(s);
