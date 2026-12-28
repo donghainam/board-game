@@ -30,8 +30,8 @@ const RULES = [
   ['Ù khan', 'Chia ra không có cạ nào (2 lá cùng số, hoặc cùng chất cách 1–2 số): thắng ngay.'],
 ];
 
-function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
-  if (!v.me.hand.includes(sel)) sel = null;
+function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
+  if (fresh || !v.me.hand.includes(sel)) sel = null;
   const myTurn = v.turn === me;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const info = Object.fromEntries(v.seats.map((x) => [x.id, x]));
@@ -72,7 +72,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   const eaten = v.me.eaten;
   // Phỏm đã thành (cách xếp ít điểm rác nhất): viền xanh, và hở ra ở chỗ đổi nhóm để các phỏm nằm gọn từng cụm (ANam chốt).
   const meldOf = new Map((arrange(v.me.hand, eaten)?.melds || []).flatMap((m, k) => m.map((c) => [c, k])));
-  const shown = handOrder(v.me.hand);
+  const shown = handOrder(v.me.hand, fresh);
   // Chỉ hở ra khi mỗi phỏm đang nằm liền một cụm (vd vừa bấm Xếp theo phỏm); xếp theo số thì phỏm rải rác, hở sẽ lộn xộn.
   const grouped = shown.every((c, i) => !meldOf.has(c) || i === 0 || meldOf.get(shown[i - 1]) === meldOf.get(c) || shown.slice(0, i).every((d) => meldOf.get(d) !== meldOf.get(c)));
   const gap = (c, i) => grouped && i > 0 && (meldOf.has(c) || meldOf.has(shown[i - 1])) && meldOf.get(c) !== meldOf.get(shown[i - 1]);

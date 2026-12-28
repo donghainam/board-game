@@ -29,7 +29,7 @@ const ac = (t, attrs = {}) => el(attrs.onclick ? 'button' : 'div', {
   class: 'ac' + (t ? '' : ' back') + (attrs.big ? ' big' : '') + (attrs.sel ? ' sel' : ''), 'aria-pressed': attrs.onclick ? String(!!attrs.sel) : null, onclick: attrs.onclick, title: MEAN[t] || '', 'aria-label': NAME[t] || 'Lá úp',
 }, t ? [art(t), el('span', { class: 't' }, NAME[t])] : []);
 
-function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
+function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, hostNow, rerender, endPanel }) {
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const myTurn = v.turn === me && v.me.alive;
   const P = Object.fromEntries(v.players.map((p) => [p.id, p]));
@@ -45,7 +45,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   };
   const asked = v.ask?.to === me; // đang bị Favor: chọn lá để đưa
   const canPlay = myTurn && !v.pending && !v.ask && !pending;
-  sel = sel.filter((id) => v.me.hand.some((c) => c.id === id));
+  sel = fresh ? [] : sel.filter((id) => v.me.hand.some((c) => c.id === id));
   const picked = v.me.hand.find((c) => c.id === sel[0]);
   const combo = sel.length > 1; // 2–3 lá cùng tên
   const aiming = canPlay && !v.place && (combo ? sel.length === 2 || !!want : picked?.t === 'xin');
@@ -70,7 +70,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     el('div', { class: 'msg' }, pd
       ? `${who(pd.by)} đánh ${pd.n > 1 ? `${pd.n} lá ` : ''}${NAME[pd.card.t]}${pd.want ? ` đòi ${NAME[pd.want]}` : ''}${pd.target ? ` vào ${who(pd.target)}` : ''}${pd.chans ? ` · bị Nope ×${pd.chans} (${pd.chans % 2 ? 'đang bị huỷ' : 'vẫn có tác dụng'})` : ''}`
       : `Chồng bài: ${v.deckCount} lá`),
-    pd ? el('div', { class: 'bar' }, el('i', { style: `animation-duration:${WINDOW}ms` })) : null,
+    pd ? el('div', { class: 'bar' }, el('i', { style: `animation-duration:${WINDOW}ms;animation-delay:-${Math.max(0, WINDOW - (v.busyUntil - hostNow()))}ms` })) : null,
     v.log ? el('div', { class: 'msg' }, v.log.kind === 'go-bom' ? `✂️ ${who(v.log.id)} gỡ bom!` : `💥 ${who(v.log.id)} nổ bom!`) : null,
     // See the Future: 3 lá trên cùng hiện ngay giữa bàn cạnh chồng bài (chỉ máy mình thấy); không làm khung nổi để khỏi che nút Bốc trên điện thoại
     v.peek ? el('div', { class: 'msg' }, '👀 3 lá trên cùng (trái là lá sẽ bốc trước)') : null,

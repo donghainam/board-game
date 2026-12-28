@@ -92,9 +92,9 @@ Trang có 21 game; danh sách, số người và mã phòng nằm ở [README](.
 
 ### Rớt mạng và vào lại
 
-- Mỗi máy có một `playerId` ngẫu nhiên lưu trong `localStorage`. Khi vào lại phòng với cùng `playerId` thì người đó ngồi lại đúng ghế cũ và nhận lại đúng bài.
+- Mỗi máy có một `playerId` ngẫu nhiên lưu trong `localStorage`. Khi vào lại phòng với cùng `playerId` thì người đó ngồi lại đúng ghế cũ và nhận lại đúng bài. Mã ghế cả phòng đều thấy nên mỗi máy còn một bí mật riêng, sai là không vào được ghế đó; mã ghế bot (`bot-…`) thì không máy nào vào được.
 - Đến lượt một người đang rớt mạng thì cả bàn **chờ**. Chủ bàn có nút "Bỏ lượt hộ" để ván không bị kẹt. Cờ tướng, Cờ vua, Cờ ca rô, Dò mìn không có nút này, chủ bàn dùng **Huỷ ván** trong menu ⚙️.
-- Chủ bàn lưu trạng thái ván vào `localStorage` sau mỗi nước đi. Nếu chủ bàn tải lại trang thì phòng mở lại với cùng mã và các máy khác tự kết nối lại.
+- Chủ bàn lưu trạng thái ván vào `localStorage` sau mỗi nước đi. Nếu chủ bàn tải lại trang thì phòng mở lại với cùng mã và các máy khác tự kết nối lại. Bản lưu của phòng đã đóng hoặc đã bỏ được dọn ở lần mở phòng kế tiếp (`dropOldRooms` trong `shared/lobby.js`), kẻo đầy bộ nhớ thì ván đang chơi lưu hỏng mà không báo.
 - Không đặt giới hạn thời gian cho mỗi lượt, vì ngồi chung phòng, giục nhau trực tiếp được. *(em tự quyết)*
 
 ### Cài ra màn hình chính, chơi khi mất mạng
@@ -117,7 +117,7 @@ ANam duyệt 25/12/2026.
 Phần này (`runTable`) lo mọi việc không phụ thuộc luật game:
 - host gửi góc nhìn riêng cho từng người;
 - lưu trạng thái vào `localStorage`;
-- bảng điểm cả buổi (số ván thắng, hoặc điểm game tự tính qua `state.points`); đóng phòng thì mất;
+- bảng điểm cả buổi (số ván thắng, hoặc điểm game tự tính qua `state.points`), chưa ai có điểm thì ẩn để phòng chờ ngắn lại; đóng phòng thì mất;
 - phòng chờ: mã phòng, QR, cài đặt trước ván, thêm bot, nút "Bắt đầu" (ghim ở đáy màn hình, kèm số người đang có) và "Đóng phòng";
 - khung Kết quả hiện ngay trên bàn khi hết ván;
 - màn "Chờ ván sau";
@@ -127,7 +127,7 @@ Phần này (`runTable`) lo mọi việc không phụ thuộc luật game:
 **Phòng đông không giật (ANam duyệt 24/12/2026).** Mỗi lần có người thao tác, mọi máy nhận góc nhìn mới và dựng lại cả bàn, nên phòng càng đông càng dễ khựng. Đo thấy gói tin nhỏ (tối đa 4,5KB), nặng là phần dựng lại. Vì vậy:
 - Đang trong ván mà góc nhìn y hệt lần trước (vd Ma Sói ban đêm, người khác làm việc riêng) thì không vẽ lại, để ô đang chọn dở không bị đóng. Phòng chờ thì luôn vẽ, vì cài đặt của chủ bàn không nằm hết trong gói tin.
 - Có tin mới đúng lúc đang bấm thì chờ bấm xong mới vẽ, tối đa 0,3 giây (`shared/redraw.js`). Việc do chính máy mình làm thì vẽ ngay. Đang mở ô chọn (`select`) hoặc gõ số cũng chờ, tối đa 30 giây: vẽ lại là ô chọn của điện thoại đóng mất.
-- Hiệu ứng chạy lâu chỉ đổi `transform` / `opacity` (vd thanh đếm giờ `.bar`), không đổi `width`: đổi `width` thì máy tính lại bố cục ở mọi khung hình. Hiệu ứng nhiều phần tử thì đo hết vị trí rồi mới gắn (`shared/deal.js`).
+- Hiệu ứng chạy lâu chỉ đổi `transform` / `opacity` (vd thanh đếm giờ `.bar`), không đổi `width`: đổi `width` thì máy tính lại bố cục ở mọi khung hình. Thanh đếm giờ phải trừ phần đã trôi (`animation-delay` âm), kẻo vẽ lại giữa chừng là đầy lại từ đầu; có test báo. Hiệu ứng nhiều phần tử thì đo hết vị trí rồi mới gắn (`shared/deal.js`).
 - Bảng bên dài thì truyền `body` là hàm cho `sideLayout`: chỉ dựng khi bảng đang hiện (BANG! đang dùng).
 - Hỏi lại trước khi làm thì dùng `confirmBox` (`shared/confirm.js`), **không dùng `confirm()` của trình duyệt**: nó dừng cả trang, chủ bàn để yên khoảng 10 giây là cả phòng mất kết nối. Test báo nếu có file dùng lại.
 
@@ -144,7 +144,7 @@ Các field chung của `view`, còn lại do từng game tự quyết:
 - `winner`: một id, một mảng id (cả phe thắng, mỗi người +1), hoặc `[]` là ván hoà. `resultOf` trả thêm `title` để đổi dòng "X thắng", ví dụ "🐺 Phe Sói thắng!".
 - `busyUntil`: bot chờ hiệu ứng hoặc cửa sổ phản ứng chạy xong mới đi tiếp.
 
-Gói tin gửi cho từng máy có thêm `now` (giờ của host), để tính thời gian còn lại mà không bị lệch giờ giữa các điện thoại. **Cài đặt trước ván** (`runTable({ setup })`): host thấy bảng cài đặt ở phòng chờ, cài đặt được lưu lại và truyền vào `start`.
+Gói tin gửi cho từng máy có thêm `now` (giờ của host), để tính thời gian còn lại mà không bị lệch giờ giữa các điện thoại, và `round` (số ván của phòng). `api.fresh` là true ở lần vẽ đầu của ván mới: game bỏ những gì còn sót của ván trước (lá đang chọn, thứ tự bài đã xếp, thẻ vai đang mở), kể cả khi ván trước bị huỷ giữa chừng. **Cài đặt trước ván** (`runTable({ setup })`): host thấy bảng cài đặt ở phòng chờ, cài đặt được lưu lại và truyền vào `start`.
 
 ### Tên gốc và nhãn hiệu
 
@@ -180,7 +180,7 @@ Tiến Lên miền Nam, Tiến Lên miền Bắc, Sâm Lốc, Phỏm, Tấn, Ba 
 - **Ghế quanh bàn hiện mặt nhân vật** người chơi đã chọn (`seatFace`), số lá chỉ ghi một chỗ ở góc. Chữ ở ghế từ 11px, nút trên khung nổi cao từ 40px (BANG! nhiều chữ ở ghế hơn nên giữ cỡ nhỏ). UNO có cờ 📣 khi còn 1 lá chưa hô, Exploding Kittens có 💥 khi đã nổ.
 - **Khung bấm gấp** (nút UNO! và chọn màu của UNO, nút Nope! 3 giây của Exploding Kittens) là **khung nổi** đè lên vùng điều khiển, bàn không co lại khi chúng hiện ra.
 
-**Kéo thả xếp bài (ANam chốt):** ở 5 game bài tây (Tiến Lên miền Nam, Tiến Lên miền Bắc, Phỏm, Tấn, Sâm Lốc) người chơi giữ một lá và kéo ngang để đổi chỗ trên tay; chạm rồi thả tại chỗ vẫn là chọn lá. Code ở `shared/handsort.js` (các game import trực tiếp). *(em tự quyết:)* thứ tự chỉ lưu trên máy người chơi, không gửi lên chủ bàn, mất khi tải lại trang; lá mới về (bốc, ăn, bốc bài trên bàn) nằm cuối; kéo quá 8px mới tính là kéo. **Hiệu ứng khi kéo**: lá được nhấc lên thành lá bay đi theo tay (to hơn, nghiêng nhẹ, viền cam, có bóng; điện thoại rung nhẹ khi nhấc); chỗ lá sẽ rơi xuống trên tay hiện lá mờ; các lá khác trượt nhường chỗ; thả tay thì lá bay trượt về đúng chỗ rồi biến mất. Ba Cây, UNO, Exploding Kittens không có.
+**Kéo thả xếp bài (ANam chốt):** ở 5 game bài tây (Tiến Lên miền Nam, Tiến Lên miền Bắc, Phỏm, Tấn, Sâm Lốc) người chơi giữ một lá và kéo ngang để đổi chỗ trên tay; chạm rồi thả tại chỗ vẫn là chọn lá. Code ở `shared/handsort.js` (các game import trực tiếp). *(em tự quyết:)* thứ tự chỉ lưu trên máy người chơi, không gửi lên chủ bàn, mất khi tải lại trang hoặc sang ván mới; lá mới về (bốc, ăn, bốc bài trên bàn) nằm cuối; kéo quá 8px mới tính là kéo. **Hiệu ứng khi kéo**: lá được nhấc lên thành lá bay đi theo tay (to hơn, nghiêng nhẹ, viền cam, có bóng; điện thoại rung nhẹ khi nhấc); chỗ lá sẽ rơi xuống trên tay hiện lá mờ; các lá khác trượt nhường chỗ; thả tay thì lá bay trượt về đúng chỗ rồi biến mất. Ba Cây, UNO, Exploding Kittens không có.
 
 **Hết ván ở lại bàn, lộ bài mọi người (ANam chốt):** 8 game bài ở trên truyền `reveal(v, nameOf)` cho `runTable`. Các game còn lại hết ván cũng ở lại bàn, khung Kết quả thay chỗ dòng trạng thái và nút; không cần truyền `reveal`. Tỷ Phú chờ quân đi tới nơi mới hiện khung. Game có hàng chờ thì hiện thêm khung Vào chơi / Xếp hàng ở dưới. Hết ván, bàn giữ nguyên, chỗ bài trên tay thay bằng khung Kết quả (`api.endPanel` do `shared/table.js` dựng): ai thắng + lý do, nút **Chơi tiếp** (chủ bàn, bắt đầu ván mới ngay trên bàn) / chữ "Chờ chủ bàn chơi tiếp…" (người khác) và nút **Phòng chờ** (chỉ máy đó chuyển sang phòng chờ để thêm bot, mời người; ván mới bắt đầu thì tự về bàn), bài còn lại của từng người (lá thu nhỏ, `shared/endview.js`), các dòng ghi chú (thối heo, xếp hạng, đền…), bảng số ván thắng. Phỏm: mỗi người hiện từng phỏm có viền xanh rồi tới rác; người ù hiện các phỏm ù. Engine thêm `left` (bài mọi người) vào view **chỉ khi đã có người thắng**.
 
@@ -439,7 +439,7 @@ Dành cho lúc cả hội ngồi chung và muốn có người dẫn chuyện (A
 - **Sói** thắng khi số Sói còn sống lớn hơn hoặc bằng số người còn lại.
 - Mọi người trong phe thắng đều được +1 ván thắng, kể cả người đã chết. *(em tự quyết)*
 
-**Người đã chết:** thấy vai của mọi người (để xem cho vui), không còn thao tác gì. Ngoài đời thì người chết nên im lặng, không gợi ý cho người còn sống.
+**Người đã chết:** thấy vai của mọi người (để xem cho vui), không còn thao tác gì. Thợ săn chưa bắn, Trưởng làng chưa chọn người kế nhiệm thì chọn xong mới thấy, kẻo biết ai là Sói mà bắn. Ngoài đời thì người chết nên im lặng, không gợi ý cho người còn sống.
 
 **Người rớt mạng:** chủ bàn có nút "Bỏ qua người đang offline". Hành động còn thiếu của họ được tính là không làm gì:
 - Sói không thống nhất được thì đêm đó không ai bị cắn.
@@ -642,7 +642,7 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 1. Phần SVG sửa trong `typhu/ve/`: `o.js` mặt đất 4 ô góc, `nen.js` hoa văn trống đồng và ảnh biển của bìa trang chủ (`nen/bien-canh`, game không tải), `chung.js` đồ nghề dùng chung (vân vật liệu, núi, cây, mái ngói).
 2. Chạy `node typhu/ve/xuat.mjs` (xuất hết) hoặc thêm tên để xuất riêng, ví dụ `o/0`. Cần Chrome; để chỗ khác thì đặt biến môi trường `CHROME`.
 3. Tăng `PIC_V` trong `typhu/main.js` để trình duyệt tải ảnh mới.
-- **Phần dựng 3D** (cần Blender 5.3, Node, Chrome): bộ nền sửa `typhu/ve/nen3d.py`; tranh ô sửa `typhu/ve/o3d.py` (thêm `-- ha_noi`; cả bộ khoảng 2 phút), khu nghỉ `typhu/ve/nghi3d.py` (thêm `-- 4`); pháo hoa, cổng Lễ hội, Đảo hoang, máy bay, dù biển, biển Xuất phát, vương miện, cổng ô tăng giá, vòng quay, xúc xắc sửa `typhu/ve/dung3d.py`. Chạy `blender -b --factory-startup --python-exit-code 1 -P typhu/ve/nen3d.py` (thêm `-- bien`, `pho`, `ruong` hoặc `tet` để xuất một nền; `dung3d.py` thì thêm `-- festival`, `xucxac`…). Mỗi nền khoảng 1–1,5 phút trên card RTX; đặt biến môi trường `RONG=980` để xem nháp. Nhà sửa `typhu/ve/nha3d.py`, thêm `-- ba-cu` (cả bộ) hoặc `-- ba-cu/3` (một cấp); đặt `NHAP=1 MAU=0` để xem nháp nhanh một màu, `HUONG=-p` để chỉ xuất hướng cổng sang phải (nhớ xuất lại bản thật); cả 20 nhân vật mất khoảng 20 phút. Thêm nhân vật mới thì thêm một hàm cùng tên vào đó, test báo nếu thiếu. Các file `.py` này theo GPL-3.0-or-later. `o3d.py` và `nghi3d.py` mượn đồ nghề của `nha3d.py`, `dung3d.py`, `nen3d.py` nên sửa phần chung thì xem lại cả hai. Xuất xong cũng tăng `PIC_V`. Đổi số khung hoặc cỡ khung pháo hoa thì sửa cả `.fw` trong `main.js` (có test báo lệch). Sửa khối xúc xắc hoặc `ban3d.py`, `la.py` mà nó mượn đồ nghề thì xem lại cả hình bên này.
+- **Phần dựng 3D** (cần Blender 5.3, Node, Chrome): bộ nền sửa `typhu/ve/nen3d.py`; tranh ô sửa `typhu/ve/o3d.py` (thêm `-- ha_noi`; cả bộ khoảng 2 phút), khu nghỉ `typhu/ve/nghi3d.py` (thêm `-- 4`); pháo hoa, cổng Lễ hội, Đảo hoang, máy bay, dù biển, biển Xuất phát, vương miện, cổng ô tăng giá, vòng quay, xúc xắc sửa `typhu/ve/dung3d.py`. Chạy `blender -b --factory-startup --python-exit-code 1 -P typhu/ve/nen3d.py` (thêm `-- bien`, `pho`, `ruong` hoặc `tet` để xuất một nền; xuất từng nền một, chạy cả bộ một lượt thì hoa, cỏ rải khác chỗ; `dung3d.py` thì thêm `-- festival`, `xucxac`…). Mỗi nền khoảng 1–1,5 phút trên card RTX; đặt biến môi trường `RONG=700` để xem nháp. Nhà sửa `typhu/ve/nha3d.py`, thêm `-- ba-cu` (cả bộ) hoặc `-- ba-cu/3` (một cấp); đặt `NHAP=1 MAU=0` để xem nháp nhanh một màu, `HUONG=-p` để chỉ xuất hướng cổng sang phải (nhớ xuất lại bản thật); cả 20 nhân vật mất khoảng 20 phút. Thêm nhân vật mới thì thêm một hàm cùng tên vào đó, test báo nếu thiếu. Các file `.py` này theo GPL-3.0-or-later. `o3d.py` và `nghi3d.py` mượn đồ nghề của `nha3d.py`, `dung3d.py`, `nen3d.py` nên sửa phần chung thì xem lại cả hai. Xuất xong cũng tăng `PIC_V`. Đổi số khung hoặc cỡ khung pháo hoa thì sửa cả `.fw` trong `main.js` (có test báo lệch). Sửa khối xúc xắc hoặc `ban3d.py`, `la.py` mà nó mượn đồ nghề thì xem lại cả hình bên này.
 - **Đổi ảnh chụp của một ô:** cắt ảnh về 960×720, lưu đè `typhu/hinh/o/<số ô>-to.webp`, sửa dòng của ô đó trong `typhu/anh.js` (test báo nếu giấy phép không cho dùng lại), rồi tăng `PIC_V` và `?v=` của `anh.js` trong `main.js`. Xoá dòng trong `anh.js` rồi chạy `o3d.py` thì ô đó dùng tranh lớn dựng 3D.
 - Mỗi hình chỉ có một nguồn vẽ, SVG hoặc Blender, có test báo.
 
@@ -653,7 +653,7 @@ Chủ bàn có nút "Bỏ lượt hộ": tự gieo xúc xắc và đi cho ngư�
 - **Xuất sẵn thành ảnh** vì vẽ SVG có vân vật liệu ngay trên trình duyệt có hình mất hơn 1 giây, mà bàn cờ phải vẽ lại nhiều lần trong ván. `main.js` giữ lại node ảnh giữa các lần vẽ nên hình không nháy.
 - **Quân đang đi** đứng riêng một chỗ (`mover` trong `main.js`): mỗi bước chỉ dời quân đó, hết đoạn đi mới vẽ lại bàn.
 - **Tranh ô có 2 cỡ:** 320×240 cho bàn, 640×480 chỉ tải khi mở bảng thông tin. Nhà chỉ tải khi có người xây.
-- **Dung lượng đã đo:** cả thư mục hình khoảng 14MB, trong đó 600 ảnh nhà gần 10MB. Vào ván tải khoảng 1,0–1,2MB (một ảnh nền 400–580KB), thêm 290KB pháo hoa khi có Lễ hội; nhà chỉ tải khi có người xây, mỗi ảnh khoảng 16KB.
+- **Dung lượng đã đo:** cả thư mục hình khoảng 14MB, trong đó 600 ảnh nhà gần 10MB. Vào ván 6 người tải tất cả khoảng 1,2–1,4MB (trong đó một ảnh nền rộng 1.400 điểm ảnh, 250–340KB: đủ nét cho điện thoại 3x, to hơn thì 4G yếu chờ tới 4 giây mới hiện nền), thêm 290KB pháo hoa khi có Lễ hội; nhà chỉ tải khi có người xây, mỗi ảnh khoảng 16KB.
 - Không dùng ảnh chụp, không thêm thư viện vào trang.
 
 ### Tạm hoãn: phóng gần trên điện thoại (ANam hoãn 22/12/2026)
@@ -855,7 +855,7 @@ Chi tiết thêm:
 
 ### Giao diện
 
-- **Thẻ vai:** mặc định che, bấm mới hiện (như Ma Sói). Riêng Sheriff hiện công khai.
+- **Thẻ vai:** mặc định che, bấm mới hiện (như Ma Sói). Riêng Sheriff hiện công khai. Trên điện thoại ô này thu sẵn thành nút **🎭 Vai**, vì mở ra là che mất 1–2 ghế.
 - **Danh sách người chơi** theo vòng ghế, mỗi người có: máu (❤️), số lá trên tay, trang bị đang đặt, và khoảng cách tính từ mình.
 - **Bài trên tay:** chạm 1 lá → nếu lá đó cần chọn người thì chạm tiếp vào người. Ô người chơi nào đang ngoài tầm bắn thì bị làm mờ.
 - **Khung phản ứng** hiện nổi lên khi mình đang bị nhắm.
@@ -972,7 +972,7 @@ Mã phòng `L` · 2–5 người · thư mục `samloc/`
 
 **Em tự quyết:**
 - Sảnh có heo chỉ khi heo đứng đầu: A-2-3…, 2-3-4…; đó là sảnh nhỏ nhất cùng số lá. Không có K-A-2. Tứ quý chặt 1 heo và tứ quý nhỏ hơn, không chặt đôi heo.
-- Báo Sâm: đầu ván cả bàn cùng chọn Báo / Không (khung nổi). Nhiều người báo thì người gần người đi trước nhất được báo và đi trước. Người báo Sâm hụt được ghi "đền".
+- Báo Sâm: đầu ván cả bàn cùng chọn Báo / Không, hai nút nằm ở hàng Bỏ lượt / Đánh (không làm khung nổi: màn ngang nó che mất bài trên tay). Nhiều người báo thì người gần người đi trước nhất được báo và đi trước. Người báo Sâm hụt được ghi "đền".
 - Báo 1 lá là tự động: ghế hiện ☝️ và "báo 1 lá", nhật ký ghi lại.
 - Ván đầu ngẫu nhiên người đi trước, ván sau người thắng đi trước. Không có tới trắng.
 - Người offline: lúc hỏi Sâm thì chọn "Không" hộ; đi trước thì đánh hộ lá nhỏ nhất; đang chặn thì bỏ lượt.

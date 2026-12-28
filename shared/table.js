@@ -55,6 +55,7 @@ export async function runTable({
   let pending = false; // đã gửi nước đi, chờ host trả lời → chặn bấm 2 lần
   let offset = 0; // giờ host − giờ máy này, để đồng hồ đếm ngược không lệch giữa các điện thoại
   let showLobby = false; // hết ván: máy này bấm "Phòng chờ" thì xem phòng chờ thay vì bàn
+  let fresh = false, drawn; // drawn: số ván ở lần vẽ trước
 
   // ---------------- Host ----------------
   let state = null, scores = {}, lastWinner = null, round = 0, config = setup?.initial ?? null;
@@ -64,7 +65,7 @@ export async function runTable({
 
   function payload(id) {
     const now = Date.now();
-    const base = { scores, now, ...(setup?.public ? { config } : {}), ...(queue ? { queue: { seated, line } } : {}) }; // setup.public: cả bàn xem được cài đặt ở sảnh chờ
+    const base = { scores, now, round, ...(setup?.public ? { config } : {}), ...(queue ? { queue: { seated, line } } : {}) }; // setup.public: cả bàn xem được cài đặt ở sảnh chờ
     if (!state) return { t: 'lobby', ...base };
     const v = engine.viewFor(state, id);
     if (v) return { t: 'view', view: v, ...base };
@@ -213,6 +214,7 @@ export async function runTable({
   // ---------------- Vẽ ----------------
   function scoreBoard(sc) {
     const rows = session.seats.map((s) => [s, sc[s.id] || 0]).sort((a, b) => b[1] - a[1]);
+    if (!rows.some(([, n]) => n)) return null; // chưa ai có điểm: nhường chỗ cho cài đặt và nút Thêm bot
     return el('div', { class: 'card-tile' }, el('h3', {}, scoreTitle),
       el('ul', { class: 'scores', style: 'list-style:none;padding:0;margin:0' },
         rows.map(([s, n]) => el('li', {}, el('span', {}, s.name), el('b', {}, String(n))))));
@@ -277,6 +279,7 @@ export async function runTable({
   const api = {
     me, isHost, nameOf, avatarOf, online, send,
     get pending() { return pending; },
+    get fresh() { return fresh; }, // lần vẽ đầu tiên của ván mới: bỏ lá chọn dở, thẻ vai đang mở… của ván trước
     hostNow: () => Date.now() + offset,
     rerender: () => render(),
     // Chủ bàn đổi cài đặt ngay trên bàn: bỏ ván đang chơi (không ai được tính thắng), vào ván mới. Máy khác thì null.
@@ -300,6 +303,7 @@ export async function runTable({
 
   function draw() {
     let parts;
+    fresh = screen.round !== drawn; drawn = screen.round;
     if (screen.t === 'wait') {
       parts = [el('div', { class: 'card-tile' }, el('p', {}, 'Ván đang diễn ra. Bạn sẽ được vào chơi từ ván sau 🙌')),
         roomInfo(session), scoreBoard(screen.scores || {})];

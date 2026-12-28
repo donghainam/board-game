@@ -33,8 +33,8 @@ function boutSize(n) {
   return `--cols:${cols};--w:min(46px, ${Math.min(11, 47 / (1.45 * cols), 40 / (1.9 * rows)).toFixed(1)}cqw)`;
 }
 
-function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
-  if (!v.me.hand.includes(sel)) sel = null;
+function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
+  if (fresh || !v.me.hand.includes(sel)) sel = null;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const count = Object.fromEntries(v.others.map((o) => [o.id, o.count]));
   count[me] = v.me.hand.length;
@@ -67,7 +67,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     : v.taking && v.def === me ? 'Bạn chịu bốc, chờ mọi người ném thêm…' : out(me) ? 'Bạn đã hết bài 🎉' : v.turn ? `Đang chờ ${nameOf(v.turn)}…` : 'Đang chờ người khác tấn thêm…';
   const status = el('div', { class: 'status' + (leading || defending || adding ? ' me' : ''), role: 'status' }, statusText);
 
-  const hand = fanHand(handOrder(v.me.hand).map((c) => pc(c, { ...dragAttrs(c, rerender),
+  const hand = fanHand(handOrder(v.me.hand, fresh).map((c) => pc(c, { ...dragAttrs(c, rerender),
     class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (sel === c ? ' sel' : '') + ((c & 3) === v.trump ? ' tr' : ''),
     'aria-pressed': String(sel === c),
     onclick: () => { sel = sel === c ? null : c; rerender(); },

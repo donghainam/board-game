@@ -29,8 +29,8 @@ const RULES = [
   ['Thứ tự', '3 < 4 < … < K < A < 2.'],
 ];
 
-function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
-  selected = new Set([...selected].filter((c) => v.me.hand.includes(c)));
+function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
+  selected = new Set(fresh ? [] : [...selected].filter((c) => v.me.hand.includes(c)));
   const myTurn = v.turn === me;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const count = Object.fromEntries(v.others.map((o) => [o.id, o.count]));
@@ -55,7 +55,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   if (v.passed.includes(me)) statusText = 'Bạn đã bỏ lượt vòng này';
   const status = el('div', { class: 'status' + (myTurn || !v.asked ? ' me' : ''), role: 'status' }, statusText);
 
-  const hand = fanHand(handOrder(v.me.hand).map((c) => pc(c, { ...dragAttrs(c, rerender),
+  const hand = fanHand(handOrder(v.me.hand, fresh).map((c) => pc(c, { ...dragAttrs(c, rerender),
     class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (selected.has(c) ? ' sel' : ''),
     'aria-pressed': selected.has(c) ? 'true' : 'false',
     onclick: () => {
@@ -69,22 +69,20 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   })), 46);
 
   const err = selected.size ? playError(v.me.hand, [...selected], v.trick && classify(v.trick.cards)) : null;
-  const info = selected.size && err ? el('small', { class: 'muted', style: 'text-align:center' }, err) : null;
-  const actions = el('div', { class: 'actions' },
+  const note = v.asked ? selected.size && err : 'Chắc đánh hết bài mà không ai chặn được thì báo.';
+  const info = note ? el('small', { class: 'muted', style: 'text-align:center' }, note) : null;
+  // Hỏi báo Sâm ngay ở hàng nút: lúc này chưa đánh được, và phải thấy hết bài mới quyết được nên không làm khung nổi.
+  const actions = el('div', { class: 'actions' }, !v.asked ? [
+    el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'sam', yes: false }) }, 'Không'),
+    el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'sam', yes: true }) }, '🔥 Báo Sâm')] : [
     el('button', { class: 'btn', disabled: !myTurn || !v.trick || pending, onclick: () => send({ type: 'pass' }) }, 'Bỏ lượt'),
     el('button', { class: 'btn', disabled: !selected.size, onclick: () => { selected.clear(); rerender(); } }, 'Bỏ chọn'),
     el('button', { class: 'btn btn-primary', disabled: !myTurn || !selected.size || !!err || pending,
-      onclick: () => { const cards = [...selected]; selected.clear(); send({ type: 'play', cards }); } }, 'Đánh'));
-  // Hỏi báo Sâm là khung nổi: lúc này chưa ai đánh nên không che nút nào đang cần bấm.
-  const ask = !v.asked ? el('div', { class: 'card-tile stack', style: 'align-items:center' },
-    el('b', {}, 'Báo Sâm?'), el('small', {}, 'Chắc đánh hết bài mà không ai chặn được thì báo.'),
-    el('div', { class: 'actions' },
-      el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'sam', yes: false }) }, 'Không'),
-      el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'sam', yes: true }) }, '🔥 Báo Sâm'))) : null;
+      onclick: () => { const cards = [...selected]; selected.clear(); send({ type: 'play', cards }); } }, 'Đánh')]);
 
   const left = { icon: '📖', title: 'Luật', body: RULES.map(([n, d]) => el('div', { class: 'chr' }, el('b', {}, n), el('small', {}, d))) };
   const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
-  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: endPanel ? [endPanel] : [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { classify })), hand, info, actions].filter(Boolean), pops: ask && !endPanel ? [ask] : [] })] })];
+  return [sideLayout({ left, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)], ctrl: endPanel ? [endPanel] : [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { classify })), hand, info, actions].filter(Boolean) })] })];
 }
 
 runTable({

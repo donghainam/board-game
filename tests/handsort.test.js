@@ -17,6 +17,13 @@ test('handOrder: ván mới thì thứ tự cũ không còn lá nào, dùng th�
   assert.deepEqual(handOrder([20, 21]), [20, 21]);
 });
 
+test('handOrder: sang ván mới thì bỏ thứ tự ván trước, dù bài mới có lá trùng', () => {
+  handOrder([5, 6, 7], true);
+  assert.deepEqual(handOrder([7, 6, 9], false), [6, 7, 9], 'cùng ván: giữ thứ tự');
+  assert.deepEqual(handOrder([2, 6, 8, 9], true), [2, 6, 8, 9], 'ván mới: đúng thứ tự engine phát');
+  assert.deepEqual(handOrder([6, 9, 2, 8], false), [2, 6, 8, 9], 'vẽ lại trong ván đó: giữ nguyên');
+});
+
 import { sortHand, comboGroups } from '../shared/handsort.js';
 import * as B from '../tienlenbac/engine.js';
 import * as N from '../tienlen/engine.js';

@@ -30,10 +30,17 @@ test('có tin mới đúng lúc đang bấm: chờ nhấc tay và cú bấm xong
   } finally { globalThis.setTimeout = hen; mock.timers.reset(); }
 });
 
+const root = new URL('../', import.meta.url);
+const files = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory() && !/^\.|^(tests|docs|node_modules)$/.test(d.name))
+  .flatMap((d) => readdirSync(new URL(d.name + '/', root)).filter((f) => f.endsWith('.js')).map((f) => `${d.name}/${f}`));
+
+test('thanh đếm giờ nào cũng trừ phần đã trôi: vẽ lại giữa chừng thì chạy tiếp, không đầy lại từ đầu', () => {
+  const bars = files.flatMap((f) => readFileSync(new URL(f, root), 'utf8').split('\n').filter((l) => l.includes("class: 'bar' }")).map((l) => [f, l]));
+  assert.ok(bars.length >= 2);
+  for (const [f, l] of bars) assert.match(l, /animation-delay:-/, f);
+});
+
 test('không file nào dùng confirm / alert / prompt của trình duyệt: chúng dừng cả trang, cả phòng mất kết nối', () => {
-  const root = new URL('../', import.meta.url);
-  const files = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory() && !/^\.|^(tests|docs|node_modules)$/.test(d.name))
-    .flatMap((d) => readdirSync(new URL(d.name + '/', root)).filter((f) => f.endsWith('.js')).map((f) => `${d.name}/${f}`));
   assert.ok(files.length > 60);
   for (const f of files) {
     const code = readFileSync(new URL(f, root), 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');

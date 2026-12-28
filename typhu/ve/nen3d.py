@@ -532,6 +532,6 @@ def ruong():
 BO = {f.__name__: f for f in (bien, pho, ruong, tet)}
 if __name__ == '__main__':
     assert set(want) <= set(BO), f'tên lạ: {set(want) - set(BO)}'
-    rong = int(os.environ.get('RONG', 1960))  # RONG=980 để xem nháp cho nhanh
+    rong = int(os.environ.get('RONG', 1400))  # đủ nét cho điện thoại 3x (rộng khoảng 1200 điểm ảnh) và máy tính; to hơn thì mạng yếu chờ lâu mới hiện. RONG=700 để xem nháp cho nhanh
     for ten in want or BO:  # ruộng nhiều lá nhỏ nên nén mạnh hơn. Khung 100 × 83,3cqw, tâm bàn ở 57% chiều cao: đủ cho màn điện thoại, màn máy tính thì cắt bớt mép trên
         wipe(); t0 = time.time(); BO[ten](); print(f'DUNG {ten} {time.time() - t0:.0f}s', len(scene.objects)); cam.data.shift_y = .0583; chup(f'typhu/hinh/nen/{ten}.webp', rong, round(rong / 1.2), 10, 35, 70 if ten == 'ruong' else 82); print('XONG', ten)

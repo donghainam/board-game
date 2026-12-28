@@ -358,7 +358,7 @@ export function viewFor(s, id) {
   if (s.phase === 'elect' || s.phase === 'vote') { v.votes = tally(s).n; v.myVote = s.votes[id]; }
   // Danh sách người đang được chờ ban đêm chỉ gửi cho chủ bàn (để bỏ qua người offline) và quản trò.
   if (s.phase !== 'night' || id === s.hostId || isGm) v.waitingOn = waitingOn(s);
-  if (isGm || !p.alive || s.winner) v.roles = rolesOf(s);
+  if (isGm || s.winner || (!p.alive && !s.queue.some((q) => q.id === id))) v.roles = rolesOf(s); // còn phải bắn / chọn người kế thì chưa cho xem
   if (isGm) {
     v.acts = s.phase === 'night' ? s.acts : {};
     v.history = (s.phase === 'dawn' ? resolveNight(structuredClone(s), 0) : s).history; // chờ công bố: tính thử trên bản sao để quản trò đọc trước

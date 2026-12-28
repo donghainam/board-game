@@ -63,6 +63,20 @@ test('không ai giả được playerId của người khác hoặc của host',
   } finally { h.close(); }
 });
 
+test('không ai vào được ghế của bot để xem bài của nó', async () => {
+  const h = await hostRoom('TABCF', { hostId: 'HOST' });
+  try {
+    const hellos = [];
+    h.onHello((pid) => hellos.push(pid));
+    const c = new FakeConn();
+    FakePeer.last.emit('connection', c);
+    c.emit('data', { t: 'hello', playerId: 'bot-K7PQ1', secret: 'x-0123456789abcdefgh', name: 'X' }); // mã ghế bot nằm trong danh sách ghế, cả phòng đều thấy
+    h.send('bot-K7PQ1', { t: 'view' });
+    assert.deepEqual(hellos, []);
+    assert.deepEqual(c.sent, [{ t: 'denied' }]);
+  } finally { h.close(); }
+});
+
 test('mở phòng: báo tiến độ khi mã đang bị giữ, và không treo khi broker im lặng', async () => {
   // Lần đầu báo mã bị giữ, lần sau mở được
   let calls = 0;

@@ -153,6 +153,20 @@ test('hoà phiếu: già làng chọn; thợ săn bị treo thì bắn; già là
   assert.equal(s.night, 2);
 });
 
+test('người chết còn quyền chọn (Thợ săn chưa bắn, Trưởng làng chưa chọn người kế) thì chưa thấy vai của mọi người', () => {
+  let s = game(['soi', 'thosan', 'dan', 'dan', 'dan', 'dan', 'dan']);
+  s = { ...s, phase: 'vote', day: 1, elder: 'P1', news: { deaths: [] } }; // Thợ săn kiêm Trưởng làng: chọn 2 lần
+  for (const id of alive(s)) s = A(s, id, { type: 'vote', target: 'P1' });
+  assert.equal(s.phase, 'hunter');
+  assert.equal(viewFor(s, 'P1').roles, undefined, 'chưa bắn');
+  s = A(s, 'P1', { type: 'pick', target: 'P2' });
+  assert.equal(s.phase, 'successor');
+  assert.equal(viewFor(s, 'P1').roles, undefined, 'bắn rồi nhưng chưa chọn người kế');
+  assert.equal(viewFor(s, 'P2').roles.P0, 'soi', 'chết mà hết việc thì vẫn thấy');
+  s = A(s, 'P1', { type: 'pick', target: 'P3' });
+  assert.equal(viewFor(s, 'P1').roles.P0, 'soi', 'chọn xong thì thấy');
+});
+
 test('cupid: chết theo; cặp khác phe còn 2 người cuối thì thắng', () => {
   let s = game(['soi', 'cupid', 'dan', 'dan', 'dan']);
   s = A(s, 'P0', { type: 'night', target: 'P3' });

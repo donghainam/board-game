@@ -31,8 +31,8 @@ const RULES = [
   ['Bỏ lượt', 'Đã bỏ thì hết quyền trong vòng đó; ai cũng bỏ thì người đánh cuối mở vòng mới.'],
 ];
 
-function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
-  selected = new Set([...selected].filter((c) => v.me.hand.includes(c)));
+function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
+  selected = new Set(fresh ? [] : [...selected].filter((c) => v.me.hand.includes(c)));
   const myTurn = v.turn === me;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const count = Object.fromEntries(v.others.map((o) => [o.id, o.count]));
@@ -62,7 +62,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
     if (v.mustInclude !== null && !cards.includes(v.mustInclude)) return `Lượt đầu phải có lá ${name(v.mustInclude)}.`;
     return canBeat(cb, v.trick && classify(v.trick.cards)) ? null : 'Không chặn được bộ trên bàn.';
   };
-  const hand = fanHand(handOrder(v.me.hand).map((c) => pc(c, { ...dragAttrs(c, rerender),
+  const hand = fanHand(handOrder(v.me.hand, fresh).map((c) => pc(c, { ...dragAttrs(c, rerender),
     class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (selected.has(c) ? ' sel' : ''),
     'aria-pressed': selected.has(c) ? 'true' : 'false',
     onclick: () => {

@@ -100,6 +100,15 @@ function chooseRoom(root, gameCode, name, extra) {
   });
 }
 
+// Bản lưu của phòng (ván, ghế, secret) chỉ mở lại được khi bg.hosting.<game> còn trỏ tới mã phòng đó. Đóng hoặc bỏ phòng rồi mà để lại
+// thì lâu ngày đầy localStorage, lúc đó ván đang chơi lưu hỏng mà không ai biết. Dọn mỗi lần mở phòng.
+export function dropOldRooms() {
+  try {
+    const keys = Object.keys(localStorage), open = keys.filter((k) => k.startsWith('bg.hosting.')).map((k) => localStorage.getItem(k));
+    for (const k of keys) if (/^bg\.(host|seats|secrets)\./.test(k) && !open.includes(k.split('.')[2])) localStorage.removeItem(k);
+  } catch {}
+}
+
 // Trả về Session ngay khi đã mở/vào phòng. Màn chờ và nút "Bắt đầu" do game tự vẽ (dùng roomInfo).
 export async function mountLobby(root, { gameCode, maxPlayers, extra }) {
   // Máy đã có tên nhưng chưa chọn nhân vật (bản cũ) cũng hỏi lại 1 lần, tên điền sẵn.
@@ -139,6 +148,7 @@ export async function mountLobby(root, { gameCode, maxPlayers, extra }) {
       throw e;
     }
     store.set('bg.hosting.' + gameCode, pick.code);
+    dropOldRooms();
     history.replaceState(null, '', location.pathname);
     let saved = null;
     try { saved = JSON.parse(store.get('bg.seats.' + pick.code)); } catch {}

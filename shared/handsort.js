@@ -5,8 +5,9 @@
 let order = [];
 let drag = null; // { c, x, y, moved }
 
-// Bài trên tay theo thứ tự người chơi đã xếp.
-export function handOrder(hand) {
+// Bài trên tay theo thứ tự người chơi đã xếp. fresh: vừa sang ván mới (api.fresh của table.js) thì xếp lại từ đầu.
+export function handOrder(hand, fresh) {
+  if (fresh) order = [];
   order = order.filter((c) => hand.includes(c));
   for (const c of hand) if (!order.includes(c)) order.push(c);
   return [...order];

@@ -33,9 +33,9 @@ const RULES = [
   ['UNO!', 'Còn 1 lá phải bấm UNO trước khi người kế đi; bị người khác Bắt trước thì bốc 2 lá.'],
 ];
 
-function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
+function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
   const myTurn = v.turn === me;
-  if (!myTurn) picking = null;
+  if (!myTurn || fresh) picking = null;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const count = Object.fromEntries(v.others.map((o) => [o.id, o.count]));
   count[me] = v.me.hand.length;
@@ -61,7 +61,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   const bao = v.unannounced === me
     ? el('button', { class: 'btn btn-primary', style: 'font-size:20px', onclick: () => send({ type: 'bao' }) }, '📣 UNO!')
     : null;
-  if (!v.me.hand.some((c) => c.id === sel)) sel = null;
+  if (fresh || !v.me.hand.some((c) => c.id === sel)) sel = null;
   const picked = v.me.hand.find((c) => c.id === sel);
   const play = (c) => {
     if (c.c === 'k') { picking = c.id; rerender(); return; } // lá đen: chọn màu xong mới đánh

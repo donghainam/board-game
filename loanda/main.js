@@ -23,7 +23,7 @@ let sel = null;       // id lá đang chọn (trên tay, hoặc trang bị dùng
 let extra = null;     // lá bỏ kèm cho Tequila / Brawl
 let target = null;    // người đang chọn cho Panic!/Cat Balou
 let showRole = false;
-let roleMin = false;   // ô vai trên bàn đang thu gọn
+let roleMin = !matchMedia('(min-width:700px) and (min-height:501px)').matches; // ô vai trên bàn đang thu gọn; điện thoại thu sẵn, mở ra là che mất 1–2 ghế
 let logOpen = false;   // nhật ký đang xổ xuống
 let picks = new Set(); // lá chọn để bỏ khi thừa bài
 let healMode = false;  // Sid Ketchum đang chọn 2 lá để hồi máu
@@ -35,7 +35,6 @@ let swapMode = false;  // Flint Westwood: đang chọn người để đổi lá
 const charName = (c) => CHARS[c]?.name || '';
 const charsOf = (p) => (p.chars?.length ? p.chars : p.char ? [p.char] : []); // Greygory Deck có 3 chức năng
 const charsLabel = (p) => charsOf(p).map(charName).join(' + ');
-let lastRound = null; // đổi ván thì che thẻ vai lại
 
 // Khung nghĩa lá ở đáy màn hình. hideAfter: tự ẩn sau bấy nhiêu ms (null = giữ tới khi gọi hideTipSoon).
 let tip = null, tipTimer = null;
@@ -95,13 +94,11 @@ const acard = (c, attrs = {}) => {
 };
 let wasMine = false; // để rung máy đúng lúc vừa tới lượt mình
 
-function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
-  if (v.winner) { sel = extra = target = null; healMode = swapMode = holyMode = false; }
+function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
+  if (v.winner || fresh) { sel = extra = target = null; healMode = swapMode = holyMode = false; }
   if (sel === null) { asBang = aimOn = false; fan1 = null; } // hết ván: bỏ mọi lựa chọn dở dang
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
-  // shortcut: nhận biết ván mới qua vai của mình + ghế Sheriff (ngẫu nhiên mỗi ván); trùng cả hai thì thẻ vai giữ nguyên trạng thái
-  const round = v.me.role + v.players.findIndex((p) => p.role === 'cst');
-  if (round !== lastRound) { lastRound = round; showRole = false; }
+  if (fresh) showRole = false; // ván mới thì che thẻ vai lại
   const actor = v.turn === me;
   const myTurn = v.turnPlayer === me && v.phase !== 'react' && v.phase !== 'store';
   const hand = v.me.hand;
@@ -395,7 +392,8 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
         el('button', { class: 'btn', onclick: () => { healMode = false; picks.clear(); rerender(); } }, 'Huỷ'));
       else acts.append(el('button', { class: 'btn', onclick: () => { healMode = true; picks.clear(); sel = null; rerender(); } }, '🩺 Bỏ 2 lá hồi máu'));
     }
-    if (discarding) acts.append(el('button', { class: 'btn btn-primary', disabled: pending, onclick: () => send({ type: 'discard', cards: [...picks] }) }, `Bỏ ${picks.size} lá`));
+    const over = hand.length - v.me.handLimit; // số lá thừa phải bỏ
+    if (discarding) acts.append(el('button', { class: 'btn btn-primary', disabled: picks.size !== over || pending, onclick: () => send({ type: 'discard', cards: [...picks] }) }, `Bỏ ${picks.size}/${over} lá`));
     else if (myTurn && v.phase === 'play') {
       const fire = (more = {}) => { const id = sel, ex = extra; sel = extra = null; send({ type: kind, card: id, ...(ex != null ? { extra: ex } : {}), ...more }); };
       if (v.lemat && card && kind === 'play' && card.t !== 'ban' && v.bangUsed < v.me.bangLimit) acts.append(el('button', { class: 'btn' + (asBang ? ' btn-primary' : ''), disabled: pending, onclick: () => { asBang = !asBang; target = extra = fan1 = null; rerender(); } }, asBang ? '🔫 Huỷ dùng như Bang!' : '🔫 Dùng như Bang!'));

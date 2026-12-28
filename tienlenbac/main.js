@@ -35,8 +35,8 @@ const RULES = [
   ['Thứ tự', '3 < 4 < … < A < 2 · ♠ < ♣ < ♦ < ♥.'],
 ];
 
-function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
-  selected = new Set([...selected].filter((c) => v.me.hand.includes(c)));
+function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, rerender, endPanel }) {
+  selected = new Set(fresh ? [] : [...selected].filter((c) => v.me.hand.includes(c)));
   const myTurn = v.turn === me;
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const count = Object.fromEntries(v.others.map((o) => [o.id, o.count]));
@@ -61,7 +61,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, rerender,
   if ((v.done || []).includes(me)) statusText = `Bạn ${fate(v, me)}! Ngồi xem cả bàn đánh tiếp nhé.`;
   const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' }, statusText);
 
-  const hand = fanHand(handOrder(v.me.hand).map((c) => pc(c, { ...dragAttrs(c, rerender),
+  const hand = fanHand(handOrder(v.me.hand, fresh).map((c) => pc(c, { ...dragAttrs(c, rerender),
     class: 'pc' + ((c & 3) >= 2 ? ' red' : '') + (selected.has(c) ? ' sel' : ''),
     'aria-pressed': selected.has(c) ? 'true' : 'false',
     onclick: () => {

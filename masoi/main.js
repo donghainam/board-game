@@ -86,7 +86,7 @@ function renderTable(v, api) {
   const { me, nameOf, avatarOf, send, pending, rerender, endPanel } = api;
   hostNow = api.hostNow;
   const key = v.phase + v.night + v.day;
-  if (key !== lastPhaseKey) { lastPhaseKey = key; showRole = false; draft = { curse: undefined, drug: undefined, cupid: [], save: false, poison: null }; }
+  if (key !== lastPhaseKey || api.fresh) { lastPhaseKey = key; showRole = false; draft = { curse: undefined, drug: undefined, cupid: [], save: false, poison: null }; }
   const who = (id) => (id === me ? 'Bạn' : nameOf(id));
   const alive = v.players.filter((p) => p.alive);
   const r = v.me.role;

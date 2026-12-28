@@ -87,9 +87,10 @@ export async function hostRoom(code, { hostId = null, secrets = {}, onRetry = ()
       if (pid && conns.get(pid) !== conn) return; // kết nối cũ đã bị thay/bỏ
       if (pid) seen.set(pid, Date.now());
       if (!pid) {
+        // Ghế bot (mã 'bot-…' do lobby.js đặt) không có secret: máy khác xưng mã đó là để xem bài của bot, không nhận.
         const ok = d.t === 'hello' && typeof d.playerId === 'string' && d.playerId.length <= 64
           && typeof d.secret === 'string' && d.secret.length >= 16 && d.secret.length <= 64
-          && d.playerId !== hostId && (!secrets[d.playerId] || secrets[d.playerId] === d.secret);
+          && d.playerId !== hostId && !d.playerId.startsWith('bot-') && (!secrets[d.playerId] || secrets[d.playerId] === d.secret);
         if (!ok) { conn.send({ t: 'denied' }); setTimeout(() => conn.close(), 300); return; }
         secrets[d.playerId] = d.secret;
         pid = d.playerId;
