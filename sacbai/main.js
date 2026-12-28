@@ -4,9 +4,7 @@ import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bà
 import { handRows } from '../shared/endview.js'; // hết ván: khung lộ bài mọi người
 import { rulesPanel } from '../shared/cardui.js';
 import { roundTable, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
-import { start, apply, viewFor, forceSkip, COLORS } from './engine.js';
-import * as engineNs from './engine.js'; // canPlay lấy kiểu namespace: engine.js bản cũ trong cache chưa có thì không vỡ trang
-const canPlay = engineNs.canPlay || (() => true);
+import { start, apply, viewFor, forceSkip, canPlay, COLORS } from './engine.js';
 import { botAction } from './bot.js';
 import { cardSvg } from './art.js?v=3';
 
@@ -42,7 +40,7 @@ function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, re
   count[me] = v.me.hand.length;
   dealFx({ order: v.order, me, counts: count, deck: v.deckCount, logs: v.logs });
   const seat = (id) => [
-    seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt', role: 'img', 'aria-label': `${count[id]} lá` }, `🂠${count[id]}`), v.unannounced === id ? el('span', { class: 'rt-flag' }, '📣') : null),
+    seatFace(avatarOf(id), v.order.indexOf(id), el('span', { class: 'rt-cnt', role: 'img', 'aria-label': `${count[id]} lá` }, `🂠${count[id]}`), v.unannounced === id ? el('span', { class: 'rt-flag' }, '📣') : null),
     el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
     v.unannounced === id && id !== me ? el('span', { class: 'rt-chip', style: 'background:var(--accent);color:var(--accent-text)' }, 'Chạm để BẮT!') : null,
   ];

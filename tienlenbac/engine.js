@@ -61,8 +61,6 @@ export function playError(hand, cards, trick, mustInclude = null) {
 
 // Trên tay chỉ còn heo: không bao giờ về được (cấm về bằng heo) → thối 2, về bét ngay, thôi chơi (ANam chốt).
 const heoOnly = (hand) => hand.length > 0 && hand.every((c) => rankOf(c) === HEO);
-// Luật cũ (nhường đi trước khi chỉ còn 1 heo) đã thay bằng thối 2; giữ export cho main.js bản cũ trong cache khỏi trắng trang.
-export const stuck = () => false;
 
 // opts.deck chỉ dùng cho test: bộ bài đã xếp sẵn.
 export function newGame(ids, opts = {}) {

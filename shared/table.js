@@ -221,7 +221,17 @@ export async function runTable({
       parts.push(seatPanel()); // cờ: người xem vào ghế / xếp hàng ngay tại đây
     } else parts = lobbyScreen(screen.t === 'view' ? screen.view : null);
     if (hostMenu) { hostMenu.hidden = !(screen.t === 'view' && !screen.view.winner); if (hostMenu.hidden) hostMenu.open = false; }
-    root.replaceChildren(...parts.filter(Boolean));
+    swap(parts.filter(Boolean));
+  }
+
+  // Vẽ lại là thay hết nút. Người dùng bàn phím đang đứng ở nút nào thì đưa về nút cùng tên, kẻo phải Tab lại từ đầu trang.
+  // Không đưa về ô chọn, ô nhập: gate tưởng đang chọn dở nên hoãn vẽ tới 30 giây (xem field).
+  function swap(parts) {
+    const at = document.activeElement, name = (e) => e.getAttribute('aria-label') || e.textContent;
+    const same = () => [...root.querySelectorAll(at.tagName)].filter((e) => name(e) === name(at)); // trùng tên thì tính nút thứ mấy
+    const k = root.contains(at) && at.matches('button:focus-visible, [tabindex]:focus-visible') ? same().indexOf(at) : -1;
+    root.replaceChildren(...parts);
+    if (k >= 0) same()[k]?.focus({ preventScroll: true });
   }
 
   // Lỡ chạm "← Trang chủ" giữa ván: chủ bàn mà rời trang thì cả phòng đứng.

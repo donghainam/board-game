@@ -5,7 +5,7 @@ import { ANIM, segMs, midway, BOARD, rentAt, BEACH_RENT, BEACHES, JAIL_FINE, sta
 import { botAction } from './bot.js';
 import { THEMES } from './scenes.js?v=17';
 import { ANH } from './anh.js?v=1';
-import { avatarSvg, avatarFor } from '../shared/avatars.js'; // file mới, không lấy từ lobby.js: lobby.js bản cũ trong cache chưa có
+import { avatarSvg, avatarFor } from '../shared/avatars.js';
 
 // CSS của bàn cờ nằm chung file với code vẽ: GitHub Pages cho trình duyệt giữ mỗi file tới 10 phút, nếu CSS ở index.html
 // còn bản cũ mà main.js đã bản mới (hoặc ngược lại) thì nhà / quân cờ bị đặt sai chỗ. Chung một file thì luôn khớp nhau.
@@ -277,7 +277,7 @@ setInterval(() => {
 }, 90);
 
 function renderTable(v, api) {
-  const { me, nameOf, avatarOf, send, pending, rerender, endPanel } = api; // avatarOf: table.js bản cũ trong cache có thể chưa có
+  const { me, nameOf, avatarOf, send, pending, rerender, endPanel } = api;
   hostNow = api.hostNow;
   // Hiệu ứng (lăn xúc xắc → quân đi từng ô → quay Cơ hội…) chạy theo v.anim; vẽ lại mỗi bước tới khi xong.
   const t = v.anim ? hostNow() - v.anim.at : 0;
@@ -344,7 +344,7 @@ function renderTable(v, api) {
     const beachN = b.t === 'beach' && o ? BEACHES.filter((k) => v.own[k]?.owner === o.owner).length : 0;
     const seat = o && v.players.findIndex((p) => p.id === o.owner); // ảnh nhà xuất sẵn 6 màu, theo số ghế như --p0..--p5
     const quay = side % 2 ? '' : '-p'; // cổng nhà quay ra dải tên, về phía người nhìn: cạnh 1, 3 sang trái, cạnh 2, 4 sang phải
-    const bld = o?.level ? el('span', { class: 'bld' + (o.dark ? ' toi' : '') }, img(i, `nha/${avatarFor(avatarOf?.(o.owner), seat)}-${o.level}-${seat}${quay}`) /* kiểu nhà theo nhân vật chủ ô: bị mua lại thì đổi sang kiểu của chủ mới */) : beachN ? el('span', { class: 'bld' }, img(i, `nghi/${beachN}-${seat}${quay}`)) : null;
+    const bld = o?.level ? el('span', { class: 'bld' + (o.dark ? ' toi' : '') }, img(i, `nha/${avatarFor(avatarOf(o.owner), seat)}-${o.level}-${seat}${quay}`) /* kiểu nhà theo nhân vật chủ ô: bị mua lại thì đổi sang kiểu của chủ mới */) : beachN ? el('span', { class: 'bld' }, img(i, `nghi/${beachN}-${seat}${quay}`)) : null;
     const art = beachN ? null : STAND_ART[b.t]; // bãi đã có chủ: khu nghỉ thay cho chiếc dù
     if (bld || toks.length || v.festival === i || hot || art || mono[i] || o?.shield || o?.dark || b.t === 'start') {
       const [, sx, sy] = spotOf(i);
@@ -356,7 +356,7 @@ function renderTable(v, api) {
         art ? el('div', { class: 'up back' }, stand(i, art, `art ${art}`)) : null,
         v.festival === i ? el('span', { class: 'fw' }, stand(i, 'phaohoa', 'phim')) : null, el('div', { class: 'up' },
         roofH ? null : badges,
-        toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(avatarOf?.(p.id), v.players.indexOf(p), color(p.id), p.id === v.turn && !busy ? 'now' : ''))) : null),
+        toks.length ? el('span', { class: 'toks' }, toks.map((p) => chibi(avatarOf(p.id), v.players.indexOf(p), color(p.id), p.id === v.turn && !busy ? 'now' : ''))) : null),
         roofH ? el('div', { class: 'up roof', style: `--h:${roofH}` }, badges) : null,
         b.t === 'start' ? stand(i, 'start', 'sign') : null)]); // biển Xuất phát đứng trước quân cờ
     }
@@ -368,7 +368,7 @@ function renderTable(v, api) {
   const standLayer = el('div', { class: 'standing' }, standing.map(([, e]) => e));
   // Quân đang đi đứng riêng một chỗ: mỗi bước chỉ dời nó, không vẽ lại cả bàn. Hết đoạn đi mới vẽ lại.
   const walker = walking && v.players.find((p) => p.id === walking);
-  const mover = walker && el('div', { class: 'stand', 'aria-hidden': 'true' }, el('div', { class: 'up' }, el('span', { class: 'toks' }, chibi(avatarOf?.(walking), v.players.indexOf(walker), color(walking), 'walking'))));
+  const mover = walker && el('div', { class: 'stand', 'aria-hidden': 'true' }, el('div', { class: 'up' }, el('span', { class: 'toks' }, chibi(avatarOf(walking), v.players.indexOf(walker), color(walking), 'walking'))));
   const place = (ms) => {
     const [depth, x, y] = spotOf(shownPos(v, walker, ms));
     mover.style.cssText = `--x:${x.toFixed(2)};--y:${y.toFixed(2)}`;
@@ -384,7 +384,7 @@ function renderTable(v, api) {
 
   // ----- Thẻ người chơi ở 4 góc -----
   const cards = v.players.map((p, k) => el('div', { class: `pcard c${k}${p.id === v.turn ? ' turn' : ''}${p.out ? ' out' : ''}`, style: `--c:${color(p.id)}` },
-    (() => { const a = el('span', { class: 'ava', 'aria-hidden': 'true' }); a.innerHTML = avatarSvg(avatarFor(avatarOf?.(p.id), k), { head: true, c: k }); return a; })(),
+    (() => { const a = el('span', { class: 'ava', 'aria-hidden': 'true' }); a.innerHTML = avatarSvg(avatarFor(avatarOf(p.id), k), { head: true, c: k }); return a; })(),
     el('span', { class: 'pinfo' }, el('b', {}, who(p.id), p.jail ? ' 🏝️' : '', p.fly ? ' ✈️' : '', p.jailCard ? ' 🛟' : '', p.rentX == null ? '' : p.rentX > 1 ? ' 💸×2' : p.rentX ? ' 🎟️½' : ' 🎫0$'), el('span', { class: 'cash' }, money(p.cash)))));
 
   // ----- Nhật ký: nút giữa cạnh trên, bấm xổ xuống (giống BANG!) -----

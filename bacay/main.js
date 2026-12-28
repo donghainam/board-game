@@ -22,7 +22,7 @@ function renderTable(v, { me, nameOf, avatarOf, online, send, pending, hostNow, 
   dealFx({ order: v.order, me, counts: Object.fromEntries(v.order.map((id) => [id, 3])), logs: v.logs });
 
   const seat = (id) => [
-    seatFace(avatarOf?.(id), v.order.indexOf(id), id === v.dealer ? el('span', { class: 'rt-cnt' }, '🎰 cái') : null),
+    seatFace(avatarOf(id), v.order.indexOf(id), id === v.dealer ? el('span', { class: 'rt-cnt' }, '🎰 cái') : null),
     el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
     el('div', { class: 'rt-sub' }, v.flipped[id] === 3 ? 'đã lật' : `lật ${v.flipped[id]}/3`),
   ];

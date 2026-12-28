@@ -30,7 +30,7 @@ const side = el('div', { class: 'side', role: 'group', 'aria-label': 'Ô đã đ
 const canvas = el('canvas', { 'aria-hidden': 'true' }), stage = el('div', { class: 'stage stack' }, mat, side, tray, canvas);
 const starBox = el('span', { class: 'stars', role: 'img' }), left = el('span'), fill = el('i'), title = el('button', { class: 'btn btn-small', onclick: () => menu() });
 const live = el('div', { class: 'muted', role: 'status', style: 'text-align:center;min-height:1.45em' });
-const ICONS = { undo: ['↩️', 'Hoàn tác', '#c2567f'], out: ['📤', 'Lấy ra', '#2f8f6b'], hint: ['💡', 'Gợi ý', '#b5771a'], mix: ['🔀', 'Xáo', '#3f6fc4'] };
+const ICONS = { undo: ['↩️', 'Hoàn tác', '#b95279'], out: ['📤', 'Lấy ra', '#2b8362'], hint: ['💡', 'Gợi ý', '#a06917'], mix: ['🔀', 'Xáo', '#3f6fc4'] };
 const helps = Object.fromEntries(Object.entries(ICONS).map(([k, [icon, name, color]]) => {
   const n = el('em');
   return [k, Object.assign(el('button', { type: 'button', style: `background:${color}`, onclick: () => help(k) }, el('b', { 'aria-hidden': 'true' }, icon), name, n), { count: n, title: name })];

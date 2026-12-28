@@ -3,11 +3,6 @@
 import { el } from './lobby.js';
 import { avatarSvg, avatarFor } from './avatars.js';
 
-// index.html bản cũ trong cache (GitHub Pages giữ ~10 phút) có thể chưa có link fit.css: tự gắn nếu thiếu, kẻo bố cục mới vỡ.
-if (![...document.styleSheets].some((x) => x.href?.includes('/shared/fit.css')) && !document.querySelector('link[href*="fit.css"]')) {
-  document.head.append(el('link', { rel: 'stylesheet', href: new URL('./fit.css', import.meta.url).href }));
-}
-
 let openSide = null; // bảng bên nào đang mở trên điện thoại (giữ qua các lần vẽ lại)
 const wide = matchMedia('(min-width: 1024px)'); // màn rộng: hai bảng luôn hiện (cards.css)
 let fillSides = () => {};

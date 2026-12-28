@@ -174,7 +174,7 @@ function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, re
   const seat = (id) => {
     const p = P[id];
     return [
-      seatFace(avatarOf?.(id), v.players.indexOf(p), roleIcon(p) ? el('span', { class: 'rt-role' }, roleIcon(p)) : null, el('span', { class: 'rt-cnt' }, `🂠${p.handCount}`)),
+      seatFace(avatarOf(id), v.players.indexOf(p), roleIcon(p) ? el('span', { class: 'rt-role' }, roleIcon(p)) : null, el('span', { class: 'rt-cnt' }, `🂠${p.handCount}`)),
       el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
       el('div', { style: 'font-size:11px;letter-spacing:-1px' }, p.alive && isGhost(p) ? '👻 Hồn ma' : p.alive ? '❤️'.repeat(p.hp) + '🤍'.repeat(Math.max(0, p.max - p.hp)) : 'Đã gục'),
       p.char ? el('div', { class: 'rt-sub' }, `🎭 ${charsLabel(p)}`, p.dist ? ` · cách ${p.dist}` : '') : null,

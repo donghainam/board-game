@@ -51,7 +51,7 @@ function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, re
     const x = info[id];
     const st = x.melds ? (x.mom ? 'Móm' : `hạ · ${points(x.dead)} điểm`) : `vòng ${Math.min(4, x.turns + 1)}/4`;
     return [
-      seatFace(avatarOf?.(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${x.count}`), x.eaten.length ? el('span', { class: 'rt-flag' }, '⭐'.repeat(x.eaten.length)) : null),
+      seatFace(avatarOf(id), v.order.indexOf(id), el('span', { class: 'rt-cnt' }, `🂠${x.count}`), x.eaten.length ? el('span', { class: 'rt-flag' }, '⭐'.repeat(x.eaten.length)) : null),
       el('div', { class: 'rt-nm' }, el('span', { class: 'dot' + (online(id) ? ' on' : '') }), ' ', who(id)),
       el('div', { class: 'rt-sub' }, st),
       spot(id),
