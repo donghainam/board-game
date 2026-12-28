@@ -169,7 +169,7 @@ function chibi(avatar, seat, color, cls) {
   return e;
 }
 // Mọi hình là ảnh xuất sẵn trong hinh/ (nguồn vẽ ở ve/). Giữ lại node theo từng chỗ dùng (key) giữa các lần vẽ lại bàn để hình không nháy.
-const PIC_V = 10; // tăng khi xuất lại hình
+const PIC_V = 11; // tăng khi xuất lại hình
 const pics = {};
 const img = (key, file, cls = null) => (pics[key + file] ??= el('img', { src: new URL(`./hinh/${file}.webp?v=${PIC_V}`, import.meta.url).href, alt: '', class: cls }));
 const pic = (i, big = false) => img(i, `o/${BOARD[i].t === 'event' ? 12 : i}${big ? '-to' : ''}`, big ? 'pic' : null); // 3 ô Cơ hội dùng chung một tranh
