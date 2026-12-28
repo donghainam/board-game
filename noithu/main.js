@@ -27,10 +27,10 @@ const wide = window.matchMedia('(min-aspect-ratio: 1/1)'); // màn hình ngang: 
 board.addEventListener('animationend', (e) => e.target.closest('.thu-line, .thu-note span')?.remove());
 const remain = () => cur.cells.filter(Boolean).length;
 // Bàn ngang là bàn dọc đổi hàng thành cột: luật và bàn chia giữ nguyên, chỉ chỗ vẽ và tên hướng đổi theo.
-const FLIP = { 'xuống': 'phải', 'phải': 'xuống', 'lên': 'trái', 'trái': 'lên' };
+const FLIP = { 'xuống': 'phải', 'phải': 'xuống', 'lên': 'trái', 'trái': 'lên', 'giữa': 'giữa-ngang', 'giữa-ngang': 'giữa', 'tách': 'tách-ngang', 'tách-ngang': 'tách' };
 const spot = (i) => { const x = i % cur.W, y = Math.floor(i / cur.W); return cur.flip ? [y, x] : [x, y]; }; // [cột, hàng] trên màn hình
-const MUI = { 'xuống': '↓', 'lên': '↑', 'trái': '←', 'phải': '→', 'xuống phải': '↘', 'xuống trái': '↙', 'lên trái': '↖', 'lên phải': '↗' };
-const TEN = { '': 'đứng yên', 'giữa': 'dồn vào giữa', 'đổi': 'đổi hướng', 'đổi góc': 'đổi góc', 'xuống phải': 'dồn góc' };
+const MUI = { 'xuống': '↓', 'lên': '↑', 'trái': '←', 'phải': '→', 'xuống phải': '↘', 'xuống trái': '↙', 'lên trái': '↖', 'lên phải': '↗', 'giữa': '↓↑', 'giữa-ngang': '→←', 'tách': '↑↓', 'tách-ngang': '←→' };
+const TEN = { '': 'đứng yên', 'giữa': 'vào giữa', 'giữa-ngang': 'vào giữa', 'tách': 'tách ra', 'tách-ngang': 'tách ra', 'đổi': 'đổi hướng', 'đổi góc': 'đổi góc', 'xuống phải': 'dồn góc' };
 function stageName() {
   const kind = cur.falls[cur.stage], d = turnDir(cur.cells, cur.W, kind);
   const seen = cur.flip ? d.split(' ').map((x) => FLIP[x] || x).reverse().join(' ') : d; // hướng nhìn thấy trên màn hình
@@ -187,8 +187,8 @@ const RULES = [
   ['Mục tiêu', 'Cả phòng nhận cùng một bàn, mỗi người dọn trên máy mình. Ai dọn sạch trước thì thắng.'],
   ['Nối', 'Chạm hai con giống nhau. Nối được khi có đường đi qua ô trống, gấp tối đa 2 lần; được vòng ra ngoài mép bàn.'],
   ['Nối sai', 'Không bị phạt, con vừa chạm thành con đang chọn. Chạm lại con đang chọn thì bỏ chọn.'],
-  ['Cổ điển', 'Qua 5 màn liền: đứng yên, dồn xuống, dồn lên, dồn trái, dồn phải (máy tính hiện bàn ngang nên hướng dồn đổi theo). Nối xong một cặp thì các con còn lại trượt về hướng đó. Ai qua hết 5 màn trước thì thắng.'],
-  ['Siêu khó', '4 màn, giờ ngắn hơn và bàn chia ít cặp nối được hơn Cổ điển: đổi hướng sau mỗi lần nối, đổi góc sau mỗi lần nối, dồn vào giữa, dồn vào góc. Mũi tên ở đầu trang là hướng dồn của lần nối sắp tới.'],
+  ['Cổ điển', 'Qua 10 màn liền: đứng yên, dồn xuống, dồn lên, dồn trái, dồn phải, trái phải ép vào giữa, trái phải tách ra hai đầu, trên dưới ép vào giữa, trên dưới tách ra hai đầu, đổi hướng sau mỗi lần nối (máy tính hiện bàn ngang nên hướng dồn đổi theo). Nối xong một cặp thì các con còn lại trượt theo kiểu của màn đó. Ai qua hết 10 màn trước thì thắng.'],
+  ['Siêu khó', '4 màn, bàn chia ít cặp nối được hơn Cổ điển: đổi hướng sau mỗi lần nối, đổi góc sau mỗi lần nối, dồn vào giữa, dồn vào góc. Mũi tên ở đầu trang là hướng dồn của lần nối sắp tới.'],
   ['Thanh giờ', `Có ở Cổ điển và Siêu khó, màn sau ngắn hơn màn trước. Nối đúng được cộng ${BONUS} giây và ${POINTS} điểm, qua màn thì mỗi giây còn lại thêm 1 điểm. Hết giờ thì dừng; không ai qua hết các màn thì người nhiều điểm nhất thắng.`],
   ['Bàn bí', 'Không còn cặp nào nối được thì máy tự xáo các con còn lại.'],
   ['Xếp hạng', 'Có người xong thì những người còn lại nối tiếp để xếp hạng. Không muốn chơi nữa thì bấm Bỏ cuộc.'],

@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../shared/ui.css">
 <script src="../shared/lib/peerjs-1.5.5.min.js"></script>
 <style>
-  .sides { display:flex; justify-content:space-between; gap:8px; font-weight:600; flex-wrap:wrap; }
+  .sides { display:flex; justify-content:space-between; gap:8px; font-weight:600; font-size:min(1em, 4vw); flex-wrap:wrap; } /* co lại để tên màn dài vẫn vừa một dòng, bàn không bị đẩy xuống giữa ván */
   .tools { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
   /* --c: cạnh một ô. Vừa bề ngang màn hình; cao quá thì thu nhỏ theo bề dọc nhưng không dưới 40px (khi đó cuộn trang).
      Quanh bàn chừa 0,35 ô cho đường nối vòng ra ngoài, khớp với MARGIN trong main.js. */
@@ -44,6 +44,6 @@
   <div class="top"><a href="../">← Trang chủ</a><b>Nối thú</b><span class="net muted" id="net"></span></div>
   <div id="app" class="stack"></div>
 </main>
-<script type="module" src="main.js?v=5"></script>
+<script type="module" src="main.js?v=6"></script>
 </body>
 </html>

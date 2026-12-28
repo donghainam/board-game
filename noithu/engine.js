@@ -9,10 +9,10 @@ export { NONE } from '../shared/race.js';
 // Bàn dọc cho vừa điện thoại. kinds: số loại thú (mỗi loại chẵn con nên bàn nào cũng dọn hết được).
 // falls: các màn phải qua, mỗi màn là kiểu các con dồn sau mỗi lần nối ('' là đứng yên, xem fall). secs: số giây của thanh giờ từng màn, không có là không giới hạn giờ.
 // tries: xáo chừng ấy lần rồi lấy bàn ít cặp nối được nhất, cho khó.
-// ANam chốt Siêu khó: màn khó hơn Cổ điển. Cổ điển: 5 màn liền, có thanh giờ. Cả hai 144 con mỗi màn (máy tính hiện thành bàn ngang 16×9, xem main.js).
+// ANam chốt Siêu khó: màn khó hơn Cổ điển. Cổ điển: 10 màn liền theo thứ tự của Pikachu xưa, có thanh giờ. Cả hai 144 con mỗi màn (máy tính hiện thành bàn ngang 16×9, xem main.js).
 export const LEVELS = [
   { name: 'Dễ', w: 6, h: 8, kinds: 12, falls: [''] }, { name: 'Vừa', w: 8, h: 10, kinds: 20, falls: [''] }, { name: 'Khó', w: 9, h: 16, kinds: 24, falls: [''] },
-  { name: 'Cổ điển', w: 9, h: 16, kinds: 24, falls: ['', 'xuống', 'lên', 'trái', 'phải'], secs: [300, 280, 260, 240, 220] },
+  { name: 'Cổ điển', w: 9, h: 16, kinds: 24, falls: ['', 'xuống', 'lên', 'trái', 'phải', 'giữa-ngang', 'tách-ngang', 'giữa', 'tách', 'đổi'], secs: [300, 280, 260, 240, 220, 200, 180, 160, 140, 120] },
   { name: 'Siêu khó', w: 9, h: 16, kinds: 24, falls: ['đổi', 'đổi góc', 'giữa', 'xuống phải'], secs: [220, 200, 190, 180], tries: 6 },
 ];
 export const BONUS = 2; // số giây được cộng khi nối đúng một cặp, thanh giờ không vượt mức đầy của màn
@@ -70,15 +70,17 @@ export function turnDir(cells, W, dir) {
   return VONG[dir]?.[((full - cells.filter(Boolean).length) / 2) % 4] ?? dir;
 }
 
-// Dồn các con theo hướng, giữ nguyên thứ tự trong hàng / cột. 'giữa': hai nửa cột ép vào giữa. Hai hướng ('xuống phải') là dồn lần lượt, tức vào góc.
+// Dồn các con theo hướng, giữ nguyên thứ tự trong hàng / cột. 'giữa': hai nửa cột ép vào giữa, 'tách': hai nửa cột dạt ra hai đầu; thêm '-ngang' là theo hàng. Hai hướng ('xuống phải') là dồn lần lượt, tức vào góc.
 export const fall = (cells, W, dir) => dir.split(' ').reduce((c, d) => fallOne(c, W, d), cells);
 function fallOne(cells, W, dir) {
   if (!dir) return cells;
-  const out = [...cells], H = cells.length / W, dung = ['xuống', 'lên', 'giữa'].includes(dir);
+  const out = [...cells], H = cells.length / W, dung = ['xuống', 'lên', 'giữa', 'tách'].includes(dir);
   const pack = (line) => { const kept = line.map((i) => cells[i]).filter(Boolean); line.forEach((i, k) => { out[i] = kept[k] || 0; }); }; // dồn về đầu danh sách
   for (let n = 1; n < (dung ? W : H) - 1; n++) {
     const line = Array.from({ length: (dung ? H : W) - 2 }, (_, k) => (dung ? (k + 1) * W + n : n * W + k + 1)); // từ mép trên / mép trái
-    if (dir === 'giữa') { pack(line.slice(0, line.length / 2).reverse()); pack(line.slice(line.length / 2)); }
+    const dau = line.slice(0, line.length / 2), cuoi = line.slice(line.length / 2);
+    if (dir.startsWith('giữa')) { pack(dau.reverse()); pack(cuoi); }
+    else if (dir.startsWith('tách')) { pack(dau); pack(cuoi.reverse()); }
     else pack(dir === 'xuống' || dir === 'phải' ? line.reverse() : line);
   }
   return out;

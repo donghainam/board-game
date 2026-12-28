@@ -11,7 +11,7 @@ const count = (cells) => cells.reduce((m, c) => (c && (m[c] = (m[c] || 0) + 1), 
 
 test('các mức đúng cỡ đã chốt, mỗi loại chẵn con, đủ 24 hình; cài đặt lạ không làm hỏng ván', () => {
   assert.deepEqual(LEVELS.map(({ w, h }) => [w, h]), [[6, 8], [8, 10], [9, 16], [9, 16], [9, 16]]);
-  assert.deepEqual(LEVELS.map((l) => l.falls), [[''], [''], [''], ['', 'xuống', 'lên', 'trái', 'phải'], ['đổi', 'đổi góc', 'giữa', 'xuống phải']]);
+  assert.deepEqual(LEVELS.map((l) => l.falls), [[''], [''], [''], ['', 'xuống', 'lên', 'trái', 'phải', 'giữa-ngang', 'tách-ngang', 'giữa', 'tách', 'đổi'], ['đổi', 'đổi góc', 'giữa', 'xuống phải']]);
   for (const l of LEVELS) assert.ok(!l.secs || l.secs.length === l.falls.length);
   for (const [i, { w, h, kinds }] of LEVELS.entries()) {
     const n = Object.values(count(deal(i, 1)));
@@ -92,6 +92,14 @@ test('Siêu khó: vào giữa, vào góc', () => {
   assert.deepEqual(fall(b.cells, b.W, 'lên trái'), to('....', '.AB.', '.CE.', '.D..', '....', '....'));
 });
 
+test('Cổ điển: ép vào giữa, tách ra hai đầu theo hàng và theo cột; bề lẻ thì ô giữa thuộc nửa sau', () => {
+  const b = parse('.......', '.A.B.C.', '...D...', '.E...F.', '.......', '.G.H...', '.......');
+  const to = (...rows) => parse(...rows).cells;
+  assert.deepEqual(fall(b.cells, b.W, 'giữa-ngang'), to('.......', '..ABC..', '...D...', '..EF...', '.......', '..GH...', '.......'));
+  assert.deepEqual(fall(b.cells, b.W, 'tách-ngang'), to('.......', '.A..BC.', '.....D.', '.E...F.', '.......', '.G...H.', '.......'));
+  assert.deepEqual(fall(b.cells, b.W, 'tách'), to('.......', '.A.B.C.', '...D...', '.......', '.E.....', '.G.H.F.', '.......'));
+});
+
 test('Siêu khó: màn đổi hướng, đổi góc xoay theo số cặp đã nối; xáo không làm lệch', () => {
   const W = 11, run = (stage, kind) => {
     const seen = [];
@@ -170,6 +178,6 @@ test('ván lưu từ bản cũ chưa có out vẫn xem và chơi tiếp được
 
 test('báo hết giờ lạ bị từ chối; mức không có thanh giờ thì không hết giờ được', () => {
   const s = start(['A', 'B'], { config: { level: 3 } }, NOW);
-  for (const a of [{ score: -1, stage: 0 }, { score: 1.5, stage: 0 }, { score: '9', stage: 0 }, { score: 9, stage: 5 }, { score: 9 }]) assert.equal(apply(s, 'A', { type: 'out', ...a }, NOW).ok, false);
+  for (const a of [{ score: -1, stage: 0 }, { score: 1.5, stage: 0 }, { score: '9', stage: 0 }, { score: 9, stage: LEVELS[3].falls.length }, { score: 9 }]) assert.equal(apply(s, 'A', { type: 'out', ...a }, NOW).ok, false);
   assert.equal(apply(start(['A'], { config: { level: 0 } }, NOW), 'A', { type: 'out', score: 9, stage: 0 }, NOW).ok, false);
 });

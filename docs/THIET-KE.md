@@ -1093,7 +1093,7 @@ Mã phòng `H` · 1–8 người · thư mục `noithu/` · xong 22/12/2026
 - **Kiểu chơi:** nối hai con giống nhau bằng đường gấp khúc tối đa 2 lần rẽ, không xuyên qua ô còn con vật.
 - **Người chơi:** 1–8 người, 1 người là tự luyện.
 - **Cỡ bàn (ngang × dọc):** Dễ 6×8, Vừa 8×10, Khó 9×16.
-- **Cổ điển** (ANam muốn gần với kiểu Pikachu xưa): 5 màn 144 con liên tiếp, lần lượt đứng yên, dồn xuống, dồn lên, dồn trái, dồn phải. Cả phòng nhận cùng 5 bàn, ai qua hết trước thì thắng. **Có thanh thời gian**, hết giờ là dừng. Máy tính hiện **bàn ngang 16×9**, điện thoại là 9×16.
+- **Cổ điển** (ANam muốn gần với kiểu Pikachu xưa): 10 màn 144 con liên tiếp theo thứ tự các màn của Pikachu cổ điển: đứng yên, dồn xuống, dồn lên, dồn trái, dồn phải, trái phải ép vào giữa, trái phải tách ra hai đầu, trên dưới ép vào giữa, trên dưới tách ra hai đầu, đổi hướng sau mỗi lần nối. Cả phòng nhận cùng 10 bàn, ai qua hết trước thì thắng. **Có thanh thời gian**, hết giờ là dừng. Máy tính hiện **bàn ngang 16×9**, điện thoại là 9×16.
 - **Đỡ rối mắt:** mọi ô chung một nền kem phẳng, không viền nổi, hở nhau 1,5px; chỉ con vật có màu.
 - **Giao diện:** nền tối, đường nối mảnh, có điểm và tiếng đúng, sai. Thiết kế riêng kiểu sơn mài đỏ đen viền vàng, không chép giao diện, hình hay tiếng của game khác.
 - **Hình:** vẽ riêng 24 con vật, không dùng emoji, không dùng hình Pokémon.
@@ -1106,15 +1106,15 @@ Mã phòng `H` · 1–8 người · thư mục `noithu/` · xong 22/12/2026
 - **Đường nối** được vòng ra ngoài mép bàn.
 - **Chọn ô:** chạm con thứ nhất, chạm con thứ hai. Không nối được thì con thứ hai thành con đang chọn, không bị phạt. Chạm lại con đang chọn thì bỏ chọn.
 - **Khi bí:** không còn cặp nào nối được thì máy xáo con vật giữa các ô còn lại, xáo tới khi có ít nhất một cặp, rồi báo "Hết cặp nối được, đã xáo lại". Bàn chia lúc đầu cũng kiểm tra như vậy.
-- **Dễ, Vừa, Khó:** ô trống giữ nguyên, các con không trôi. **Cổ điển:** nối xong một cặp thì mọi con dồn hết về hướng của màn đó, giữ nguyên thứ tự trong hàng hoặc cột, trượt trong 0,16 giây. Dồn rồi mới xét bàn có bí không.
+- **Dễ, Vừa, Khó:** ô trống giữ nguyên, các con không trôi. **Cổ điển:** nối xong một cặp thì mọi con dồn hết theo kiểu của màn đó, giữ nguyên thứ tự trong hàng hoặc cột, trượt trong 0,16 giây. Ép vào giữa và tách ra thì hai nửa bàn dồn riêng, không con nào sang nửa kia; hàng 9 ô thì nửa trái 4 ô, nửa phải 5 ô. Dồn rồi mới xét bàn có bí không.
 - **Xong** khi bàn trống (Cổ điển: khi màn cuối trống). Qua màn thì sang màn sau ngay và báo hướng dồn trên bàn. Xếp hạng, Bỏ cuộc, bỏ qua người offline, điểm và người vào giữa ván: giống Ghép ảnh.
 - **Siêu khó** (ANam muốn màn khó hơn nữa; để thành mức riêng cho ai muốn khó thì vào thẳng): 4 màn 144 con, thanh giờ 220, 200, 190, 180 giây. Điểm, hết giờ, bàn ngang giống Cổ điển.
   - Màn 1 **đổi hướng:** mỗi lần nối dồn một hướng, xoay vòng xuống, trái, lên, phải. Màn 2 **đổi góc:** mỗi lần nối dồn vào một góc khác. Màn 3 **dồn vào giữa:** nửa trên và nửa dưới mỗi cột ép vào giữa bàn. Màn 4 **dồn góc:** dồn xuống rồi dồn phải. Đầu trang có mũi tên báo hướng sắp tới.
   - **Bàn hiểm:** xáo 6 lần, lấy bàn ít cặp nối được nhất (`tries`), cả lúc chia lẫn lúc bí phải xáo lại.
-  - Đo bằng máy nối ngẫu nhiên, 10 ván mỗi màn, phần thời gian chỉ còn tối đa 3 cặp nối được: Siêu khó 28%, 33%, 38%, 48% cho màn 1 tới 4; Cổ điển 9%, 37%, 42%, 18%, 17%. Đã thử và bỏ kiểu "so le" và "tách ra hai đầu" vì dễ hơn cả Cổ điển.
-- **Thanh giờ (Cổ điển):** 300, 280, 260, 240, 220 giây cho màn 1 tới 5. Nối đúng được cộng 2 giây, không vượt mức đầy của màn. Đồng hồ chạy theo giờ máy chủ bàn, tải lại trang hay đóng trang thì vẫn chạy.
+  - Đo bằng máy nối ngẫu nhiên, 10 ván mỗi màn, phần thời gian chỉ còn tối đa 3 cặp nối được: Siêu khó 23%, 30%, 38%, 51% cho màn 1 tới 4; Cổ điển 6%, 36%, 38%, 20%, 17%, 13%, 5%, 35%, 19%, 25% cho màn 1 tới 10. Đã thử và bỏ kiểu "so le" và "tách ra hai đầu" ở Siêu khó vì quá dễ; Cổ điển vẫn có "tách ra hai đầu" cho đúng Pikachu xưa, độ khó các màn cuối nằm ở thanh giờ ngắn.
+- **Thanh giờ (Cổ điển):** màn 1 có 300 giây, mỗi màn sau bớt 20 giây, màn 10 còn 120 giây. Nối đúng được cộng 2 giây, không vượt mức đầy của màn. Đồng hồ chạy theo giờ máy chủ bàn, tải lại trang hay đóng trang thì vẫn chạy.
 - **Điểm (Cổ điển):** mỗi cặp 10 điểm, qua màn cộng 1 điểm cho mỗi giây còn lại.
-- **Hết giờ:** người đó dừng, giữ điểm. Có người qua hết 5 màn thì người qua trước thắng. Không ai qua hết thì người hết giờ nhiều điểm nhất thắng, bằng điểm thì cùng thắng. Bỏ cuộc thì không được tính điểm. Chơi một mình mà hết giờ là thua.
+- **Hết giờ:** người đó dừng, giữ điểm. Có người qua hết các màn thì người qua trước thắng. Không ai qua hết thì người hết giờ nhiều điểm nhất thắng, bằng điểm thì cùng thắng. Bỏ cuộc thì không được tính điểm. Chơi một mình mà hết giờ là thua.
 - **Bàn ngang** là bàn dọc đổi hàng thành cột, nên người dùng máy tính và người dùng điện thoại vẫn đua cùng một bàn; "dồn xuống" trên điện thoại là "dồn phải" trên máy tính. Xoay máy giữa ván thì bàn đổi theo.
 - **Bắt đầu ngay** khi chủ bàn bấm Bắt đầu, không có giờ xem trước.
 
