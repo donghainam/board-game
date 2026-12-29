@@ -31,9 +31,11 @@
   .spot .pc + .pc { margin-left:calc(var(--w) * -.5); }
   .spot .thrown .pc + .pc { margin-left:calc(var(--w) * -.15); }
   .spot:is(.left, .right) .thrown .pc + .pc { margin-left:calc(var(--w) * -.42); } /* 4 lá vẫn không che chồng nọc */
+  .spot:is(.left, .right):has(.grp:nth-child(3)) { --w:5.6cqw; } /* 3 phỏm + hàng lá đánh là 4 hàng: thu nhỏ kẻo đè bài của mình */
   .spot .pc.eat + .pc.back { margin-left:calc(var(--w) * -.35); } /* chừa góc số của lá đã ăn */
   .spot .pc.eat { outline:2px solid #f2b200; outline-offset:-2px; }
   .spot .pc.last { outline:2px solid var(--accent); box-shadow:0 0 8px var(--accent); }
+  .spot .pc.moved { outline:2px dashed var(--accent); outline-offset:-1px; } /* lá vừa được chuyển sang bù */
   .fan .pc.meld { outline:2px solid #2f9e44; outline-offset:-2px; }
   .fan .pc.eat { outline:3px solid #f2b200; outline-offset:-3px; }
   /* hở ra ở chỗ đổi nhóm (giữa các phỏm, giữa phỏm và rác): khoảng xếp chồng thường (fit.css) + 14px */
@@ -46,6 +48,6 @@
   <div id="app" class="stack"></div>
 </main>
 <!-- ?v=: đổi số khi đổi cách index.html / cards.css và main.js phối hợp, để trình duyệt không ghép file mới với main.js cũ trong cache (lá bài trắng) -->
-<script type="module" src="main.js?v=3"></script>
+<script type="module" src="main.js?v=4"></script>
 </body>
 </html>
