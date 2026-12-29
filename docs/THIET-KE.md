@@ -930,7 +930,7 @@ Mã phòng `F` · 2–4 người · thư mục `phom/`
 - Mỗi người 9 lá, người đi trước 10 lá (đánh luôn). Mỗi lượt: **ăn** lá người trước vừa đánh (nếu ghép thành phỏm) hoặc **bốc** 1 lá, rồi đánh 1 lá.
 - Phỏm: 3+ lá cùng số, hoặc 3+ lá liên tiếp cùng chất; A nhỏ nhất (không có Q-K-A).
 - Ai đánh đủ 4 lá thì hạ phỏm, gửi lá vào phỏm người khác. Ván dừng khi hàng lá đã đánh của mọi người đều đủ 4 lá (không tính lá đã bị ăn), bàn 2, 3 hay 4 người cũng vậy; bàn 4 người thì vừa hết nọc, bàn 2–3 người bỏ phần nọc thừa. Đếm điểm lá rác (A = 1 … K = 13): ít điểm nhất thắng. Không có phỏm là **Móm** (xếp cuối).
-- **Chuyển lá:** có người ăn thì người bị ăn hụt 1 lá, **người đi đầu vòng** chuyển lá mình vừa đánh gần nhất sang bù; người kế tiếp thành người đi đầu vòng, nên cũng là người hạ trước. Người bị ăn chính là người đi đầu vòng thì không ai phải bù. Nhờ vậy giữa ván số lá chênh nhau nhiều nhất 1.
+- **Chuyển lá:** có người ăn thì lấy lá đã đánh trước mặt **người nhiều lá nhất đầu vòng** (chính là lá người đi đầu vòng vừa đánh gần nhất, vì lá đánh ra nằm ở chỗ người kế tiếp) đưa tới trước mặt **người vừa ăn**. Người kế tiếp thành người đi đầu vòng, nên cũng là người hạ trước. Lá bị ăn là của chính người đi đầu vòng thì trước mặt mọi người đã bằng nhau, không phải chuyển. Nhờ vậy giữa ván số lá trước mặt chênh nhau nhiều nhất 1. Lá chuyển luôn là lá đã đánh, không bao giờ bốc từ nọc.
 - **Đánh thêm (tái):** đã hạ mà hàng lá tụt về 3 lá (lá thứ 4 bị ăn hoặc bị chuyển đi) thì cầm lại lá rác, được thêm 1 lượt: ăn hoặc bốc, đánh 1 lá, hạ phỏm mới cạnh phỏm cũ và gửi thêm.
 - **Ù:** cả 9 lá đều nằm trong phỏm thì thắng ngay. **Ù khan** (chia ra không có cạ nào) thắng ngay. **Ù tròn:** ở lượt đánh thêm, còn 2 lá rác mà bốc / ăn thêm 1 lá thành phỏm, không còn lá để đánh, cũng là ù.
 - **Đền** chỉ là dòng ghi chú trong kết quả (trang chỉ đếm số ván thắng). Ù ở lượt đánh thêm thì người ăn lá làm người đó được đánh thêm phải đền.
@@ -938,7 +938,7 @@ Mã phòng `F` · 2–4 người · thư mục `phom/`
 
 **Em tự quyết:**
 - Lá đã ăn (viền vàng) không được đánh, phải nằm trong phỏm, 2 lá ăn không chung 1 phỏm; đánh lá nào làm vỡ phỏm chứa lá ăn thì bị từ chối. Ăn thì lá đó rời khỏi hàng bài đã đánh của người kia.
-- **Nhìn thấy lá được chuyển:** lá trượt từ chỗ cũ sang chỗ mới (0,7 giây, dùng `shared/motion.js`), có viền đứt tới khi có người bốc hoặc ăn tiếp; giữa bàn ghi "… bù 10♣", nhật ký ghi cả câu. Người được đánh thêm có nhãn "đánh thêm" thay cho số điểm.
+- **Nhìn thấy lá được chuyển:** lá đứng ở chỗ cũ một nhịp rồi trượt sang chỗ mới (0,7 giây, `phom/slide.js`), có viền đứt tới khi có người bốc hoặc ăn tiếp; giữa bàn ghi "10♣ từ chỗ …", nhật ký ghi cả câu. Câu chữ gọi theo chỗ lá đang nằm trên bàn, không gọi theo người đã đánh lá đó. Người được đánh thêm có nhãn "đánh thêm" thay cho số điểm.
 - Người đi đầu vòng không lưu trong ván mà suy ra từ số lá trước mặt mọi người, nên ván lưu từ bản cũ (hàng lá còn lệch) mở ra vẫn chơi tiếp và dừng đúng ở 4 lá.
 - **Tự hạ:** đủ 4 lá trước mặt là máy tự hạ phỏm theo cách ít điểm rác nhất, rồi tự gửi lá rác vào phỏm của những người hạ trước (Móm thì không gửi). Người chơi không phải xếp phỏm bằng tay. Lượt đánh thêm cũng vậy, gửi được cả vào phỏm của mình; gửi hết rác vẫn là 0 điểm, không tính ù.
 - **Tự ù:** bốc / ăn xong mà bỏ 1 lá (không phải lá ăn) thì phần còn lại thành phỏm hết → ù ngay. Người đi trước có 10 lá như thế cũng ù ngay.

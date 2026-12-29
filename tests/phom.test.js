@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { card, newGame, applyAction, viewFor, forceSkip, arrange, isMeld } from '../phom/engine.js';
 import { botAction } from '../phom/bot.js';
+import { slideMoved } from '../phom/slide.js';
 
 const c = (s) => s.split(' ').map((t) => card(t.slice(0, -1), t.slice(-1)));
 const seeded = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647);
@@ -96,8 +97,8 @@ test('ăn giữa vòng: người đi đầu vòng chuyển lá vừa đánh gầ
   assert.equal(rows(s), '1 1 2 2');
   assert.deepEqual(s.players[1].discards, c('Q♦'));
   assert.deepEqual(s.players[3].discards, c('Q♥ 10♣'));
-  assert.deepEqual(viewFor(s, 'C').moved, { card: card('10', '♣'), from: 'B', to: 'D' });
-  assert.match(s.logs.at(-1), /^A ăn 9♠ của D.*B chuyển 10♣ sang bù$/);
+  assert.deepEqual(viewFor(s, 'C').moved, { card: card('10', '♣'), from: 'C', to: 'A' }); // lá B đánh nằm trước mặt C
+  assert.match(s.logs.at(-1), /^A ăn 9♠ của D, lấy 10♣ ở chỗ C sang bù$/);
 });
 
 test('ăn lá của chính người đi đầu vòng: không ai phải bù', () => {
@@ -202,6 +203,23 @@ test('ván lưu từ bản cũ (hàng lá đang lệch, B đã hạ mà còn thi
   const all = s.players.flatMap((p) => [...p.discards, ...p.melds.flat(), ...p.dead]);
   assert.equal(all.length, 3 * 13 - 1); // B lúc lưu có 8 lá: không ai mất hay thừa lá khi được đánh thêm
   assert.equal(new Set(all).size, all.length);
+});
+
+test('lá được chuyển trượt từ đúng chỗ cũ, kể cả khi bàn vẽ 2 lần liền (máy chủ bàn bấm Ăn)', async () => {
+  // Bàn giả: chỉ bàn đang nằm trong trang mới đo được vị trí, bàn đã bị thay ra thì trình duyệt trả toàn số 0.
+  const runs = [];
+  const bàn = (left, top) => { const b = { querySelector: () => ({ getBoundingClientRect: () => (page === b ? { left, top } : { left: 0, top: 0 }), animate: (frames) => runs.push(frames[0].transform) }) }; return b; };
+  let page = bàn(116, 278);
+  const keep = [globalThis.document, globalThis.window];
+  globalThis.document = { hidden: false, querySelector: (q) => page.querySelector(q) };
+  globalThis.window = {};
+  try {
+    const moved = { card: 21, from: 'B', to: 'A' };
+    for (let k = 0; k < 2; k++) { const next = bàn(255, 370); slideMoved(next, moved); page = next; }
+    await new Promise((r) => setTimeout(r));
+    assert.ok(runs.length);
+    assert.ok(runs.every((x) => x === 'translate(-139px, -92px)'), runs.join(' '));
+  } finally { [globalThis.document, globalThis.window] = keep; }
 });
 
 for (const n of [2, 3, 4]) {

@@ -3,7 +3,8 @@
 // ANam chốt: 2–4 người, 9 lá (người đi trước 10). Mỗi lượt ăn lá người trước vừa đánh (nếu ghép thành phỏm) hoặc bốc, rồi đánh 1 lá.
 // Phỏm: 3+ lá cùng số, hoặc 3+ lá liên tiếp cùng chất (A thấp nhất). Trước mặt đủ 4 lá đã đánh thì máy tự hạ phỏm (cách ít điểm rác nhất)
 // và tự gửi lá rác vào phỏm người hạ trước. Ít điểm rác nhất thắng; không có phỏm là Móm (xếp cuối).
-// Chuyển lá: ai bị ăn thì hụt 1 lá, người đi đầu vòng chuyển lá vừa đánh gần nhất sang bù. Ván dừng khi mọi người đủ 4 lá (không tính lá đã ăn);
+// Lá đánh ra nằm ở chỗ người kế tiếp. Chuyển lá: lấy lá trước mặt người nhiều lá nhất đầu vòng (lá người đi đầu vòng vừa đánh gần nhất)
+// đưa tới chỗ người vừa ăn, cho số lá trước mặt mọi người cân bằng. Ván dừng khi mọi người đủ 4 lá (không tính lá đã ăn);
 // đã hạ mà tụt về 3 lá thì được đánh thêm 1 lượt.
 // Ù: 9 lá (trừ lá sắp đánh) đều nằm trong phỏm → thắng ngay; ở lượt đánh thêm thì chỉ xét các lá rác còn lại. Ù khan: chia ra không có cạ nào → thắng ngay. Đền chỉ ghi chú.
 
@@ -192,7 +193,8 @@ export function applyAction(s, id, action) {
       const c = s.last.card;
       const from = s.players.findIndex((x) => x.id === s.last.by);
       const lead = leadOf(s, i), short = s.players[lead].id; // người còn thiếu 1 lá sau lần ăn này
-      const moved = lead === from ? null : { card: s.players[lead].discards.at(-1), from: short, to: s.last.by };
+      // moved tính theo chỗ nằm trên bàn: lá lấy từ trước mặt ai (người kế tiếp của người đánh lá đó), đưa tới trước mặt người vừa ăn.
+      const moved = lead === from ? null : { card: s.players[lead].discards.at(-1), from: s.players[(lead + 1) % s.players.length].id, to: id };
       next = setP(s, from, (x) => ({ discards: x.discards.filter((d) => d !== c) }));
       if (moved) {
         next = setP(next, lead, (x) => ({ discards: x.discards.slice(0, -1) }));
@@ -200,7 +202,7 @@ export function applyAction(s, id, action) {
       }
       next = setP(next, i, (x) => ({ hand: [...x.hand, c].sort((a, b) => a - b), eaten: [...x.eaten, c] }));
       next = addLog({ ...next, moved, eats: [...s.eats, { by: id, from: s.last.by, card: c, short }] },
-        `${id} ăn ${label(c)} của ${s.last.by}${moved ? `, ${short} chuyển ${label(moved.card)} sang bù` : ''}`);
+        `${id} ăn ${label(c)} của ${s.last.by}${moved ? `, lấy ${label(moved.card)} ở chỗ ${moved.from} sang bù` : ''}`);
     }
     next = { ...next, phase: 'discard', last: null };
     return { ok: true, state: isU(next.players[i]) ? uWin(next, i) : next };

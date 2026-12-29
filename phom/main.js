@@ -5,15 +5,14 @@ import { deckPile, dealFx } from '../shared/deal.js'; // chồng bài giữa bà
 import { handRows } from '../shared/endview.js'; // hết ván: khung lộ bài mọi người
 import { roundTable, seatPos, sideLayout, fitTable, fanHand, logOverlay, seatFace } from '../shared/roundtable.js';
 import { handOrder, dragAttrs, sortButton } from '../shared/handsort.js'; // kéo thả và nút Xếp bài trên tay
-import { startRun, playRun } from '../shared/motion.js'; // lá được chuyển trượt sang chỗ mới
 import { newGame, applyAction, forceSkip, viewFor, arrange, points, RANKS, SUITS } from './engine.js';
 import { botAction } from './bot.js';
+import { slideMoved } from './slide.js'; // lá được chuyển trượt sang chỗ mới
 
 const REASON = { u: 'Ù!', 'u-khan': 'Ù khan (không có cạ nào)', diem: 'ít điểm rác nhất' };
 const PLACE = ['Nhất', 'Nhì', 'Ba', 'Bét'];
 
 let sel = null; // chạm lá để chọn (lá rút lên), bấm Đánh mới đánh
-let slid = null; // lần chuyển lá đã cho trượt rồi: vẽ lại không trượt nữa
 
 const lb = (c) => RANKS[c >> 2] + SUITS[c & 3];
 const pc = cardMaker(RANKS, (attrs) => (attrs.onclick ? 'button' : 'span'));
@@ -23,9 +22,9 @@ const RULES = [
   ['Lượt', 'Ăn lá người trước vừa đánh (nếu ghép thành phỏm với 2 lá trên tay) hoặc bốc 1 lá, rồi đánh 1 lá.'],
   ['Phỏm', '3+ lá cùng số, hoặc 3+ lá liên tiếp cùng chất. A nhỏ nhất (không có Q-K-A).'],
   ['Lá đã ăn', 'Nằm ngửa ở chỗ người ăn, 2 lá phỏm úp lên trên; trên tay có viền vàng. Không được đánh, phải nằm trong phỏm; 2 lá ăn không chung 1 phỏm.'],
-  ['Chuyển lá', 'Lá bị ăn thì hàng lá đó hụt 1 lá: người đi đầu vòng chuyển lá mình vừa đánh gần nhất sang bù, người kế tiếp thành người đi đầu vòng. Lá bị ăn là của chính người đi đầu vòng thì không ai phải bù.'],
-  ['Hạ', 'Đánh đủ 4 lá (không tính lá đã bị ăn, đã chuyển đi), máy tự hạ phỏm (cách ít điểm rác nhất) và gửi lá rác vào phỏm người hạ trước. Ván dừng khi hàng nào cũng đủ 4 lá.'],
-  ['Đánh thêm', 'Đã hạ mà hàng lá tụt về 3 lá thì được đánh thêm 1 lượt: ăn hoặc bốc, đánh 1 lá, hạ và gửi thêm.'],
+  ['Chuyển lá', 'Có người ăn thì lấy 1 lá đã đánh trước mặt người nhiều lá nhất đầu vòng, đưa tới chỗ người vừa ăn, để số lá trước mặt mọi người luôn cân bằng (không tính lá đã ăn). Mọi người đang bằng nhau rồi thì không phải chuyển.'],
+  ['Hạ', 'Đánh đủ 4 lá (không tính lá đã bị ăn, đã chuyển đi), máy tự hạ phỏm (cách ít điểm rác nhất) và gửi lá rác vào phỏm người hạ trước. Ván dừng khi trước mặt ai cũng đủ 4 lá, không tính lá đã ăn.'],
+  ['Đánh thêm', 'Đã hạ mà lá mình đánh bị ăn hoặc bị chuyển đi, chỉ còn 3 lá, thì được đánh thêm 1 lượt: ăn hoặc bốc, đánh 1 lá, hạ và gửi thêm.'],
   ['Điểm', 'A = 1 … K = 13. Ít điểm rác nhất thắng; bằng điểm thì ai hạ trước hơn. Không có phỏm: Móm, xếp cuối.'],
   ['Ù', 'Bốc / ăn xong mà 9 lá (trừ 1 lá) đều thành phỏm: thắng ngay. Ăn lá thứ 3 rồi ù thì người bị ăn lá đó đền. Ù ở lượt đánh thêm (kể cả ù tròn: hết sạch lá, không còn lá để đánh) thì người ăn lá làm mình được đánh thêm đền.'],
   ['Ù khan', 'Chia ra không có cạ nào (2 lá cùng số, hoặc cùng chất cách 1–2 số): thắng ngay.'],
@@ -67,7 +66,7 @@ function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, re
   const center = [
     deckPile(v.deckCount),
     el('div', { class: 'msg' }, v.last ? `${who(v.last.by)} đánh ${lb(v.last.card)} · Nọc: ${v.deckCount}`
-      : v.moved ? `${who(v.moved.from)} bù ${lb(v.moved.card)}` /* câu ngắn: vòng cuối hai bên chật bài */ : `Nọc: ${v.deckCount}`),
+      : v.moved ? `${lb(v.moved.card)} từ chỗ ${who(v.moved.from)}` /* câu ngắn: vòng cuối hai bên chật bài */ : `Nọc: ${v.deckCount}`),
   ];
 
   const status = el('div', { class: 'status' + (myTurn ? ' me' : ''), role: 'status' },
@@ -90,7 +89,7 @@ function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, re
   const why = sel === null ? null : eaten.includes(sel) ? 'Không được đánh lá đã ăn.'
     : !arrange(v.me.hand.filter((x) => x !== sel), eaten) ? 'Đánh lá này thì vỡ phỏm chứa lá đã ăn.' : null;
   const hint = myTurn && v.phase === 'discard' && why ? why
-    : myTurn && again(info[me]) ? 'Hàng lá của bạn tụt về 3 lá: được đánh thêm 1 lượt, xong máy hạ và gửi thêm.'
+    : myTurn && again(info[me]) ? 'Lá bạn đánh bị ăn hoặc chuyển đi, chỉ còn 3: được đánh thêm 1 lượt.'
     : myTurn && v.phase === 'discard' && v.lastTurn ? 'Lá đánh thứ 4: đánh xong máy tự hạ phỏm và gửi bài.' : null;
   const actions = el('div', { class: 'actions' }, v.phase === 'draw' && myTurn
     ? [el('button', { class: 'btn', disabled: pending, onclick: () => send({ type: 'draw' }) }, 'Bốc'),
@@ -103,15 +102,7 @@ function renderTable(v, { me, fresh, nameOf, avatarOf, online, send, pending, re
     el('small', {}, [...x.melds.map((m) => '[' + m.map(lb).join(' ') + ']'), x.dead.length ? 'rác: ' + x.dead.map(lb).join(' ') : ''].join(' ')))) : [el('p', { class: 'muted' }, 'Chưa ai hạ.')] };
   const left = rulesPanel(RULES);
   const table = roundTable({ order: v.order, me, seat, seatAttrs, center });
-  // Lá được chuyển trượt từ chỗ cũ (đo trên bàn đang hiện) sang chỗ mới (đo khi bàn vừa vẽ đã nằm trong trang).
-  const key = v.moved && Object.values(v.moved).join(), at = (root) => root.querySelector(`.spot [data-m="${v.moved.card}"]`)?.getBoundingClientRect();
-  const old = key && key !== slid ? at(document) : null;
-  slid = key;
-  queueMicrotask(() => {
-    const now = old && at(table);
-    if (now) startRun([{ id: v.moved.card, ms: 700, frames: [{ transform: `translate(${old.left - now.left}px, ${old.top - now.top}px)` }, { transform: 'none' }] }]);
-    playRun(table);
-  });
+  slideMoved(table, v.moved);
   return [sideLayout({ left, right, main: [fitTable({ table, over: [logOverlay(v.logs, v.order, who, rerender)],
     ctrl: endPanel ? [endPanel] : [el('div', { class: 'row', style: 'justify-content:center;flex-wrap:nowrap' }, status, sortButton(v.me.hand, rerender, { groups: (h) => arrange(h, v.me.eaten)?.melds || [], kinds: ['bo', 'so', 'chat'], names: { bo: 'phỏm' } })), hand, hint && el('small', { class: 'muted', style: 'text-align:center' }, hint), actions].filter(Boolean) })] })];
 }
