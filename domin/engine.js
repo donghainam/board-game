@@ -23,7 +23,7 @@ export function start(ids, { level = 0, best = null } = {}) {
   const lv = Math.min(Math.max(0, level | 0), LEVELS.length - 1);
   const [w, h, n] = LEVELS[lv];
   // mines = null cho tới lần mở đầu tiên: rải mìn lúc đó, chừa ô đầu và 8 ô quanh nó.
-  return { player: ids[0], level: lv, best, w, h, n, mines: null, open: Array(w * h).fill(0), flag: Array(w * h).fill(0), left: w * h - n, startAt: null, endAt: null, hit: null, winner: null, points: null };
+  return { player: ids[0], level: lv, best, w, h, n, mines: null, open: Array(w * h).fill(0), flag: Array(w * h).fill(0), left: w * h - n, startAt: null, pausedAt: null, endAt: null, hit: null, winner: null, points: null };
 }
 
 export function layMines(w, h, n, safe, rand = Math.random) {
@@ -54,7 +54,12 @@ function reveal(s, list) {
 
 export function apply(s, id, action, now = Date.now(), rand = Math.random) {
   if (s.winner) return fail('Ván đã kết thúc.');
+  // Đồng hồ chỉ tính lúc người chơi ở trong trang: rời đi thì ghi pausedAt, quay lại thì dời startAt lên đúng khoảng vắng mặt.
+  // Dừng thì ai báo cũng nhận (chủ bàn báo hộ khi người chơi rớt mạng); chạy tiếp thì chỉ người chơi.
+  if (action?.type === 'pause') return { ok: true, state: s.startAt == null || s.pausedAt != null ? s : { ...s, pausedAt: now } };
   if (id !== s.player) return fail('Bạn đang xem, không chơi được.');
+  if (s.pausedAt != null) s = { ...s, startAt: s.startAt + now - s.pausedAt, pausedAt: null };
+  if (action?.type === 'resume') return { ok: true, state: s };
   const i = action?.i;
   if (!Number.isInteger(i) || i < 0 || i >= s.w * s.h) return fail('Ô không hợp lệ.');
   const t = { ...s, open: [...s.open], flag: [...s.flag] };
@@ -84,7 +89,7 @@ export function viewFor(s, id) {
   const cells = s.open.map((o, i) => (o ? (s.mines[i] ? -1 : count(s, i)) : s.flag[i] ? -2 : -1));
   return {
     player: s.player, me: id === s.player, level: s.level, best: s.best, w: s.w, h: s.h, n: s.n, cells,
-    flags: s.flag.reduce((a, b) => a + b, 0), startAt: s.startAt, endAt: s.endAt, winner: s.winner, hit: s.hit,
+    flags: s.flag.reduce((a, b) => a + b, 0), startAt: s.startAt, pausedAt: s.pausedAt ?? null, endAt: s.endAt, winner: s.winner, hit: s.hit,
     mines: s.winner ? s.mines.flatMap((m, i) => (m ? [i] : [])) : null,
   };
 }

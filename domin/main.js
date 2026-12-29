@@ -75,9 +75,24 @@ function boardNode(v, canPlay, send) {
   return grid;
 }
 
-function renderTable(v, { me, nameOf, send, pending, rerender, hostNow, endPanel }) {
+// Đồng hồ dừng khi người chơi rời trang (ẩn tab, khoá máy, đóng link), quay lại thì chạy tiếp. Người chơi ở máy khác rớt mạng,
+// hoặc chủ bàn đóng trang làm cả phòng đứng, thì máy chủ bàn báo dừng hộ.
+let cur = null;
+function watch(e) {
+  const { v, send, isHost, online } = cur || {};
+  if (!v || v.pausedAt === undefined || v.startAt == null || v.winner) return; // undefined: chủ bàn còn chạy bản cũ, chưa biết dừng
+  const away = v.me ? document.hidden || e?.type === 'pagehide' : isHost && (e?.type === 'pagehide' || !online(v.player));
+  if (away && v.pausedAt === null) send({ type: 'pause' });
+  else if (!away && v.me && v.pausedAt !== null) send({ type: 'resume' });
+}
+document.addEventListener('visibilitychange', watch);
+addEventListener('pagehide', watch);
+
+function renderTable(v, { me, nameOf, send, pending, rerender, hostNow, endPanel, isHost, online }) {
+  cur = { v, send, isHost, online };
+  setTimeout(watch); // mở lại trang, hoặc lần báo trước bị bỏ qua vì đang chờ nước đi: báo lại sau khi vẽ xong
   const canPlay = v.me && !v.winner && !pending;
-  const elapsed = () => (v.startAt == null ? 0 : (v.endAt ?? hostNow()) - v.startAt);
+  const elapsed = () => (v.startAt == null ? 0 : (v.endAt ?? v.pausedAt ?? hostNow()) - v.startAt);
   clock = el('b', {}, '⏱ ' + fmt(elapsed()));
   clearInterval(tick);
   if (v.startAt != null && !v.winner) tick = setInterval(() => { clock.textContent = '⏱ ' + fmt(elapsed()); }, 500);

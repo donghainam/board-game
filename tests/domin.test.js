@@ -68,3 +68,31 @@ test('dữ liệu lạ từ mạng bị từ chối', () => {
   assert.equal(apply(s, 'A', { type: 'boom', i: 0 }).ok, false);
   assert.equal(start(['A'], { level: 99 }).level, 9);
 });
+
+test('đồng hồ dừng khi người chơi rời trang, quay lại thì chạy tiếp', () => {
+  const t0 = 1000, dem = 8 * 3600e3; // rời trang cả đêm
+  let s = apply(start(['A']), 'A', { type: 'open', i: 27 }, t0).state;
+  s = apply(s, 'A', { type: 'pause' }, t0 + 5000).state;
+  assert.equal(viewFor(s, 'A').pausedAt - viewFor(s, 'A').startAt, 5000);
+  assert.equal(apply(s, 'A', { type: 'pause' }, t0 + 9000).state.pausedAt, t0 + 5000, 'báo dừng lần nữa không đổi mốc');
+  s = apply(s, 'A', { type: 'resume' }, t0 + 5000 + dem).state;
+  assert.equal(s.pausedAt, null);
+  assert.equal(t0 + 7000 + dem - s.startAt, 7000, 'chỉ tính lúc ở trong trang');
+  assert.equal(apply(s, 'A', { type: 'resume' }, t0 + 9000 + dem).state.startAt, s.startAt, 'đang chạy thì thôi');
+});
+
+test('đồng hồ: đi nước đầu lúc đang dừng thì tự chạy tiếp; kỷ lục không cộng lúc vắng mặt', () => {
+  let s = { ...board(3, 1, [0]), startAt: 1000 };
+  s = apply(s, 'A', { type: 'pause' }, 4000).state;
+  s = apply(s, 'A', { type: 'open', i: 2 }, 904000).state; // vắng 15 phút, quay lại mở ô cuối
+  assert.equal(s.winner, 'A');
+  assert.equal(s.endAt - s.startAt, 3000);
+});
+
+test('đồng hồ: chưa mở ô nào thì không có gì để dừng; chủ bàn dừng hộ người chơi rớt mạng, nhưng chỉ người chơi mới chạy tiếp được', () => {
+  assert.equal(apply(start(['A']), 'A', { type: 'pause' }, 5).state.pausedAt, null);
+  let s = apply(start(['A']), 'A', { type: 'open', i: 27 }, 1000).state;
+  s = apply(s, 'HOST', { type: 'pause' }, 2000).state;
+  assert.equal(s.pausedAt, 2000);
+  assert.equal(apply(s, 'HOST', { type: 'resume' }, 3000).ok, false);
+});
