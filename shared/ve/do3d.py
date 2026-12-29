@@ -40,18 +40,10 @@ def noise(a, b, scale, rough=.9):  # hai màu loang đều mọi hướng: đấ
     return wood(a, b, (scale, scale, scale), rough, 0)
 
 # ---------- Dò mìn ----------
-def grass(k):
-    light(2.9, .7); r = random.Random(k)
+def grass():  # cỏ mịn gần một màu: ô chưa mở chiếm gần hết bàn, vẽ từng lá và hoa thì rối mắt, lấn cả ô số và cờ
+    light(2.9, .7)
     slab(rr(1, 1.5, 38, 36.5, 5), -.42, -.05, noise('#8a5a30', '#5a3518', 5), .04)
-    slab(rr(1, 1.5, 38, 34, 5), -.16, 0, noise('#5fae3a', '#3c8426', 4), .05)
-    tones = [paint(c, .7, .05) for c in ('#6cc044', '#4f9f30', '#8bd45c', '#3f8a28')]
-    for _ in range(520):
-        x, y, h = r.uniform(4, 36), r.uniform(5, 34), r.uniform(.05, .11); p = at(x, y, 0)
-        bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=.017, radius2=.002, depth=h * 1.7, location=p + V((0, 0, h * .7)), rotation=(r.uniform(-.7, .7), r.uniform(-.7, .7), 0)); wear(bpy.context.object, r.choice(tones))
-    if k == 2:
-        for x, y, c in ((29, 11, '#ffffff'), (11, 25, '#ffe066')):
-            for a in range(5): wear(ball(.026, at(x + 1.7 * math.cos(a * 1.2566), y + 1.7 * math.sin(a * 1.2566), .13), (1, 1, .5)), paint(c, .5))
-            wear(ball(.022, at(x, y, .145)), paint('#f0a020', .5))
+    slab(rr(1, 1.5, 38, 34, 5), -.16, 0, noise('#4c9432', '#35731f', 24), .05)
 def soil():
     light(2.5, .8); r = random.Random(3)
     slab(rr(-2, -2, 44, 44, 1), -.5, -.055, noise('#eed8a8', '#dcc084', 3), 0)
@@ -91,7 +83,7 @@ def xq_board():
     s, f = map(int, re.search(r'const S = (\d+), F = (\d+), M = 27 \+ F;', src).groups()); m = 27 + f; w, h = 8 * s + 2 * m, 9 * s + 2 * m
     light(2.45, .55)
     dark, gold, ink = matte(wood('#8a4f26', '#4f2a12', (.8, 7, .8), .5, .15)), paint('#e8b040', .25, .6, .55), matte(paint('#4a260a', .9, 0))
-    for k in range(6): slab(rr(f + (w - 2 * f) * k / 6, f, (w - 2 * f) / 6 + .2, h - 2 * f, .3, 1), -.3, 0, wood(*(('#f0d29a', '#dcae6a'), ('#ecca8e', '#d8a862'), ('#f3d8a4', '#e0b674'))[k % 3], (6, .7, 6), .5, .25), .004)
+    for k in range(6): slab(rr(f + (w - 2 * f) * k / 6, f, (w - 2 * f) / 6 + .2, h - 2 * f, .3, 1), -.3, 0, wood(*(('#edce96', '#e4c084'), ('#eaca90', '#e1bc7f'), ('#efd29c', '#e6c48a'))[k % 3], (6, .7, 6), .5, .25), .004)  # vân nhạt: đậm hơn thì lẫn vào quân cờ
     ring(rr(1, 1, w - 2, h - 5, 11), rr(f, f, w - 2 * f, h - 2 * f, 4), -.4, .16, dark, .05)
     ring(rr(f, f, w - 2 * f, h - 2 * f, 4), rr(f + 1.8, f + 1.8, w - 2 * f - 3.6, h - 2 * f - 3.6, 3), -.1, .05, gold, .01)
     X, Y = (lambda c: m + c * s), (lambda r: m + r * s)
@@ -134,7 +126,7 @@ def brick():
         a = q * math.pi / 2; slab(oval(cx + 12.5 * math.cos(a), cy + 11.5 * math.sin(a), 1.5, 1.5, 24), .1, .186, pale, .002)
     slab(oval(cx, cy, 2.1, 2.1, 32), .1, .188, paint('#f0b84a', .35, .5), .002)
 
-JOBS = {**{f'domin/co{k}': (lambda k=k: (grass(k), flat(f'domin/co{k}', 40, 40, 160))) for k in (1, 2, 3)},
+JOBS = {'domin/co': lambda: (grass(), flat('domin/co', 40, 40, 160)),
     'domin/dat': lambda: (soil(), flat('domin/dat', 40, 40, 160)),
     'domin/min': lambda: (hinh_light(), mine(), stand('domin/min', 0, .60, 1.72, 28)),
     'domin/lacco': lambda: (hinh_light(), flag(), stand('domin/lacco', .36, .84, 1.95, 14)),

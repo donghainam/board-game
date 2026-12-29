@@ -244,7 +244,7 @@ Mã phòng `X` · 2 người + người xem · thư mục `cotuong/`
 - **Xin đi lại:** chỉ người vừa đi nước cuối mới được xin. Đối thủ chọn đồng ý (bàn cờ trở về như trước nước đó) hoặc từ chối. Xin xong mà đối thủ chưa trả lời thì chưa ai đi tiếp được. Ván đã kết thúc thì không xin được.
 - **Giao diện:**
   - Quân cờ hiện **chữ Hán**: Đỏ 帥 仕 相 傌 俥 炮 兵, Đen 將 士 象 馬 車 砲 卒.
-  - Bàn gỗ khắc nét và 14 quân gỗ là ảnh dựng 3D xuất sẵn (`cotuong/hinh/`), trang Học thế cờ dùng chung. Mỗi người thấy quân của mình ở phía dưới; người xem thấy quân Đỏ ở dưới.
+  - Bàn gỗ khắc nét và 14 quân gỗ là ảnh dựng 3D xuất sẵn (`cotuong/hinh/`), trang Học thế cờ dùng chung. Vân gỗ mặt bàn để nhạt cho khỏi lẫn vào quân cờ (ANam chọn 29/12/2026). Mỗi người thấy quân của mình ở phía dưới; người xem thấy quân Đỏ ở dưới.
   - Đánh dấu nước vừa đi. Chạm quân thì hiện các ô đi được.
   - Báo "Chiếu!" khi tướng đang bị chiếu.
 - **Bot** (`cotuong/bot.js`): xem mục "Bot cờ vua, cờ tướng 3 mức" (ANam chốt). Người chơi xin đi lại thì bot luôn đồng ý, xin hoà thì luôn từ chối.
@@ -1022,6 +1022,7 @@ Mã phòng `E` · 1 người + người xem · thư mục `domin/`
 - **Cắm cờ:** có cả hai cách. Một là **chạm giữ** (0,4 giây, máy rung nhẹ); trên máy tính thì dùng chuột phải. Hai là nút chuyển chế độ **⛏️ Mở ô / 🚩 Cắm cờ**.
 - **Đồng hồ và kỷ lục:** đồng hồ chạy từ lần mở đầu tiên. Kỷ lục từng màn và màn đang tới được lưu trong `localStorage` của **máy chủ bàn**, theo id người chơi (khoá `bg.domin.<id>`, vài chục byte). Bảng điểm là "Số màn đã qua"; trúng mìn không cộng điểm cho ai.
 - **Bảo mật:** vị trí mìn chỉ nằm trong state ở máy chủ bàn. `viewFor` chỉ gửi ô đã mở và cờ, hết ván mới gửi vị trí mìn để cả bàn xem.
+- **Hình:** ô chưa mở là cỏ mịn gần một màu, không vẽ từng lá, không có hoa (ANam chọn 29/12/2026): loại ô này chiếm gần hết bàn nên phải chìm hơn ô số và cờ.
 - **Không làm:** bot, chế độ nhiều người cùng chơi, chọn lại màn đã qua.
 
 ## Ghép ảnh
@@ -1497,7 +1498,7 @@ Hình là ảnh WebP xuất sẵn, nguồn vẽ là SVG viết bằng code hoặ
 **Cách làm** *(em tự quyết)*:
 - `shared/ve/khoi.js` nhận hình nét phẳng khung 64×64, bỏ viền đen, chiếu sáng từng mảnh và đổ bóng (Exploding Kittens, UNO dùng). `shared/ve/chandung.js` là đồ nghề chân dung của Ma Sói, Exploding Kittens mượn vài hàm.
 - Lật gương (`scale(-1 1)`) một hình có bộ lọc chiếu sáng thì Chrome tô đen; xoay kèm một góc rất nhỏ là hết.
-- **Dung lượng đã đo:** BANG! 638KB (59 lá 376KB, nhân vật 262KB, chỉ tải hình đang hiện) và font tên lá 27KB, UNO 444KB (tải trước từ phòng chờ vì số nằm trong ảnh), Ma Sói 148KB, Exploding Kittens 108KB, bốn game dựng 3D cộng lại khoảng 420KB.
+- **Dung lượng đã đo:** BANG! 638KB (59 lá 376KB, nhân vật 262KB, chỉ tải hình đang hiện) và font tên lá 27KB, UNO 444KB (tải trước từ phòng chờ vì số nằm trong ảnh), Ma Sói 148KB, Exploding Kittens 108KB, bốn game dựng 3D cộng lại khoảng 300KB.
 
 **Lá bài BANG! theo không khí bản gốc** (ANam chốt 24/12/2026): bám chủ đề và không khí phim cao bồi của bản gốc, nhưng cảnh tự nghĩ, không chép bố cục từng tranh, vì tranh gốc có bản quyền và trang đang công khai.
 - **Súng (12 lá):** dựng đúng mẫu súng ngoài đời, nằm trên giấy cũ; số tầm bắn trong vòng tròn ở góc dưới bên phải, Volcanic ghi ∞.

@@ -7,7 +7,7 @@ import { slideBoard, playRun } from '../shared/motion.js'; // quân trượt san
 export const ui = { selected: null }; // ô đang chọn
 
 // Bàn và 14 quân là ảnh dựng 3D xuất sẵn trong hinh/ (nguồn: shared/ve/do3d.py); kẻ ô, chữ Sở hà Hán giới nằm sẵn trong ảnh bàn.
-const url = (name) => new URL(`./hinh/${name}.webp?v=1`, import.meta.url).href;
+const url = (name) => new URL(`./hinh/${name}.webp?v=2`, import.meta.url).href;
 const PIECES = [...'rb'].flatMap((c) => [...'KABNRCP'].map((t) => c + t));
 export const pics = ['ban', ...PIECES].map((name) => { const i = new Image(); i.src = url(name); return i; }); // tải trước từ phòng chờ
 const S = 44, F = 9, M = 27 + F; // khoảng cách ô, bề rộng khung gỗ, lề (gồm khung); đổi thì xuất lại ảnh bàn

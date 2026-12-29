@@ -32,7 +32,7 @@ const pic = (name) => el('img', { class: 'pic', src: `hinh/${name}.webp?v=1`, al
 function boardNode(v, canPlay, send) {
   const mines = new Set(v.mines || []);
   const html = v.cells.map((c, i) => {
-    let cls = `c g${i * 7919 % 13 === 0 ? 2 : i * 31 % 5 < 3 ? 1 : 3}`, txt = '', label = '';
+    let cls = 'c', txt = '', label = '';
     if (c >= 0) { cls += ' o n' + c; txt = c || ''; }
     else if (mines.has(i)) { if (c === -2) { cls += ' h f'; label = 'cờ'; } else { cls += i === v.hit ? ' o m boom' : ' o m'; label = 'mìn'; } }
     else if (c === -2) { cls += v.mines ? ' h f sai' : ' h f'; label = v.mines ? 'cờ cắm sai' : 'cờ'; } // hết ván: cờ cắm sai bị gạch chéo
